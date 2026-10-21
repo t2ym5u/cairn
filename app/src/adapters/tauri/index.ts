@@ -11,6 +11,7 @@ import { CalendrierIcs } from './calendar'
 import { RaccourciCapture } from './capture'
 import { Extracteur } from './extractor'
 import { SqliteIndex } from './index-sqlite'
+import { JournalFichier } from './journal'
 import { DenoRunner } from './runner'
 import { WhisperTranscriber } from './transcriber'
 import { TauriShell } from './shell'
@@ -28,5 +29,6 @@ export function creerTauriPlatform(): Platform {
     extractor: new Extracteur(),
     capture: new RaccourciCapture(),
     calendrier: new CalendrierIcs(),
+    journal: new JournalFichier(),
   }
 }

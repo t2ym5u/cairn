@@ -16,6 +16,7 @@ import {
 } from './domain/creation'
 import { remplacerLiens } from './domain/rename'
 import type { Entity, Meeting, EntityType } from './domain/types'
+import { dossierDe } from './domain/journal'
 import {
   apply,
   load,
@@ -264,6 +265,7 @@ async function create(type: EntityType, title: string, folder?: string, template
     const ecrite = await platform.value!.vault.write(entity)
     await platform.value!.index.majEntite(ecrite)
     entities.value = fusionner(entities.value, ecrite)
+    void platform.value!.journal.consigner({ kind: 'create', id: ecrite.id })
     choose(ecrite.id)
   } catch (e) {
     signaler(e)
@@ -282,6 +284,7 @@ async function surEnregistrement(path: string) {
     const ecrite = await platform.value!.vault.write(entity)
     await platform.value!.index.majEntite(ecrite)
     entities.value = fusionner(entities.value, ecrite)
+    void platform.value!.journal.consigner({ kind: 'create', id: ecrite.id })
     choose(ecrite.id)
   } catch (e) {
     signaler(e)
@@ -356,6 +359,11 @@ async function creerActionDepuis(source: Entity, passage: string) {
     const ecrite = await platform.value!.vault.write(entity)
     await platform.value!.index.majEntite(ecrite)
     entities.value = fusionner(entities.value, ecrite)
+    void platform.value!.journal.consigner({
+      kind: 'create',
+      id: ecrite.id,
+      from: source.id,
+    })
     choose(ecrite.id)
   } catch (e) {
     signaler(e)
@@ -414,7 +422,10 @@ async function adopterCoffre(path: string) {
     name: path.split('/').pop() || 'Coffre',
     path,
   }
-  if (!known) majReglages({ vaults: [...settings.value.vaults, vault] })
+  if (!known) {
+    majReglages({ vaults: [...settings.value.vaults, vault] })
+    void plat.journal.consigner({ kind: 'vault', path })
+  }
   await plat.index.utiliser(vault.id)
   majReglages({ coffreActif: vault.id })
   openIds.value = []
@@ -471,6 +482,13 @@ async function creerDepuisExtraction(meeting: Meeting, drafts: Esquisse[]) {
       await plat.index.majEntite(ecrite)
       entities.value = fusionner(entities.value, ecrite)
     }
+    if (drafts.length) {
+      void plat.journal.consigner({
+        kind: 'extract',
+        meeting: meeting.id,
+        created: drafts.length,
+      })
+    }
     error.value = undefined
   } catch (e) {
     signaler(e)
@@ -505,6 +523,7 @@ async function supprimerNote(id: string) {
     await platform.value!.index.without(id)
     entities.value = without(entities.value, id)
     close(id)
+    void platform.value!.journal.consigner({ kind: 'delete', id })
     error.value = undefined
   } catch (e) {
     signaler(e)
@@ -527,6 +546,7 @@ async function renommerNote(entity: Entity, title: string, folder?: string) {
       const ecrite = await plat.vault.write({ ...entity, title })
       await plat.index.majEntite(ecrite)
       entities.value = fusionner(entities.value, ecrite)
+      void plat.journal.consigner({ kind: 'rename', id: entity.id, to: newId, links: 0 })
       error.value = undefined
       return
     }
@@ -541,13 +561,22 @@ async function renommerNote(entity: Entity, title: string, folder?: string) {
     await plat.index.majEntite(ecrite)
     entities.value = fusionner(without(entities.value, entity.id), ecrite)
 
+    let reecrites = 0
     for (const referent of referents) {
       const content = remplacerLiens(referent.content, entity.id, newId)
       if (content === referent.content) continue
       const update = await plat.vault.write({ ...referent, content })
       await plat.index.majEntite(update)
       entities.value = fusionner(entities.value, update)
+      reecrites++
     }
+
+    void plat.journal.consigner({
+      kind: dossierDe(entity.id) === dossierDe(newId) ? 'rename' : 'move',
+      id: entity.id,
+      to: newId,
+      links: reecrites,
+    })
 
     openIds.value = openIds.value.map((id) => (id === entity.id ? newId : id))
     if (active.value === entity.id) active.value = newId
@@ -571,6 +600,13 @@ async function renommerTagPartout(depuis: string, vers: string) {
       })
       await platform.value!.index.majEntite(ecrite)
       entities.value = fusionner(entities.value, ecrite)
+    }
+    if (touchees.length) {
+      void platform.value!.journal.consigner(
+        vers.trim()
+          ? { kind: 'tag-rename', from: depuis, to: vers.trim(), notes: touchees.length }
+          : { kind: 'tag-delete', from: depuis, notes: touchees.length },
+      )
     }
     error.value = undefined
   } catch (e) {
@@ -810,6 +846,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
     </div>
 
     <ReglagesPanneau
+      :journal="platform!.journal"
       v-model:ouvert="reglagesOuverts"
       :settings="settings"
       @update="majReglages"

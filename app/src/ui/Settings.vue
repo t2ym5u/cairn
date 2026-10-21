@@ -16,8 +16,10 @@ import {
   type Reglages,
   type RolePolice,
 } from '../domain/settings'
+import type { JournalPort } from '../ports'
+import Journal from './Journal.vue'
 
-const props = defineProps<{ settings: Reglages }>()
+const props = defineProps<{ settings: Reglages; journal: JournalPort }>()
 const emit = defineEmits<{ update: [patch: Partial<Reglages>]; reset: [] }>()
 
 const ouvert = defineModel<boolean>('ouvert', { default: false })
@@ -625,6 +627,9 @@ const field =
             />
             <span class="text-sm text-doux">jours</span>
           </div>
+        </div>
+        <div class="mt-4">
+          <Journal :journal="journal" />
         </div>
       </section>
 

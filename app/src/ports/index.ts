@@ -8,6 +8,7 @@
  * House rule: no `import` from `@tauri-apps/*` outside `src/adapters/tauri/`.
  */
 import type { EditeurCode } from '../domain/external-editor'
+import type { Entree, Operation } from '../domain/journal'
 import type { Entity, EntityType } from '../domain/types'
 
 export interface EvenementCoffre {
@@ -262,6 +263,22 @@ export interface CalendrierPort {
   recuperer(url: string): Promise<string>
 }
 
+/**
+ * The log of operations that changed the vault.
+ *
+ * Deliberately separate from `VaultPort`: this file lives in the application's
+ * data directory, not in the vault. A record about the notes is not one of the
+ * notes, and it has no business being versioned alongside them.
+ */
+export interface JournalPort {
+  /** Appends one entry. Never throws: losing a log line must not lose the operation. */
+  consigner(op: Operation): Promise<void>
+  /** The whole log, oldest first. */
+  lire(): Promise<Entree[]>
+  /** Opens the log file in the system's file browser. */
+  reveler(): Promise<void>
+}
+
 export interface Platform {
   vault: VaultPort
   index: IndexPort
@@ -272,4 +289,5 @@ export interface Platform {
   runner: RunnerPort
   capture: CapturePort
   calendrier: CalendrierPort
+  journal: JournalPort
 }
