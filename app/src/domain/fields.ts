@@ -4,8 +4,12 @@
  * This is what allows editing the frontmatter through typed controls instead
  * of hand-written YAML: a status becomes a closed list, a due date a date
  * picker, a project a reference to an entity that actually exists.
+ *
+ * **`key` is the code field, not the frontmatter key.** The patch these
+ * controls emit is applied to the entity, and the translation to disk happens
+ * once, in `frontmatter.ts`. `champsCouvrentLesEntites` guards the rule.
  */
-import type { EntityType } from './types'
+import type { EntityType, Milestone } from './types'
 
 export type Controle =
   | 'texte'
@@ -16,6 +20,8 @@ export type Controle =
   | 'reference'
   /** Multiple references. */
   | 'references'
+  /** A project's milestones: a list of { title, due, reached }. */
+  | 'jalons'
   /** Displayed, not editable. */
   | 'lecture'
 
@@ -38,43 +44,43 @@ const COMMUNS: ChampEditable[] = [
   { key: 'area', label: 'Domaine', controle: 'texte' },
   // The frontmatter title, distinct from the file name: moving or renaming the
   // file goes through the dedicated action, which also rewrites the links.
-  { key: 'titre', label: 'Titre', controle: 'texte' },
+  { key: 'title', label: 'Titre', controle: 'texte' },
   { key: 'tags', label: 'Tags', controle: 'tags' },
-  { key: 'cree', label: 'Créé', controle: 'date' },
-  { key: 'modifie', label: 'Modifié', controle: 'lecture' },
+  { key: 'created', label: 'Créé', controle: 'date' },
+  { key: 'modified', label: 'Modifié', controle: 'lecture' },
 ]
 
 const PROPRES: Record<EntityType, ChampEditable[]> = {
-  'projet': [
-    { key: 'statut', label: 'Statut', controle: 'select', options: STATUT_PROJET },
-    { key: 'debut', label: 'Début', controle: 'date' },
-    { key: 'echeance', label: 'Échéance', controle: 'date' },
-    { key: 'depot', label: 'Dépôt de code', controle: 'texte' },
+  projet: [
+    { key: 'status', label: 'Statut', controle: 'select', options: STATUT_PROJET },
+    { key: 'start', label: 'Début', controle: 'date' },
+    { key: 'due', label: 'Échéance', controle: 'date' },
+    { key: 'milestones', label: 'Jalons', controle: 'jalons' },
+    { key: 'repo', label: 'Dépôt de code', controle: 'texte' },
   ],
   action: [
-    { key: 'statut', label: 'Statut', controle: 'select', options: STATUT_ACTION },
-    { key: 'projet', label: 'Project', controle: 'reference', cible: 'projet' },
-    { key: 'debut', label: 'Début', controle: 'date' },
-    { key: 'echeance', label: 'Échéance', controle: 'date' },
-    { key: 'origine', label: 'Origine', controle: 'select', options: ORIGINE },
-    { key: 'reunion', label: 'Réunion', controle: 'reference', cible: 'reunion' },
+    { key: 'status', label: 'Statut', controle: 'select', options: STATUT_ACTION },
+    { key: 'project', label: 'Projet', controle: 'reference', cible: 'projet' },
+    { key: 'start', label: 'Début', controle: 'date' },
+    { key: 'due', label: 'Échéance', controle: 'date' },
+    { key: 'origin', label: 'Origine', controle: 'select', options: ORIGINE },
+    { key: 'meeting', label: 'Réunion', controle: 'reference', cible: 'reunion' },
   ],
-  'reunion': [
+  reunion: [
     { key: 'date', label: 'Date', controle: 'date' },
     { key: 'participants', label: 'Participants', controle: 'references', cible: 'personne' },
-    { key: 'projets', label: 'Projets', controle: 'references', cible: 'projet' },
-    { key: 'transcrit', label: 'Transcrit le', controle: 'lecture' },
+    { key: 'projects', label: 'Projets', controle: 'references', cible: 'projet' },
+    { key: 'transcribedAt', label: 'Transcrit le', controle: 'lecture' },
     { key: 'audio', label: 'Audio', controle: 'lecture' },
   ],
   decision: [
     { key: 'date', label: 'Date', controle: 'date' },
-    { key: 'projet', label: 'Project', controle: 'reference', cible: 'projet' },
-    { key: 'reunion', label: 'Réunion', controle: 'reference', cible: 'reunion' },
-    { key: 'area', label: 'Domaine', controle: 'texte' },
-    { key: 'choix', label: 'Choix', controle: 'texte' },
+    { key: 'project', label: 'Projet', controle: 'reference', cible: 'projet' },
+    { key: 'meeting', label: 'Réunion', controle: 'reference', cible: 'reunion' },
+    { key: 'choice', label: 'Choix', controle: 'texte' },
     { key: 'consequences', label: 'Conséquences', controle: 'texte' },
   ],
-  note: [{ key: 'projet', label: 'Project', controle: 'reference', cible: 'projet' }],
+  note: [{ key: 'project', label: 'Projet', controle: 'reference', cible: 'projet' }],
   personne: [{ key: 'email', label: 'Courriel', controle: 'texte' }],
 }
 
@@ -84,10 +90,53 @@ export const champsEditables = (type: EntityType): ChampEditable[] => [
 ]
 
 /**
- * Fields no control knows how to edit — `milestones`, a nested structure.
- * They stay visible read-only and are changed in the Markdown editor.
+ * Fields no control knows how to edit. They stay visible read-only and are
+ * changed in the Markdown editor.
+ *
+ * `milestones` left this set once it got a control of its own; `summary` stays
+ * because it is prose, and prose belongs in the note body.
  */
-export const NON_EDITABLES = new Set(['jalons', 'compteRendu'])
+export const NON_EDITABLES = new Set(['summary'])
+
+/* ----------------------------------------------------------------- jalons */
+
+/**
+ * Milestone edits, as pure functions.
+ *
+ * A milestone is a nested structure, so no single control covers it: the UI
+ * composes three inputs per row and the list operations live here, where they
+ * can be tested without a DOM. Each returns a new array — the caller emits it
+ * as a patch and never mutates the entity.
+ */
+export const ajouterJalon = (jalons: Milestone[]): Milestone[] => [
+  ...jalons,
+  { title: '', reached: false },
+]
+
+export const retirerJalon = (jalons: Milestone[], i: number): Milestone[] =>
+  jalons.filter((_, k) => k !== i)
+
+export const majJalon = (
+  jalons: Milestone[],
+  i: number,
+  patch: Partial<Milestone>,
+): Milestone[] => jalons.map((j, k) => (k === i ? { ...j, ...patch } : j))
+
+/**
+ * Orders milestones by due date, undated ones last.
+ *
+ * The Gantt chart already draws them in this order; keeping the stored list in
+ * the same order means what one reads in the note matches what one sees.
+ */
+export const trierJalons = (jalons: Milestone[]): Milestone[] =>
+  [...jalons].sort((a, b) => (a.due ?? '\uffff').localeCompare(b.due ?? '\uffff'))
+
+/**
+ * Drops milestones with no title, so an added-then-abandoned row does not
+ * reach the vault.
+ */
+export const nettoyerJalons = (jalons: Milestone[]): Milestone[] =>
+  jalons.filter((j) => j.title.trim())
 
 /** Areas of work present in the vault, most frequent first. */
 export function inventaireDomaines(

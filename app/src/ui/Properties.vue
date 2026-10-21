@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { formaterChamp } from '../domain/display'
-import { champsEditables, NON_EDITABLES, type ChampEditable } from '../domain/fields'
-import type { Entity, EntityType } from '../domain/types'
+import {
+  ajouterJalon,
+  champsEditables,
+  majJalon,
+  nettoyerJalons,
+  NON_EDITABLES,
+  retirerJalon,
+  trierJalons,
+  type ChampEditable,
+} from '../domain/fields'
+import type { Entity, EntityType, Milestone } from '../domain/types'
 import Tags from './Tags.vue'
 
 const props = defineProps<{ entity: Entity; entities: Entity[]; tagsConnus: string[] }>()
@@ -48,6 +57,39 @@ function ajouterReference(field: ChampEditable, id: string) {
 const retirerReference = (field: ChampEditable, id: string) =>
   set(field.key, list(field.key).filter((x) => x !== id))
 
+/* ----------------------------------------------------------------- jalons */
+
+const jalons = computed<Milestone[]>(() => {
+  const v = read('milestones')
+  return Array.isArray(v) ? (v as Milestone[]) : []
+})
+
+/**
+ * Writes the milestones back.
+ *
+ * Untitled rows are dropped and the list is re-sorted by due date, so what the
+ * note stores matches what the Gantt chart draws. An empty list clears the
+ * field rather than writing `jalons: []`.
+ */
+function ecrireJalons(suivants: Milestone[]) {
+  const propres = trierJalons(nettoyerJalons(suivants))
+  emit('update', { milestones: propres.length ? propres : undefined })
+}
+
+/** Kept local: re-sorting on every keystroke would move the row being typed. */
+const brouillonJalons = ref<Milestone[] | null>(null)
+const lignesJalons = computed(() => brouillonJalons.value ?? jalons.value)
+
+function saisirJalon(i: number, patch: Partial<Milestone>) {
+  brouillonJalons.value = majJalon(lignesJalons.value, i, patch)
+}
+
+function validerJalons() {
+  if (!brouillonJalons.value) return
+  ecrireJalons(brouillonJalons.value)
+  brouillonJalons.value = null
+}
+
 /** Fields present on the entity that no control knows how to edit. */
 const lectureSeule = computed(() =>
   [...NON_EDITABLES]
@@ -55,6 +97,9 @@ const lectureSeule = computed(() =>
     .map((key) => ({ key, rows: formaterChamp(read(key)) }))
     .filter((c) => c.rows.length > 0),
 )
+
+/** The only remaining read-only field; its code name must not reach the UI. */
+const LIBELLE_LECTURE: Record<string, string> = { summary: 'Compte rendu' }
 
 const classeChamp =
   'w-full rounded border border-transparent bg-transparent px-1 py-0.5 text-sm outline-none ' +
@@ -138,6 +183,52 @@ const classeChamp =
           </select>
         </div>
 
+        <div v-else-if="c.controle === 'jalons'" class="py-0.5">
+          <ul v-if="lignesJalons.length" class="mb-1 space-y-1">
+            <li v-for="(j, i) in lignesJalons" :key="i" class="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                class="shrink-0"
+                :checked="j.reached"
+                :title="j.reached ? 'Franchi' : 'À franchir'"
+                @change="
+                  saisirJalon(i, { reached: ($event.target as HTMLInputElement).checked });
+                  validerJalons()
+                "
+              />
+              <input
+                type="text"
+                :value="j.title"
+                placeholder="Intitulé du jalon"
+                :class="`${classeChamp} min-w-0 flex-1`"
+                :style="j.reached ? 'text-decoration: line-through' : ''"
+                @input="saisirJalon(i, { title: ($event.target as HTMLInputElement).value })"
+                @change="validerJalons"
+              />
+              <input
+                type="date"
+                :value="j.due ?? ''"
+                :class="`${classeChamp} w-32 shrink-0`"
+                @change="
+                  saisirJalon(i, {
+                    due: ($event.target as HTMLInputElement).value || undefined,
+                  });
+                  validerJalons()
+                "
+              />
+              <button
+                class="shrink-0 rounded px-1 py-0.5 text-xs text-faible hover:bg-erreur-fond hover:text-erreur"
+                title="Retirer ce jalon"
+                @click="brouillonJalons = null; ecrireJalons(retirerJalon(jalons, i))"
+              >✕</button>
+            </li>
+          </ul>
+          <button
+            class="rounded px-1 py-0.5 text-xs text-doux hover:bg-survol"
+            @click="brouillonJalons = ajouterJalon(lignesJalons)"
+          >+ jalon</button>
+        </div>
+
         <input
           v-else
           type="text"
@@ -150,7 +241,7 @@ const classeChamp =
     </template>
 
     <template v-for="c in lectureSeule" :key="c.key">
-      <dt class="py-0.5 text-sm text-doux">{{ c.key }}</dt>
+      <dt class="py-0.5 text-sm text-doux">{{ LIBELLE_LECTURE[c.key] ?? c.key }}</dt>
       <dd class="min-w-0">
         <ul class="space-y-0.5">
           <li v-for="(l, i) in c.rows" :key="i" class="flex items-baseline gap-1.5 text-sm">

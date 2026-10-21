@@ -41,13 +41,20 @@ export interface Base {
   area?: string
 }
 
+/** A dated step inside a project. `reached` is the only state it carries. */
+export interface Milestone {
+  title: string
+  due?: IsoDate
+  reached: boolean
+}
+
 export interface Project extends Base {
   type: 'projet'
   status: ProjectStatus
   /** When work starts. Without it a project is just a milestone at its due date. */
   start?: IsoDate
   due?: IsoDate
-  milestones: { title: string; due?: IsoDate; reached: boolean }[]
+  milestones: Milestone[]
   /** Path to the related code repository, absolute or starting with `~/`. */
   repo?: string
 }
