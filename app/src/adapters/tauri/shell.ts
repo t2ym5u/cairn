@@ -1,7 +1,7 @@
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { homeDir, join } from '@tauri-apps/api/path'
 import { openPath, openUrl, revealItemInDir } from '@tauri-apps/plugin-opener'
-import { urlEditeur, type EditeurCode } from '../../domain/editeur-externe'
+import { urlEditeur, type EditeurCode } from '../../domain/external-editor'
 import type { ShellPort } from '../../ports'
 
 /** Ouverture d'un document dans son application native — sans équivalent web (ADR-0002). */

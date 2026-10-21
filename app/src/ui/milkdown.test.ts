@@ -13,7 +13,7 @@ import { history } from '@milkdown/plugin-history'
 import { commonmark } from '@milkdown/preset-commonmark'
 import { gfm } from '@milkdown/preset-gfm'
 import { getMarkdown } from '@milkdown/utils'
-import { fidelite } from './milkdown/fidelite'
+import { fidelite } from './milkdown/fidelity'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const SOURCE = [

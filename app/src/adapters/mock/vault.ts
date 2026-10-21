@@ -6,9 +6,9 @@
  * de toute bascule web.
  */
 // Importé en brut : les clôtures Markdown sont intenables dans un littéral TS.
-import exemples from './exemples.md?raw'
-import modeleChecklist from './modele-checklist.md?raw'
-import modeleReunion from './modele-reunion.md?raw'
+import exemples from './examples.md?raw'
+import modeleChecklist from './template-checklist.md?raw'
+import modeleReunion from './template-meeting.md?raw'
 import { versEntite } from '../../domain/frontmatter'
 import type { Entity } from '../../domain/types'
 import type { EvenementCoffre, VaultPort } from '../../ports'

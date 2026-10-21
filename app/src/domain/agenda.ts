@@ -16,7 +16,7 @@ import {
   type Entity,
   type Meeting,
 } from './types'
-import type { EvenementCalendrier } from './calendrier'
+import type { EvenementCalendrier } from './calendar'
 import { projetsDormants } from './kpi'
 
 /** Minuit local du jour d'un horodatage. */

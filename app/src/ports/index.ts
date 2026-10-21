@@ -1,53 +1,52 @@
 /**
- * Couche de ports (ADR-0002).
+ * Port layer (ADR-0002).
  *
- * Le front ne consomme jamais les API Tauri directement : il parle à ces
- * interfaces. L'adaptateur Tauri en est une implémentation, l'adaptateur
- * factice une autre.
+ * The front end never touches the Tauri APIs directly: it talks to these
+ * interfaces. The Tauri adapter is one implementation, the fake adapter
+ * another.
  *
- * Règle d'hygiène : aucun `import` de `@tauri-apps/*` hors de `src/adapters/tauri/`.
+ * House rule: no `import` from `@tauri-apps/*` outside `src/adapters/tauri/`.
  */
-import type { EditeurCode } from '../domain/editeur-externe'
+import type { EditeurCode } from '../domain/external-editor'
 import type { Entity, EntityType } from '../domain/types'
 
 export interface EvenementCoffre {
-  /** Chemin relatif de l'entité touchée. */
+  /** Path of the affected entity, relative to the vault root. */
   id: string
   genre: 'maj' | 'suppression'
 }
 
-/** Lecture et écriture du coffre Markdown. Seule source de vérité (ADR-0001). */
+/** Reads and writes the Markdown vault — the single source of truth (ADR-0001). */
 export interface VaultPort {
-  /** Chemin absolu du coffre, ou `null` si aucun n'est encore ouvert. */
+  /** Absolute path of the vault, or `null` when none is open yet. */
   racine(): Promise<string | null>
   /**
-   * Ouvre un coffre. Sans argument, propose un sélecteur de dossier.
-   * Rend le chemin retenu, ou `null` si le choix a été abandonné.
+   * Opens a vault. With no argument, shows a folder picker.
+   * Returns the chosen path, or `null` if the user backed out.
    */
   ouvrir(chemin?: string): Promise<string | null>
-  /** Toutes les entités du coffre. Les fichiers sans frontmatter deviennent des notes. */
+  /** Every entity in the vault. Files without frontmatter become plain notes. */
   lister(): Promise<Entity[]>
   lire(id: string): Promise<Entity | null>
-  /** Écrit l'entité et renvoie sa version relue, horodatage à jour. */
+  /** Writes the entity and returns it as re-read, with a fresh timestamp. */
   ecrire(entite: Entity): Promise<Entity>
   supprimer(id: string): Promise<void>
-  /** Écrit un fichier binaire (enregistrement audio, pièce jointe) et rend son chemin relatif. */
+  /** Writes a binary file (audio recording, attachment) and returns its relative path. */
   ecrireBinaire(chemin: string, octets: Uint8Array): Promise<string>
   lireBinaire(chemin: string): Promise<Uint8Array>
   /**
-   * Notifie des changements sur disque. Renvoie la fonction de désabonnement.
+   * Reports on-disk changes. Returns the unsubscribe function.
    *
-   * Les événements portent les chemins touchés : c'est ce qui permet de
-   * réindexer au coup par coup plutôt que de relire tout le coffre.
-   * L'adaptateur filtre ses propres écritures.
+   * Events carry the affected paths: that is what allows reindexing one entry
+   * at a time instead of re-reading the whole vault. The adapter filters out
+   * its own writes.
    */
   surveiller(rappel: (evenements: EvenementCoffre[]) => void): Promise<() => void>
 }
 
 /**
- * Champs interrogeables. Liste fermée : `Critere` étant écrit par l'utilisateur
- * dans ses notes, aucun nom de colonne arbitraire ne doit atteindre le SQL
- * (ADR-0006).
+ * Queryable fields. A closed list: since `Critere` is written by hand in the
+ * user's notes, no arbitrary column name may ever reach the SQL (ADR-0006).
  */
 export const CHAMPS = [
   'type', 'titre', 'statut', 'projet', 'origine', 'contexte',
@@ -61,11 +60,11 @@ export interface Tri {
 }
 
 /**
- * Seule porte d'entrée aux données (ADR-0006). Déclaratif et sérialisable :
- * aucun SQL n'est exposé, ni aux blocs de requête ni aux cellules de code.
+ * The only way into the data (ADR-0006). Declarative and serialisable: no SQL
+ * is ever exposed, neither to query blocks nor to code cells.
  */
 export interface Critere {
-  /** Recherche plein texte sur le titre et le contenu. */
+  /** Full-text search over title, body and tags. */
   texte?: string
   types?: EntityType[]
   project?: string
@@ -73,9 +72,9 @@ export interface Critere {
   context?: string
   statuts?: string[]
   tags?: string[]
-  /** Borne basse incluse sur un champ date. */
+  /** Inclusive lower bound on a date field. */
   depuis?: { champ: Champ; valeur: string }
-  /** Borne haute incluse sur un champ date. */
+  /** Inclusive upper bound on a date field. */
   jusqu?: { champ: Champ; valeur: string }
   trier?: Tri[]
   limite?: number
@@ -85,37 +84,37 @@ export type Agregat = 'compte' | 'somme' | 'moyenne' | 'min' | 'max'
 
 export interface CritereAgrege extends Critere {
   grouperPar: Champ
-  /** Par défaut `compte`. */
+  /** Defaults to `compte`. */
   agregat?: Agregat
-  /** Champ agrégé. Requis sauf pour `compte`. */
+  /** The aggregated field. Required for every aggregate except `compte`. */
   sur?: Champ
 }
 
 export interface Groupe {
-  /** `null` quand le champ de groupement n'est pas renseigné. */
+  /** `null` when the grouping field is empty on that entity. */
   cle: string | null
   valeur: number
 }
 
 export interface Resultat {
   entite: Entity
-  /** Score de pertinence, convention : plus haut est meilleur. */
+  /** Relevance score; by convention, higher is better. */
   score: number
   /**
-   * Extrait du content autour des correspondances, les passages trouvés
-   * encadrés par les marques de `adapters/tauri/sql.ts`.
+   * Excerpt of the body around the matches, with the matched passages wrapped
+   * in the markers defined in `domain/search.ts`.
    */
   extrait?: string
 }
 
 /**
- * Index reconstructible (ADR-0001). Ne détient aucun état critique :
- * `reconstruire()` doit toujours pouvoir repartir du seul coffre.
+ * Rebuildable index (ADR-0001). Holds no critical state: `reconstruire()` must
+ * always be able to start again from the vault alone.
  */
 export interface IndexPort {
   /**
-   * Choisit l'index d'un coffre. Chaque coffre a le sien : mélanger leurs
-   * entités rendrait les indicateurs faux sans que rien ne le signale.
+   * Selects a vault's index. Each vault has its own: mixing their entities
+   * would make the indicators wrong with nothing to signal it.
    */
   utiliser(cle: string): Promise<void>
   reconstruire(entites: Entity[]): Promise<void>
@@ -123,39 +122,38 @@ export interface IndexPort {
   retirer(id: string): Promise<void>
   /** Recherche plein texte (FTS5). */
   chercher(critere: Critere): Promise<Resultat[]>
-  /** Agrégation, calculée en SQL : les pages custom ne chargent pas tout le coffre. */
+  /** Aggregation, computed in SQL so a custom page never loads the whole vault. */
   agreger(critere: CritereAgrege): Promise<Groupe[]>
-  /** Recherche sémantique : embeddings en BLOB, cosinus en TS (ADR-0005). */
+  /** Semantic search: embeddings as BLOBs, cosine similarity in TypeScript (ADR-0005). */
   chercherSemantique(texte: string, limite?: number): Promise<Resultat[]>
-  /** Entités dont le content pointe vers `id` via un wikilink. */
+  /** Entities whose body links to `id` through a wikilink. */
   retroliens(id: string): Promise<Entity[]>
 }
 
 export interface Peripherique {
   id: string
   nom: string
-  /** Vrai pour un périphérique virtuel type BlackHole, qui porte le son système. */
+  /** True for a virtual device such as BlackHole, which carries system audio. */
   sonSysteme: boolean
 }
 
 export interface EtatCapture {
   enCours: boolean
-  /** Durée écoulée en secondes. */
+  /** Elapsed time, in seconds. */
   duree: number
-  /** Niveau instantané entre 0 et 1, pour un indicateur visuel. */
+  /** Instantaneous level between 0 and 1, for a visual meter. */
   niveau: number
 }
 
 /**
- * Capture audio. Micro et son système passent tous deux par `getUserMedia` :
- * BlackHole présente le son système comme un périphérique d'entrée ordinaire
- * (ADR-0005).
+ * Audio capture. Microphone and system audio both go through `getUserMedia`:
+ * BlackHole exposes system audio as an ordinary input device (ADR-0005).
  */
 export interface AudioPort {
   peripheriques(): Promise<Peripherique[]>
-  /** Démarre la capture. `ids` permet de mixer micro et son système. */
+  /** Starts capturing. Several `ids` are mixed — that is how a call is caught whole. */
   demarrer(ids: string[]): Promise<void>
-  /** Arrête et renvoie le chemin de l'enregistrement écrit dans le coffre. */
+  /** Stops and returns the path of the recording written into the vault. */
   arreter(): Promise<string>
   etat(): EtatCapture
 }
@@ -164,7 +162,7 @@ export interface Segment {
   start: number
   fin: number
   texte: string
-  /** Renseigné seulement si la diarisation est active. Hors v1 (ADR-0003). */
+  /** Only set when diarisation is on. Out of scope for v1 (ADR-0003). */
   locuteur?: string
 }
 
@@ -186,33 +184,33 @@ export interface Extraction {
 export type MoteurExtraction = 'ollama' | 'claude'
 
 /**
- * Extraction des actions et décisions depuis une transcription.
- * Deux implémentations sélectionnables au runtime (ADR-0004).
+ * Extracts actions and decisions from a transcript.
+ * Two implementations, chosen at runtime (ADR-0004).
  */
 export interface ExtractorPort {
   moteursDisponibles(): Promise<MoteurExtraction[]>
   extraire(transcription: string, moteur: MoteurExtraction): Promise<Extraction>
 }
 
-/** Ouverture d'un document dans son application native. Sans équivalent web (ADR-0002). */
+/** Opens a document in its native application. No web equivalent (ADR-0002). */
 export interface ShellPort {
   ouvrirChemin(chemin: string): Promise<void>
   ouvrirUrl(url: string): Promise<void>
-  /** Révèle le fichier dans le Finder. */
+  /** Reveals the file in the Finder. */
   reveler(chemin: string): Promise<void>
   /**
-   * Ouvre un dossier dans un éditeur de code.
+   * Opens a folder in a code editor.
    *
-   * Le chemin peut commencer par `~/` : c'est l'adaptateur qui le résout,
-   * le répertoire personnel n'étant pas connu du front.
+   * The path may start with `~/`: the adapter expands it, since the front end
+   * has no idea where the home directory is.
    */
   ouvrirProjet(chemin: string, editeur: EditeurCode): Promise<void>
   /**
-   * Préfixe d'URL permettant au webview de lire un fichier du coffre.
+   * URL prefix the webview needs to read a file from the vault.
    *
-   * Un `<img src="images/a.png">` ne charge rien dans un webview Tauri : il
-   * faut passer par le protocole `asset:`. On résout le préfixe une fois, puis
-   * l'interface concatène — plutôt qu'un aller-retour par image.
+   * An `<img src="images/a.png">` loads nothing inside a Tauri webview: it has
+   * to go through the `asset:` protocol. The prefix is resolved once and the
+   * interface concatenates — rather than a round trip per image.
    */
   urlCoffre(): Promise<string>
 }
@@ -221,13 +219,13 @@ export interface Sortie {
   stdout: string
   stderr: string
   code: number
-  /** Durée d'exécution en millisecondes. */
+  /** Wall-clock run time, in milliseconds. */
   duree: number
 }
 
-/** Exécution d'une cellule de code. Deno en sidecar, sans état entre cellules (ADR-0003). */
+/** Runs a code cell. Deno as a sidecar, no state kept between cells (ADR-0003). */
 export interface RunnerPort {
-  /** `permissions` suit la convention Deno : `net`, `read`, `write`. Vide = tout refusé. */
+  /** `permissions` follows Deno's naming: `net`, `read`, `write`. Empty means deny everything. */
   executer(
     code: string,
     langage: 'typescript' | 'javascript',
@@ -236,26 +234,26 @@ export interface RunnerPort {
 }
 
 /**
- * Raccourci global ouvrant la fenêtre de capture rapide.
+ * Global shortcut that opens the quick-capture window.
  *
- * Passe par un port comme le reste : l'application n'a pas le droit de parler
- * à Tauri directement (ADR-0002), même pour un raccourci.
+ * Goes through a port like everything else: the application may not talk to
+ * Tauri directly (ADR-0002), not even for a keyboard shortcut.
  */
 export interface CapturePort {
-  /** Enregistre la combinaison. Remplace la précédente s'il y en avait une. */
+  /** Registers the key combination, replacing any previous one. */
   activer(combinaison: string): Promise<void>
   desactiver(): Promise<void>
 }
 
 /**
- * Récupération d'un calendrier publié en iCalendar.
+ * Fetches a calendar published as iCalendar.
  *
- * Un port à part plutôt qu'un `fetch` dans l'interface : la destination est
- * contrainte par les capacités Tauri, et le front n'a pas le droit de sortir
- * du bac (ADR-0002).
+ * A port of its own rather than a `fetch` in the interface: the destination is
+ * constrained by the Tauri capabilities, and the front end has no business
+ * reaching outside the sandbox (ADR-0002).
  */
 export interface CalendrierPort {
-  /** Rend le flux ICS brut. Lève si l'hôte n'est pas autorisé. */
+  /** Returns the raw ICS feed. Throws if the host is not allow-listed. */
   recuperer(url: string): Promise<string>
 }
 

@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { versMarkdown } from '../domain/whisper'
 import type { Meeting } from '../domain/types'
 import type { ShellPort, TranscriberPort } from '../ports'
-import { useReglages } from './reglages-contexte'
+import { useReglages } from './settings-context'
 
 const props = defineProps<{
   meeting: Meeting

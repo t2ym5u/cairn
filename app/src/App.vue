@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { creerPlatform } from './adapters'
-import { inventaireTags, renommerTag } from './domain/champs'
-import { fusionner, reconcilierOnglets, retirer } from './domain/coffre'
-import { analyserIcs, type EvenementCalendrier } from './domain/calendrier'
-import { corpsAction, type Esquisse } from './domain/extraction-entites'
-import { cheminJoint, markdownJoint } from './domain/fichiers'
-import { appliquerModele, modeles as relever, modelesDeBloc } from './domain/modeles'
+import { inventaireTags, renommerTag } from './domain/fields'
+import { fusionner, reconcilierOnglets, retirer } from './domain/vault'
+import { analyserIcs, type EvenementCalendrier } from './domain/calendar'
+import { corpsAction, type Esquisse } from './domain/extraction-entities'
+import { cheminJoint, markdownJoint } from './domain/attachments'
+import { appliquerModele, modeles as relever, modelesDeBloc } from './domain/templates'
 import {
   actionDepuisNote,
   dossiersExistants,
   identifiant,
   nouvelleEntite,
 } from './domain/creation'
-import { remplacerLiens } from './domain/renommage'
+import { remplacerLiens } from './domain/rename'
 import type { Entity, Meeting, EntityType } from './domain/types'
 import {
   appliquer,
@@ -21,25 +21,25 @@ import {
   DEFAUTS,
   enregistrer as enregistrerReglages,
   type Reglages,
-} from './domain/reglages'
+} from './domain/settings'
 import type { EvenementCoffre, Platform } from './ports'
-import { fournirReglages } from './ui/reglages-contexte'
-import Enregistreur from './ui/Enregistreur.vue'
-import GestionTags from './ui/GestionTags.vue'
-import ReglagesPanneau from './ui/Reglages.vue'
-import NoteVue from './ui/NoteVue.vue'
+import { fournirReglages } from './ui/settings-context'
+import Enregistreur from './ui/Recorder.vue'
+import GestionTags from './ui/TagManager.vue'
+import ReglagesPanneau from './ui/Settings.vue'
+import NoteVue from './ui/NoteView.vue'
 import logo from './assets/cairn.svg?raw'
 import Agenda from './ui/Agenda.vue'
-import Coffres from './ui/Coffres.vue'
-import Contexte from './ui/Contexte.vue'
+import Coffres from './ui/Vaults.vue'
+import Contexte from './ui/AreaFilter.vue'
 import Decisions from './ui/Decisions.vue'
 import Gantt from './ui/Gantt.vue'
-import NouvelleNote from './ui/NouvelleNote.vue'
-import Resume from './ui/Resume.vue'
-import Recherche from './ui/Recherche.vue'
-import Onglets from './ui/Onglets.vue'
+import NouvelleNote from './ui/NewNote.vue'
+import Resume from './ui/Digest.vue'
+import Recherche from './ui/Search.vue'
+import Onglets from './ui/Tabs.vue'
 import Sidebar from './ui/Sidebar.vue'
-import TableauDeBord from './ui/TableauDeBord.vue'
+import TableauDeBord from './ui/Dashboard.vue'
 
 const reglages = ref<Reglages>(charger())
 const reglagesOuverts = ref(false)

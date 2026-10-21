@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { normaliserTag } from '../domain/champs'
+import { normaliserTag } from '../domain/fields'
 
 const props = defineProps<{ valeur: string[]; connus: string[] }>()
 const emit = defineEmits<{ maj: [tags: string[]] }>()

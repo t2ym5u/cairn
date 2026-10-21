@@ -9,7 +9,7 @@
 import { appLocalDataDir, homeDir, join } from '@tauri-apps/api/path'
 import { exists, mkdir, writeFile } from '@tauri-apps/plugin-fs'
 import { Command } from '@tauri-apps/plugin-shell'
-import { charger } from '../../domain/reglages'
+import { charger } from '../../domain/settings'
 import { encoderWav } from '../../domain/wav'
 import { analyserLigne } from '../../domain/whisper'
 import type { Segment, TranscriberPort } from '../../ports'

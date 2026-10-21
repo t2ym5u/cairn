@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { versMarkdown } from '../domain/extraction'
-import { proposer, type Esquisse } from '../domain/extraction-entites'
+import { proposer, type Esquisse } from '../domain/extraction-entities'
 import type { Entity, Meeting } from '../domain/types'
 import type { Extraction, ExtractorPort, MoteurExtraction } from '../ports'
-import { useReglages } from './reglages-contexte'
+import { useReglages } from './settings-context'
 
 const props = defineProps<{
   extractor: ExtractorPort

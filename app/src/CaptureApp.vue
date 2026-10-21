@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, shallowRef } from 'vue'
 import { creerPlatform } from './adapters'
-import { appliquer, charger } from './domain/reglages'
+import { appliquer, charger } from './domain/settings'
 import type { Platform } from './ports'
 import CaptureRapide from './ui/CaptureRapide.vue'
 

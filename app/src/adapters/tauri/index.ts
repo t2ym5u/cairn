@@ -7,9 +7,9 @@
  */
 import type { Platform } from '../../ports'
 import { CaptureAudio } from '../web/audio'
-import { CalendrierIcs } from './calendrier'
+import { CalendrierIcs } from './calendar'
 import { RaccourciCapture } from './capture'
-import { Extracteur } from './extracteur'
+import { Extracteur } from './extractor'
 import { SqliteIndex } from './index-sqlite'
 import { DenoRunner } from './runner'
 import { WhisperTranscriber } from './transcriber'

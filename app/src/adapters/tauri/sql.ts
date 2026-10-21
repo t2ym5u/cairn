@@ -6,7 +6,7 @@
  * champs passent par une table de correspondance fermée, les valeurs par des
  * paramètres liés.
  */
-import { MARQUE_DEBUT, MARQUE_FIN } from '../../domain/recherche'
+import { MARQUE_DEBUT, MARQUE_FIN } from '../../domain/search'
 import type { Agregat, Champ, Critere, CritereAgrege, Tri } from '../../ports'
 
 /** Correspondance fermée champ → colonne. Tout champ inconnu est rejeté. */
