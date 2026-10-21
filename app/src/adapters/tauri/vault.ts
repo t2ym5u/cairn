@@ -67,6 +67,16 @@ export class TauriVault implements VaultPort {
     }
   }
 
+  async inspect(path: string): Promise<string[]> {
+    try {
+      return (await readDir(path)).map((e) => (e.isDirectory ? `${e.name}/` : e.name))
+    } catch {
+      // An unreadable folder is reported as empty rather than throwing: the
+      // welcome screen must stay usable.
+      return []
+    }
+  }
+
   async lister(): Promise<Entity[]> {
     const root = this.#requireRoot()
     const chemins = await this.#walk(root, '')

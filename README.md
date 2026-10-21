@@ -73,6 +73,34 @@ dans les réglages.
 
 ## Fonctionnalités
 
+### Premier démarrage
+
+Sans coffre défini, Cairn affiche un **écran d'accueil**, pas une erreur. Deux
+chemins : ouvrir un coffre existant — un coffre Obsidian, ou n'importe quel
+dossier de notes — ou en créer un dans un dossier vide.
+
+À la création, Cairn dépose deux modèles et une note d'exemple. **Aucun projet
+ni action inventés** : peupler un coffre de fausses données corromprait les
+indicateurs mêmes que l'application existe pour rendre fiables. Un dossier qui
+contient déjà des notes est ouvert tel quel, sans rien y ajouter.
+
+### Travailler sur tes notes, pas sur une copie
+
+Cairn écrit dans ton coffre : le frontmatter que tu édites, les liens entrants
+d'une note que tu déplaces, les notes portant un tag que tu fusionnes. L'écran
+d'accueil le dit avant d'y toucher.
+
+C'est délibéré. **Une copie, ce sont deux vérités qui divergent** : tu édites
+dans Obsidian, la copie vieillit ; tu édites dans Cairn, Obsidian ne voit rien.
+Les indicateurs porteraient alors sur un instantané périmé — exactement ce que
+le produit cherche à éviter.
+
+Le filet de sécurité n'est donc pas une copie, c'est **Git**. Garde ton coffre
+versionné : c'est ce qui rend chaque opération réversible, avec un historique.
+Si tu veux essayer sans risque, duplique ton coffre **une fois, à la main**, et
+pointe Cairn sur la copie — une décision ponctuelle que tu contrôles, pas une
+divergence permanente.
+
 ### Notes et édition
 
 - **Trois modes** : *Aperçu* (rendu, blocs de requête exécutés), *Édition*

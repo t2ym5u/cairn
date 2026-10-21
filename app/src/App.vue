@@ -7,6 +7,7 @@ import { analyserIcs, type EvenementCalendrier } from './domain/calendar'
 import { corpsAction, type Esquisse } from './domain/extraction-entities'
 import { cheminJoint, markdownJoint } from './domain/attachments'
 import { appliquerModele, templates as relever, modelesDeBloc } from './domain/templates'
+import { seedFiles, shapeOf } from './domain/onboarding'
 import {
   actionDepuisNote,
   dossiersExistants,
@@ -364,6 +365,65 @@ async function creerActionDepuis(source: Entity, passage: string) {
 const baseCoffre = ref('')
 
 /**
+ * No vault chosen yet. A normal first-run state, never an error — so the
+ * welcome screen replaces the whole interface rather than a red banner
+ * appearing over an empty dashboard.
+ */
+const sansCoffre = computed(() => natif.value && !root.value)
+
+/** Opens an existing vault. Nothing is written beyond the `.gitignore` rules. */
+async function ouvrirExistant() {
+  try {
+    const path = await platform.value!.vault.open()
+    if (path) await adopterCoffre(path)
+  } catch (e) {
+    signaler(e)
+  }
+}
+
+/**
+ * Creates a vault in the chosen folder.
+ *
+ * A folder that already holds notes is opened as it stands: seeding over
+ * someone's existing notes would be presumptuous, and the templates would
+ * collide with theirs.
+ */
+async function creerCoffre() {
+  try {
+    const plat = platform.value!
+    const path = await plat.vault.open()
+    if (!path) return
+    const entries = await plat.vault.inspect(path)
+    if (shapeOf(entries) === 'empty') {
+      for (const f of seedFiles()) await plat.vault.ecrireBinaire(f.path, encoder.encode(f.content))
+    }
+    await adopterCoffre(path)
+  } catch (e) {
+    signaler(e)
+  }
+}
+
+const encoder = new TextEncoder()
+
+/** Records the vault in the settings, points the index at it, and loads it. */
+async function adopterCoffre(path: string) {
+  const plat = platform.value!
+  const known = settings.value.vaults.find((c) => c.path === path)
+  const vault = known ?? {
+    id: `c${Date.now().toString(36)}`,
+    name: path.split('/').pop() || 'Coffre',
+    path,
+  }
+  if (!known) majReglages({ vaults: [...settings.value.vaults, vault] })
+  await plat.index.utiliser(vault.id)
+  majReglages({ coffreActif: vault.id })
+  openIds.value = []
+  active.value = undefined
+  contexteActif.value = ''
+  await recharger()
+}
+
+/**
  * Creates real entities from a reviewed extraction.
  *
  * This is the step that closes the loop: while the extraction stayed Markdown,
@@ -581,7 +641,14 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
 </script>
 
 <template>
-  <div v-if="platform" class="flex h-full">
+  <Welcome
+    v-if="platform && sansCoffre"
+    :native="natif"
+    @open-existing="ouvrirExistant"
+    @create-new="creerCoffre"
+  />
+
+  <div v-else-if="platform" class="flex h-full">
     <Sidebar
       v-if="!settings.sidebarPliee"
       ref="sidebar"
@@ -646,11 +713,6 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
               : 'bg-actif text-texte'
           "
         >{{ natif ? 'Tauri' : 'adaptateur factice' }}</span>
-        <button
-          v-if="natif && !settings.vaults.length"
-          class="shrink-0 rounded-md border border-forte px-3 py-1 text-sm hover:bg-survol"
-          @click="ajouterCoffre"
-        >Ouvrir un coffre</button>
       </header>
 
       <Onglets

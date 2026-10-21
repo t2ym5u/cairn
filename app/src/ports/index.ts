@@ -25,6 +25,11 @@ export interface VaultPort {
    * Returns the chosen path, or `null` if the user backed out.
    */
   open(path?: string): Promise<string | null>
+  /**
+   * Lists the raw entries of a folder, one level deep, without opening it as a
+   * vault. Used at first run to tell an Obsidian vault from an empty folder.
+   */
+  inspect(path: string): Promise<string[]>
   /** Every entity in the vault. Files without frontmatter become plain notes. */
   lister(): Promise<Entity[]>
   read(id: string): Promise<Entity | null>

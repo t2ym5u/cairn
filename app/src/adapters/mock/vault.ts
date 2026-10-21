@@ -6,9 +6,9 @@
  * to the web.
  */
 // Imported raw: Markdown fences are unmanageable inside a TS literal.
-import exemples from './examples.md?raw'
-import modeleChecklist from './template-checklist.md?raw'
-import modeleReunion from './template-meeting.md?raw'
+import exemples from '../../seed/examples.md?raw'
+import modeleChecklist from '../../seed/template-checklist.md?raw'
+import modeleReunion from '../../seed/template-meeting.md?raw'
 import { versEntite } from '../../domain/frontmatter'
 import type { Entity } from '../../domain/types'
 import type { EvenementCoffre, VaultPort } from '../../ports'
@@ -196,6 +196,10 @@ export class MockVault implements VaultPort {
   async open(path?: string): Promise<string | null> {
     this.#root = path ?? this.#root
     return this.#root
+  }
+
+  async inspect(): Promise<string[]> {
+    return [...this.#files.keys()]
   }
 
   async lister(): Promise<Entity[]> {
