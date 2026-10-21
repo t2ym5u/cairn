@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { defaultValueCtx, Editor, editorViewCtx, editorViewOptionsCtx, rootCtx } from '@milkdown/core'
 import { block, BlockProvider } from '@milkdown/plugin-block'
+import { Plugin } from '@milkdown/prose/state'
+import { $prose } from '@milkdown/utils'
 import { history } from '@milkdown/plugin-history'
 import { listener, listenerCtx } from '@milkdown/plugin-listener'
 import { commonmark } from '@milkdown/preset-commonmark'
@@ -45,6 +47,14 @@ const propositions = computed(() =>
 )
 watch(propositions, () => (surligne.value = 0))
 
+/** Relays every view update to the block provider, which needs it to initialise. */
+const suiviPoignee = $prose(
+  () =>
+    new Plugin({
+      view: () => ({ update: () => fournisseur?.update() }),
+    }),
+)
+
 async function monter(content: string) {
   pret.value = false
   error.value = undefined
@@ -60,10 +70,28 @@ async function monter(content: string) {
   definirBaseImages(props.base ?? '')
   try {
     editeur.value = await create(content)
-    // Block handles position themselves against the hovered block, so they need
-    // an element that is already mounted.
     editeur.value.action((ctx) => {
-      fournisseur = new BlockProvider({ ctx, content: poignee.value! })
+      // `root` : sans lui le greffon déplace la poignée sous le parent de la
+      // vue. On la lui donne explicitement, et `hote` est positionné, donc
+      // les coordonnées calculées par floating-ui s'y appliquent.
+      const p = new BlockProvider({ ctx, content: poignee.value!, root: hote.value })
+      fournisseur = p
+
+      /**
+       * **Ce qui manquait.**
+       *
+       * `BlockProvider` ne fait rien tant que `update()` n'a pas été appelé :
+       * c'est là qu'il s'enregistre auprès du service, et sans cet
+       * enregistrement il ne reçoit jamais l'ordre de se montrer. La poignée
+       * restait donc figée — ce qu'on a pris trois fois pour un problème de
+       * feuille de style.
+       *
+       * Appelé ici *et* à chaque mise à jour de la vue, par le greffon
+       * ProseMirror plus haut : la première tentative peut échouer si le
+       * service n'est pas encore prêt, et l'objet réessaie tant qu'il n'est
+       * pas initialisé.
+       */
+      p.update()
     })
     pret.value = true
   } catch (e) {
@@ -92,6 +120,7 @@ function create(content: string) {
     .use(listener)
     .use(fidelite)
     .use(images)
+    .use(suiviPoignee)
     .use(slash((e) => (etatSlash.value = e)))
     .use(settings.value.raccourcisVscode ? raccourcisBlocs : [])
     .create()
@@ -204,7 +233,7 @@ onBeforeUnmount(() => {
 
     <p v-else-if="!pret" class="py-4 text-sm text-doux">{{ t('blockEditor.chargementDeLEditeur') }}</p>
 
-    <div v-show="pret && !error" ref="hote" class="min-h-[50vh]" />
+    <div v-show="pret && !error" ref="hote" class="relative min-h-[50vh]" />
 
     <!--
       Poignées de bloc. Toujours présentes dans le DOM : BlockProvider les
