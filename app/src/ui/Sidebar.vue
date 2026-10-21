@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import type { Entity, EntityType } from '../domain/types'
 import type { IndexPort } from '../ports'
 import { useT } from './i18n-context'
+import { messageDe } from '../domain/errors'
 
 const t = useT()
 
@@ -66,7 +67,7 @@ watch(search, async (q) => {
     error.value = undefined
   } catch (e) {
     results.value = []
-    error.value = e instanceof Error ? e.message : String(e)
+    error.value = messageDe(e, t)
   }
 })
 

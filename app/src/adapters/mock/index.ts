@@ -23,9 +23,10 @@ import { CaptureAudio } from '../../features/audio/adapters/capture'
 import { MockVault } from './vault'
 import { MockJournal } from '../../features/journal/adapters/journal-mock'
 import { mockDiarizer } from '../../features/transcription/adapters/diarizer-mock'
+import { ErreurAffichable } from '../../domain/errors'
 
 const absent = (quoi: string) => (): never => {
-  throw new Error(`${quoi} : non disponible dans l'adaptateur factice. Lancer l'application Tauri.`)
+  throw new ErreurAffichable('erreur.indisponibleEnFactice', { quoi })
 }
 
 /** In-memory index: substring matching instead of FTS5, enough to get going. */

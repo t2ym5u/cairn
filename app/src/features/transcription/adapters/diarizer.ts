@@ -19,6 +19,7 @@ import { encoderWav } from '../../audio/domain/wav'
 import type { DiarizerPort } from '../../../ports'
 import { versMono16k } from '../../audio/adapters/conversion'
 import type { LecteurAudio } from './transcriber'
+import { ErreurAffichable } from '../../../domain/errors'
 
 const SOUS_DOSSIER = 'diarisation'
 const NOM_WAV = 'entree.wav'
@@ -66,17 +67,14 @@ export class SherpaDiarizer implements DiarizerPort {
   async #lancer(cheminAudio: string): Promise<TourParole[]> {
     const m = await this.#modeles()
     if (!m) {
-      throw new Error(
-        'Modèles de diarisation non configurés. Indiquer dans les réglages les ' +
-          'chemins des modèles de segmentation et d\'empreinte vocale.',
-      )
+      throw new ErreurAffichable('erreur.diarisationNonConfiguree')
     }
     for (const [label, chemin] of [
       ['segmentation', m.segmentation],
       ['empreinte vocale', m.empreinte],
     ] as const) {
       if (!(await exists(chemin))) {
-        throw new Error(`Modèle de ${label} introuvable : ${chemin}`)
+        throw new ErreurAffichable('erreur.modeleDiarisationIntrouvable', { modele: label, chemin })
       }
     }
 
@@ -107,10 +105,7 @@ export class SherpaDiarizer implements DiarizerPort {
       commande.on('close', (d: { code: number | null }) => resolve(d.code ?? -1))
       commande.on('error', (e: string) =>
         rejeter(
-          new Error(
-            'sherpa-onnx-offline-speaker-diarization introuvable ou non exécutable. ' +
-              `Installer sherpa-onnx et ses deux modèles. (${e})`,
-          ),
+          new ErreurAffichable('erreur.sherpaIntrouvable', { detail: String(e) }),
         ),
       )
       commande.spawn().catch(rejeter)
@@ -119,7 +114,7 @@ export class SherpaDiarizer implements DiarizerPort {
     // The tool prints its turns on stdout and its progress on stderr; a
     // non-zero code with usable output is still a failure worth reporting.
     if (code !== 0) {
-      throw new Error(`Diarisation échouée (code ${code}).\n${erreurs.trim()}`)
+      throw new ErreurAffichable('erreur.diarisationEchec', { code, detail: erreurs.trim() })
     }
     return analyserDiarisation(sortie)
   }

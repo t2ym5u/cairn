@@ -16,6 +16,7 @@ import type {
   Resultat,
 } from '../../ports'
 import { requeteAgregation, requeteRecherche } from './sql'
+import { ErreurAffichable } from '../../domain/errors'
 
 const PREFIXE = 'sqlite:cairn-index'
 
@@ -246,11 +247,9 @@ export class SqliteIndex implements IndexPort {
     const db = await this.#base()
     const [{ n }] = await db.select<{ n: number }[]>('SELECT COUNT(*) AS n FROM embeddings')
     if (!n) {
-      throw new Error(
-        'Aucun embedding calculé. La recherche sémantique exige Ollama, pas encore câblé.',
-      )
+      throw new ErreurAffichable('erreur.aucunEmbedding')
     }
-    throw new Error('Recherche sémantique : calcul des embeddings pas encore câblé.')
+    throw new ErreurAffichable('erreur.embeddingsNonCables')
   }
 }
 

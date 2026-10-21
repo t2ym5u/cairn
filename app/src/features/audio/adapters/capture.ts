@@ -9,6 +9,7 @@
  * input device — no native code required.
  */
 import type { AudioPort, EtatCapture, Peripherique } from '../../../ports'
+import { ErreurAffichable } from '../../../domain/errors'
 
 /** Recordings folder, at the vault root. */
 export const DOSSIER_AUDIO = '_audio'
@@ -26,10 +27,10 @@ const FORMATS: { mime: string; ext: string }[] = [
 
 const choisirFormat = (): { mime: string; ext: string } => {
   if (typeof MediaRecorder === 'undefined') {
-    throw new Error("MediaRecorder n'est pas disponible dans cet environnement.")
+    throw new ErreurAffichable('erreur.mediaRecorderIndisponible')
   }
   const ok = FORMATS.find((f) => MediaRecorder.isTypeSupported(f.mime))
-  if (!ok) throw new Error("Aucun format d'enregistrement supporté par ce webview.")
+  if (!ok) throw new ErreurAffichable('erreur.aucunFormatAudio')
   return ok
 }
 
@@ -79,8 +80,8 @@ export class CaptureAudio implements AudioPort {
    * how one's own voice and the call's are caught at the same time.
    */
   async demarrer(ids: string[]): Promise<void> {
-    if (this.#enregistreur) throw new Error('Un enregistrement est déjà en cours.')
-    if (!ids.length) throw new Error('Aucun périphérique sélectionné.')
+    if (this.#enregistreur) throw new ErreurAffichable('erreur.enregistrementDejaEnCours')
+    if (!ids.length) throw new ErreurAffichable('erreur.aucunPeripherique')
 
     const format = choisirFormat()
     this.#ext = format.ext
@@ -117,10 +118,10 @@ export class CaptureAudio implements AudioPort {
 
   async arreter(): Promise<string> {
     const enregistreur = this.#enregistreur
-    if (!enregistreur) throw new Error('Aucun enregistrement en cours.')
+    if (!enregistreur) throw new ErreurAffichable('erreur.aucunEnregistrementEnCours')
 
     const octets = await new Promise<Uint8Array>((resolve, rejeter) => {
-      enregistreur.onerror = () => rejeter(new Error("Échec de l'enregistrement."))
+      enregistreur.onerror = () => rejeter(new ErreurAffichable('erreur.echecEnregistrement'))
       enregistreur.onstop = async () => {
         const blob = new Blob(this.#parts, { type: enregistreur.mimeType })
         resolve(new Uint8Array(await blob.arrayBuffer()))
@@ -129,7 +130,7 @@ export class CaptureAudio implements AudioPort {
     })
 
     this.#cleanup()
-    if (!octets.length) throw new Error('Enregistrement vide : aucun son capté.')
+    if (!octets.length) throw new ErreurAffichable('erreur.enregistrementVideSansSon')
     return this.#write(`${DOSSIER_AUDIO}/${horodatage()}.${this.#ext}`, octets)
   }
 

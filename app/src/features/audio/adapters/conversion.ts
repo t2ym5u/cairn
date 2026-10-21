@@ -6,6 +6,7 @@
  * as it reads the Opus produced elsewhere, which covers every recording format.
  */
 import { TAUX_WHISPER } from '../domain/wav'
+import { ErreurAffichable } from '../../../domain/errors'
 
 export interface AudioDecode {
   echantillons: Float32Array
@@ -28,14 +29,14 @@ export async function versMono16k(octets: Uint8Array): Promise<AudioDecode> {
     decode = await context.decodeAudioData(octets.slice().buffer as ArrayBuffer)
   } catch (e) {
     await context.close()
-    throw new Error(
-      `Format audio non décodable par le webview : ${e instanceof Error ? e.message : String(e)}`,
-    )
+    throw new ErreurAffichable('erreur.audioNonDecodable', {
+      detail: e instanceof Error ? e.message : String(e),
+    })
   }
   await context.close()
 
   const longueur = Math.ceil((decode.duration * TAUX_WHISPER))
-  if (!longueur) throw new Error('Enregistrement vide.')
+  if (!longueur) throw new ErreurAffichable('erreur.enregistrementVide')
 
   const hors = new OfflineAudioContext(1, longueur, TAUX_WHISPER)
   const source = hors.createBufferSource()

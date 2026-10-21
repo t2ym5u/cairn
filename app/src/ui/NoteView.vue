@@ -9,6 +9,7 @@ import Proprietes from './Properties.vue'
 import { useReglages } from './settings-context'
 import { apportsNote, FONCTIONNALITES } from '../features'
 import { useT } from './i18n-context'
+import { messageDe } from '../domain/errors'
 
 const t = useT()
 
@@ -155,7 +156,7 @@ watch(
       erreurRetroliens.value = undefined
     } catch (e) {
       retroliens.value = []
-      erreurRetroliens.value = e instanceof Error ? e.message : String(e)
+      erreurRetroliens.value = messageDe(e, t)
     }
   },
   { immediate: true },

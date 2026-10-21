@@ -6,6 +6,7 @@ import type { Entity, Meeting } from '../../../domain/types'
 import type { Extraction, ExtractorPort, MoteurExtraction } from '../../../ports'
 import { useReglages } from '../../../ui/settings-context'
 import { useT } from '../../../ui/i18n-context'
+import { messageDe } from '../../../domain/errors'
 
 const t = useT()
 
@@ -57,7 +58,7 @@ async function extraire() {
       propositions.map((e, i) => (e.deja ? -1 : i)).filter((i) => i >= 0),
     )
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    error.value = messageDe(e, t)
   } finally {
     busy.value = false
   }

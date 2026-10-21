@@ -4,6 +4,7 @@ import { estAgrege } from '../../hub/domain/hub'
 import type { Cellule } from '../../../domain/render'
 import type { IndexPort, RunnerPort, Sortie } from '../../../ports'
 import { useT } from '../../../ui/i18n-context'
+import { messageDe } from '../../../domain/errors'
 
 const t = useT()
 
@@ -43,7 +44,7 @@ async function executer() {
     const text = [r.stdout, r.stderr].filter((x) => x.trim()).join('\n').trim()
     if (text) emit('output', props.cell.end, text)
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    error.value = messageDe(e, t)
   } finally {
     busy.value = false
   }

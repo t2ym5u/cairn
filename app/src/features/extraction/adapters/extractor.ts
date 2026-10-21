@@ -14,6 +14,7 @@ import { z } from 'zod'
 import { CONSIGNE, normalise, SchemaExtraction } from '../domain/extraction'
 import { load } from '../../../domain/settings'
 import type { Extraction, ExtractorPort, MoteurExtraction } from '../../../ports'
+import { ErreurAffichable } from '../../../domain/errors'
 
 const OLLAMA = 'http://localhost:11434'
 const SERVICE_TROUSSEAU = 'personal-hub'
@@ -73,7 +74,7 @@ async function viaOllama(transcription: string): Promise<Extraction> {
     }),
   })
   if (!r.ok) {
-    throw new Error(`Ollama a répondu ${r.status}. Vérifier qu'il tourne (ollama serve).`)
+    throw new ErreurAffichable('erreur.ollamaStatut', { statut: r.status })
   }
   const corps = (await r.json()) as { message?: { content?: string } }
   const text = corps.message?.content ?? ''
@@ -81,10 +82,7 @@ async function viaOllama(transcription: string): Promise<Extraction> {
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new Error(
-      `Le modèle « ${template} » n'a pas produit de JSON exploitable. ` +
-        'Essayer un modèle plus grand, ou le moteur Claude.',
-    )
+    throw new ErreurAffichable('erreur.jsonInexploitable', { modele: template })
   }
   return normalise(raw)
 }
@@ -92,10 +90,10 @@ async function viaOllama(transcription: string): Promise<Extraction> {
 async function viaClaude(transcription: string): Promise<Extraction> {
   const apiKey = await cleTrousseau()
   if (!apiKey) {
-    throw new Error(
-      'Clé d\'API absente du Trousseau. L\'ajouter avec :\n' +
-        `security add-generic-password -s ${SERVICE_TROUSSEAU} -a ${COMPTE_TROUSSEAU} -w <clé>`,
-    )
+    throw new ErreurAffichable('erreur.cleApiAbsente', {
+      service: SERVICE_TROUSSEAU,
+      compte: COMPTE_TROUSSEAU,
+    })
   }
 
   const client = new Anthropic({
@@ -119,13 +117,10 @@ async function viaClaude(transcription: string): Promise<Extraction> {
   })
 
   if (reponse.stop_reason === 'refusal') {
-    throw new Error(
-      'La requête a été déclinée par les classificateurs de sécurité. ' +
-        'Le moteur local Ollama reste utilisable.',
-    )
+    throw new ErreurAffichable('erreur.requeteDeclinee')
   }
   if (!reponse.parsed_output) {
-    throw new Error("Réponse de Claude non conforme au schéma d'extraction.")
+    throw new ErreurAffichable('erreur.reponseNonConforme')
   }
   return normalise(reponse.parsed_output)
 }
@@ -141,7 +136,7 @@ export class Extracteur implements ExtractorPort {
 
   async extraire(transcription: string, moteur: MoteurExtraction): Promise<Extraction> {
     const text = transcription.trim()
-    if (!text) throw new Error('Transcription vide.')
+    if (!text) throw new ErreurAffichable('erreur.transcriptionVide')
     return moteur === 'claude' ? viaClaude(text) : viaOllama(text)
   }
 }

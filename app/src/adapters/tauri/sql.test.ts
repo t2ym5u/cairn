@@ -32,13 +32,13 @@ describe('requeteRecherche', () => {
   it('rejette un champ de tri hors de la liste fermée', () => {
     expect(() =>
       requeteRecherche({ sort: [{ field: 'contenu; DROP TABLE entites' as never, sens: 'asc' }] }),
-    ).toThrow(/Champ inconnu/)
+    ).toThrow(/erreur\.champInconnu/)
   })
 
   it('rejette un champ de borne hors de la liste fermée', () => {
     expect(() =>
       requeteRecherche({ depuis: { field: 'e.id) --' as never, value: 'x' } }),
-    ).toThrow(/Champ inconnu/)
+    ).toThrow(/erreur\.champInconnu/)
   })
 })
 
@@ -51,12 +51,12 @@ describe('requeteAgregation', () => {
 
   it('exige un champ « sur » pour tout agrégat autre que compte', () => {
     expect(() => requeteAgregation({ grouperPar: 'projet', agregat: 'somme' })).toThrow(
-      /exige un champ/,
+      /erreur\.agregatSansSur/,
     )
   })
 
   it('rejette un champ de groupement hors de la liste fermée', () => {
-    expect(() => requeteAgregation({ grouperPar: 'donnees' as never })).toThrow(/Champ inconnu/)
+    expect(() => requeteAgregation({ grouperPar: 'donnees' as never })).toThrow(/erreur\.champInconnu/)
   })
 })
 

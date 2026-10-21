@@ -11,6 +11,7 @@ import type { Meeting } from '../../../domain/types'
 import type { DiarizerPort, ShellPort, TranscriberPort } from '../../../ports'
 import { useReglages } from '../../../ui/settings-context'
 import { useT } from '../../../ui/i18n-context'
+import { messageDe } from '../../../domain/errors'
 
 const t = useT()
 
@@ -83,12 +84,12 @@ async function transcrire() {
     } catch (e) {
       voix.value = []
       error.value = t('transcription.diarisationEchouee', {
-        erreur: e instanceof Error ? e.message : String(e),
+        erreur: messageDe(e, t),
       })
       emit('transcribed', versMarkdown(segments))
     }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    error.value = messageDe(e, t)
   } finally {
     busy.value = false
   }

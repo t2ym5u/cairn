@@ -5,6 +5,7 @@ import { TYPES, type Entity, type EntityType } from '../domain/types'
 import { decouperExtrait } from '../domain/search'
 import type { Critere, IndexPort, Resultat } from '../ports'
 import { useT } from './i18n-context'
+import { messageDe } from '../domain/errors'
 
 const t = useT()
 
@@ -66,7 +67,7 @@ watch(
     } catch (e) {
       if (mien === jeton) {
         results.value = []
-        error.value = e instanceof Error ? e.message : String(e)
+        error.value = messageDe(e, t)
       }
     } finally {
       if (mien === jeton) cherche.value = false

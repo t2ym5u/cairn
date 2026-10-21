@@ -14,6 +14,7 @@ import { encoderWav } from '../../audio/domain/wav'
 import { analyserLigne } from '../domain/whisper'
 import type { Segment, TranscriberPort } from '../../../ports'
 import { versMono16k } from '../../audio/adapters/conversion'
+import { ErreurAffichable } from '../../../domain/errors'
 
 const SOUS_DOSSIER = 'transcription'
 const NOM_WAV = 'entree.wav'
@@ -57,15 +58,11 @@ export class WhisperTranscriber implements TranscriberPort {
     const langue = options.langue ?? 'fr'
     // The language code reaches the arguments, so it is validated here too,
     // not solely relying on the capabilities' own validation.
-    if (!/^[a-z]{2}$/.test(langue)) throw new Error(`Code langue invalide : ${langue}`)
+    if (!/^[a-z]{2}$/.test(langue)) throw new ErreurAffichable('erreur.codeLangueInvalide', { langue })
 
     const template = await cheminModele()
     if (!(await exists(template))) {
-      throw new Error(
-        `Modèle whisper introuvable : ${template}\n` +
-          'Télécharger un modèle ggml et indiquer son chemin dans les réglages. ' +
-          'Pour le français, ggml-large-v3-turbo donne les meilleurs résultats.',
-      )
+      throw new ErreurAffichable('erreur.modeleWhisperIntrouvable', { chemin: template })
     }
 
     const octets = await this.#read(cheminAudio)
@@ -101,10 +98,7 @@ export class WhisperTranscriber implements TranscriberPort {
       commande.on('close', (d: { code: number | null }) => resolve(d.code ?? -1))
       commande.on('error', (e: string) =>
         rejeter(
-          new Error(
-            `whisper-cli introuvable ou non exécutable. Installer whisper.cpp ` +
-              `(brew install whisper.cpp). (${e})`,
-          ),
+          new ErreurAffichable('erreur.whisperIntrouvable', { detail: String(e) }),
         ),
       )
       commande.spawn().catch(rejeter)
@@ -114,9 +108,10 @@ export class WhisperTranscriber implements TranscriberPort {
     if (derniere) segments.push(derniere)
 
     if (code !== 0 && !segments.length) {
-      throw new Error(
-        `whisper-cli a échoué (code ${code}).\n${erreurs.split('\n').slice(-5).join('\n')}`,
-      )
+      throw new ErreurAffichable('erreur.whisperEchec', {
+        code,
+        detail: erreurs.split('\n').slice(-5).join('\n'),
+      })
     }
     options.progression?.(1)
     return segments

@@ -7,6 +7,7 @@
  */
 import { MARQUE_DEBUT, MARQUE_FIN } from '../../domain/search'
 import type { Agregat, Champ, Critere, CritereAgrege, Tri } from '../../ports'
+import { ErreurAffichable } from '../../domain/errors'
 
 /** Closed field → column mapping. Any unknown field is rejected. */
 const COLONNE: Record<Champ, string> = {
@@ -25,7 +26,7 @@ const COLONNE: Record<Champ, string> = {
 
 const column = (c: Champ): string => {
   const col = COLONNE[c]
-  if (!col) throw new Error(`Champ inconnu dans le critère : ${String(c)}`)
+  if (!col) throw new ErreurAffichable('erreur.champInconnu', { champ: String(c) })
   return col
 }
 
@@ -165,7 +166,7 @@ export function requeteAgregation(c: CritereAgrege): Fragment {
   const agregat = c.agregat ?? 'compte'
 
   if (agregat !== 'compte' && !c.sur) {
-    throw new Error(`L'agrégat « ${agregat} » exige un champ « sur ».`)
+    throw new ErreurAffichable('erreur.agregatSansSur', { agregat })
   }
 
   let source = 'entites e'

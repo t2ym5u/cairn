@@ -47,6 +47,7 @@ import { useT } from './ui/i18n-context'
 import { etiquetteBcp47, resoudreLocale, traducteur } from './domain/i18n'
 import { catalogue } from './i18n'
 import fr from './i18n/fr'
+import { messageDe } from './domain/errors'
 
 const t = useT()
 
@@ -135,7 +136,7 @@ async function revelerCourante() {
 }
 
 const signaler = (e: unknown) => {
-  error.value = e instanceof Error ? e.message : String(e)
+  error.value = messageDe(e, t)
 }
 
 /** Full re-read of the vault. Reserved for opening one: it is expensive. */
@@ -679,7 +680,7 @@ async function rafraichirCalendriers() {
     try {
       tous.push(...analyserIcs(await p.calendrier.recuperer(c.url), c.name, depuis, jusqu))
     } catch (e) {
-      erreurs.push(`${c.name} : ${e instanceof Error ? e.message : String(e)}`)
+      erreurs.push(`${c.name} : ${messageDe(e, t)}`)
     }
   }
   evenementsCalendrier.value = tous

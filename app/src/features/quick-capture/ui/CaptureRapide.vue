@@ -3,6 +3,7 @@ import { nextTick, onMounted, ref } from 'vue'
 import { nouvelleEntite } from '../../../domain/creation'
 import type { Platform } from '../../../ports'
 import { useT } from '../../../ui/i18n-context'
+import { messageDe } from '../../../domain/errors'
 
 const t = useT()
 
@@ -41,7 +42,7 @@ async function capturer() {
     text.value = ''
     props.close()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    error.value = messageDe(e, t)
   } finally {
     busy.value = false
   }

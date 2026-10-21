@@ -13,6 +13,7 @@ import { appLocalDataDir, join } from '@tauri-apps/api/path'
 import { mkdir, writeTextFile } from '@tauri-apps/plugin-fs'
 import { Command } from '@tauri-apps/plugin-shell'
 import type { RunnerPort, Sortie } from '../../../ports'
+import { ErreurAffichable } from '../../../domain/errors'
 
 const SOUS_DOSSIER = 'cellules'
 const NOM_FICHIER = 'cellule.ts'
@@ -27,10 +28,9 @@ export class DenoRunner implements RunnerPort {
     permissions: string[] = [],
   ): Promise<Sortie> {
     if (permissions.length) {
-      throw new Error(
-        `Permissions non supportées en v1 : ${permissions.join(', ')}. ` +
-          'Les cellules s\'exécutent sans accès au réseau ni au disque.',
-      )
+      throw new ErreurAffichable('erreur.permissionsNonSupportees', {
+        permissions: permissions.join(', '),
+      })
     }
     const tache = this.#file.then(() => this.#lancer(code, langage))
     // A failing cell must not block the queue.
@@ -54,10 +54,9 @@ export class DenoRunner implements RunnerPort {
     try {
       result = await commande.execute()
     } catch (e) {
-      throw new Error(
-        `Deno introuvable ou non exécutable. Installer Deno et le rendre accessible ` +
-          `dans le PATH. (${e instanceof Error ? e.message : String(e)})`,
-      )
+      throw new ErreurAffichable('erreur.denoIntrouvable', {
+        detail: e instanceof Error ? e.message : String(e),
+      })
     }
     return {
       stdout: result.stdout,

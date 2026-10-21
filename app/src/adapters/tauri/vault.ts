@@ -14,6 +14,7 @@ import { versEntite, versFichier } from '../../domain/frontmatter'
 import { completer } from '../../domain/gitignore'
 import type { Entity } from '../../domain/types'
 import type { EvenementCoffre, VaultPort } from '../../ports'
+import { ErreurAffichable } from '../../domain/errors'
 
 const CLE_RACINE = 'personal-hub.racine'
 const IGNORES = new Set(['.git', '.obsidian', '.trash', 'node_modules'])
@@ -45,7 +46,7 @@ export class TauriVault implements VaultPort {
       path ??
       (await open({ directory: true, multiple: false, title: 'Choisir le coffre' }))
     if (typeof chosen !== 'string') return null
-    if (!(await exists(chosen))) throw new Error(`Coffre introuvable : ${chosen}`)
+    if (!(await exists(chosen))) throw new ErreurAffichable('erreur.coffreIntrouvable', { chemin: chosen })
     this.#root = chosen
     localStorage.setItem(CLE_RACINE, chosen)
     await this.#ensureGitignore()
@@ -175,7 +176,7 @@ export class TauriVault implements VaultPort {
   }
 
   #requireRoot(): string {
-    if (!this.#root) throw new Error('Aucun coffre ouvert.')
+    if (!this.#root) throw new ErreurAffichable('erreur.aucunCoffreOuvert')
     return this.#root
   }
 }

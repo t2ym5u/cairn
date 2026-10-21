@@ -12,6 +12,7 @@ import modeleReunion from '../../seed/template-meeting.md?raw'
 import { versEntite } from '../../domain/frontmatter'
 import type { Entity } from '../../domain/types'
 import type { EvenementCoffre, VaultPort } from '../../ports'
+import { ErreurAffichable } from '../../domain/errors'
 
 const days = (n: number): string =>
   new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
@@ -226,14 +227,11 @@ export class MockVault implements VaultPort {
 
   async ecrireBinaire(path: string, octets: Uint8Array): Promise<string> {
     void octets
-    throw new Error(
-      `Écriture binaire (${path}) : indisponible dans l'adaptateur factice. ` +
-        "Lancer l'application Tauri.",
-    )
+    throw new ErreurAffichable('erreur.ecritureBinaireFactice', { chemin: path })
   }
 
   async lireBinaire(path: string): Promise<Uint8Array> {
-    throw new Error(`Lecture binaire (${path}) : indisponible dans l'adaptateur factice.`)
+    throw new ErreurAffichable('erreur.lectureBinaireFactice', { chemin: path })
   }
 
   async watch(rappel: (e: EvenementCoffre[]) => void) {
