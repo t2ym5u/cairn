@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import {
+  decouperSections,
+  pliables,
+  sectionsVisibles,
+  titreDe,
+  type SectionNote,
+} from '../domain/outline'
 import { decouperRendu } from '../domain/render'
 import type { IndexPort, RunnerPort } from '../ports'
 import BlocHub from '../features/hub/ui/HubBlock.vue'
 import BlocMermaid from '../features/diagrams/ui/MermaidBlock.vue'
 import CelluleCode from '../features/cells/ui/CodeCell.vue'
+import { useT } from './i18n-context'
 import { useReglages } from './settings-context'
 
 const props = defineProps<{
@@ -19,7 +27,49 @@ const emit = defineEmits<{
 }>()
 
 const settings = useReglages()
-const segments = computed(() => decouperRendu(props.content, props.base))
+const t = useT()
+
+/**
+ * The note, cut into foldable sections.
+ *
+ * Folding is done on the source rather than the rendered HTML, so a `hub`
+ * fence or a code cell sitting between two headings lands in the right
+ * section. Each section renders its own body, shifted back to its absolute
+ * offset — a code cell writes its output at an absolute position.
+ */
+const sections = computed(() => decouperSections(props.content))
+
+const plies = ref(new Set<string>())
+
+const visibles = computed(() => sectionsVisibles(sections.value, plies.value))
+
+const rendus = computed(() =>
+  sections.value.map((s) => ({
+    section: s,
+    titre: s.entete ? decouperRendu(s.entete, props.base) : [],
+    segments: decouperRendu(s.corps, props.base),
+  })),
+)
+
+function basculer(id: string) {
+  const s = new Set(plies.value)
+  s.has(id) ? s.delete(id) : s.add(id)
+  plies.value = s
+}
+
+const toutPlie = computed(
+  () => pliables(sections.value).length > 0 &&
+    pliables(sections.value).every((s) => plies.value.has(s.id)),
+)
+
+/** One control for the whole note: unfolding one by one is tedious. */
+function toutBasculer() {
+  plies.value = toutPlie.value
+    ? new Set()
+    : new Set(pliables(sections.value).map((s) => s.id))
+}
+
+const libelle = (s: SectionNote) => titreDe(s)
 
 /** A disabled feature renders the block as it stands, rather than hiding it. */
 const raw = (text: string) => text
@@ -35,7 +85,35 @@ function surClic(e: MouseEvent) {
 
 <template>
   <div @click="surClic">
-    <template v-for="(s, i) in segments" :key="i">
+    <div v-if="pliables(sections).length" class="mb-2 flex justify-end">
+      <button
+        class="rounded px-1.5 py-0.5 text-xs text-faible hover:bg-survol hover:text-doux"
+        @click="toutBasculer"
+      >{{ t(toutPlie ? 'preview.toutDeplier' : 'preview.toutReplier') }}</button>
+    </div>
+
+    <template v-for="(r, k) in rendus" :key="r.section.id">
+      <div v-if="visibles[k]">
+        <!-- Le titre, cliquable sur toute sa largeur. -->
+        <div v-if="r.section.level" class="group flex items-baseline gap-1">
+          <button
+            class="shrink-0 rounded px-0.5 text-xs text-faible opacity-0 transition-opacity hover:bg-survol group-hover:opacity-100"
+            :class="plies.has(r.section.id) ? 'opacity-100' : ''"
+            :title="t(plies.has(r.section.id) ? 'preview.deplier' : 'preview.replier')"
+            :aria-expanded="!plies.has(r.section.id)"
+            @click="basculer(r.section.id)"
+          >{{ plies.has(r.section.id) ? '▸' : '▾' }}</button>
+          <!-- eslint-disable-next-line vue/no-v-html -- markdown-it, html désactivé -->
+          <div
+            class="prose-note min-w-0 flex-1 cursor-pointer"
+            :title="libelle(r.section)"
+            @click="basculer(r.section.id)"
+            v-html="r.titre[0]?.genre === 'markdown' ? r.titre[0].html : ''"
+          />
+        </div>
+
+        <template v-if="!plies.has(r.section.id)">
+    <template v-for="(s, i) in r.segments" :key="i">
       <!-- eslint-disable-next-line vue/no-v-html -- markdown-it, html désactivé -->
       <div v-if="s.genre === 'markdown'" class="prose-note" v-html="s.html" />
       <pre
@@ -65,16 +143,19 @@ function surClic(e: MouseEvent) {
         :cell="s.cell"
         :runner="runner"
         :index="index"
-        @output="(end, text) => emit('output', end, text)"
+        @output="(end, text) => emit('output', end + r.section.decalage, text)"
       />
       <div
         v-else
         class="my-4 rounded-lg border border-alerte-bordure bg-alerte-fond p-3"
       >
         <p class="text-sm font-medium text-alerte">
-          Bloc hub invalide — {{ s.message }}
+          {{ t('preview.blocHubInvalide') }} {{ s.message }}
         </p>
         <pre class="mt-2 overflow-x-auto font-mono text-xs text-alerte">{{ s.source }}</pre>
+      </div>
+    </template>
+        </template>
       </div>
     </template>
   </div>

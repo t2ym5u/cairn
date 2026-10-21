@@ -327,6 +327,11 @@ const en: Messages = {
   'settings.activer': 'Enable or disable',
   'settings.toujoursActive': 'Always on: no toggle.',
   'settings.permissions': 'Tauri permissions:',
+  'preview.deplier': 'Expand section',
+  'preview.replier': 'Collapse section',
+  'preview.toutDeplier': 'expand all',
+  'preview.toutReplier': 'collapse all',
+  'preview.blocHubInvalide': 'Invalid hub block —',
 }
 
 export default en

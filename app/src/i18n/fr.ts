@@ -327,6 +327,11 @@ const fr: Messages = {
   'settings.activer': 'Activer ou désactiver',
   'settings.toujoursActive': 'Toujours active : aucune bascule.',
   'settings.permissions': 'Permissions Tauri :',
+  'preview.deplier': 'Déplier la section',
+  'preview.replier': 'Replier la section',
+  'preview.toutDeplier': 'tout déplier',
+  'preview.toutReplier': 'tout replier',
+  'preview.blocHubInvalide': 'Bloc hub invalide —',
 }
 
 export default fr
