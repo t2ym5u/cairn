@@ -37,17 +37,17 @@ export const slash = (ecouteur: Ecouteur) =>
         key: cleSlash,
         state: {
           init: () => null as number | null,
-          apply(tr, precedent) {
+          apply(tr, previous) {
             const meta = tr.getMeta(cleSlash)
             if (meta !== undefined) return meta as number | null
             // A mapped position survives later keystrokes; deleting the « / »
             // closes the menu.
-            return precedent === null ? null : tr.mapping.map(precedent)
+            return previous === null ? null : tr.mapping.map(previous)
           },
         },
         props: {
-          handleTextInput(view, _de, _a, texte) {
-            if (texte !== '/' || !paragrapheVide(view)) return false
+          handleTextInput(view, _de, _a, text) {
+            if (text !== '/' || !paragrapheVide(view)) return false
             // The « / » is not inserted yet: its position will be the caret's.
             const depuis = view.state.selection.from
             queueMicrotask(() => {

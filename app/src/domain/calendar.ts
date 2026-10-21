@@ -17,7 +17,7 @@ export interface EvenementCalendrier {
   title: string
   /** Début, `AAAA-MM-JJ` pour une journée entière, ISO complet sinon. */
   start: string
-  fin?: string
+  end?: string
   journeeEntiere: boolean
   lieu?: string
   /** Nom du calendrier d'origine, pour l'affichage. */
@@ -45,10 +45,10 @@ export function analyserIcs(
   depuis: Date,
   jusqu: Date,
 ): EvenementCalendrier[] {
-  const racine = new ICAL.Component(ICAL.parse(ics))
-  const sortie: EvenementCalendrier[] = []
+  const root = new ICAL.Component(ICAL.parse(ics))
+  const output: EvenementCalendrier[] = []
 
-  for (const composant of racine.getAllSubcomponents('vevent')) {
+  for (const composant of root.getAllSubcomponents('vevent')) {
     const evenement = new ICAL.Event(composant)
     // Les occurrences modifiées d'une série sont portées par leur série.
     if (evenement.isRecurrenceException()) continue
@@ -56,13 +56,13 @@ export function analyserIcs(
     const journeeEntiere = evenement.startDate?.isDate ?? false
     const duree = evenement.duration?.toSeconds() ?? 0
 
-    const ajouter = (start: Date) => {
-      const fin = duree ? new Date(start.getTime() + duree * 1000) : undefined
-      sortie.push({
+    const add = (start: Date) => {
+      const end = duree ? new Date(start.getTime() + duree * 1000) : undefined
+      output.push({
         id: `${evenement.uid}@${start.toISOString()}`,
         title: evenement.summary || '(sans titre)',
         start: journeeEntiere ? jourLocal(start) : start.toISOString(),
-        fin: fin ? (journeeEntiere ? jourLocal(fin) : fin.toISOString()) : undefined,
+        end: end ? (journeeEntiere ? jourLocal(end) : end.toISOString()) : undefined,
         journeeEntiere,
         lieu: evenement.location || undefined,
         calendrier: nomCalendrier,
@@ -71,7 +71,7 @@ export function analyserIcs(
 
     if (!evenement.isRecurring()) {
       const start = evenement.startDate?.toJSDate()
-      if (start && start >= depuis && start <= jusqu) ajouter(start)
+      if (start && start >= depuis && start <= jusqu) add(start)
       continue
     }
 
@@ -81,9 +81,9 @@ export function analyserIcs(
       if (!suivante) break
       const start = suivante.toJSDate()
       if (start > jusqu) break
-      if (start >= depuis) ajouter(start)
+      if (start >= depuis) add(start)
     }
   }
 
-  return sortie.sort((a, b) => a.start.localeCompare(b.start))
+  return output.sort((a, b) => a.start.localeCompare(b.start))
 }

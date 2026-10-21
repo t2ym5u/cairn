@@ -5,33 +5,33 @@ import { LIBELLE } from '../domain/creation'
 import { modelesDeNote, type Modele } from '../domain/templates'
 import { TYPES, type EntityType } from '../domain/types'
 
-const props = defineProps<{ dossiers: string[]; modeles: Modele[] }>()
+const props = defineProps<{ folders: string[]; templates: Modele[] }>()
 const emit = defineEmits<{
-  creer: [type: EntityType, title: string, dossier?: string, modele?: string]
+  create: [type: EntityType, title: string, folder?: string, template?: string]
 }>()
 
 const ouvert = ref(false)
 const type = ref<EntityType>('note')
 const title = ref('')
-const dossier = ref('')
-const modele = ref('')
-const champ = ref<HTMLInputElement>()
+const folder = ref('')
+const template = ref('')
+const field = ref<HTMLInputElement>()
 
-const disponibles = computed(() => modelesDeNote(props.modeles, type.value))
+const disponibles = computed(() => modelesDeNote(props.templates, type.value))
 
-async function ouvrir() {
+async function open() {
   ouvert.value = true
   title.value = ''
-  dossier.value = ''
-  modele.value = ''
+  folder.value = ''
+  template.value = ''
   await nextTick()
-  champ.value?.focus()
+  field.value?.focus()
 }
 
 function valider() {
   const t = title.value.trim()
   if (!t) return
-  emit('creer', type.value, t, dossier.value.trim() || undefined, modele.value || undefined)
+  emit('create', type.value, t, folder.value.trim() || undefined, template.value || undefined)
   ouvert.value = false
 }
 </script>
@@ -41,7 +41,7 @@ function valider() {
     <button
       class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
       title="Nouvelle note"
-      @click="ouvert ? (ouvert = false) : ouvrir()"
+      @click="ouvert ? (ouvert = false) : open()"
     >+ Nouvelle</button>
 
     <div
@@ -73,7 +73,7 @@ function valider() {
       />
 
       <input
-        v-model="dossier"
+        v-model="folder"
         type="text"
         list="dossiers-coffre"
         :placeholder="`Dossier — vide : ${type}s/`"
@@ -82,16 +82,16 @@ function valider() {
         @keydown.esc="ouvert = false"
       />
       <datalist id="dossiers-coffre">
-        <option v-for="d in dossiers" :key="d" :value="d" />
+        <option v-for="d in folders" :key="d" :value="d" />
       </datalist>
 
       <select
         v-if="disponibles.length"
-        v-model="modele"
+        v-model="template"
         class="mt-2 w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none focus:border-focus"
       >
         <option value="">Sans modèle</option>
-        <option v-for="m in disponibles" :key="m.id" :value="m.id">{{ m.nom }}</option>
+        <option v-for="m in disponibles" :key="m.id" :value="m.id">{{ m.name }}</option>
       </select>
 
       <p class="mt-1.5 text-xs text-doux">

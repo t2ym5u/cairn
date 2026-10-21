@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { corpsAction, normaliserTitre, proposer } from './extraction-entities'
+import { corpsAction, normaliserTitre, propose } from './extraction-entities'
 import type { Action, Decision, Entity, Meeting } from './types'
 import type { Extraction } from '../ports'
 
@@ -43,11 +43,11 @@ describe('normaliserTitre', () => {
 
 describe('proposer', () => {
   it('écarte les entrées sans titre', () => {
-    expect(proposer(extraction, meeting, [])).toHaveLength(3)
+    expect(propose(extraction, meeting, [])).toHaveLength(3)
   })
 
   it('rend actions puis décisions', () => {
-    expect(proposer(extraction, meeting, []).map((e) => e.genre)).toEqual([
+    expect(propose(extraction, meeting, []).map((e) => e.genre)).toEqual([
       'action', 'action', 'decision',
     ])
   })
@@ -55,42 +55,42 @@ describe('proposer', () => {
   it('marque ce qui existe déjà sans le masquer', () => {
     // Rejouer une extraction ne doit ni dupliquer en silence, ni cacher ce que
     // le modèle a trouvé.
-    const coffre = [action('Installer blackhole', { meeting: meeting.id })]
-    const p = proposer(extraction, meeting, coffre)
+    const vault = [action('Installer blackhole', { meeting: meeting.id })]
+    const p = propose(extraction, meeting, vault)
     expect(p).toHaveLength(3)
     expect(p[0].deja).toBe(true)
     expect(p[1].deja).toBe(false)
   })
 
   it('ne confond pas une action d\'une autre réunion', () => {
-    const coffre = [action('Installer BlackHole', { meeting: 'reunions/autre.md' })]
-    expect(proposer(extraction, meeting, coffre)[0].deja).toBe(false)
+    const vault = [action('Installer BlackHole', { meeting: 'reunions/autre.md' })]
+    expect(propose(extraction, meeting, vault)[0].deja).toBe(false)
   })
 
   it('détecte aussi une décision déjà créée', () => {
-    const coffre = [decision('pas de react', { meeting: meeting.id })]
-    expect(proposer(extraction, meeting, coffre)[2].deja).toBe(true)
+    const vault = [decision('pas de react', { meeting: meeting.id })]
+    expect(propose(extraction, meeting, vault)[2].deja).toBe(true)
   })
 
   it('transporte échéance et responsable', () => {
-    const [a] = proposer(extraction, meeting, [])
+    const [a] = propose(extraction, meeting, [])
     expect(a).toMatchObject({ due: '2026-11-01', assigneA: 'Alice' })
   })
 })
 
 describe('corpsAction', () => {
   it('renvoie vers la réunion par un wikilink', () => {
-    const [a] = proposer(extraction, meeting, [])
+    const [a] = propose(extraction, meeting, [])
     expect(corpsAction(a as never, meeting)).toContain('[[reunions/cadrage]]')
   })
 
   it('mentionne le responsable en texte, pas en champ', () => {
-    const [a] = proposer(extraction, meeting, [])
+    const [a] = propose(extraction, meeting, [])
     expect(corpsAction(a as never, meeting)).toContain('Assigné à : Alice')
   })
 
   it('omet la ligne quand personne n\'est assigné', () => {
-    const [, b] = proposer(extraction, meeting, [])
+    const [, b] = propose(extraction, meeting, [])
     expect(corpsAction(b as never, meeting)).not.toContain('Assigné à')
   })
 })

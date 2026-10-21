@@ -11,15 +11,15 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import { fetch as fetchTauri } from '@tauri-apps/plugin-http'
 import { Command } from '@tauri-apps/plugin-shell'
 import { z } from 'zod'
-import { CONSIGNE, normaliser, SchemaExtraction } from '../../domain/extraction'
-import { charger } from '../../domain/settings'
+import { CONSIGNE, normalise, SchemaExtraction } from '../../domain/extraction'
+import { load } from '../../domain/settings'
 import type { Extraction, ExtractorPort, MoteurExtraction } from '../../ports'
 
 const OLLAMA = 'http://localhost:11434'
 const SERVICE_TROUSSEAU = 'personal-hub'
 const COMPTE_TROUSSEAU = 'anthropic'
 
-export const modeleOllama = (): string => charger().modeleOllama
+export const modeleOllama = (): string => load().modeleOllama
 
 /**
  * Lit la clé d'API dans le Trousseau macOS.
@@ -35,8 +35,8 @@ export async function cleTrousseau(): Promise<string | null> {
     const r = await Command.create('security', [
       'find-generic-password', '-s', SERVICE_TROUSSEAU, '-a', COMPTE_TROUSSEAU, '-w',
     ]).execute()
-    const cle = r.stdout.trim()
-    return r.code === 0 && cle ? cle : null
+    const key = r.stdout.trim()
+    return r.code === 0 && key ? key : null
   } catch {
     return null
   }
@@ -58,12 +58,12 @@ const invite = (transcription: string) =>
   `${CONSIGNE}\n\n--- TRANSCRIPTION ---\n${transcription}`
 
 async function viaOllama(transcription: string): Promise<Extraction> {
-  const modele = modeleOllama()
+  const template = modeleOllama()
   const r = await fetchTauri(`${OLLAMA}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: modele,
+      model: template,
       stream: false,
       // Ollama accepte un schéma JSON pour contraindre la sortie : c'est le
       // seul moyen d'obtenir du JSON exploitable d'un petit modèle.
@@ -76,17 +76,17 @@ async function viaOllama(transcription: string): Promise<Extraction> {
     throw new Error(`Ollama a répondu ${r.status}. Vérifier qu'il tourne (ollama serve).`)
   }
   const corps = (await r.json()) as { message?: { content?: string } }
-  const texte = corps.message?.content ?? ''
-  let brut: unknown
+  const text = corps.message?.content ?? ''
+  let raw: unknown
   try {
-    brut = JSON.parse(texte)
+    raw = JSON.parse(text)
   } catch {
     throw new Error(
-      `Le modèle « ${modele} » n'a pas produit de JSON exploitable. ` +
+      `Le modèle « ${template} » n'a pas produit de JSON exploitable. ` +
         'Essayer un modèle plus grand, ou le moteur Claude.',
     )
   }
-  return normaliser(brut)
+  return normalise(raw)
 }
 
 async function viaClaude(transcription: string): Promise<Extraction> {
@@ -127,21 +127,21 @@ async function viaClaude(transcription: string): Promise<Extraction> {
   if (!reponse.parsed_output) {
     throw new Error("Réponse de Claude non conforme au schéma d'extraction.")
   }
-  return normaliser(reponse.parsed_output)
+  return normalise(reponse.parsed_output)
 }
 
 export class Extracteur implements ExtractorPort {
   async moteursDisponibles(): Promise<MoteurExtraction[]> {
-    const [cle, modeles] = await Promise.all([cleTrousseau(), modelesOllama()])
+    const [key, templates] = await Promise.all([cleTrousseau(), modelesOllama()])
     const moteurs: MoteurExtraction[] = []
-    if (modeles.length) moteurs.push('ollama')
-    if (cle) moteurs.push('claude')
+    if (templates.length) moteurs.push('ollama')
+    if (key) moteurs.push('claude')
     return moteurs
   }
 
   async extraire(transcription: string, moteur: MoteurExtraction): Promise<Extraction> {
-    const texte = transcription.trim()
-    if (!texte) throw new Error('Transcription vide.')
-    return moteur === 'claude' ? viaClaude(texte) : viaOllama(texte)
+    const text = transcription.trim()
+    if (!text) throw new Error('Transcription vide.')
+    return moteur === 'claude' ? viaClaude(text) : viaOllama(text)
   }
 }

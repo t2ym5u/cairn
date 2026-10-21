@@ -3,14 +3,14 @@ import { computed, ref } from 'vue'
 import { inventaireTags, normaliserTag } from '../domain/fields'
 import type { Entity } from '../domain/types'
 
-const props = defineProps<{ entites: Entity[] }>()
-const emit = defineEmits<{ renommer: [depuis: string, vers: string] }>()
+const props = defineProps<{ entities: Entity[] }>()
+const emit = defineEmits<{ rename: [depuis: string, vers: string] }>()
 
 const ouvert = ref(false)
 const edite = ref<string>()
 const saisie = ref('')
 
-const tags = computed(() => inventaireTags(props.entites))
+const tags = computed(() => inventaireTags(props.entities))
 
 /** Renommer vers un tag existant fusionne les deux : c'est le même geste. */
 const fusionne = computed(() => {
@@ -29,12 +29,12 @@ function valider() {
     edite.value = undefined
     return
   }
-  emit('renommer', edite.value, cible)
+  emit('rename', edite.value, cible)
   edite.value = undefined
 }
 
-function supprimer(tag: string) {
-  emit('renommer', tag, '')
+function remove(tag: string) {
+  emit('rename', tag, '')
   edite.value = undefined
 }
 </script>
@@ -74,7 +74,7 @@ function supprimer(tag: string) {
           <button
             class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
             title="Retirer ce tag de toutes les notes"
-            @click="supprimer(t.tag)"
+            @click="remove(t.tag)"
           >Supprimer</button>
         </div>
 

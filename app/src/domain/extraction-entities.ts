@@ -13,8 +13,8 @@ import type { Extraction } from '../ports'
 import { isAction, isDecision, type Entity, type Meeting } from './types'
 
 /** Comparaison tolérante : casse, accents et espaces ne distinguent pas deux titres. */
-export const normaliserTitre = (brut: string): string =>
-  brut
+export const normaliserTitre = (raw: string): string =>
+  raw
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
@@ -47,19 +47,19 @@ export type Esquisse = EsquisseAction | EsquisseDecision
  * Les doublons ne sont pas écartés mais **marqués** : rejouer une extraction
  * ne doit ni dupliquer en silence, ni masquer ce que le modèle a trouvé.
  */
-export function proposer(
+export function propose(
   extraction: Extraction,
   meeting: Meeting,
-  entites: Entity[],
+  entities: Entity[],
 ): Esquisse[] {
   const dejaActions = new Set(
-    entites
+    entities
       .filter(isAction)
       .filter((a) => a.meeting === meeting.id)
       .map((a) => normaliserTitre(a.title)),
   )
   const dejaDecisions = new Set(
-    entites
+    entities
       .filter(isDecision)
       .filter((d) => d.meeting === meeting.id)
       .map((d) => normaliserTitre(d.title)),
@@ -96,9 +96,9 @@ export function proposer(
  * mono-utilisateur, et un nom extrait d'une transcription est trop incertain
  * pour devenir une référence vers une entité `personne`.
  */
-export function corpsAction(esquisse: EsquisseAction, meeting: Meeting): string {
-  const lignes: string[] = []
-  if (esquisse.assigneA) lignes.push(`Assigné à : ${esquisse.assigneA}`, '')
-  lignes.push(`Issu de [[${meeting.id.replace(/\.md$/i, '')}]].`)
-  return `${lignes.join('\n')}\n`
+export function corpsAction(draft: EsquisseAction, meeting: Meeting): string {
+  const rows: string[] = []
+  if (draft.assigneA) rows.push(`Assigné à : ${draft.assigneA}`, '')
+  rows.push(`Issu de [[${meeting.id.replace(/\.md$/i, '')}]].`)
+  return `${rows.join('\n')}\n`
 }

@@ -3,23 +3,23 @@ import { computed } from 'vue'
 import { inventaireDomaines } from '../domain/fields'
 import type { Entity } from '../domain/types'
 
-const props = defineProps<{ entites: Entity[]; actif: string }>()
-const emit = defineEmits<{ changer: [context: string] }>()
+const props = defineProps<{ entities: Entity[]; active: string }>()
+const emit = defineEmits<{ change: [context: string] }>()
 
-const domaines = computed(() => inventaireDomaines(props.entites))
+const domaines = computed(() => inventaireDomaines(props.entities))
 
-const sansDomaine = computed(() => props.entites.filter((e) => !e.area).length)
+const sansDomaine = computed(() => props.entities.filter((e) => !e.area).length)
 </script>
 
 <template>
   <select
     v-if="domaines.length"
     class="shrink-0 rounded-md border border-forte bg-transparent px-2 py-1 text-xs outline-none focus:border-focus"
-    :value="actif"
+    :value="active"
     title="Filtrer sur un domaine de travail"
-    @change="emit('changer', ($event.target as HTMLSelectElement).value)"
+    @change="emit('change', ($event.target as HTMLSelectElement).value)"
   >
-    <option value="">Tous domaines ({{ entites.length }})</option>
+    <option value="">Tous domaines ({{ entities.length }})</option>
     <option v-for="d in domaines" :key="d.area" :value="d.area">
       {{ d.area }} ({{ d.nombre }})
     </option>

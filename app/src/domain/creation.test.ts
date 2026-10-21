@@ -52,16 +52,16 @@ describe('dossiers personnalisés', () => {
 })
 
 describe('nouvelleEntite', () => {
-  const jour = new Date('2026-10-21T10:00:00Z')
+  const day = new Date('2026-10-21T10:00:00Z')
 
   it('renseigne les champs obligatoires du type', () => {
-    expect(nouvelleEntite('projet', 'P', [], undefined, jour)).toMatchObject({
+    expect(nouvelleEntite('projet', 'P', [], undefined, day)).toMatchObject({
       type: 'projet', status: 'actif', milestones: [],
     })
-    expect(nouvelleEntite('action', 'A', [], undefined, jour)).toMatchObject({
+    expect(nouvelleEntite('action', 'A', [], undefined, day)).toMatchObject({
       type: 'action', status: 'a-faire', origin: 'manuel',
     })
-    expect(nouvelleEntite('reunion', 'R', [], undefined, jour)).toMatchObject({
+    expect(nouvelleEntite('reunion', 'R', [], undefined, day)).toMatchObject({
       type: 'reunion', date: '2026-10-21', participants: [],
     })
   })

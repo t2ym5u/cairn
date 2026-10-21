@@ -4,11 +4,11 @@ import { resume } from '../domain/agenda'
 import type { Entity } from '../domain/types'
 import { useReglages } from './settings-context'
 
-const props = defineProps<{ entites: Entity[] }>()
+const props = defineProps<{ entities: Entity[] }>()
 const emit = defineEmits<{ agenda: [] }>()
 
-const reglages = useReglages()
-const signaux = computed(() => resume(props.entites, Date.now(), reglages.value.seuilDormant))
+const settings = useReglages()
+const signaux = computed(() => resume(props.entities, Date.now(), settings.value.seuilDormant))
 </script>
 
 <template>
@@ -25,12 +25,12 @@ const signaux = computed(() => resume(props.entites, Date.now(), reglages.value.
     </div>
 
     <ul class="space-y-1">
-      <li v-for="s in signaux" :key="s.cle" class="flex items-baseline gap-2 text-sm">
+      <li v-for="s in signaux" :key="s.key" class="flex items-baseline gap-2 text-sm">
         <span
           class="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
           :class="s.gravite === 'alerte' ? 'bg-alerte' : 'bg-faible'"
         />
-        <span :class="s.gravite === 'alerte' ? 'text-alerte' : ''">{{ s.texte }}</span>
+        <span :class="s.gravite === 'alerte' ? 'text-alerte' : ''">{{ s.text }}</span>
       </li>
     </ul>
   </section>

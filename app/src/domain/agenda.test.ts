@@ -13,7 +13,7 @@ import type { Action, Decision, Entity, Project, Meeting } from './types'
 
 const MAINTENANT = Date.parse('2026-10-21T14:00:00')
 /** Calendar day shifted by `n`, in local time — not an addition of milliseconds. */
-const jour = (n: number): string => {
+const day = (n: number): string => {
   const d = new Date(MAINTENANT)
   d.setDate(d.getDate() + n)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
@@ -22,29 +22,29 @@ const jour = (n: number): string => {
 }
 
 const base = (id: string) => ({
-  id, title: id, created: jour(-60), modified: jour(0), content: '', links: [], tags: [],
+  id, title: id, created: day(-60), modified: day(0), content: '', links: [], tags: [],
 })
 const action = (id: string, p: Partial<Action> = {}): Action => ({
   ...base(id), type: 'action', status: 'a-faire', origin: 'manuel', ...p,
 })
 const meeting = (id: string, p: Partial<Meeting> = {}): Meeting => ({
-  ...base(id), type: 'reunion', date: jour(0), participants: [], projects: [], ...p,
+  ...base(id), type: 'reunion', date: day(0), participants: [], projects: [], ...p,
 })
 const project = (id: string, p: Partial<Project> = {}): Project => ({
   ...base(id), type: 'projet', status: 'actif', milestones: [], ...p,
 })
 const decision = (id: string, p: Partial<Decision> = {}): Decision => ({
-  ...base(id), type: 'decision', date: jour(0), context: '', choice: '', consequences: '', ...p,
+  ...base(id), type: 'decision', date: day(0), context: '', choice: '', consequences: '', ...p,
 })
 
 describe('tranche', () => {
   it('classe par rapport au jour, pas à l\'heure', () => {
     // A due date of « today » does not turn overdue just because it is 2 p.m.
-    expect(tranche(jour(0), MAINTENANT)).toBe('aujourdhui')
-    expect(tranche(jour(-1), MAINTENANT)).toBe('retard')
-    expect(tranche(jour(3), MAINTENANT)).toBe('semaine')
-    expect(tranche(jour(7), MAINTENANT)).toBe('semaine')
-    expect(tranche(jour(8), MAINTENANT)).toBe('plus-tard')
+    expect(tranche(day(0), MAINTENANT)).toBe('aujourdhui')
+    expect(tranche(day(-1), MAINTENANT)).toBe('retard')
+    expect(tranche(day(3), MAINTENANT)).toBe('semaine')
+    expect(tranche(day(7), MAINTENANT)).toBe('semaine')
+    expect(tranche(day(8), MAINTENANT)).toBe('plus-tard')
     expect(tranche(undefined, MAINTENANT)).toBe('sans-date')
   })
 
@@ -63,30 +63,30 @@ describe('tranche', () => {
 
 describe('agenda', () => {
   it('écarte les actions closes', () => {
-    const e: Entity[] = [action('faite', { status: 'fait', due: jour(0) })]
+    const e: Entity[] = [action('faite', { status: 'fait', due: day(0) })]
     expect(agenda(e, MAINTENANT)).toEqual([])
   })
 
   it('n\'affiche pas une réunion passée comme en retard', () => {
     // A meeting happened or it did not; it is never « overdue ».
-    const e: Entity[] = [meeting('hier', { date: jour(-2) })]
+    const e: Entity[] = [meeting('hier', { date: day(-2) })]
     expect(agenda(e, MAINTENANT)).toEqual([])
   })
 
   it('groupe et ordonne par date dans chaque tranche', () => {
     const e: Entity[] = [
-      action('tard', { due: jour(5) }),
-      action('tot', { due: jour(2) }),
-      action('retard', { due: jour(-3) }),
+      action('tard', { due: day(5) }),
+      action('tot', { due: day(2) }),
+      action('retard', { due: day(-3) }),
     ]
     const g = agenda(e, MAINTENANT)
-    expect(g.map((x) => x.cle)).toEqual(['retard', 'semaine'])
-    expect(g[1].lignes.map((l) => l.entite.id)).toEqual(['tot', 'tard'])
+    expect(g.map((x) => x.key)).toEqual(['retard', 'semaine'])
+    expect(g[1].rows.map((l) => l.entity.id)).toEqual(['tot', 'tard'])
   })
 
   it('range les actions sans échéance en dernier', () => {
-    const e: Entity[] = [action('sans'), action('avec', { due: jour(1) })]
-    expect(agenda(e, MAINTENANT).map((g) => g.cle)).toEqual(['semaine', 'sans-date'])
+    const e: Entity[] = [action('sans'), action('avec', { due: day(1) })]
+    expect(agenda(e, MAINTENANT).map((g) => g.key)).toEqual(['semaine', 'sans-date'])
   })
 })
 
@@ -98,7 +98,7 @@ describe('journalDecisions', () => {
       decision('meme-mois', { date: '2026-10-03' }),
     ]
     const j = journalDecisions(e)
-    expect(j.map((m) => m.cle)).toEqual(['2026-10', '2026-08'])
+    expect(j.map((m) => m.key)).toEqual(['2026-10', '2026-08'])
     expect(j[0].decisions.map((d) => d.id)).toEqual(['recente', 'meme-mois'])
   })
 
@@ -114,21 +114,21 @@ describe('journalDecisions', () => {
 describe('resume', () => {
   it('ne rend que les signaux non nuls', () => {
     // An empty digest beats a list of zeroes.
-    const e: Entity[] = [project('p'), action('a', { due: jour(-1) })]
+    const e: Entity[] = [project('p'), action('a', { due: day(-1) })]
     const s = resume(e, MAINTENANT)
-    expect(s.map((x) => x.cle)).toEqual(['retard'])
+    expect(s.map((x) => x.key)).toEqual(['retard'])
     expect(s[0].nombre).toBe(1)
   })
 
   it('se tait sur un coffre sans project', () => {
     // Nothing to say while nothing is structured: the noise would put one off.
-    expect(resume([action('a', { due: jour(-1) })], MAINTENANT)).toEqual([])
+    expect(resume([action('a', { due: day(-1) })], MAINTENANT)).toEqual([])
   })
 
   it('signale les projets dormants selon le seuil donné', () => {
-    const e: Entity[] = [project('p', { modified: jour(-90) })]
-    expect(resume(e, MAINTENANT, 30).map((s) => s.cle)).toContain('dormants')
-    expect(resume(e, MAINTENANT, 365).map((s) => s.cle)).not.toContain('dormants')
+    const e: Entity[] = [project('p', { modified: day(-90) })]
+    expect(resume(e, MAINTENANT, 30).map((s) => s.key)).toContain('dormants')
+    expect(resume(e, MAINTENANT, 365).map((s) => s.key)).not.toContain('dormants')
   })
 })
 
@@ -139,24 +139,24 @@ describe('parJour', () => {
 
   it('pose chaque élément sur son jour', () => {
     const e: Entity[] = [
-      action('a', { due: jour(1) }),
-      meeting('r', { date: jour(2) }),
+      action('a', { due: day(1) }),
+      meeting('r', { date: day(2) }),
     ]
-    const j = parJour(e, [evenement(`${jour(1)}T09:00:00`)], new Date(MAINTENANT), 3)
-    expect(j[0].lignes).toHaveLength(0)
-    expect(j[1].lignes.map((l) => l.entite.id)).toEqual(['a'])
+    const j = parJour(e, [evenement(`${day(1)}T09:00:00`)], new Date(MAINTENANT), 3)
+    expect(j[0].rows).toHaveLength(0)
+    expect(j[1].rows.map((l) => l.entity.id)).toEqual(['a'])
     expect(j[1].evenements).toHaveLength(1)
-    expect(j[2].lignes.map((l) => l.entite.id)).toEqual(['r'])
+    expect(j[2].rows.map((l) => l.entity.id)).toEqual(['r'])
   })
 
   it('écarte les actions sans échéance : une grille ne sait pas où les poser', () => {
     const j = parJour([action('sans')], [], new Date(MAINTENANT), 3)
-    expect(j.every((x) => x.lignes.length === 0)).toBe(true)
+    expect(j.every((x) => x.rows.length === 0)).toBe(true)
   })
 
   it('écarte les actions closes', () => {
-    const e: Entity[] = [action('faite', { status: 'fait', due: jour(0) })]
-    expect(parJour(e, [], new Date(MAINTENANT), 1)[0].lignes).toEqual([])
+    const e: Entity[] = [action('faite', { status: 'fait', due: day(0) })]
+    expect(parJour(e, [], new Date(MAINTENANT), 1)[0].rows).toEqual([])
   })
 
   it('rend toujours le nombre de jours demandé', () => {
@@ -164,9 +164,9 @@ describe('parJour', () => {
   })
 
   it('ignore ce qui tombe hors de la fenêtre', () => {
-    const e: Entity[] = [action('loin', { due: jour(30) })]
+    const e: Entity[] = [action('loin', { due: day(30) })]
     const j = parJour(e, [], new Date(MAINTENANT), 7)
-    expect(j.every((x) => x.lignes.length === 0)).toBe(true)
+    expect(j.every((x) => x.rows.length === 0)).toBe(true)
   })
 })
 

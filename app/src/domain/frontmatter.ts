@@ -51,10 +51,10 @@ const JALON_VERS_CODE: Record<string, string> = Object.fromEntries(
   Object.entries(JALON_VERS_DISQUE).map(([code, disque]) => [disque, code]),
 )
 
-const traduire = (o: unknown, table: Record<string, string>): Record<string, unknown> => {
+const translate = (o: unknown, table: Record<string, string>): Record<string, unknown> => {
   if (typeof o !== 'object' || o === null) return {}
   return Object.fromEntries(
-    Object.entries(o as Record<string, unknown>).map(([cle, v]) => [table[cle] ?? cle, v]),
+    Object.entries(o as Record<string, unknown>).map(([key, v]) => [table[key] ?? key, v]),
   )
 }
 
@@ -69,25 +69,25 @@ export function extraireLiens(markdown: string): string[] {
 }
 
 export interface FichierDecoupe {
-  donnees: Record<string, unknown>
+  data: Record<string, unknown>
   content: string
 }
 
 /** Splits YAML frontmatter from the Markdown body. A file without any is valid. */
-export function decouper(brut: string): FichierDecoupe {
-  const m = brut.match(DELIMITEUR)
-  if (!m) return { donnees: {}, content: brut }
-  const donnees = parseYaml(m[1]) ?? {}
+export function split(raw: string): FichierDecoupe {
+  const m = raw.match(DELIMITEUR)
+  if (!m) return { data: {}, content: raw }
+  const data = parseYaml(m[1]) ?? {}
   return {
-    donnees: typeof donnees === 'object' ? (donnees as Record<string, unknown>) : {},
-    content: brut.slice(m[0].length),
+    data: typeof data === 'object' ? (data as Record<string, unknown>) : {},
+    content: raw.slice(m[0].length),
   }
 }
 
 /** Recomposes a file. An empty frontmatter is not written out. */
-export function recomposer(donnees: Record<string, unknown>, content: string): string {
+export function recompose(data: Record<string, unknown>, content: string): string {
   const propres = Object.fromEntries(
-    Object.entries(donnees).filter(([, v]) => v !== undefined && v !== null),
+    Object.entries(data).filter(([, v]) => v !== undefined && v !== null),
   )
   if (Object.keys(propres).length === 0) return content
   return `---\n${stringifyYaml(propres).trimEnd()}\n---\n${content}`
@@ -96,7 +96,7 @@ export function recomposer(donnees: Record<string, unknown>, content: string): s
 const tableau = (v: unknown): string[] =>
   Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? [v] : []
 
-const texte = (v: unknown): string | undefined =>
+const text = (v: unknown): string | undefined =>
   v === undefined || v === null ? undefined : String(v)
 
 /**
@@ -105,9 +105,9 @@ const texte = (v: unknown): string | undefined =>
  * A file with no `type` field becomes a plain note: that is what allows opening
  * an existing Obsidian vault without changing anything in it.
  */
-export function versEntite(id: string, brut: string, horodatage: string): Entity {
-  const { donnees: disque, content } = decouper(brut)
-  const d = traduire(disque, VERS_CODE)
+export function versEntite(id: string, raw: string, horodatage: string): Entity {
+  const { data: disque, content } = split(raw)
+  const d = translate(disque, VERS_CODE)
 
   const brutType = String(d.type ?? 'note')
   const type: EntityType = (TYPES as readonly string[]).includes(brutType)
@@ -122,7 +122,7 @@ export function versEntite(id: string, brut: string, horodatage: string): Entity
     content,
     links: extraireLiens(content),
     tags: tableau(d.tags),
-    area: texte(d.area)?.trim() || undefined,
+    area: text(d.area)?.trim() || undefined,
   }
 
   switch (type) {
@@ -131,23 +131,23 @@ export function versEntite(id: string, brut: string, horodatage: string): Entity
         ...base,
         type,
         status: (d.status as never) ?? 'actif',
-        start: texte(d.start),
-        due: texte(d.due),
+        start: text(d.start),
+        due: text(d.due),
         milestones: Array.isArray(d.milestones)
-          ? (d.milestones.map((j) => traduire(j, JALON_VERS_CODE)) as never)
+          ? (d.milestones.map((j) => translate(j, JALON_VERS_CODE)) as never)
           : [],
-        repo: texte(d.repo),
+        repo: text(d.repo),
       }
     case 'action':
       return {
         ...base,
         type,
         status: (d.status as never) ?? 'a-faire',
-        project: texte(d.project),
-        start: texte(d.start),
-        due: texte(d.due),
+        project: text(d.project),
+        start: text(d.start),
+        due: text(d.due),
         origin: (d.origin as never) ?? 'manuel',
-        meeting: texte(d.meeting),
+        meeting: text(d.meeting),
       }
     case 'reunion':
       return {
@@ -156,37 +156,37 @@ export function versEntite(id: string, brut: string, horodatage: string): Entity
         date: String(d.date ?? base.created),
         participants: tableau(d.participants),
         projects: tableau(d.projects),
-        audio: texte(d.audio),
-        transcribedAt: texte(d.transcribedAt),
-        summary: texte(d.summary),
+        audio: text(d.audio),
+        transcribedAt: text(d.transcribedAt),
+        summary: text(d.summary),
       }
     case 'decision':
       return {
         ...base,
         type,
         date: String(d.date ?? base.created),
-        project: texte(d.project),
-        meeting: texte(d.meeting),
+        project: text(d.project),
+        meeting: text(d.meeting),
         context: String(d.context ?? ''),
         choice: String(d.choice ?? ''),
         consequences: String(d.consequences ?? ''),
       }
     case 'personne':
-      return { ...base, type, email: texte(d.email) }
+      return { ...base, type, email: text(d.email) }
     default:
-      return { ...base, type: 'note', project: texte(d.project) }
+      return { ...base, type: 'note', project: text(d.project) }
   }
 }
 
 /** Serialises an entity to file format. `content` and derived fields excluded. */
 export function versFichier(e: Entity): string {
   const { id: _id, content, links: _links, ...reste } = e
-  const disque = traduire(reste, VERS_DISQUE)
+  const disque = translate(reste, VERS_DISQUE)
   if (Array.isArray(disque.jalons)) {
-    disque.jalons = disque.jalons.map((j) => traduire(j, JALON_VERS_DISQUE))
+    disque.jalons = disque.jalons.map((j) => translate(j, JALON_VERS_DISQUE))
   }
-  return recomposer(disque, content)
+  return recompose(disque, content)
 }
 
-const nomDeFichier = (chemin: string): string =>
-  chemin.split('/').pop()?.replace(/\.md$/i, '') ?? chemin
+const nomDeFichier = (path: string): string =>
+  path.split('/').pop()?.replace(/\.md$/i, '') ?? path

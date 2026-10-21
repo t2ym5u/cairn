@@ -9,7 +9,7 @@
 import { appLocalDataDir, homeDir, join } from '@tauri-apps/api/path'
 import { exists, mkdir, writeFile } from '@tauri-apps/plugin-fs'
 import { Command } from '@tauri-apps/plugin-shell'
-import { charger } from '../../domain/settings'
+import { load } from '../../domain/settings'
 import { encoderWav } from '../../domain/wav'
 import { analyserLigne } from '../../domain/whisper'
 import type { Segment, TranscriberPort } from '../../ports'
@@ -19,26 +19,26 @@ const SOUS_DOSSIER = 'transcription'
 const NOM_WAV = 'entree.wav'
 
 /** Lit un fichier audio du coffre. Fourni par l'adaptateur, comme pour la capture. */
-export type LecteurAudio = (chemin: string) => Promise<Uint8Array>
+export type LecteurAudio = (path: string) => Promise<Uint8Array>
 
 /** Chemin du modèle : celui des réglages, sinon le défaut sous le répertoire personnel. */
 export async function cheminModele(): Promise<string> {
-  const choisi = charger().modeleWhisper.trim()
-  if (choisi) {
-    return choisi.startsWith('~/')
-      ? join(await homeDir(), choisi.slice(2))
-      : choisi
+  const chosen = load().modeleWhisper.trim()
+  if (chosen) {
+    return chosen.startsWith('~/')
+      ? join(await homeDir(), chosen.slice(2))
+      : chosen
   }
   return join(await homeDir(), '.cache', 'whisper', 'ggml-tiny.bin')
 }
 
 export class WhisperTranscriber implements TranscriberPort {
-  #lire: LecteurAudio
+  #read: LecteurAudio
   /** Le chemin du WAV étant fixe, les transcriptions sont sérialisées. */
   #file: Promise<unknown> = Promise.resolve()
 
-  constructor(lire: LecteurAudio) {
-    this.#lire = lire
+  constructor(read: LecteurAudio) {
+    this.#read = read
   }
 
   async transcrire(
@@ -59,46 +59,46 @@ export class WhisperTranscriber implements TranscriberPort {
     // sans se reposer sur la seule validation des capacités.
     if (!/^[a-z]{2}$/.test(langue)) throw new Error(`Code langue invalide : ${langue}`)
 
-    const modele = await cheminModele()
-    if (!(await exists(modele))) {
+    const template = await cheminModele()
+    if (!(await exists(template))) {
       throw new Error(
-        `Modèle whisper introuvable : ${modele}\n` +
+        `Modèle whisper introuvable : ${template}\n` +
           'Télécharger un modèle ggml et indiquer son chemin dans les réglages. ' +
           'Pour le français, ggml-large-v3-turbo donne les meilleurs résultats.',
       )
     }
 
-    const octets = await this.#lire(cheminAudio)
+    const octets = await this.#read(cheminAudio)
     const { echantillons, duree } = await versMono16k(octets)
 
-    const dossier = await join(await appLocalDataDir(), SOUS_DOSSIER)
-    await mkdir(dossier, { recursive: true })
-    const wav = await join(dossier, NOM_WAV)
+    const folder = await join(await appLocalDataDir(), SOUS_DOSSIER)
+    await mkdir(folder, { recursive: true })
+    const wav = await join(folder, NOM_WAV)
     await writeFile(wav, encoderWav(echantillons))
 
     const segments: Segment[] = []
     let reste = ''
     let erreurs = ''
 
-    const commande = Command.create('whisper', ['-m', modele, '-f', wav, '-l', langue])
+    const commande = Command.create('whisper', ['-m', template, '-f', wav, '-l', langue])
     commande.stdout.on('data', (morceau: string) => {
       reste += morceau
-      const lignes = reste.split(/\r?\n/)
-      reste = lignes.pop() ?? ''
-      for (const ligne of lignes) {
-        const segment = analyserLigne(ligne)
+      const rows = reste.split(/\r?\n/)
+      reste = rows.pop() ?? ''
+      for (const row of rows) {
+        const segment = analyserLigne(row)
         if (!segment) continue
         segments.push(segment)
         // L'avancement se déduit de l'horodatage atteint, pas d'un compteur de lignes.
-        if (duree > 0) options.progression?.(Math.min(1, segment.fin / duree))
+        if (duree > 0) options.progression?.(Math.min(1, segment.end / duree))
       }
     })
     commande.stderr.on('data', (m: string) => {
       erreurs += m
     })
 
-    const code = await new Promise<number>((resoudre, rejeter) => {
-      commande.on('close', (d: { code: number | null }) => resoudre(d.code ?? -1))
+    const code = await new Promise<number>((resolve, rejeter) => {
+      commande.on('close', (d: { code: number | null }) => resolve(d.code ?? -1))
       commande.on('error', (e: string) =>
         rejeter(
           new Error(

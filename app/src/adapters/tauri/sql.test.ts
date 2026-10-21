@@ -4,7 +4,7 @@ import { requeteAgregation, requeteRecherche, versFts } from './sql'
 describe('requeteRecherche', () => {
   it('ne joint FTS5 que si du texte est demandé', () => {
     expect(requeteRecherche({ types: ['action'] }).sql).not.toContain('entites_fts')
-    expect(requeteRecherche({ texte: 'abc' }).sql).toContain('entites_fts MATCH')
+    expect(requeteRecherche({ text: 'abc' }).sql).toContain('entites_fts MATCH')
   })
 
   it('lie toutes les valeurs du critère en paramètres', () => {
@@ -26,18 +26,18 @@ describe('requeteRecherche', () => {
   })
 
   it('nie bm25 pour respecter la convention « plus haut est meilleur »', () => {
-    expect(requeteRecherche({ texte: 'abc' }).sql).toContain('-bm25(entites_fts)')
+    expect(requeteRecherche({ text: 'abc' }).sql).toContain('-bm25(entites_fts)')
   })
 
   it('rejette un champ de tri hors de la liste fermée', () => {
     expect(() =>
-      requeteRecherche({ trier: [{ champ: 'contenu; DROP TABLE entites' as never, sens: 'asc' }] }),
+      requeteRecherche({ sort: [{ field: 'contenu; DROP TABLE entites' as never, sens: 'asc' }] }),
     ).toThrow(/Champ inconnu/)
   })
 
   it('rejette un champ de borne hors de la liste fermée', () => {
     expect(() =>
-      requeteRecherche({ depuis: { champ: 'e.id) --' as never, valeur: 'x' } }),
+      requeteRecherche({ depuis: { field: 'e.id) --' as never, value: 'x' } }),
     ).toThrow(/Champ inconnu/)
   })
 })

@@ -9,13 +9,13 @@ import {
 
 describe('champsEditables', () => {
   it('expose les champs propres au type puis les communs', () => {
-    const cles = champsEditables('action').map((c) => c.cle)
-    expect(cles.slice(0, 2)).toEqual(['statut', 'projet'])
-    expect(cles).toContain('tags')
+    const keys = champsEditables('action').map((c) => c.key)
+    expect(keys.slice(0, 2)).toEqual(['statut', 'projet'])
+    expect(keys).toContain('tags')
   })
 
   it('rend « modifie » non modifiable : il est posé à l\'écriture', () => {
-    const modified = champsEditables('note').find((c) => c.cle === 'modifie')
+    const modified = champsEditables('note').find((c) => c.key === 'modifie')
     expect(modified?.controle).toBe('lecture')
   })
 })

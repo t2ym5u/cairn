@@ -4,11 +4,11 @@ import { ref, watch } from 'vue'
 const props = defineProps<{ source: string }>()
 
 const svg = ref('')
-const erreur = ref<string>()
-const occupe = ref(true)
+const error = ref<string>()
+const busy = ref(true)
 
 /** Compteur d'identifiants : Mermaid en exige un unique par rendu. */
-let suivant = 0
+let next = 0
 
 /**
  * Les couleurs sont passées en `var(--th-…)`.
@@ -34,9 +34,9 @@ const VARIABLES = {
   edgeLabelBackground: 'var(--th-surface)',
 }
 
-async function rendre(source: string) {
-  occupe.value = true
-  erreur.value = undefined
+async function render(source: string) {
+  busy.value = true
+  error.value = undefined
   try {
     const { default: mermaid } = await import('mermaid')
     mermaid.initialize({
@@ -46,23 +46,23 @@ async function rendre(source: string) {
       themeVariables: VARIABLES,
       fontFamily: 'var(--police-notes)',
     })
-    const { svg: rendu } = await mermaid.render(`mermaid-${suivant++}`, source.trim())
+    const { svg: rendu } = await mermaid.render(`mermaid-${next++}`, source.trim())
     svg.value = rendu
   } catch (e) {
     // Un diagramme mal écrit doit afficher son erreur, pas disparaître.
     svg.value = ''
-    erreur.value = e instanceof Error ? e.message : String(e)
+    error.value = e instanceof Error ? e.message : String(e)
   } finally {
-    occupe.value = false
+    busy.value = false
   }
 }
 
-watch(() => props.source, rendre, { immediate: true })
+watch(() => props.source, render, { immediate: true })
 </script>
 
 <template>
   <figure class="my-4 overflow-x-auto rounded-lg border border-bordure bg-surface p-4">
-    <p v-if="occupe" class="text-sm text-doux">Rendu du diagramme…</p>
+    <p v-if="busy" class="text-sm text-doux">Rendu du diagramme…</p>
 
     <div
       v-else-if="svg"
@@ -71,7 +71,7 @@ watch(() => props.source, rendre, { immediate: true })
     />
 
     <div v-else>
-      <p class="text-sm text-alerte">Diagramme invalide — {{ erreur }}</p>
+      <p class="text-sm text-alerte">Diagramme invalide — {{ error }}</p>
       <pre class="mt-2 overflow-x-auto font-mono text-xs text-doux">{{ source.trim() }}</pre>
     </div>
   </figure>

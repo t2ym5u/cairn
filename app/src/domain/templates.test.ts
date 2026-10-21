@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appliquerModele, modeles, modelesDeBloc, modelesDeNote } from './templates'
+import { appliquerModele, templates, modelesDeBloc, modelesDeNote } from './templates'
 import type { Entity } from './types'
 
 // Titre par défaut : le nom de fichier sans extension, comme le fait `versEntite`.
@@ -10,7 +10,7 @@ const note = (id: string, extra: Record<string, unknown> = {}): Entity =>
   }) as Entity
 
 describe('modeles', () => {
-  const coffre: Entity[] = [
+  const vault: Entity[] = [
     note('_modeles/reunion-hebdo.md', { pourType: 'reunion' }),
     note('_modeles/checklist.md', { bloc: true }),
     note('_modeles/libre.md'),
@@ -18,20 +18,20 @@ describe('modeles', () => {
   ]
 
   it('ne retient que le dossier des modèles', () => {
-    expect(modeles(coffre).map((m) => m.id)).not.toContain('notes/pas-un-modele.md')
-    expect(modeles(coffre)).toHaveLength(3)
+    expect(templates(vault).map((m) => m.id)).not.toContain('notes/pas-un-modele.md')
+    expect(templates(vault)).toHaveLength(3)
   })
 
   it('propose un modèle typé au seul type visé', () => {
-    const tous = modeles(coffre)
-    expect(modelesDeNote(tous, 'reunion').map((m) => m.nom)).toEqual(['libre', 'reunion-hebdo'])
-    expect(modelesDeNote(tous, 'action').map((m) => m.nom)).toEqual(['libre'])
+    const tous = templates(vault)
+    expect(modelesDeNote(tous, 'reunion').map((m) => m.name)).toEqual(['libre', 'reunion-hebdo'])
+    expect(modelesDeNote(tous, 'action').map((m) => m.name)).toEqual(['libre'])
   })
 
   it('sépare les blocs des modèles de note', () => {
-    const tous = modeles(coffre)
-    expect(modelesDeBloc(tous).map((m) => m.nom)).toEqual(['checklist'])
-    expect(modelesDeNote(tous, 'note').map((m) => m.nom)).not.toContain('checklist')
+    const tous = templates(vault)
+    expect(modelesDeBloc(tous).map((m) => m.name)).toEqual(['checklist'])
+    expect(modelesDeNote(tous, 'note').map((m) => m.name)).not.toContain('checklist')
   })
 })
 

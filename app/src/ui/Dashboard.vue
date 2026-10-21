@@ -13,16 +13,16 @@ import Liste from './List.vue'
 import { useReglages } from './settings-context'
 import Tuile from './Tile.vue'
 
-const props = defineProps<{ entites: Entity[] }>()
-const emit = defineEmits<{ choisir: [id: string] }>()
+const props = defineProps<{ entities: Entity[] }>()
+const emit = defineEmits<{ choose: [id: string] }>()
 
-const reglages = useReglages()
-const kpi = computed(() => tableau(props.entites, Date.now(), reglages.value.seuilDormant))
+const settings = useReglages()
+const kpi = computed(() => tableau(props.entities, Date.now(), settings.value.seuilDormant))
 const avancements = computed(() =>
-  avancementParProjet(props.entites).filter((a) => a.project.status === 'actif'),
+  avancementParProjet(props.entities).filter((a) => a.project.status === 'actif'),
 )
 const dormants = computed(() =>
-  projetsDormants(props.entites, reglages.value.seuilDormant).map((d) => d.project),
+  projetsDormants(props.entities, settings.value.seuilDormant).map((d) => d.project),
 )
 </script>
 
@@ -33,22 +33,22 @@ const dormants = computed(() =>
     <slot />
 
     <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <Tuile libelle="Projets actifs" :valeur="kpi.projetsActifs" />
-      <Tuile libelle="Actions ouvertes" :valeur="kpi.actionsOuvertes" />
-      <Tuile libelle="Âge moyen" :valeur="kpi.ageMoyenActionsOuvertes" unite="j" />
-      <Tuile libelle="Décisions" :valeur="kpi.decisions" />
+      <Tuile label="Projets actifs" :value="kpi.projetsActifs" />
+      <Tuile label="Actions ouvertes" :value="kpi.actionsOuvertes" />
+      <Tuile label="Âge moyen" :value="kpi.ageMoyenActionsOuvertes" unite="j" />
+      <Tuile label="Décisions" :value="kpi.decisions" />
       <Tuile
-        libelle="Sans échéance" :valeur="kpi.actionsSansEcheance"
-        :alerte="kpi.actionsSansEcheance > 0"
+        label="Sans échéance" :value="kpi.actionsSansEcheance"
+        :warning="kpi.actionsSansEcheance > 0"
       />
-      <Tuile libelle="En retard" :valeur="kpi.actionsEnRetard" :alerte="kpi.actionsEnRetard > 0" />
+      <Tuile label="En retard" :value="kpi.actionsEnRetard" :warning="kpi.actionsEnRetard > 0" />
       <Tuile
-        libelle="Projets dormants" :valeur="kpi.projetsDormants"
-        :alerte="kpi.projetsDormants > 0"
+        label="Projets dormants" :value="kpi.projetsDormants"
+        :warning="kpi.projetsDormants > 0"
       />
       <Tuile
-        libelle="Notes orphelines" :valeur="kpi.notesOrphelines"
-        :alerte="kpi.notesOrphelines > 0"
+        label="Notes orphelines" :value="kpi.notesOrphelines"
+        :warning="kpi.notesOrphelines > 0"
       />
     </div>
 
@@ -64,7 +64,7 @@ const dormants = computed(() =>
           <div class="flex items-baseline justify-between gap-4">
             <button
               class="text-left text-sm hover:underline"
-              @click="emit('choisir', a.project.id)"
+              @click="emit('choose', a.project.id)"
             >{{ a.project.title }}</button>
             <span class="text-xs tabular-nums text-doux">
               {{ a.ratio === null ? 'aucune action' : `${a.terminees}/${a.total}` }}
@@ -88,20 +88,20 @@ const dormants = computed(() =>
 
     <div class="grid gap-4 sm:grid-cols-2">
       <Liste
-        title="Actions sans échéance" :entites="actionsSansEcheance(entites)"
-        vide="Tout est daté." @choisir="emit('choisir', $event)"
+        title="Actions sans échéance" :entities="actionsSansEcheance(entities)"
+        empty="Tout est daté." @choose="emit('choose', $event)"
       />
       <Liste
-        title="Actions en retard" :entites="actionsEnRetard(entites)"
-        vide="Rien en retard." @choisir="emit('choisir', $event)"
+        title="Actions en retard" :entities="actionsEnRetard(entities)"
+        empty="Rien en retard." @choose="emit('choose', $event)"
       />
       <Liste
-        title="Projets dormants" :entites="dormants"
-        vide="Aucun projet en sommeil." @choisir="emit('choisir', $event)"
+        title="Projets dormants" :entities="dormants"
+        empty="Aucun projet en sommeil." @choose="emit('choose', $event)"
       />
       <Liste
-        title="Notes orphelines" :entites="notesOrphelines(entites)"
-        vide="Toutes les notes sont rattachées." @choisir="emit('choisir', $event)"
+        title="Notes orphelines" :entities="notesOrphelines(entities)"
+        empty="Toutes les notes sont rattachées." @choose="emit('choose', $event)"
       />
     </div>
   </div>

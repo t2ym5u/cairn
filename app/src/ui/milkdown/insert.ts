@@ -12,33 +12,33 @@ import { TextSelection } from '@milkdown/prose/state'
 import type { EditorView } from '@milkdown/prose/view'
 import type { Insertion } from './insertions'
 
-function construire(bloc: Insertion['bloc'], schema: Schema): Node | null {
+function build(block: Insertion['block'], schema: Schema): Node | null {
   const n = schema.nodes
-  const paragraphe = () => n.paragraph?.create() ?? null
+  const paragraph = () => n.paragraph?.create() ?? null
 
-  switch (bloc.genre) {
+  switch (block.genre) {
     case 'modele':
       // Analysé par l'appelant, qui seul dispose du contexte Milkdown.
       return null
     case 'titre':
-      return n.heading?.create({ level: bloc.niveau }) ?? null
+      return n.heading?.create({ level: block.level }) ?? null
     case 'code':
-      return n.code_block?.create({ language: bloc.langage, meta: bloc.meta }) ?? null
+      return n.code_block?.create({ language: block.langage, meta: block.meta }) ?? null
     case 'citation': {
-      const p = paragraphe()
+      const p = paragraph()
       return p && n.blockquote ? n.blockquote.create(null, p) : null
     }
     case 'separateur':
       return n.hr?.create() ?? null
     case 'liste':
     case 'taches': {
-      const p = paragraphe()
+      const p = paragraph()
       const item = n.list_item
-      const liste = bloc.genre === 'taches' ? n.bullet_list : bloc.ordonnee ? n.ordered_list : n.bullet_list
-      if (!p || !item || !liste) return null
+      const list = block.genre === 'taches' ? n.bullet_list : block.ordonnee ? n.ordered_list : n.bullet_list
+      if (!p || !item || !list) return null
       // En GFM, une case à cocher est un élément de liste porteur de `checked`.
-      const attrs = bloc.genre === 'taches' ? { checked: false } : null
-      return liste.create(null, item.create(attrs, p))
+      const attrs = block.genre === 'taches' ? { checked: false } : null
+      return list.create(null, item.create(attrs, p))
     }
   }
 }
@@ -55,9 +55,9 @@ export function inserer(
   insertion: Insertion,
   depuis: number,
 ): boolean {
-  let remplacement: Node | Fragment | null = construire(insertion.bloc, view.state.schema)
-  if (!remplacement && insertion.bloc.genre === 'modele') {
-    const doc = ctx.get(parserCtx)(insertion.bloc.markdown)
+  let remplacement: Node | Fragment | null = build(insertion.block, view.state.schema)
+  if (!remplacement && insertion.block.genre === 'modele') {
+    const doc = ctx.get(parserCtx)(insertion.block.markdown)
     if (!doc || !doc.content.childCount) return false
     remplacement = doc.content
   }
@@ -68,8 +68,8 @@ export function inserer(
 
   const $pos = tr.selection.$from
   const start = $pos.before($pos.depth)
-  const fin = $pos.after($pos.depth)
-  tr = tr.replaceWith(start, fin, remplacement)
+  const end = $pos.after($pos.depth)
+  tr = tr.replaceWith(start, end, remplacement)
 
   // Placer le curseur dans le bloc neuf plutôt qu'après lui.
   const cible = tr.doc.resolve(Math.min(start + 1, tr.doc.content.size))

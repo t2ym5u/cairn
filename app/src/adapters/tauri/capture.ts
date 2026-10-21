@@ -12,7 +12,7 @@ import type { CapturePort } from '../../ports'
 export class RaccourciCapture implements CapturePort {
   #actuel?: string
 
-  async activer(combinaison: string) {
+  async activate(combinaison: string) {
     if (this.#actuel === combinaison) return
     await this.desactiver()
     await register(combinaison, async (evenement) => {

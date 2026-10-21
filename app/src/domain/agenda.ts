@@ -47,34 +47,34 @@ const dateDe = (iso: string | undefined): number | null => {
 
 export type Echeance = 'retard' | 'aujourdhui' | 'semaine' | 'plus-tard' | 'sans-date'
 
-export const TRANCHES: { cle: Echeance; libelle: string }[] = [
-  { cle: 'retard', libelle: 'En retard' },
-  { cle: 'aujourdhui', libelle: "Aujourd'hui" },
-  { cle: 'semaine', libelle: 'Cette semaine' },
-  { cle: 'plus-tard', libelle: 'Plus tard' },
-  { cle: 'sans-date', libelle: 'Sans échéance' },
+export const TRANCHES: { key: Echeance; label: string }[] = [
+  { key: 'retard', label: 'En retard' },
+  { key: 'aujourdhui', label: "Aujourd'hui" },
+  { key: 'semaine', label: 'Cette semaine' },
+  { key: 'plus-tard', label: 'Plus tard' },
+  { key: 'sans-date', label: 'Sans échéance' },
 ]
 
 /** Sorts a date into a bucket, relative to today. */
 export function tranche(date: string | undefined, maintenant = Date.now()): Echeance {
-  const jour = dateDe(date)
-  if (jour === null) return 'sans-date'
+  const day = dateDe(date)
+  if (day === null) return 'sans-date'
   const aujourdhui = auJour(maintenant)
-  if (jour < aujourdhui) return 'retard'
-  if (jour === aujourdhui) return 'aujourdhui'
-  return jour <= ajouterJours(aujourdhui, 7) ? 'semaine' : 'plus-tard'
+  if (day < aujourdhui) return 'retard'
+  if (day === aujourdhui) return 'aujourdhui'
+  return day <= ajouterJours(aujourdhui, 7) ? 'semaine' : 'plus-tard'
 }
 
 export interface LigneAgenda {
-  entite: Action | Meeting
+  entity: Action | Meeting
   date?: string
   tranche: Echeance
 }
 
 export interface GroupeAgenda {
-  cle: Echeance
-  libelle: string
-  lignes: LigneAgenda[]
+  key: Echeance
+  label: string
+  rows: LigneAgenda[]
 }
 
 /**
@@ -83,28 +83,28 @@ export interface GroupeAgenda {
  * Closed actions are left out: the agenda is for knowing what to do, not for
  * re-reading what is done. Past meetings are left out too, today's aside.
  */
-export function agenda(entites: Entity[], maintenant = Date.now()): GroupeAgenda[] {
-  const lignes: LigneAgenda[] = []
+export function agenda(entities: Entity[], maintenant = Date.now()): GroupeAgenda[] {
+  const rows: LigneAgenda[] = []
 
-  for (const e of entites) {
+  for (const e of entities) {
     if (isAction(e)) {
       if (!isActionOpen(e)) continue
-      lignes.push({ entite: e, date: e.due, tranche: tranche(e.due, maintenant) })
+      rows.push({ entity: e, date: e.due, tranche: tranche(e.due, maintenant) })
     } else if (isMeeting(e)) {
       const t = tranche(e.date, maintenant)
       // A past meeting is not « overdue »: it took place.
       if (t === 'retard' || t === 'sans-date') continue
-      lignes.push({ entite: e, date: e.date, tranche: t })
+      rows.push({ entity: e, date: e.date, tranche: t })
     }
   }
 
   return TRANCHES.map((t) => ({
-    cle: t.cle,
-    libelle: t.libelle,
-    lignes: lignes
-      .filter((l) => l.tranche === t.cle)
-      .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') || a.entite.title.localeCompare(b.entite.title, 'fr')),
-  })).filter((g) => g.lignes.length > 0)
+    key: t.key,
+    label: t.label,
+    rows: rows
+      .filter((l) => l.tranche === t.key)
+      .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') || a.entity.title.localeCompare(b.entity.title, 'fr')),
+  })).filter((g) => g.rows.length > 0)
 }
 
 /* ------------------------------------------------- vues calendaires */
@@ -132,7 +132,7 @@ export function decaler(d: Date, n: number): Date {
 export interface JourAgenda {
   /** `AAAA-MM-JJ`. */
   date: string
-  lignes: LigneAgenda[]
+  rows: LigneAgenda[]
   evenements: EvenementCalendrier[]
 }
 
@@ -143,7 +143,7 @@ export interface JourAgenda {
  * them. The list view is what carries those.
  */
 export function parJour(
-  entites: Entity[],
+  entities: Entity[],
   evenements: EvenementCalendrier[],
   start: Date,
   nbJours: number,
@@ -151,24 +151,24 @@ export function parJour(
   const vides = (): JourAgenda[] =>
     Array.from({ length: nbJours }, (_, i) => ({
       date: jourIso(decaler(start, i)),
-      lignes: [],
+      rows: [],
       evenements: [],
     }))
 
-  const jours = vides()
-  const par = new Map(jours.map((j) => [j.date, j]))
+  const days = vides()
+  const par = new Map(days.map((j) => [j.date, j]))
 
-  for (const e of entites) {
+  for (const e of entities) {
     if (isAction(e)) {
       if (!isActionOpen(e) || !e.due) continue
-      par.get(e.due.slice(0, 10))?.lignes.push({
-        entite: e,
+      par.get(e.due.slice(0, 10))?.rows.push({
+        entity: e,
         date: e.due,
         tranche: 'sans-date',
       })
     } else if (isMeeting(e)) {
-      par.get(e.date.slice(0, 10))?.lignes.push({
-        entite: e,
+      par.get(e.date.slice(0, 10))?.rows.push({
+        entity: e,
         date: e.date,
         tranche: 'sans-date',
       })
@@ -179,11 +179,11 @@ export function parJour(
     par.get(ev.start.slice(0, 10))?.evenements.push(ev)
   }
 
-  for (const j of jours) {
-    j.lignes.sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
+  for (const j of days) {
+    j.rows.sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
     j.evenements.sort((a, b) => a.start.localeCompare(b.start))
   }
-  return jours
+  return days
 }
 
 /**
@@ -192,14 +192,14 @@ export function parJour(
  * Always 42 days, even when the month needs fewer — a grid of varying height
  * makes the layout jump from one month to the next.
  */
-export function grilleMois(ancre: Date): { start: Date; nbJours: number } {
-  const premier = new Date(ancre.getFullYear(), ancre.getMonth(), 1)
+export function grilleMois(anchor: Date): { start: Date; nbJours: number } {
+  const premier = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
   return { start: lundiDe(premier), nbJours: 42 }
 }
 
 export interface MoisDecisions {
   /** `AAAA-MM`. */
-  cle: string
+  key: string
   decisions: Decision[]
 }
 
@@ -209,26 +209,26 @@ export interface MoisDecisions {
  * This is what one looks for six months later — « what did we decide about
  * this » — and what a folder of free-form notes cannot give back.
  */
-export function journalDecisions(entites: Entity[], project?: string): MoisDecisions[] {
-  const decisions = entites
+export function journalDecisions(entities: Entity[], project?: string): MoisDecisions[] {
+  const decisions = entities
     .filter(isDecision)
     .filter((d) => !project || d.project === project)
     .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
 
-  const mois = new Map<string, Decision[]>()
+  const months = new Map<string, Decision[]>()
   for (const d of decisions) {
-    const cle = (d.date ?? d.created).slice(0, 7)
-    mois.set(cle, [...(mois.get(cle) ?? []), d])
+    const key = (d.date ?? d.created).slice(0, 7)
+    months.set(key, [...(months.get(key) ?? []), d])
   }
-  return [...mois].map(([cle, liste]) => ({ cle, decisions: liste }))
+  return [...months].map(([key, list]) => ({ key, decisions: list }))
 }
 
 export type Gravite = 'alerte' | 'information'
 
 export interface Signal {
-  cle: string
+  key: string
   gravite: Gravite
-  texte: string
+  text: string
   /** How many items are concerned, for display. */
   nombre: number
 }
@@ -241,34 +241,34 @@ export interface Signal {
  * empty digest beats a list of zeroes.
  */
 export function resume(
-  entites: Entity[],
+  entities: Entity[],
   maintenant = Date.now(),
   seuilDormant = 30,
 ): Signal[] {
-  const ouvertes = entites.filter(isAction).filter(isActionOpen)
+  const ouvertes = entities.filter(isAction).filter(isActionOpen)
   const parTranche = (t: Echeance) =>
     ouvertes.filter((a) => tranche(a.due, maintenant) === t)
 
   const retard = parTranche('retard')
   const aujourdhui = parTranche('aujourdhui')
-  const semaine = parTranche('semaine')
-  const dormants = projetsDormants(entites, seuilDormant, maintenant)
-  const reunionsDuJour = entites
+  const week = parTranche('semaine')
+  const dormants = projetsDormants(entities, seuilDormant, maintenant)
+  const reunionsDuJour = entities
     .filter(isMeeting)
     .filter((r) => tranche(r.date, maintenant) === 'aujourdhui')
-  const sansProjet = entites.filter(isProject).length === 0
+  const sansProjet = entities.filter(isProject).length === 0
 
   const signaux: Signal[] = [
-    { cle: 'retard', gravite: 'alerte', nombre: retard.length,
-      texte: `${retard.length} action${retard.length > 1 ? 's' : ''} en retard` },
-    { cle: 'aujourdhui', gravite: 'information', nombre: aujourdhui.length,
-      texte: `${aujourdhui.length} action${aujourdhui.length > 1 ? 's' : ''} à faire aujourd'hui` },
-    { cle: 'reunions', gravite: 'information', nombre: reunionsDuJour.length,
-      texte: `${reunionsDuJour.length} réunion${reunionsDuJour.length > 1 ? 's' : ''} aujourd'hui` },
-    { cle: 'semaine', gravite: 'information', nombre: semaine.length,
-      texte: `${semaine.length} action${semaine.length > 1 ? 's' : ''} cette semaine` },
-    { cle: 'dormants', gravite: 'alerte', nombre: dormants.length,
-      texte: `${dormants.length} projet${dormants.length > 1 ? 's' : ''} sans activité depuis ${seuilDormant} jours` },
+    { key: 'retard', gravite: 'alerte', nombre: retard.length,
+      text: `${retard.length} action${retard.length > 1 ? 's' : ''} en retard` },
+    { key: 'aujourdhui', gravite: 'information', nombre: aujourdhui.length,
+      text: `${aujourdhui.length} action${aujourdhui.length > 1 ? 's' : ''} à faire aujourd'hui` },
+    { key: 'reunions', gravite: 'information', nombre: reunionsDuJour.length,
+      text: `${reunionsDuJour.length} réunion${reunionsDuJour.length > 1 ? 's' : ''} aujourd'hui` },
+    { key: 'semaine', gravite: 'information', nombre: week.length,
+      text: `${week.length} action${week.length > 1 ? 's' : ''} cette semaine` },
+    { key: 'dormants', gravite: 'alerte', nombre: dormants.length,
+      text: `${dormants.length} projet${dormants.length > 1 ? 's' : ''} sans activité depuis ${seuilDormant} jours` },
   ]
 
   return sansProjet ? [] : signaux.filter((s) => s.nombre > 0)

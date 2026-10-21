@@ -19,21 +19,21 @@ export interface EvenementCoffre {
 /** Reads and writes the Markdown vault — the single source of truth (ADR-0001). */
 export interface VaultPort {
   /** Absolute path of the vault, or `null` when none is open yet. */
-  racine(): Promise<string | null>
+  root(): Promise<string | null>
   /**
    * Opens a vault. With no argument, shows a folder picker.
    * Returns the chosen path, or `null` if the user backed out.
    */
-  ouvrir(chemin?: string): Promise<string | null>
+  open(path?: string): Promise<string | null>
   /** Every entity in the vault. Files without frontmatter become plain notes. */
   lister(): Promise<Entity[]>
-  lire(id: string): Promise<Entity | null>
+  read(id: string): Promise<Entity | null>
   /** Writes the entity and returns it as re-read, with a fresh timestamp. */
-  ecrire(entite: Entity): Promise<Entity>
-  supprimer(id: string): Promise<void>
+  write(entity: Entity): Promise<Entity>
+  remove(id: string): Promise<void>
   /** Writes a binary file (audio recording, attachment) and returns its relative path. */
-  ecrireBinaire(chemin: string, octets: Uint8Array): Promise<string>
-  lireBinaire(chemin: string): Promise<Uint8Array>
+  ecrireBinaire(path: string, octets: Uint8Array): Promise<string>
+  lireBinaire(path: string): Promise<Uint8Array>
   /**
    * Reports on-disk changes. Returns the unsubscribe function.
    *
@@ -41,7 +41,7 @@ export interface VaultPort {
    * at a time instead of re-reading the whole vault. The adapter filters out
    * its own writes.
    */
-  surveiller(rappel: (evenements: EvenementCoffre[]) => void): Promise<() => void>
+  watch(rappel: (evenements: EvenementCoffre[]) => void): Promise<() => void>
 }
 
 /**
@@ -55,7 +55,7 @@ export const CHAMPS = [
 export type Champ = (typeof CHAMPS)[number]
 
 export interface Tri {
-  champ: Champ
+  field: Champ
   sens: 'asc' | 'desc'
 }
 
@@ -65,7 +65,7 @@ export interface Tri {
  */
 export interface Critere {
   /** Full-text search over title, body and tags. */
-  texte?: string
+  text?: string
   types?: EntityType[]
   project?: string
   /** Contexte de travail. Absent : tous contextes. */
@@ -73,10 +73,10 @@ export interface Critere {
   statuts?: string[]
   tags?: string[]
   /** Inclusive lower bound on a date field. */
-  depuis?: { champ: Champ; valeur: string }
+  depuis?: { field: Champ; value: string }
   /** Inclusive upper bound on a date field. */
-  jusqu?: { champ: Champ; valeur: string }
-  trier?: Tri[]
+  jusqu?: { field: Champ; value: string }
+  sort?: Tri[]
   limite?: number
 }
 
@@ -92,19 +92,19 @@ export interface CritereAgrege extends Critere {
 
 export interface Groupe {
   /** `null` when the grouping field is empty on that entity. */
-  cle: string | null
-  valeur: number
+  key: string | null
+  value: number
 }
 
 export interface Resultat {
-  entite: Entity
+  entity: Entity
   /** Relevance score; by convention, higher is better. */
   score: number
   /**
    * Excerpt of the body around the matches, with the matched passages wrapped
    * in the markers defined in `domain/search.ts`.
    */
-  extrait?: string
+  extracted?: string
 }
 
 /**
@@ -116,23 +116,23 @@ export interface IndexPort {
    * Selects a vault's index. Each vault has its own: mixing their entities
    * would make the indicators wrong with nothing to signal it.
    */
-  utiliser(cle: string): Promise<void>
-  reconstruire(entites: Entity[]): Promise<void>
-  majEntite(entite: Entity): Promise<void>
-  retirer(id: string): Promise<void>
+  utiliser(key: string): Promise<void>
+  rebuild(entities: Entity[]): Promise<void>
+  majEntite(entity: Entity): Promise<void>
+  without(id: string): Promise<void>
   /** Recherche plein texte (FTS5). */
   chercher(critere: Critere): Promise<Resultat[]>
   /** Aggregation, computed in SQL so a custom page never loads the whole vault. */
   agreger(critere: CritereAgrege): Promise<Groupe[]>
   /** Semantic search: embeddings as BLOBs, cosine similarity in TypeScript (ADR-0005). */
-  chercherSemantique(texte: string, limite?: number): Promise<Resultat[]>
+  chercherSemantique(text: string, limite?: number): Promise<Resultat[]>
   /** Entities whose body links to `id` through a wikilink. */
   retroliens(id: string): Promise<Entity[]>
 }
 
 export interface Peripherique {
   id: string
-  nom: string
+  name: string
   /** True for a virtual device such as BlackHole, which carries system audio. */
   sonSysteme: boolean
 }
@@ -142,7 +142,7 @@ export interface EtatCapture {
   /** Elapsed time, in seconds. */
   duree: number
   /** Instantaneous level between 0 and 1, for a visual meter. */
-  niveau: number
+  level: number
 }
 
 /**
@@ -160,8 +160,8 @@ export interface AudioPort {
 
 export interface Segment {
   start: number
-  fin: number
-  texte: string
+  end: number
+  text: string
   /** Only set when diarisation is on. Out of scope for v1 (ADR-0003). */
   locuteur?: string
 }
@@ -194,17 +194,17 @@ export interface ExtractorPort {
 
 /** Opens a document in its native application. No web equivalent (ADR-0002). */
 export interface ShellPort {
-  ouvrirChemin(chemin: string): Promise<void>
+  ouvrirChemin(path: string): Promise<void>
   ouvrirUrl(url: string): Promise<void>
   /** Reveals the file in the Finder. */
-  reveler(chemin: string): Promise<void>
+  reveler(path: string): Promise<void>
   /**
    * Opens a folder in a code editor.
    *
    * The path may start with `~/`: the adapter expands it, since the front end
    * has no idea where the home directory is.
    */
-  ouvrirProjet(chemin: string, editeur: EditeurCode): Promise<void>
+  ouvrirProjet(path: string, editeur: EditeurCode): Promise<void>
   /**
    * URL prefix the webview needs to read a file from the vault.
    *
@@ -241,7 +241,7 @@ export interface RunnerPort {
  */
 export interface CapturePort {
   /** Registers the key combination, replacing any previous one. */
-  activer(combinaison: string): Promise<void>
+  activate(combinaison: string): Promise<void>
   desactiver(): Promise<void>
 }
 

@@ -25,12 +25,12 @@ export function viseEntite(cible: string, id: string): boolean {
 export function remplacerLiens(content: string, ancien: string, nouveau: string): string {
   return content.replace(/\[\[([^\]\n]+?)\]\]/g, (entier, interieur: string) => {
     const [avantAlias, alias] = interieur.split('|')
-    const [cible, ancre] = avantAlias.split('#')
+    const [cible, anchor] = avantAlias.split('#')
     if (!viseEntite(cible, ancien)) return entier
 
     const garderExtension = /\.md$/i.test(cible.trim())
     const remplacement = garderExtension ? nouveau : sansExtension(nouveau)
-    const suite = [ancre !== undefined ? `#${ancre}` : '', alias !== undefined ? `|${alias}` : '']
+    const suite = [anchor !== undefined ? `#${anchor}` : '', alias !== undefined ? `|${alias}` : '']
     return `[[${remplacement}${suite.join('')}]]`
   })
 }

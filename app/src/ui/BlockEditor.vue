@@ -10,21 +10,21 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 import { raccourcisBlocs } from './milkdown/block-commands'
 import { fidelite } from './milkdown/fidelity'
 import { inserer } from './milkdown/insert'
-import { filtrer, insertionsDeModeles } from './milkdown/insertions'
+import { filter, insertionsDeModeles } from './milkdown/insertions'
 import { slash, type EtatSlash } from './milkdown/slash'
 import { useReglages } from './settings-context'
 
 const props = defineProps<{
   content: string
-  cle: string
-  blocs?: { id: string; nom: string; content: string }[]
+  key: string
+  blocks?: { id: string; name: string; content: string }[]
 }>()
-const emit = defineEmits<{ maj: [content: string]; choisir: [cible: string] }>()
+const emit = defineEmits<{ update: [content: string]; choose: [cible: string] }>()
 
-const reglages = useReglages()
+const settings = useReglages()
 const hote = ref<HTMLElement>()
 const editeur = shallowRef<Editor>()
-const erreur = ref<string>()
+const error = ref<string>()
 const pret = ref(false)
 const poignee = ref<HTMLElement>()
 let fournisseur: BlockProvider | undefined
@@ -33,14 +33,14 @@ const surligne = ref(0)
 
 const propositions = computed(() =>
   etatSlash.value
-    ? filtrer(etatSlash.value.filtre, insertionsDeModeles(props.blocs ?? []))
+    ? filter(etatSlash.value.filtre, insertionsDeModeles(props.blocks ?? []))
     : [],
 )
 watch(propositions, () => (surligne.value = 0))
 
 async function monter(content: string) {
   pret.value = false
-  erreur.value = undefined
+  error.value = undefined
   fournisseur?.destroy()
   fournisseur = undefined
   try {
@@ -50,7 +50,7 @@ async function monter(content: string) {
   }
   etatSlash.value = null
   try {
-    editeur.value = await creer(content)
+    editeur.value = await create(content)
     // Block handles position themselves against the hovered block, so they need
     // an element that is already mounted.
     editeur.value.action((ctx) => {
@@ -59,11 +59,11 @@ async function monter(content: string) {
     pret.value = true
   } catch (e) {
     // Without this relay, a failure would leave a silent empty area.
-    erreur.value = e instanceof Error ? `${e.message}\n${e.stack ?? ''}` : String(e)
+    error.value = e instanceof Error ? `${e.message}\n${e.stack ?? ''}` : String(e)
   }
 }
 
-function creer(content: string) {
+function create(content: string) {
   return Editor.make()
     .config((ctx) => {
       ctx.set(rootCtx, hote.value!)
@@ -72,8 +72,8 @@ function creer(content: string) {
         ...p,
         attributes: { class: 'prose-note milkdown-contenu' },
       }))
-      ctx.get(listenerCtx).markdownUpdated((_c, suivant, precedent) => {
-        if (suivant !== precedent) emit('maj', suivant)
+      ctx.get(listenerCtx).markdownUpdated((_c, next, previous) => {
+        if (next !== previous) emit('update', next)
       })
     })
     .use(commonmark)
@@ -83,7 +83,7 @@ function creer(content: string) {
     .use(listener)
     .use(fidelite)
     .use(slash((e) => (etatSlash.value = e)))
-    .use(reglages.value.raccourcisVscode ? raccourcisBlocs : [])
+    .use(settings.value.raccourcisVscode ? raccourcisBlocs : [])
     .create()
 }
 
@@ -112,15 +112,15 @@ function surTouche(e: KeyboardEvent) {
 
 /** Inserts an empty paragraph after the hovered block and puts the caret in it. */
 function ajouterApres() {
-  const actif = fournisseur?.active
-  if (!actif || !editeur.value) return
+  const active = fournisseur?.active
+  if (!active || !editeur.value) return
   editeur.value.action((ctx) => {
     const view = ctx.get(editorViewCtx)
     const paragraphe = view.state.schema.nodes.paragraph?.create()
     if (!paragraphe) return
-    const apres = actif.$pos.pos + actif.node.nodeSize
-    const tr = view.state.tr.insert(apres, paragraphe)
-    tr.setSelection(TextSelection.near(tr.doc.resolve(apres + 1)))
+    const after = active.$pos.pos + active.node.nodeSize
+    const tr = view.state.tr.insert(after, paragraphe)
+    tr.setSelection(TextSelection.near(tr.doc.resolve(after + 1)))
     view.dispatch(tr.scrollIntoView())
     view.focus()
   })
@@ -132,14 +132,14 @@ function surClic(e: MouseEvent) {
   const cible = (e.target as HTMLElement).closest<HTMLElement>('[data-lien]')
   if (!cible) return
   e.preventDefault()
-  emit('choisir', cible.dataset.lien!)
+  emit('choose', cible.dataset.lien!)
 }
 
 onMounted(() => void monter(props.content))
 
 // Remount only when the note changes: remounting on every keystroke would
 // destroy the caret and the undo history.
-watch(() => props.cle, () => void monter(props.content))
+watch(() => props.key, () => void monter(props.content))
 
 onBeforeUnmount(() => {
   fournisseur?.destroy()
@@ -150,15 +150,15 @@ onBeforeUnmount(() => {
 <template>
   <div class="relative" @keydown.capture="surTouche" @click="surClic">
     <pre
-      v-if="erreur"
+      v-if="error"
       class="mb-3 overflow-x-auto whitespace-pre-wrap rounded-md border border-erreur-bordure bg-erreur-fond p-3 text-xs text-erreur"
     >L'éditeur par blocs n'a pas pu démarrer. Bascule sur « Source » en attendant.
 
-{{ erreur }}</pre>
+{{ error }}</pre>
 
     <p v-else-if="!pret" class="py-4 text-sm text-doux">Chargement de l'éditeur…</p>
 
-    <div v-show="pret && !erreur" ref="hote" class="min-h-[50vh]" />
+    <div v-show="pret && !error" ref="hote" class="min-h-[50vh]" />
 
     <!--
       Poignées de bloc. Toujours présentes dans le DOM : BlockProvider les
@@ -186,13 +186,13 @@ onBeforeUnmount(() => {
       class="fixed z-40 max-h-72 w-64 overflow-y-auto rounded-lg border border-bordure bg-surface py-1 shadow-lg"
       :style="{ top: `${etatSlash.haut + 4}px`, left: `${etatSlash.gauche}px` }"
     >
-      <li v-for="(p, i) in propositions" :key="p.cle">
+      <li v-for="(p, i) in propositions" :key="p.key">
         <button
           class="block w-full px-3 py-1.5 text-left text-sm"
           :class="i === surligne ? 'bg-survol' : 'hover:bg-survol'"
           @mouseenter="surligne = i"
           @click="choisirInsertion(i)"
-        >{{ p.libelle }}</button>
+        >{{ p.label }}</button>
       </li>
     </ul>
   </div>

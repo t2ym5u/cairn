@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Entity } from '../domain/types'
 
-defineProps<{ title: string; entites: Entity[]; vide: string }>()
-const emit = defineEmits<{ choisir: [id: string] }>()
+defineProps<{ title: string; entities: Entity[]; empty: string }>()
+const emit = defineEmits<{ choose: [id: string] }>()
 </script>
 
 <template>
@@ -11,14 +11,14 @@ const emit = defineEmits<{ choisir: [id: string] }>()
   >
     <h2 class="border-b border-bordure px-4 py-2 text-sm font-semibold">
       {{ title }}
-      <span class="ml-1 font-normal tabular-nums text-faible">{{ entites.length }}</span>
+      <span class="ml-1 font-normal tabular-nums text-faible">{{ entities.length }}</span>
     </h2>
-    <p v-if="!entites.length" class="px-4 py-3 text-sm text-doux">{{ vide }}</p>
+    <p v-if="!entities.length" class="px-4 py-3 text-sm text-doux">{{ empty }}</p>
     <ul v-else class="divide-y divide-douce">
-      <li v-for="e in entites" :key="e.id">
+      <li v-for="e in entities" :key="e.id">
         <button
           class="block w-full px-4 py-2 text-left hover:bg-survol"
-          @click="emit('choisir', e.id)"
+          @click="emit('choose', e.id)"
         >
           <span class="block text-sm">{{ e.title }}</span>
           <span class="block font-mono text-xs text-faible">{{ e.id }}</span>

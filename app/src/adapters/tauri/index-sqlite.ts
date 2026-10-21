@@ -20,8 +20,8 @@ import { requeteAgregation, requeteRecherche } from './sql'
 const PREFIXE = 'sqlite:cairn-index'
 
 /** File name derived from the vault key, stripped of anything surprising. */
-const fichierDe = (cle: string): string =>
-  cle ? `${PREFIXE}-${cle.replace(/[^a-z0-9_-]/gi, '')}.db` : `${PREFIXE}.db`
+const fichierDe = (key: string): string =>
+  key ? `${PREFIXE}-${key.replace(/[^a-z0-9_-]/gi, '')}.db` : `${PREFIXE}.db`
 const LOT = 100
 
 /**
@@ -70,8 +70,8 @@ const SCHEMA = [
    )`,
 ]
 
-const champ = (e: Entity, nom: string): string | null => {
-  const v = (e as unknown as Record<string, unknown>)[nom]
+const field = (e: Entity, name: string): string | null => {
+  const v = (e as unknown as Record<string, unknown>)[name]
   return v === undefined || v === null ? null : String(v)
 }
 
@@ -81,7 +81,7 @@ const ciblesLien = (lien: string): string[] =>
 
 export class SqliteIndex implements IndexPort {
   #db?: Database
-  #cle = ''
+  #key = ''
 
   /**
    * Switches to another vault's index.
@@ -89,24 +89,24 @@ export class SqliteIndex implements IndexPort {
    * The current database is closed: leaving two indexes open would let writes
    * drift away from the vault actually on screen.
    */
-  async utiliser(cle: string) {
-    if (cle === this.#cle) return
+  async utiliser(key: string) {
+    if (key === this.#key) return
     try {
       await this.#db?.close()
     } catch {
       // Already closed: nothing to do.
     }
     this.#db = undefined
-    this.#cle = cle
+    this.#key = key
   }
 
   async #base(): Promise<Database> {
     if (this.#db) return this.#db
-    const db = await Database.load(fichierDe(this.#cle))
+    const db = await Database.load(fichierDe(this.#key))
     await db.execute('CREATE TABLE IF NOT EXISTS version (n INTEGER NOT NULL)')
-    const [ligne] = await db.select<{ n: number }[]>('SELECT n FROM version LIMIT 1')
+    const [row] = await db.select<{ n: number }[]>('SELECT n FROM version LIMIT 1')
 
-    if (ligne?.n !== VERSION_SCHEMA) {
+    if (row?.n !== VERSION_SCHEMA) {
       for (const table of ['entites', 'entites_fts', 'liens', 'embeddings']) {
         const mot = table === 'entites_fts' ? 'TABLE' : 'TABLE'
         await db.execute(`DROP ${mot} IF EXISTS ${table}`)
@@ -120,15 +120,15 @@ export class SqliteIndex implements IndexPort {
     return db
   }
 
-  async reconstruire(entites: Entity[]) {
+  async rebuild(entities: Entity[]) {
     const db = await this.#base()
     await db.execute('BEGIN')
     try {
       await db.execute('DELETE FROM entites')
       await db.execute('DELETE FROM entites_fts')
       await db.execute('DELETE FROM liens')
-      for (let i = 0; i < entites.length; i += LOT) {
-        await this.#insererLot(db, entites.slice(i, i + LOT))
+      for (let i = 0; i < entities.length; i += LOT) {
+        await this.#insererLot(db, entities.slice(i, i + LOT))
       }
       await db.execute('COMMIT')
     } catch (e) {
@@ -144,19 +144,19 @@ export class SqliteIndex implements IndexPort {
 
   async #insererLot(db: Database, lot: Entity[]) {
     const params: unknown[] = []
-    const lignes = lot.map((e) => {
+    const rows = lot.map((e) => {
       const base = params.length
       params.push(
         e.id, e.type, e.title, e.created, e.modified,
-        champ(e, 'projet'), champ(e, 'statut'), champ(e, 'debut'), champ(e, 'echeance'),
-        champ(e, 'origine'), champ(e, 'date'), champ(e, 'contexte'),
+        field(e, 'projet'), field(e, 'statut'), field(e, 'debut'), field(e, 'echeance'),
+        field(e, 'origine'), field(e, 'date'), field(e, 'contexte'),
         JSON.stringify(e.tags), e.content, JSON.stringify(e),
       )
       return `(${Array.from({ length: 15 }, (_, k) => `$${base + k + 1}`).join(',')})`
     })
     await db.execute(
       `INSERT INTO entites (id,type,titre,cree,modifie,projet,statut,debut,echeance,origine,date,contexte,tags,contenu,donnees)
-       VALUES ${lignes.join(',')}`,
+       VALUES ${rows.join(',')}`,
       params,
     )
 
@@ -183,12 +183,12 @@ export class SqliteIndex implements IndexPort {
     }
   }
 
-  async majEntite(entite: Entity) {
+  async majEntite(entity: Entity) {
     const db = await this.#base()
     await db.execute('BEGIN')
     try {
-      await this.#retirer(db, entite.id)
-      await this.#insererLot(db, [entite])
+      await this.#without(db, entity.id)
+      await this.#insererLot(db, [entity])
       await db.execute('COMMIT')
     } catch (e) {
       await db.execute('ROLLBACK')
@@ -196,12 +196,12 @@ export class SqliteIndex implements IndexPort {
     }
   }
 
-  async retirer(id: string) {
+  async without(id: string) {
     const db = await this.#base()
-    await this.#retirer(db, id)
+    await this.#without(db, id)
   }
 
-  async #retirer(db: Database, id: string) {
+  async #without(db: Database, id: string) {
     await db.execute('DELETE FROM entites WHERE id = $1', [id])
     await db.execute('DELETE FROM entites_fts WHERE id = $1', [id])
     await db.execute('DELETE FROM liens WHERE source = $1', [id])
@@ -210,38 +210,38 @@ export class SqliteIndex implements IndexPort {
   async chercher(critere: Critere): Promise<Resultat[]> {
     const db = await this.#base()
     const { sql, params } = requeteRecherche(critere)
-    const lignes = await db.select<{ donnees: string; score: number; extrait: string }[]>(
+    const rows = await db.select<{ data: string; score: number; extracted: string }[]>(
       sql,
       params,
     )
-    return lignes.map((l) => ({
-      entite: JSON.parse(l.donnees) as Entity,
+    return rows.map((l) => ({
+      entity: JSON.parse(l.data) as Entity,
       score: l.score,
-      extrait: l.extrait || undefined,
+      extracted: l.extracted || undefined,
     }))
   }
 
   async agreger(critere: CritereAgrege): Promise<Groupe[]> {
     const db = await this.#base()
     const { sql, params } = requeteAgregation(critere)
-    const lignes = await db.select<{ cle: string | null; valeur: number }[]>(sql, params)
-    return lignes.map((l) => ({ cle: l.cle, valeur: Number(l.valeur) }))
+    const rows = await db.select<{ key: string | null; value: number }[]>(sql, params)
+    return rows.map((l) => ({ key: l.key, value: Number(l.value) }))
   }
 
   async retroliens(id: string): Promise<Entity[]> {
     const db = await this.#base()
-    const lignes = await db.select<{ donnees: string }[]>(
+    const rows = await db.select<{ data: string }[]>(
       `SELECT e.donnees AS donnees FROM liens l
        JOIN entites e ON e.id = l.source
        WHERE l.cible = $1 ORDER BY e.modifie DESC`,
       [id],
     )
-    return lignes.map((l) => JSON.parse(l.donnees) as Entity)
+    return rows.map((l) => JSON.parse(l.data) as Entity)
   }
 
   /** Cosinus en force brute : quelques milliers de notes se comparent en ms (ADR-0005). */
-  async chercherSemantique(texte: string, limite = 20): Promise<Resultat[]> {
-    void texte
+  async chercherSemantique(text: string, limite = 20): Promise<Resultat[]> {
+    void text
     void limite
     const db = await this.#base()
     const [{ n }] = await db.select<{ n: number }[]>('SELECT COUNT(*) AS n FROM embeddings')

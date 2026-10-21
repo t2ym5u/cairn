@@ -15,51 +15,51 @@ import type { EvenementCalendrier } from '../domain/calendar'
 import { isMeeting, type Entity } from '../domain/types'
 
 const props = defineProps<{
-  entites: Entity[]
+  entities: Entity[]
   evenements: EvenementCalendrier[]
   erreurs: string[]
 }>()
-const emit = defineEmits<{ choisir: [id: string]; rafraichir: [] }>()
+const emit = defineEmits<{ choose: [id: string]; refresh: [] }>()
 
-type Vue = 'liste' | 'semaine' | 'mois'
-const VUES: { cle: Vue; libelle: string }[] = [
-  { cle: 'liste', libelle: 'Liste' },
-  { cle: 'semaine', libelle: 'Semaine' },
-  { cle: 'mois', libelle: 'Mois' },
+type View = 'liste' | 'semaine' | 'mois'
+const VUES: { key: View; label: string }[] = [
+  { key: 'liste', label: 'Liste' },
+  { key: 'semaine', label: 'Semaine' },
+  { key: 'mois', label: 'Mois' },
 ]
 
-const vue = ref<Vue>('liste')
+const view = ref<View>('liste')
 /** Date de référence des vues calendaires. La liste, elle, part de maintenant. */
-const ancre = ref(new Date())
+const anchor = ref(new Date())
 
 const aujourdhui = jourIso(new Date())
 
 /* ------------------------------------------------------------ navigation */
 
-function deplacer(sens: -1 | 1) {
-  if (vue.value === 'semaine') ancre.value = decaler(ancre.value, sens * 7)
+function move(sens: -1 | 1) {
+  if (view.value === 'semaine') anchor.value = decaler(anchor.value, sens * 7)
   else {
-    const d = new Date(ancre.value)
+    const d = new Date(anchor.value)
     d.setMonth(d.getMonth() + sens)
-    ancre.value = d
+    anchor.value = d
   }
 }
 
 const periode = computed(() => {
-  if (vue.value === 'semaine') {
-    const lundi = lundiDe(ancre.value)
+  if (view.value === 'semaine') {
+    const lundi = lundiDe(anchor.value)
     const dimanche = decaler(lundi, 6)
     const meme = lundi.getMonth() === dimanche.getMonth()
-    const fmt = (d: Date, mois: boolean) =>
-      d.toLocaleDateString('fr-FR', { day: 'numeric', ...(mois ? { month: 'long' } : {}) })
+    const fmt = (d: Date, months: boolean) =>
+      d.toLocaleDateString('fr-FR', { day: 'numeric', ...(months ? { month: 'long' } : {}) })
     return `${fmt(lundi, !meme)} – ${fmt(dimanche, true)} ${dimanche.getFullYear()}`
   }
-  return ancre.value.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+  return anchor.value.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 })
 
 /* ------------------------------------------------------------- vue liste */
 
-const groupes = computed(() => agenda(props.entites))
+const groupes = computed(() => agenda(props.entities))
 
 const parTrancheCalendrier = computed(() => {
   const seaux = new Map<Echeance, EvenementCalendrier[]>()
@@ -72,30 +72,30 @@ const parTrancheCalendrier = computed(() => {
   return seaux
 })
 
-const evenementsDe = (cle: Echeance) =>
-  (parTrancheCalendrier.value.get(cle) ?? []).sort((a, b) => a.start.localeCompare(b.start))
+const evenementsDe = (key: Echeance) =>
+  (parTrancheCalendrier.value.get(key) ?? []).sort((a, b) => a.start.localeCompare(b.start))
 
 const tranchesVisibles = computed(() =>
   TRANCHES.filter(
     (t) =>
-      groupes.value.some((g) => g.cle === t.cle) ||
-      (parTrancheCalendrier.value.get(t.cle)?.length ?? 0) > 0,
+      groupes.value.some((g) => g.key === t.key) ||
+      (parTrancheCalendrier.value.get(t.key)?.length ?? 0) > 0,
   ),
 )
 
-const lignesDe = (cle: Echeance) => groupes.value.find((g) => g.cle === cle)?.lignes ?? []
+const lignesDe = (key: Echeance) => groupes.value.find((g) => g.key === key)?.rows ?? []
 
 /* --------------------------------------------------------- vues calendaires */
 
-const jours = computed(() => {
-  if (vue.value === 'semaine') {
-    return parJour(props.entites, props.evenements, lundiDe(ancre.value), 7)
+const days = computed(() => {
+  if (view.value === 'semaine') {
+    return parJour(props.entities, props.evenements, lundiDe(anchor.value), 7)
   }
-  const g = grilleMois(ancre.value)
-  return parJour(props.entites, props.evenements, g.start, g.nbJours)
+  const g = grilleMois(anchor.value)
+  return parJour(props.entities, props.evenements, g.start, g.nbJours)
 })
 
-const moisAncre = computed(() => ancre.value.getMonth())
+const moisAncre = computed(() => anchor.value.getMonth())
 const horsMois = (date: string) => new Date(`${date}T12:00:00`).getMonth() !== moisAncre.value
 
 const JOURS_SEMAINE = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim']
@@ -105,7 +105,7 @@ const numeroJour = (date: string) => Number(date.slice(8, 10))
 /* ---------------------------------------------------------------- formats */
 
 const titreProjet = (id?: string) =>
-  id ? (props.entites.find((e) => e.id === id)?.title ?? id) : undefined
+  id ? (props.entities.find((e) => e.id === id)?.title ?? id) : undefined
 
 const jourCourt = (iso?: string) =>
   iso
@@ -130,29 +130,29 @@ const heure = (e: EvenementCalendrier) =>
       <div class="ml-auto flex rounded-md border border-forte">
         <button
           v-for="v in VUES"
-          :key="v.cle"
+          :key="v.key"
           class="px-2.5 py-1 text-sm first:rounded-l-md last:rounded-r-md"
-          :class="vue === v.cle ? 'bg-actif' : 'hover:bg-survol'"
-          @click="vue = v.cle"
-        >{{ v.libelle }}</button>
+          :class="view === v.key ? 'bg-actif' : 'hover:bg-survol'"
+          @click="view = v.key"
+        >{{ v.label }}</button>
       </div>
     </div>
 
-    <div v-if="vue !== 'liste'" class="mb-4 flex items-center gap-2">
+    <div v-if="view !== 'liste'" class="mb-4 flex items-center gap-2">
       <button
         class="rounded px-2 py-1 text-sm hover:bg-survol"
         title="Période précédente"
-        @click="deplacer(-1)"
+        @click="move(-1)"
       >‹</button>
       <button
         class="rounded px-2 py-1 text-sm hover:bg-survol"
         title="Période suivante"
-        @click="deplacer(1)"
+        @click="move(1)"
       >›</button>
       <span class="text-sm font-medium first-letter:uppercase">{{ periode }}</span>
       <button
         class="ml-2 rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
-        @click="ancre = new Date()"
+        @click="anchor = new Date()"
       >Aujourd'hui</button>
     </div>
 
@@ -160,12 +160,12 @@ const heure = (e: EvenementCalendrier) =>
       <p v-for="(e, i) in erreurs" :key="i" class="text-xs text-alerte">{{ e }}</p>
       <button
         class="mt-2 rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
-        @click="emit('rafraichir')"
+        @click="emit('refresh')"
       >Réessayer</button>
     </div>
 
     <!-- ------------------------------------------------------ liste -->
-    <template v-if="vue === 'liste'">
+    <template v-if="view === 'liste'">
       <p class="mb-5 text-sm text-doux">
         Actions ouvertes et réunions à venir. Ce qui est fait n'y figure pas.
       </p>
@@ -174,22 +174,22 @@ const heure = (e: EvenementCalendrier) =>
         Rien à l'horizon — aucune action ouverte ni réunion à venir.
       </p>
 
-      <section v-for="g in tranchesVisibles" :key="g.cle" class="mb-5">
+      <section v-for="g in tranchesVisibles" :key="g.key" class="mb-5">
         <h2
           class="mb-1.5 text-xs font-semibold uppercase tracking-wide"
-          :class="g.cle === 'retard' ? 'text-alerte' : 'text-doux'"
+          :class="g.key === 'retard' ? 'text-alerte' : 'text-doux'"
         >
-          {{ g.libelle }}
+          {{ g.label }}
           <span class="ml-1 font-normal tabular-nums text-faible">
-            {{ lignesDe(g.cle).length + evenementsDe(g.cle).length }}
+            {{ lignesDe(g.key).length + evenementsDe(g.key).length }}
           </span>
         </h2>
 
         <ul
           class="divide-y divide-douce rounded-lg border"
-          :class="g.cle === 'retard' ? 'border-alerte-bordure' : 'border-bordure'"
+          :class="g.key === 'retard' ? 'border-alerte-bordure' : 'border-bordure'"
         >
-          <li v-for="e in evenementsDe(g.cle)" :key="e.id">
+          <li v-for="e in evenementsDe(g.key)" :key="e.id">
             <div class="flex items-baseline gap-3 px-4 py-2">
               <span class="w-24 shrink-0 text-xs tabular-nums text-doux">{{ heure(e) }}</span>
               <span class="min-w-0 flex-1">
@@ -199,24 +199,24 @@ const heure = (e: EvenementCalendrier) =>
               <span class="shrink-0 text-xs text-faible">{{ e.calendrier }}</span>
             </div>
           </li>
-          <li v-for="l in lignesDe(g.cle)" :key="l.entite.id">
+          <li v-for="l in lignesDe(g.key)" :key="l.entity.id">
             <button
               class="flex w-full items-baseline gap-3 px-4 py-2 text-left hover:bg-survol"
-              @click="emit('choisir', l.entite.id)"
+              @click="emit('choose', l.entity.id)"
             >
               <span
                 class="w-24 shrink-0 text-xs tabular-nums"
-                :class="g.cle === 'retard' ? 'text-alerte' : 'text-doux'"
+                :class="g.key === 'retard' ? 'text-alerte' : 'text-doux'"
               >{{ jourCourt(l.date) }}</span>
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-sm">{{ l.entite.title }}</span>
+                <span class="block truncate text-sm">{{ l.entity.title }}</span>
                 <span
-                  v-if="!isMeeting(l.entite) && titreProjet(l.entite.project)"
+                  v-if="!isMeeting(l.entity) && titreProjet(l.entity.project)"
                   class="block truncate text-xs text-faible"
-                >{{ titreProjet(l.entite.project) }}</span>
+                >{{ titreProjet(l.entity.project) }}</span>
               </span>
               <span class="shrink-0 text-xs text-faible">
-                {{ isMeeting(l.entite) ? 'réunion' : l.entite.status }}
+                {{ isMeeting(l.entity) ? 'réunion' : l.entity.status }}
               </span>
             </button>
           </li>
@@ -225,9 +225,9 @@ const heure = (e: EvenementCalendrier) =>
     </template>
 
     <!-- ----------------------------------------------------- semaine -->
-    <div v-else-if="vue === 'semaine'" class="grid grid-cols-1 gap-2 sm:grid-cols-7">
+    <div v-else-if="view === 'semaine'" class="grid grid-cols-1 gap-2 sm:grid-cols-7">
       <section
-        v-for="j in jours"
+        v-for="j in days"
         :key="j.date"
         class="rounded-lg border p-2"
         :class="j.date === aujourdhui ? 'border-lien' : 'border-bordure'"
@@ -241,7 +241,7 @@ const heure = (e: EvenementCalendrier) =>
         </h2>
 
         <p
-          v-if="!j.lignes.length && !j.evenements.length"
+          v-if="!j.rows.length && !j.evenements.length"
           class="text-xs text-faible"
         >—</p>
 
@@ -253,13 +253,13 @@ const heure = (e: EvenementCalendrier) =>
         >{{ heure(e) }} {{ e.title }}</p>
 
         <button
-          v-for="l in j.lignes"
-          :key="l.entite.id"
+          v-for="l in j.rows"
+          :key="l.entity.id"
           class="mb-1 block w-full truncate rounded px-1.5 py-0.5 text-left text-xs hover:bg-survol"
-          :class="isMeeting(l.entite) ? 'text-doux' : ''"
-          :title="l.entite.title"
-          @click="emit('choisir', l.entite.id)"
-        >{{ isMeeting(l.entite) ? '▪' : '☐' }} {{ l.entite.title }}</button>
+          :class="isMeeting(l.entity) ? 'text-doux' : ''"
+          :title="l.entity.title"
+          @click="emit('choose', l.entity.id)"
+        >{{ isMeeting(l.entity) ? '▪' : '☐' }} {{ l.entity.title }}</button>
       </section>
     </div>
 
@@ -275,7 +275,7 @@ const heure = (e: EvenementCalendrier) =>
 
       <div class="grid grid-cols-7 gap-1">
         <section
-          v-for="j in jours"
+          v-for="j in days"
           :key="j.date"
           class="min-h-20 rounded border p-1"
           :class="[
@@ -296,17 +296,17 @@ const heure = (e: EvenementCalendrier) =>
           >{{ e.title }}</p>
 
           <button
-            v-for="l in j.lignes.slice(0, 3)"
-            :key="l.entite.id"
+            v-for="l in j.rows.slice(0, 3)"
+            :key="l.entity.id"
             class="block w-full truncate rounded px-1 text-left text-xs hover:bg-survol"
-            :title="l.entite.title"
-            @click="emit('choisir', l.entite.id)"
-          >{{ isMeeting(l.entite) ? '▪' : '☐' }} {{ l.entite.title }}</button>
+            :title="l.entity.title"
+            @click="emit('choose', l.entity.id)"
+          >{{ isMeeting(l.entity) ? '▪' : '☐' }} {{ l.entity.title }}</button>
 
           <span
-            v-if="j.lignes.length + j.evenements.length > 5"
+            v-if="j.rows.length + j.evenements.length > 5"
             class="block px-1 text-xs text-faible"
-          >+{{ j.lignes.length + j.evenements.length - 5 }}</span>
+          >+{{ j.rows.length + j.evenements.length - 5 }}</span>
         </section>
       </div>
     </div>

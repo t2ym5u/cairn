@@ -2,12 +2,12 @@
 import { computed, ref } from 'vue'
 import type { Coffre } from '../domain/settings'
 
-const props = defineProps<{ coffres: Coffre[]; actif: string }>()
-const emit = defineEmits<{ ouvrir: [id: string]; ajouter: [] }>()
+const props = defineProps<{ vaults: Coffre[]; active: string }>()
+const emit = defineEmits<{ open: [id: string]; add: [] }>()
 
 const deplie = ref(false)
 
-const courant = computed(() => props.coffres.find((c) => c.id === props.actif))
+const current = computed(() => props.vaults.find((c) => c.id === props.active))
 </script>
 
 <template>
@@ -17,7 +17,7 @@ const courant = computed(() => props.coffres.find((c) => c.id === props.actif))
       title="Changer de coffre"
       @click="deplie = !deplie"
     >
-      <span class="max-w-32 truncate">{{ courant?.nom ?? 'Coffre' }}</span>
+      <span class="max-w-32 truncate">{{ current?.name ?? 'Coffre' }}</span>
       <span class="text-faible">⌄</span>
     </button>
 
@@ -26,18 +26,18 @@ const courant = computed(() => props.coffres.find((c) => c.id === props.actif))
       class="absolute left-0 z-30 mt-1 w-72 rounded-lg border border-bordure bg-surface p-2 shadow-lg"
     >
       <button
-        v-for="c in coffres"
+        v-for="c in vaults"
         :key="c.id"
         class="block w-full rounded px-2 py-1.5 text-left hover:bg-survol"
-        :class="c.id === actif ? 'bg-survol' : ''"
-        @click="emit('ouvrir', c.id); deplie = false"
+        :class="c.id === active ? 'bg-survol' : ''"
+        @click="emit('open', c.id); deplie = false"
       >
-        <span class="block truncate text-sm">{{ c.nom }}</span>
-        <span class="block truncate font-mono text-xs text-faible">{{ c.chemin }}</span>
+        <span class="block truncate text-sm">{{ c.name }}</span>
+        <span class="block truncate font-mono text-xs text-faible">{{ c.path }}</span>
       </button>
 
       <p
-        v-if="coffres.length > 1"
+        v-if="vaults.length > 1"
         class="mt-2 rounded-md bg-alerte-fond px-2 py-1.5 text-xs text-alerte"
       >
         Les indicateurs portent sur le coffre ouvert. Ce qui vit dans un autre
@@ -46,7 +46,7 @@ const courant = computed(() => props.coffres.find((c) => c.id === props.actif))
 
       <button
         class="mt-2 w-full rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol"
-        @click="emit('ajouter'); deplie = false"
+        @click="emit('add'); deplie = false"
       >+ Ouvrir un autre coffre…</button>
     </div>
   </div>

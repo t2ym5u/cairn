@@ -36,36 +36,36 @@ const Editeur = defineAsyncComponent({
 })
 
 const props = defineProps<{
-  entite: Entity
-  entites: Entity[]
+  entity: Entity
+  entities: Entity[]
   tagsConnus: string[]
   index: IndexPort
   shell: ShellPort
   runner: RunnerPort
   transcriber: TranscriberPort
   extractor: ExtractorPort
-  blocs: { id: string; nom: string; content: string }[]
+  blocks: { id: string; name: string; content: string }[]
   /** Base URL of the vault, used to resolve relative images. */
   base?: string
 }>()
 const emit = defineEmits<{
-  choisir: [cible: string]
-  enregistrer: [entite: Entity]
-  renommer: [title: string, dossier?: string]
-  supprimer: []
+  choose: [cible: string]
+  save: [entity: Entity]
+  rename: [title: string, folder?: string]
+  remove: []
   actionDepuisSelection: [passage: string]
-  joindre: [fichiers: File[], inserer: (markdown: string) => void]
-  creerDepuisExtraction: [meeting: Meeting, esquisses: Esquisse[]]
+  attach: [files: File[], inserer: (markdown: string) => void]
+  creerDepuisExtraction: [meeting: Meeting, drafts: Esquisse[]]
 }>()
 
 type Mode = 'apercu' | 'edition' | 'source'
-const MODES: { cle: Mode; libelle: string }[] = [
-  { cle: 'apercu', libelle: 'Aperçu' },
-  { cle: 'edition', libelle: 'Édition' },
-  { cle: 'source', libelle: 'Source' },
+const MODES: { key: Mode; label: string }[] = [
+  { key: 'apercu', label: 'Aperçu' },
+  { key: 'edition', label: 'Édition' },
+  { key: 'source', label: 'Source' },
 ]
-const reglages = useReglages()
-const mode = ref<Mode>(reglages.value.modeNoteDefaut)
+const settings = useReglages()
+const mode = ref<Mode>(settings.value.modeNoteDefaut)
 
 const survolDepot = ref(false)
 
@@ -73,50 +73,50 @@ const survolDepot = ref(false)
 function inserer(markdown: string) {
   const corps = `${brouillon.value.replace(/\s*$/, '')}\n\n${markdown}\n`
   brouillon.value = corps
-  emit('enregistrer', { ...props.entite, content: corps } as Entity)
+  emit('save', { ...props.entity, content: corps } as Entity)
 }
 
 function surDepot(e: DragEvent) {
   survolDepot.value = false
-  const fichiers = [...(e.dataTransfer?.files ?? [])]
-  if (fichiers.length) emit('joindre', fichiers, inserer)
+  const files = [...(e.dataTransfer?.files ?? [])]
+  if (files.length) emit('attach', files, inserer)
 }
 
 function surCollage(e: ClipboardEvent) {
-  const fichiers = [...(e.clipboardData?.items ?? [])]
+  const files = [...(e.clipboardData?.items ?? [])]
     .filter((i) => i.kind === 'file')
     .map((i) => i.getAsFile())
     .filter((f): f is File => f !== null)
   // Do not intercept an ordinary text paste.
-  if (!fichiers.length) return
+  if (!files.length) return
   e.preventDefault()
-  emit('joindre', fichiers, inserer)
+  emit('attach', files, inserer)
 }
 
 /** Floating bar offered on a text selection inside the note. */
-const selection = ref<{ texte: string; haut: number; gauche: number } | null>(null)
+const selected = ref<{ text: string; haut: number; gauche: number } | null>(null)
 const corps = ref<HTMLElement>()
 
 function surSelection() {
   const sel = window.getSelection()
-  const texte = sel?.toString().trim() ?? ''
+  const text = sel?.toString().trim() ?? ''
   // No bar on a plain click, nor on a selection outside the body.
-  if (!sel || !texte || sel.rangeCount === 0) {
-    selection.value = null
+  if (!sel || !text || sel.rangeCount === 0) {
+    selected.value = null
     return
   }
   const rect = sel.getRangeAt(0).getBoundingClientRect()
   if (!corps.value?.contains(sel.anchorNode)) {
-    selection.value = null
+    selected.value = null
     return
   }
-  selection.value = { texte, haut: rect.top, gauche: rect.left + rect.width / 2 }
+  selected.value = { text, haut: rect.top, gauche: rect.left + rect.width / 2 }
 }
 
 function creerAction() {
-  if (!selection.value) return
-  emit('actionDepuisSelection', selection.value.texte)
-  selection.value = null
+  if (!selected.value) return
+  emit('actionDepuisSelection', selected.value.text)
+  selected.value = null
   window.getSelection()?.removeAllRanges()
 }
 
@@ -127,8 +127,8 @@ const nouveauTitre = ref('')
 const nouveauDossier = ref('')
 
 function ouvrirRenommage() {
-  nouveauTitre.value = props.entite.title
-  nouveauDossier.value = props.entite.id.split('/').slice(0, -1).join('/')
+  nouveauTitre.value = props.entity.title
+  nouveauDossier.value = props.entity.id.split('/').slice(0, -1).join('/')
   renommage.value = true
   menu.value = false
 }
@@ -136,10 +136,10 @@ function ouvrirRenommage() {
 function validerRenommage() {
   const t = nouveauTitre.value.trim()
   if (!t) return
-  emit('renommer', t, nouveauDossier.value.trim() || undefined)
+  emit('rename', t, nouveauDossier.value.trim() || undefined)
   renommage.value = false
 }
-const brouillon = ref(props.entite.content)
+const brouillon = ref(props.entity.content)
 const enregistre = ref(true)
 const retroliens = ref<Entity[]>([])
 const erreurRetroliens = ref<string>()
@@ -147,9 +147,9 @@ const erreurRetroliens = ref<string>()
 let minuteur: ReturnType<typeof setTimeout> | undefined
 
 watch(
-  () => props.entite.id,
+  () => props.entity.id,
   async (id) => {
-    brouillon.value = props.entite.content
+    brouillon.value = props.entity.content
     enregistre.value = true
     try {
       retroliens.value = await props.index.retroliens(id)
@@ -168,16 +168,16 @@ function surSaisie(content: string) {
   enregistre.value = false
   clearTimeout(minuteur)
   minuteur = setTimeout(() => {
-    emit('enregistrer', { ...props.entite, content })
+    emit('save', { ...props.entity, content })
     enregistre.value = true
   }, 600)
 }
 
 /** A cell's output is written back into the note (ADR-0003), so it persists. */
-function surSortie(fin: number, texte: string) {
-  const content = insererSortie(brouillon.value, fin, texte)
+function surSortie(end: number, text: string) {
+  const content = insererSortie(brouillon.value, end, text)
   brouillon.value = content
-  emit('enregistrer', { ...props.entite, content })
+  emit('save', { ...props.entity, content })
 }
 
 /**
@@ -188,8 +188,8 @@ function surSortie(fin: number, texte: string) {
 function surTranscription(markdown: string) {
   const corps = remplacerSection(brouillon.value, 'Transcription', markdown)
   brouillon.value = corps
-  emit('enregistrer', {
-    ...props.entite,
+  emit('save', {
+    ...props.entity,
     content: corps,
     transcribedAt: new Date().toISOString().slice(0, 10),
   } as Entity)
@@ -197,17 +197,17 @@ function surTranscription(markdown: string) {
 
 /** Inserts or replaces a level-2 section in the body. */
 function remplacerSection(corps: string, title: string, content: string): string {
-  const bloc = `## ${title}\n\n${content}\n`
-  const motif = new RegExp(`^## ${title}\\s*$[\\s\\S]*?(?=^## |\\s*$)`, 'm')
-  return motif.test(corps)
-    ? corps.replace(motif, bloc)
-    : `${corps.replace(/\s*$/, '')}\n\n${bloc}`
+  const block = `## ${title}\n\n${content}\n`
+  const pattern = new RegExp(`^## ${title}\\s*$[\\s\\S]*?(?=^## |\\s*$)`, 'm')
+  return pattern.test(corps)
+    ? corps.replace(pattern, block)
+    : `${corps.replace(/\s*$/, '')}\n\n${block}`
 }
 
 function surExtraction(markdown: string) {
   const corps = remplacerSection(brouillon.value, 'Compte rendu', markdown)
   brouillon.value = corps
-  emit('enregistrer', { ...props.entite, content: corps } as Entity)
+  emit('save', { ...props.entity, content: corps } as Entity)
 }
 
 /** The transcript read back from the body: that is what the engine gets. */
@@ -217,11 +217,11 @@ const transcriptionTexte = computed(() => {
 })
 
 const projetAvecDepot = computed(() =>
-  isProject(props.entite) && props.entite.repo ? (props.entite as Project) : undefined,
+  isProject(props.entity) && props.entity.repo ? (props.entity as Project) : undefined,
 )
 
 const reunionAvecAudio = computed(() =>
-  isMeeting(props.entite) && props.entite.audio ? (props.entite as Meeting) : undefined,
+  isMeeting(props.entity) && props.entity.audio ? (props.entity as Meeting) : undefined,
 )
 
 </script>
@@ -232,14 +232,14 @@ const reunionAvecAudio = computed(() =>
       <div class="flex items-start justify-between gap-4">
         <div class="min-w-0">
           <span class="text-xs font-medium uppercase tracking-wide text-faible">
-            {{ entite.type }}
+            {{ entity.type }}
           </span>
-          <h1 class="mt-0.5 truncate text-2xl font-semibold">{{ entite.title }}</h1>
+          <h1 class="mt-0.5 truncate text-2xl font-semibold">{{ entity.title }}</h1>
           <button
             class="mt-1 font-mono text-xs text-faible underline-offset-2 hover:underline"
             title="Ouvrir dans l'application par défaut"
-            @click="shell.ouvrirChemin(entite.id)"
-          >{{ entite.id }}</button>
+            @click="shell.ouvrirChemin(entity.id)"
+          >{{ entity.id }}</button>
         </div>
 
         <div class="flex shrink-0 items-center gap-2">
@@ -263,7 +263,7 @@ const reunionAvecAudio = computed(() =>
               >Renommer ou déplacer…</button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
-                @click="shell.reveler(entite.id); menu = false"
+                @click="shell.reveler(entity.id); menu = false"
               >Révéler dans le Finder</button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm text-erreur hover:bg-erreur-fond"
@@ -275,15 +275,15 @@ const reunionAvecAudio = computed(() =>
           <div class="flex rounded-md border border-forte">
             <button
               v-for="m in MODES"
-              :key="m.cle"
+              :key="m.key"
               class="px-2.5 py-1 text-sm first:rounded-l-md last:rounded-r-md"
               :class="
- mode === m.cle
+ mode === m.key
  ? 'bg-actif'
                   : 'hover:bg-survol'
               "
-              @click="mode = m.cle"
-            >{{ m.libelle }}</button>
+              @click="mode = m.key"
+            >{{ m.label }}</button>
           </div>
         </div>
       </div>
@@ -331,7 +331,7 @@ const reunionAvecAudio = computed(() =>
       class="mb-5 rounded-lg border border-erreur-bordure bg-erreur-fond p-4"
     >
       <p class="text-sm text-erreur">
-        Supprimer « {{ entite.title }} » ? Le fichier est retiré du coffre.
+        Supprimer « {{ entity.title }} » ? Le fichier est retiré du coffre.
       </p>
       <p class="mt-1 text-xs text-erreur">
         Les liens qui la visent ne seront pas réécrits et pointeront dans le vide.
@@ -339,7 +339,7 @@ const reunionAvecAudio = computed(() =>
       <div class="mt-3 flex gap-2">
         <button
           class="rounded-md bg-erreur-plein px-3 py-1.5 text-sm font-medium text-sur-plein hover:opacity-90"
-          @click="emit('supprimer'); confirmation = false"
+          @click="emit('remove'); confirmation = false"
         >Supprimer</button>
         <button
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
@@ -357,7 +357,7 @@ const reunionAvecAudio = computed(() =>
       </span>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-        @click="shell.ouvrirProjet(projetAvecDepot!.repo!, reglages.editeurCode)"
+        @click="shell.ouvrirProjet(projetAvecDepot!.repo!, settings.editeurCode)"
       >Ouvrir le dépôt</button>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
@@ -366,7 +366,7 @@ const reunionAvecAudio = computed(() =>
     </section>
 
     <Transcription
-      v-if="reglages.transcription && reunionAvecAudio && mode === 'apercu'"
+      v-if="settings.transcription && reunionAvecAudio && mode === 'apercu'"
       :meeting="reunionAvecAudio"
       :transcriber="transcriber"
       :shell="shell"
@@ -374,19 +374,19 @@ const reunionAvecAudio = computed(() =>
     />
 
     <Extraction
-      v-if="reglages.extraction && transcriptionTexte && reunionAvecAudio && mode === 'apercu'"
+      v-if="settings.extraction && transcriptionTexte && reunionAvecAudio && mode === 'apercu'"
       :extractor="extractor"
       :transcription="transcriptionTexte"
       :meeting="reunionAvecAudio"
-      :entites="entites"
-      @extrait="surExtraction"
-      @creer="emit('creerDepuisExtraction', reunionAvecAudio!, $event)"
+      :entities="entities"
+      @extracted="surExtraction"
+      @create="emit('creerDepuisExtraction', reunionAvecAudio!, $event)"
     />
 
     <div
-      v-if="selection"
+      v-if="selected"
       class="fixed z-40 -translate-x-1/2 -translate-y-full pb-1"
-      :style="{ top: `${selection.haut}px`, left: `${selection.gauche}px` }"
+      :style="{ top: `${selected.haut}px`, left: `${selected.gauche}px` }"
     >
       <button
         class="rounded-md border border-bordure bg-surface px-2.5 py-1 text-xs shadow-lg hover:bg-survol"
@@ -396,10 +396,10 @@ const reunionAvecAudio = computed(() =>
 
     <Proprietes
       v-if="mode === 'apercu'"
-      :entite="entite"
-      :entites="entites"
+      :entity="entity"
+      :entities="entities"
       :tags-connus="tagsConnus"
-      @maj="emit('enregistrer', { ...entite, ...$event } as Entity)"
+      @update="emit('save', { ...entity, ...$event } as Entity)"
     />
 
     <div
@@ -420,16 +420,16 @@ const reunionAvecAudio = computed(() =>
     <EditeurBloc
       v-if="mode === 'edition'"
       :content="brouillon"
-      :cle="entite.id"
-      :blocs="blocs"
-      @maj="surSaisie"
-      @choisir="emit('choisir', $event)"
+      :key="entity.id"
+      :blocks="blocks"
+      @update="surSaisie"
+      @choose="emit('choose', $event)"
     />
     <Editeur
       v-else-if="mode === 'source'"
       :content="brouillon"
-      :cle="entite.id"
-      @maj="surSaisie"
+      :key="entity.id"
+      @update="surSaisie"
     />
     <Apercu
       v-else-if="mode === 'apercu'"
@@ -437,8 +437,8 @@ const reunionAvecAudio = computed(() =>
       :index="index"
       :runner="runner"
       :base="base"
-      @choisir="emit('choisir', $event)"
-      @sortie="surSortie"
+      @choose="emit('choose', $event)"
+      @output="surSortie"
     />
 
     </div>
@@ -457,7 +457,7 @@ const reunionAvecAudio = computed(() =>
         <li v-for="r in retroliens" :key="r.id">
           <button
             class="text-sm text-lien underline underline-offset-2"
-            @click="emit('choisir', r.id)"
+            @click="emit('choose', r.id)"
           >{{ r.title }}</button>
         </li>
       </ul>

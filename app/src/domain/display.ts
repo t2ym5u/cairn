@@ -7,7 +7,7 @@
 
 /** Un champ structuré rendu en lignes : une par élément, avec son état éventuel. */
 export interface Ligne {
-  texte: string
+  text: string
   /** `true`/`false` pour un élément cochable, `undefined` sinon. */
   reached?: boolean
 }
@@ -32,11 +32,11 @@ const estObjet = (v: unknown): v is Record<string, unknown> =>
 /** Aplatit un objet en « clé: valeur », en ignorant les champs d'état déjà rendus. */
 function objetEnTexte(o: Record<string, unknown>): string {
   const parts = Object.entries(o)
-    .filter(([cle, v]) => cle !== 'reached' && v !== undefined && v !== null && v !== '')
-    .map(([cle, v]) =>
-      cle === 'title' || cle === 'nom'
+    .filter(([key, v]) => key !== 'reached' && v !== undefined && v !== null && v !== '')
+    .map(([key, v]) =>
+      key === 'title' || key === 'nom'
         ? String(v)
-        : `${LIBELLE_CLE[cle] ?? cle} ${formaterScalaire(v)}`,
+        : `${LIBELLE_CLE[key] ?? key} ${formaterScalaire(v)}`,
     )
   return parts.join(' · ') || '—'
 }
@@ -55,18 +55,18 @@ function formaterScalaire(v: unknown): string {
  * Une valeur simple donne une ligne ; un tableau d'objets en donne une par
  * élément, avec l'état `atteint` séparé pour être affiché comme une case.
  */
-export function formaterChamp(valeur: unknown): Ligne[] {
-  if (Array.isArray(valeur)) {
-    if (!valeur.length) return []
-    if (valeur.every((v) => !estObjet(v))) {
-      return [{ texte: valeur.map(formaterScalaire).join(', ') }]
+export function formaterChamp(value: unknown): Ligne[] {
+  if (Array.isArray(value)) {
+    if (!value.length) return []
+    if (value.every((v) => !estObjet(v))) {
+      return [{ text: value.map(formaterScalaire).join(', ') }]
     }
-    return valeur.map((v) =>
+    return value.map((v) =>
       estObjet(v)
-        ? { texte: objetEnTexte(v), reached: typeof v.reached === 'boolean' ? v.reached : undefined }
-        : { texte: formaterScalaire(v) },
+        ? { text: objetEnTexte(v), reached: typeof v.reached === 'boolean' ? v.reached : undefined }
+        : { text: formaterScalaire(v) },
     )
   }
-  if (estObjet(valeur)) return [{ texte: objetEnTexte(valeur) }]
-  return [{ texte: formaterScalaire(valeur) }]
+  if (estObjet(value)) return [{ text: objetEnTexte(value) }]
+  return [{ text: formaterScalaire(value) }]
 }

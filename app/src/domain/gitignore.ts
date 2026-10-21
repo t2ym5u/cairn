@@ -20,11 +20,11 @@ const EN_TETE = '# Ajouté par personal-hub'
  * donc un commit parasite dans le coffre.
  */
 export function completer(content: string, regles = REGLES): string | null {
-  const lignes = content.split(/\r?\n/).map((l) => l.trim())
-  const manquantes = regles.filter((r) => !lignes.includes(r))
+  const rows = content.split(/\r?\n/).map((l) => l.trim())
+  const manquantes = regles.filter((r) => !rows.includes(r))
   if (!manquantes.length) return null
 
   const base = content.replace(/\s*$/, '')
-  const bloc = [EN_TETE, ...manquantes].join('\n')
-  return base ? `${base}\n\n${bloc}\n` : `${bloc}\n`
+  const block = [EN_TETE, ...manquantes].join('\n')
+  return base ? `${base}\n\n${block}\n` : `${block}\n`
 }

@@ -4,12 +4,12 @@ import { estAgrege } from '../domain/hub'
 import type { Cellule } from '../domain/render'
 import type { IndexPort, RunnerPort, Sortie } from '../ports'
 
-const props = defineProps<{ cellule: Cellule; runner: RunnerPort; index: IndexPort }>()
-const emit = defineEmits<{ sortie: [fin: number, texte: string] }>()
+const props = defineProps<{ cell: Cellule; runner: RunnerPort; index: IndexPort }>()
+const emit = defineEmits<{ output: [end: number, text: string] }>()
 
-const resultat = ref<Sortie>()
-const erreur = ref<string>()
-const occupe = ref(false)
+const result = ref<Sortie>()
+const error = ref<string>()
+const busy = ref(false)
 
 /**
  * Exécute les requêtes déclarées en tête, puis injecte leurs résultats comme
@@ -17,32 +17,32 @@ const occupe = ref(false)
  * touche ni au disque ni au réseau.
  */
 async function executer() {
-  occupe.value = true
-  erreur.value = undefined
-  resultat.value = undefined
+  busy.value = true
+  error.value = undefined
+  result.value = undefined
   try {
-    const donnees: Record<string, unknown> = {}
-    for (const [nom, critere] of Object.entries(props.cellule.requetes)) {
-      donnees[nom] = estAgrege(critere)
+    const data: Record<string, unknown> = {}
+    for (const [name, critere] of Object.entries(props.cell.requetes)) {
+      data[name] = estAgrege(critere)
         ? await props.index.agreger(critere)
-        : (await props.index.chercher(critere)).map((r) => r.entite)
+        : (await props.index.chercher(critere)).map((r) => r.entity)
     }
 
-    const preambule = Object.keys(donnees).length
-      ? `const hub = ${JSON.stringify(donnees)} as Record<string, any>;\n`
+    const preambule = Object.keys(data).length
+      ? `const hub = ${JSON.stringify(data)} as Record<string, any>;\n`
       : ''
     const r = await props.runner.executer(
-      preambule + props.cellule.code,
-      props.cellule.langage,
+      preambule + props.cell.code,
+      props.cell.langage,
     )
-    resultat.value = r
+    result.value = r
 
-    const texte = [r.stdout, r.stderr].filter((x) => x.trim()).join('\n').trim()
-    if (texte) emit('sortie', props.cellule.fin, texte)
+    const text = [r.stdout, r.stderr].filter((x) => x.trim()).join('\n').trim()
+    if (text) emit('output', props.cell.end, text)
   } catch (e) {
-    erreur.value = e instanceof Error ? e.message : String(e)
+    error.value = e instanceof Error ? e.message : String(e)
   } finally {
-    occupe.value = false
+    busy.value = false
   }
 }
 </script>
@@ -55,39 +55,39 @@ async function executer() {
       class="flex items-center gap-2 border-b border-bordure bg-survol px-3 py-1.5"
     >
       <span class="font-mono text-xs text-doux">
-        {{ cellule.langage === 'javascript' ? 'js' : 'ts' }}
+        {{ cell.langage === 'javascript' ? 'js' : 'ts' }}
       </span>
       <span
-        v-if="Object.keys(cellule.requetes).length"
+        v-if="Object.keys(cell.requetes).length"
         class="font-mono text-xs text-faible"
-      >hub: {{ Object.keys(cellule.requetes).join(', ') }}</span>
+      >hub: {{ Object.keys(cell.requetes).join(', ') }}</span>
       <button
         class="ml-auto rounded border border-forte px-2 py-0.5 text-xs hover:bg-survol disabled:opacity-50"
-        :disabled="occupe"
+        :disabled="busy"
         @click="executer"
-      >{{ occupe ? 'Exécution…' : 'Exécuter' }}</button>
+      >{{ busy ? 'Exécution…' : 'Exécuter' }}</button>
     </figcaption>
 
     <pre
       class="overflow-x-auto bg-survol p-3 font-mono text-xs"
-    >{{ cellule.code.trim() }}</pre>
+    >{{ cell.code.trim() }}</pre>
 
     <div
-      v-if="erreur"
+      v-if="error"
       class="border-t border-alerte-bordure bg-alerte-fond p-3 text-xs text-alerte"
-    >{{ erreur }}</div>
+    >{{ error }}</div>
 
-    <div v-else-if="resultat" class="border-t border-bordure">
+    <div v-else-if="result" class="border-t border-bordure">
       <pre
-        v-if="resultat.stdout.trim()"
+        v-if="result.stdout.trim()"
         class="overflow-x-auto p-3 font-mono text-xs"
-      >{{ resultat.stdout.trim() }}</pre>
+      >{{ result.stdout.trim() }}</pre>
       <pre
-        v-if="resultat.stderr.trim()"
+        v-if="result.stderr.trim()"
         class="overflow-x-auto p-3 font-mono text-xs text-erreur"
-      >{{ resultat.stderr.trim() }}</pre>
+      >{{ result.stderr.trim() }}</pre>
       <p class="px-3 pb-2 text-xs text-faible">
-        code {{ resultat.code }} · {{ resultat.duree }} ms
+        code {{ result.code }} · {{ result.duree }} ms
       </p>
     </div>
   </figure>

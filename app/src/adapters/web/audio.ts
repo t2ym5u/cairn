@@ -36,20 +36,20 @@ const choisirFormat = (): { mime: string; ext: string } => {
 const horodatage = (): string =>
   new Date().toISOString().replace(/[:.]/g, '-').replace(/Z$/, '')
 
-export type Ecrivain = (chemin: string, octets: Uint8Array) => Promise<string>
+export type Ecrivain = (path: string, octets: Uint8Array) => Promise<string>
 
 export class CaptureAudio implements AudioPort {
-  #ecrire: Ecrivain
+  #write: Ecrivain
   #context?: AudioContext
   #flux: MediaStream[] = []
   #enregistreur?: MediaRecorder
-  #morceaux: Blob[] = []
+  #parts: Blob[] = []
   #analyseur?: AnalyserNode
   #start = 0
   #ext = 'webm'
 
-  constructor(ecrire: Ecrivain) {
-    this.#ecrire = ecrire
+  constructor(write: Ecrivain) {
+    this.#write = write
   }
 
   /**
@@ -69,7 +69,7 @@ export class CaptureAudio implements AudioPort {
       .filter((d) => d.kind === 'audioinput')
       .map((d) => ({
         id: d.deviceId,
-        nom: d.label || 'Entrée sans nom',
+        name: d.label || 'Entrée sans nom',
         sonSysteme: MOTIFS_SON_SYSTEME.test(d.label),
       }))
   }
@@ -104,10 +104,10 @@ export class CaptureAudio implements AudioPort {
     this.#context = context
     this.#analyseur = analyseur
 
-    this.#morceaux = []
+    this.#parts = []
     const enregistreur = new MediaRecorder(destination.stream, { mimeType: format.mime })
     enregistreur.ondataavailable = (e) => {
-      if (e.data.size) this.#morceaux.push(e.data)
+      if (e.data.size) this.#parts.push(e.data)
     }
     // One chunk per second: if the application dies, only a second is lost.
     enregistreur.start(1000)
@@ -119,31 +119,31 @@ export class CaptureAudio implements AudioPort {
     const enregistreur = this.#enregistreur
     if (!enregistreur) throw new Error('Aucun enregistrement en cours.')
 
-    const octets = await new Promise<Uint8Array>((resoudre, rejeter) => {
+    const octets = await new Promise<Uint8Array>((resolve, rejeter) => {
       enregistreur.onerror = () => rejeter(new Error("Échec de l'enregistrement."))
       enregistreur.onstop = async () => {
-        const blob = new Blob(this.#morceaux, { type: enregistreur.mimeType })
-        resoudre(new Uint8Array(await blob.arrayBuffer()))
+        const blob = new Blob(this.#parts, { type: enregistreur.mimeType })
+        resolve(new Uint8Array(await blob.arrayBuffer()))
       }
       enregistreur.stop()
     })
 
-    this.#nettoyer()
+    this.#cleanup()
     if (!octets.length) throw new Error('Enregistrement vide : aucun son capté.')
-    return this.#ecrire(`${DOSSIER_AUDIO}/${horodatage()}.${this.#ext}`, octets)
+    return this.#write(`${DOSSIER_AUDIO}/${horodatage()}.${this.#ext}`, octets)
   }
 
   etat(): EtatCapture {
-    if (!this.#enregistreur) return { enCours: false, duree: 0, niveau: 0 }
+    if (!this.#enregistreur) return { enCours: false, duree: 0, level: 0 }
     return {
       enCours: true,
       duree: (performance.now() - this.#start) / 1000,
-      niveau: this.#niveau(),
+      level: this.#level(),
     }
   }
 
   /** RMS amplitude of the mixed stream, normalised, for the level meter. */
-  #niveau(): number {
+  #level(): number {
     if (!this.#analyseur) return 0
     const tampon = new Uint8Array(this.#analyseur.fftSize)
     this.#analyseur.getByteTimeDomainData(tampon)
@@ -155,13 +155,13 @@ export class CaptureAudio implements AudioPort {
     return Math.min(1, Math.sqrt(somme / tampon.length) * 4)
   }
 
-  #nettoyer() {
+  #cleanup() {
     this.#flux.forEach((f) => f.getTracks().forEach((t) => t.stop()))
     this.#flux = []
     void this.#context?.close()
     this.#context = undefined
     this.#analyseur = undefined
     this.#enregistreur = undefined
-    this.#morceaux = []
+    this.#parts = []
   }
 }

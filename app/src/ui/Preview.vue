@@ -14,22 +14,22 @@ const props = defineProps<{
   base?: string
 }>()
 const emit = defineEmits<{
-  choisir: [cible: string]
-  sortie: [fin: number, texte: string]
+  choose: [cible: string]
+  output: [end: number, text: string]
 }>()
 
-const reglages = useReglages()
+const settings = useReglages()
 const segments = computed(() => decouperRendu(props.content, props.base))
 
 /** Une fonctionnalité coupée rend le bloc tel quel, sans le masquer. */
-const brut = (texte: string) => texte
+const raw = (text: string) => text
 
 /** Les wikilinks sont rendus en HTML : on intercepte le clic par délégation. */
 function surClic(e: MouseEvent) {
   const cible = (e.target as HTMLElement).closest<HTMLElement>('[data-lien]')
   if (!cible) return
   e.preventDefault()
-  emit('choisir', cible.dataset.lien!)
+  emit('choose', cible.dataset.lien!)
 }
 </script>
 
@@ -39,17 +39,17 @@ function surClic(e: MouseEvent) {
       <!-- eslint-disable-next-line vue/no-v-html -- markdown-it, html désactivé -->
       <div v-if="s.genre === 'markdown'" class="prose-note" v-html="s.html" />
       <pre
-        v-else-if="s.genre === 'hub' && !reglages.blocsHub"
+        v-else-if="s.genre === 'hub' && !settings.blocsHub"
         class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
-      >{{ brut(JSON.stringify(s.bloc.critere, null, 2)) }}</pre>
+      >{{ raw(JSON.stringify(s.block.critere, null, 2)) }}</pre>
       <BlocHub
         v-else-if="s.genre === 'hub'"
-        :bloc="s.bloc"
+        :block="s.block"
         :index="index"
-        @choisir="emit('choisir', $event)"
+        @choose="emit('choose', $event)"
       />
       <BlocMermaid
-        v-else-if="s.genre === 'mermaid' && reglages.diagrammes"
+        v-else-if="s.genre === 'mermaid' && settings.diagrammes"
         :source="s.source"
       />
       <pre
@@ -57,15 +57,15 @@ function surClic(e: MouseEvent) {
         class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
       >{{ s.source.trim() }}</pre>
       <pre
-        v-else-if="s.genre === 'cellule' && !reglages.cellules"
+        v-else-if="s.genre === 'cellule' && !settings.cells"
         class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
-      >{{ s.cellule.code.trim() }}</pre>
+      >{{ s.cell.code.trim() }}</pre>
       <CelluleCode
         v-else-if="s.genre === 'cellule'"
-        :cellule="s.cellule"
+        :cell="s.cell"
         :runner="runner"
         :index="index"
-        @sortie="(fin, texte) => emit('sortie', fin, texte)"
+        @output="(end, text) => emit('output', end, text)"
       />
       <div
         v-else

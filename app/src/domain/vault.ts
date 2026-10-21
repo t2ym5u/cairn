@@ -8,16 +8,16 @@
 import type { Entity } from './types'
 
 /** Remplace l'entité de même identifiant, ou l'ajoute si elle est nouvelle. */
-export function fusionner(liste: Entity[], entite: Entity): Entity[] {
-  const i = liste.findIndex((e) => e.id === entite.id)
-  if (i < 0) return [...liste, entite]
-  const sortie = [...liste]
-  sortie[i] = entite
-  return sortie
+export function fusionner(list: Entity[], entity: Entity): Entity[] {
+  const i = list.findIndex((e) => e.id === entity.id)
+  if (i < 0) return [...list, entity]
+  const output = [...list]
+  output[i] = entity
+  return output
 }
 
-export const retirer = (liste: Entity[], id: string): Entity[] =>
-  liste.filter((e) => e.id !== id)
+export const without = (list: Entity[], id: string): Entity[] =>
+  list.filter((e) => e.id !== id)
 
 /**
  * Ferme les onglets dont la note n'existe plus et rend l'onglet à activer.
@@ -26,14 +26,14 @@ export const retirer = (liste: Entity[], id: string): Entity[] =>
  * dernier onglet restant, ou sur rien du tout.
  */
 export function reconcilierOnglets(
-  ouverts: string[],
-  actif: string | undefined,
+  openIds: string[],
+  active: string | undefined,
   vivants: Iterable<string>,
-): { ouverts: string[]; actif: string | undefined } {
+): { openIds: string[]; active: string | undefined } {
   const existe = new Set(vivants)
-  const restants = ouverts.filter((id) => existe.has(id))
+  const restants = openIds.filter((id) => existe.has(id))
   return {
-    ouverts: restants,
-    actif: actif && existe.has(actif) ? actif : restants.at(-1),
+    openIds: restants,
+    active: active && existe.has(active) ? active : restants.at(-1),
   }
 }

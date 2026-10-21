@@ -12,14 +12,14 @@ export const MARQUE_FIN = '⟧'
 const SEPARATEUR = new RegExp(`[${MARQUE_DEBUT}${MARQUE_FIN}]`)
 
 export interface Morceau {
-  texte: string
+  text: string
   /** Vrai pour un passage correspondant à la recherche. */
   trouve: boolean
 }
 
 /** Découpe un extrait balisé en morceaux trouvés et non trouvés. */
-export const decouperExtrait = (extrait: string): Morceau[] =>
-  extrait
+export const decouperExtrait = (extracted: string): Morceau[] =>
+  extracted
     .split(SEPARATEUR)
-    .map((texte, i) => ({ texte, trouve: i % 2 === 1 }))
-    .filter((m) => m.texte)
+    .map((text, i) => ({ text, trouve: i % 2 === 1 }))
+    .filter((m) => m.text)

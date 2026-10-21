@@ -40,20 +40,20 @@ export class DenoRunner implements RunnerPort {
   }
 
   async #lancer(code: string, langage: 'typescript' | 'javascript'): Promise<Sortie> {
-    const dossier = await join(await appLocalDataDir(), SOUS_DOSSIER)
-    await mkdir(dossier, { recursive: true })
-    const chemin = await join(dossier, NOM_FICHIER)
+    const folder = await join(await appLocalDataDir(), SOUS_DOSSIER)
+    await mkdir(folder, { recursive: true })
+    const path = await join(folder, NOM_FICHIER)
 
     // Le fichier porte toujours l'extension .ts : Deno lit le JavaScript comme
     // un sur-ensemble, inutile de faire varier le chemin.
     void langage
-    await writeTextFile(chemin, code)
+    await writeTextFile(path, code)
 
     const start = performance.now()
-    const commande = Command.create('deno', ['run', '--no-prompt', '--quiet', chemin])
-    let resultat
+    const commande = Command.create('deno', ['run', '--no-prompt', '--quiet', path])
+    let result
     try {
-      resultat = await commande.execute()
+      result = await commande.execute()
     } catch (e) {
       throw new Error(
         `Deno introuvable ou non exécutable. Installer Deno et le rendre accessible ` +
@@ -61,9 +61,9 @@ export class DenoRunner implements RunnerPort {
       )
     }
     return {
-      stdout: resultat.stdout,
-      stderr: resultat.stderr,
-      code: resultat.code ?? -1,
+      stdout: result.stdout,
+      stderr: result.stderr,
+      code: result.code ?? -1,
       duree: Math.round(performance.now() - start),
     }
   }

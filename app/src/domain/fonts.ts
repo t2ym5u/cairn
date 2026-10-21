@@ -10,8 +10,8 @@
 export type RolePolice = 'interface' | 'notes' | 'code'
 
 export interface Police {
-  cle: string
-  nom: string
+  key: string
+  name: string
   /** Pile CSS complète, repli compris. */
   pile: string
 }
@@ -24,27 +24,27 @@ const REPLI: Record<RolePolice, string> = {
 }
 
 const SANS: Police[] = [
-  { cle: 'systeme', nom: 'Système', pile: `ui-sans-serif, ${REPLI.interface}` },
-  { cle: 'helvetica', nom: 'Helvetica Neue', pile: `"Helvetica Neue", ${REPLI.interface}` },
-  { cle: 'avenir', nom: 'Avenir Next', pile: `"Avenir Next", Avenir, ${REPLI.interface}` },
-  { cle: 'optima', nom: 'Optima', pile: `Optima, ${REPLI.interface}` },
-  { cle: 'futura', nom: 'Futura', pile: `Futura, ${REPLI.interface}` },
+  { key: 'systeme', name: 'Système', pile: `ui-sans-serif, ${REPLI.interface}` },
+  { key: 'helvetica', name: 'Helvetica Neue', pile: `"Helvetica Neue", ${REPLI.interface}` },
+  { key: 'avenir', name: 'Avenir Next', pile: `"Avenir Next", Avenir, ${REPLI.interface}` },
+  { key: 'optima', name: 'Optima', pile: `Optima, ${REPLI.interface}` },
+  { key: 'futura', name: 'Futura', pile: `Futura, ${REPLI.interface}` },
 ]
 
 const SERIF: Police[] = [
-  { cle: 'newyork', nom: 'New York', pile: `ui-serif, "New York", Georgia, serif` },
-  { cle: 'charter', nom: 'Charter', pile: `Charter, Georgia, serif` },
-  { cle: 'palatino', nom: 'Palatino', pile: `Palatino, "Palatino Linotype", Georgia, serif` },
-  { cle: 'baskerville', nom: 'Baskerville', pile: `Baskerville, Georgia, serif` },
-  { cle: 'georgia', nom: 'Georgia', pile: `Georgia, serif` },
+  { key: 'newyork', name: 'New York', pile: `ui-serif, "New York", Georgia, serif` },
+  { key: 'charter', name: 'Charter', pile: `Charter, Georgia, serif` },
+  { key: 'palatino', name: 'Palatino', pile: `Palatino, "Palatino Linotype", Georgia, serif` },
+  { key: 'baskerville', name: 'Baskerville', pile: `Baskerville, Georgia, serif` },
+  { key: 'georgia', name: 'Georgia', pile: `Georgia, serif` },
 ]
 
 const MONO: Police[] = [
-  { cle: 'systeme', nom: 'Système', pile: `ui-monospace, "SF Mono", ${REPLI.code}` },
-  { cle: 'menlo', nom: 'Menlo', pile: `Menlo, ${REPLI.code}` },
-  { cle: 'monaco', nom: 'Monaco', pile: `Monaco, ${REPLI.code}` },
-  { cle: 'courier', nom: 'Courier', pile: `"Courier New", Courier, ${REPLI.code}` },
-  { cle: 'andale', nom: 'Andale Mono', pile: `"Andale Mono", ${REPLI.code}` },
+  { key: 'systeme', name: 'Système', pile: `ui-monospace, "SF Mono", ${REPLI.code}` },
+  { key: 'menlo', name: 'Menlo', pile: `Menlo, ${REPLI.code}` },
+  { key: 'monaco', name: 'Monaco', pile: `Monaco, ${REPLI.code}` },
+  { key: 'courier', name: 'Courier', pile: `"Courier New", Courier, ${REPLI.code}` },
+  { key: 'andale', name: 'Andale Mono', pile: `"Andale Mono", ${REPLI.code}` },
 ]
 
 /**
@@ -70,13 +70,13 @@ export const PERSONNALISE = 'perso'
  * retiré, ce qui ferme la question de l'injection sans avoir à énumérer les
  * caractères dangereux.
  */
-export function citerFamille(brut: string): string | null {
-  const propre = brut
+export function citerFamille(raw: string): string | null {
+  const clean = raw
     .replace(/[^\p{L}\p{N} ._-]/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
-  if (!propre || propre.length > 64) return null
-  return /^[\p{L}\p{N}_-]+$/u.test(propre) ? propre : `"${propre}"`
+  if (!clean || clean.length > 64) return null
+  return /^[\p{L}\p{N}_-]+$/u.test(clean) ? clean : `"${clean}"`
 }
 
 /**
@@ -85,10 +85,10 @@ export function citerFamille(brut: string): string | null {
  * Un choix inconnu, ou un nom personnalisé irrecevable, retombe sur la
  * première entrée du rôle plutôt que de produire une règle CSS cassée.
  */
-export function pileDe(role: RolePolice, cle: string, personnalise = ''): string {
-  if (cle === PERSONNALISE) {
+export function pileDe(role: RolePolice, key: string, personnalise = ''): string {
+  if (key === PERSONNALISE) {
     const famille = citerFamille(personnalise)
     return famille ? `${famille}, ${REPLI[role]}` : CHOIX[role][0].pile
   }
-  return (CHOIX[role].find((p) => p.cle === cle) ?? CHOIX[role][0]).pile
+  return (CHOIX[role].find((p) => p.key === key) ?? CHOIX[role][0]).pile
 }

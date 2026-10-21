@@ -4,24 +4,24 @@ import { decaler, jourIso } from '../domain/agenda'
 import { fenetreDepuis, gantt } from '../domain/gantt'
 import type { Entity } from '../domain/types'
 
-const props = defineProps<{ entites: Entity[] }>()
-const emit = defineEmits<{ choisir: [id: string] }>()
+const props = defineProps<{ entities: Entity[] }>()
+const emit = defineEmits<{ choose: [id: string] }>()
 
 /** Zoom : largeur d'un jour en pixels, et étendue de la fenêtre. */
 const ECHELLES = [
-  { cle: 'serre', libelle: '1 mois', semaines: 6, largeur: 20 },
-  { cle: 'moyen', libelle: '3 mois', semaines: 14, largeur: 10 },
-  { cle: 'large', libelle: '6 mois', semaines: 28, largeur: 5 },
+  { key: 'serre', label: '1 mois', weeks: 6, width: 20 },
+  { key: 'moyen', label: '3 mois', weeks: 14, width: 10 },
+  { key: 'large', label: '6 mois', weeks: 28, width: 5 },
 ] as const
 
 const echelle = ref<(typeof ECHELLES)[number]>(ECHELLES[1])
-const ancre = ref(new Date())
+const anchor = ref(new Date())
 const tout = ref(false)
 
-const fenetre = computed(() => fenetreDepuis(ancre.value, echelle.value.semaines))
+const fenetre = computed(() => fenetreDepuis(anchor.value, echelle.value.weeks))
 
 const diagramme = computed(() =>
-  gantt(props.entites, fenetre.value.start, fenetre.value.nbJours, { tout: tout.value }),
+  gantt(props.entities, fenetre.value.start, fenetre.value.nbJours, { tout: tout.value }),
 )
 
 const aujourdhui = computed(() => {
@@ -34,22 +34,22 @@ const aujourdhui = computed(() => {
 })
 
 /** En-tête : un bloc par mois couvert, avec son nombre de jours dans la fenêtre. */
-const mois = computed(() => {
-  const blocs: { cle: string; libelle: string; jours: number }[] = []
+const months = computed(() => {
+  const blocks: { key: string; label: string; days: number }[] = []
   for (let i = 0; i < diagramme.value.nbJours; i++) {
     const d = decaler(fenetre.value.start, i)
-    const cle = `${d.getFullYear()}-${d.getMonth()}`
-    const dernier = blocs.at(-1)
-    if (dernier && blocs.at(-1)!.cle === cle) dernier.jours++
+    const key = `${d.getFullYear()}-${d.getMonth()}`
+    const dernier = blocks.at(-1)
+    if (dernier && blocks.at(-1)!.key === key) dernier.days++
     else {
-      blocs.push({
-        cle,
-        libelle: d.toLocaleDateString('fr-FR', { month: 'long', year: '2-digit' }),
-        jours: 1,
+      blocks.push({
+        key,
+        label: d.toLocaleDateString('fr-FR', { month: 'long', year: '2-digit' }),
+        days: 1,
       })
     }
   }
-  return blocs
+  return blocks
 })
 
 /** Repères de semaine : index des lundis, pour les traits verticaux. */
@@ -61,22 +61,22 @@ const lundis = computed(() => {
   return out
 })
 
-function deplacer(sens: -1 | 1) {
-  const d = new Date(ancre.value)
-  d.setDate(d.getDate() + sens * echelle.value.semaines * 7 * 0.5)
-  ancre.value = d
+function move(sens: -1 | 1) {
+  const d = new Date(anchor.value)
+  d.setDate(d.getDate() + sens * echelle.value.weeks * 7 * 0.5)
+  anchor.value = d
 }
 
 const largeurTotale = computed(
-  () => `${diagramme.value.nbJours * echelle.value.largeur}px`,
+  () => `${diagramme.value.nbJours * echelle.value.width}px`,
 )
 
 const dateDe = (i: number) => jourIso(decaler(fenetre.value.start, i))
 
-const infobulle = (l: (typeof diagramme.value.lignes)[number]) => {
-  const e = l.entite as { start?: string; due?: string }
+const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
+  const e = l.entity as { start?: string; due?: string }
   const bornes = [e.start, e.due].filter(Boolean).join(' → ') || 'sans date'
-  return `${l.entite.title}\n${bornes}`
+  return `${l.entity.title}\n${bornes}`
 }
 </script>
 
@@ -91,26 +91,26 @@ const infobulle = (l: (typeof diagramme.value.lignes)[number]) => {
       </label>
 
       <div class="ml-auto flex items-center gap-2">
-        <button class="rounded px-2 py-1 text-sm hover:bg-survol" @click="deplacer(-1)">‹</button>
-        <button class="rounded px-2 py-1 text-sm hover:bg-survol" @click="deplacer(1)">›</button>
+        <button class="rounded px-2 py-1 text-sm hover:bg-survol" @click="move(-1)">‹</button>
+        <button class="rounded px-2 py-1 text-sm hover:bg-survol" @click="move(1)">›</button>
         <button
           class="rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
-          @click="ancre = new Date()"
+          @click="anchor = new Date()"
         >Aujourd'hui</button>
 
         <div class="flex rounded-md border border-forte">
           <button
             v-for="e in ECHELLES"
-            :key="e.cle"
+            :key="e.key"
             class="px-2.5 py-1 text-sm first:rounded-l-md last:rounded-r-md"
-            :class="echelle.cle === e.cle ? 'bg-actif' : 'hover:bg-survol'"
+            :class="echelle.key === e.key ? 'bg-actif' : 'hover:bg-survol'"
             @click="echelle = e"
-          >{{ e.libelle }}</button>
+          >{{ e.label }}</button>
         </div>
       </div>
     </div>
 
-    <p v-if="!diagramme.lignes.length" class="text-sm text-doux">
+    <p v-if="!diagramme.rows.length" class="text-sm text-doux">
       Rien à afficher sur cette période. Un project n'apparaît ici qu'avec une date
       de <strong>début</strong> ou d'échéance — les deux donnent une barre, l'une
       seule donne un jalon.
@@ -122,18 +122,18 @@ const infobulle = (l: (typeof diagramme.value.lignes)[number]) => {
         <div class="flex border-b border-bordure bg-surface">
           <div class="w-56 shrink-0 border-r border-bordure px-3 py-1.5">
             <span class="font-mono text-xs text-faible">
-              {{ diagramme.lignes.length }} ligne{{ diagramme.lignes.length > 1 ? 's' : '' }}
+              {{ diagramme.rows.length }} ligne{{ diagramme.rows.length > 1 ? 's' : '' }}
             </span>
           </div>
           <div class="flex" :style="{ width: largeurTotale }">
             <div
-              v-for="m in mois"
-              :key="m.cle"
+              v-for="m in months"
+              :key="m.key"
               class="overflow-hidden border-r border-bordure px-1.5 py-1.5 last:border-r-0"
-              :style="{ width: `${m.jours * echelle.largeur}px` }"
+              :style="{ width: `${m.days * echelle.width}px` }"
             >
               <span class="whitespace-nowrap font-mono text-xs text-doux first-letter:uppercase">
-                {{ m.libelle }}
+                {{ m.label }}
               </span>
             </div>
           </div>
@@ -141,23 +141,23 @@ const infobulle = (l: (typeof diagramme.value.lignes)[number]) => {
 
         <!-- lignes -->
         <div
-          v-for="l in diagramme.lignes"
-          :key="l.entite.id"
+          v-for="l in diagramme.rows"
+          :key="l.entity.id"
           class="flex border-b border-douce last:border-b-0 hover:bg-survol"
         >
           <button
             class="w-56 shrink-0 truncate border-r border-bordure px-3 py-1 text-left"
-            :class="l.niveau === 1 ? 'pl-6' : ''"
-            :title="l.entite.title"
-            @click="emit('choisir', l.entite.id)"
+            :class="l.level === 1 ? 'pl-6' : ''"
+            :title="l.entity.title"
+            @click="emit('choose', l.entity.id)"
           >
             <span
               class="truncate text-sm"
               :class="[
-                l.niveau === 0 ? 'font-medium' : 'text-doux',
-                l.termine ? 'line-through opacity-60' : '',
+                l.level === 0 ? 'font-medium' : 'text-doux',
+                l.finished ? 'line-through opacity-60' : '',
               ]"
-            >{{ l.entite.title }}</span>
+            >{{ l.entity.title }}</span>
           </button>
 
           <!-- piste -->
@@ -167,14 +167,14 @@ const infobulle = (l: (typeof diagramme.value.lignes)[number]) => {
               v-for="i in lundis"
               :key="`s${i}`"
               class="pointer-events-none absolute inset-y-0 w-px bg-bordure"
-              :style="{ left: `${i * echelle.largeur}px` }"
+              :style="{ left: `${i * echelle.width}px` }"
             />
             <!-- aujourd'hui -->
             <span
               v-if="aujourdhui !== null"
               class="pointer-events-none absolute inset-y-0 w-px"
               :style="{
-                left: `${aujourdhui * echelle.largeur}px`,
+                left: `${aujourdhui * echelle.width}px`,
                 background: 'var(--viz-serie-1)',
               }"
             />
@@ -184,16 +184,16 @@ const infobulle = (l: (typeof diagramme.value.lignes)[number]) => {
               v-if="l.debutIndex !== null"
               class="absolute top-1/2 h-3 -translate-y-1/2 rounded-sm"
               :class="[
-                l.niveau === 0 ? 'h-3.5' : 'h-2.5',
-                l.deborde.avant ? 'rounded-l-none' : '',
-                l.deborde.apres ? 'rounded-r-none' : '',
+                l.level === 0 ? 'h-3.5' : 'h-2.5',
+                l.deborde.before ? 'rounded-l-none' : '',
+                l.deborde.after ? 'rounded-r-none' : '',
               ]"
               :style="{
-                left: `${l.debutIndex * echelle.largeur}px`,
-                width: `${(l.finIndex - l.debutIndex + 1) * echelle.largeur}px`,
-                background: l.termine
+                left: `${l.debutIndex * echelle.width}px`,
+                width: `${(l.finIndex - l.debutIndex + 1) * echelle.width}px`,
+                background: l.finished
                   ? 'var(--viz-piste)'
-                  : l.niveau === 0
+                  : l.level === 0
                     ? 'var(--viz-serie-1)'
                     : 'color-mix(in oklab, var(--viz-serie-1) 45%, var(--th-surface))',
               }"
@@ -201,7 +201,7 @@ const infobulle = (l: (typeof diagramme.value.lignes)[number]) => {
             >
               <!-- avancement d'un project, en surimpression -->
               <span
-                v-if="l.niveau === 0 && l.avancement !== null"
+                v-if="l.level === 0 && l.avancement !== null"
                 class="block h-full rounded-sm"
                 :style="{
                   width: `${l.avancement * 100}%`,
@@ -215,7 +215,7 @@ const infobulle = (l: (typeof diagramme.value.lignes)[number]) => {
               v-else
               class="absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rotate-45 rounded-[1px]"
               :style="{
-                left: `${l.finIndex * echelle.largeur}px`,
+                left: `${l.finIndex * echelle.width}px`,
                 background: 'var(--viz-serie-1)',
               }"
               :title="infobulle(l)"
@@ -227,7 +227,7 @@ const infobulle = (l: (typeof diagramme.value.lignes)[number]) => {
               :key="k"
               class="absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border"
               :style="{
-                left: `${(j.index + 0.5) * echelle.largeur}px`,
+                left: `${(j.index + 0.5) * echelle.width}px`,
                 background: j.reached ? 'var(--th-texte)' : 'var(--th-surface)',
                 borderColor: 'var(--th-texte)',
               }"
@@ -238,7 +238,7 @@ const infobulle = (l: (typeof diagramme.value.lignes)[number]) => {
       </div>
     </div>
 
-    <p v-if="diagramme.lignes.length" class="mt-3 flex flex-wrap gap-4 text-xs text-doux">
+    <p v-if="diagramme.rows.length" class="mt-3 flex flex-wrap gap-4 text-xs text-doux">
       <span class="flex items-center gap-1.5">
         <span class="h-2.5 w-5 rounded-sm" :style="{ background: 'var(--viz-serie-1)' }" />
         project

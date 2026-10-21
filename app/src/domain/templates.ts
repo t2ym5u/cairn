@@ -15,41 +15,41 @@ export const DOSSIER_MODELES = '_modeles'
 
 export interface Modele {
   id: string
-  nom: string
+  name: string
   /** Type d'entité visé, pour un modèle de note. */
   pourType?: EntityType
   /** Vrai pour un fragment insérable dans une note existante. */
-  bloc: boolean
+  block: boolean
   content: string
 }
 
-const champ = (e: Entity, nom: string): unknown =>
-  (e as unknown as Record<string, unknown>)[nom]
+const field = (e: Entity, name: string): unknown =>
+  (e as unknown as Record<string, unknown>)[name]
 
 /** Relève les modèles parmi les entités du coffre. */
-export function modeles(entites: Entity[]): Modele[] {
-  return entites
+export function templates(entities: Entity[]): Modele[] {
+  return entities
     .filter((e) => e.id.startsWith(`${DOSSIER_MODELES}/`))
     .map((e) => ({
       id: e.id,
-      nom: e.title,
-      pourType: champ(e, 'pourType') as EntityType | undefined,
-      bloc: champ(e, 'bloc') === true,
+      name: e.title,
+      pourType: field(e, 'pourType') as EntityType | undefined,
+      block: field(e, 'bloc') === true,
       content: e.content,
     }))
-    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 }
 
-export const modelesDeNote = (liste: Modele[], type: EntityType): Modele[] =>
-  liste.filter((m) => !m.bloc && (m.pourType === undefined || m.pourType === type))
+export const modelesDeNote = (list: Modele[], type: EntityType): Modele[] =>
+  list.filter((m) => !m.block && (m.pourType === undefined || m.pourType === type))
 
-export const modelesDeBloc = (liste: Modele[]): Modele[] => liste.filter((m) => m.bloc)
+export const modelesDeBloc = (list: Modele[]): Modele[] => list.filter((m) => m.block)
 
 export interface Variables {
   title?: string
   /** Horodatage de référence, pour les substitutions de date. */
   maintenant?: Date
-  [cle: string]: unknown
+  [key: string]: unknown
 }
 
 const deuxChiffres = (n: number) => String(n).padStart(2, '0')
@@ -69,11 +69,11 @@ export function appliquerModele(content: string, variables: Variables = {}): str
     titre: variables.title ?? '',
     ...Object.fromEntries(
       Object.entries(variables)
-        .filter(([cle, v]) => cle !== 'maintenant' && v !== undefined && v !== null)
-        .map(([cle, v]) => [cle, String(v)]),
+        .filter(([key, v]) => key !== 'maintenant' && v !== undefined && v !== null)
+        .map(([key, v]) => [key, String(v)]),
     ),
   }
-  return content.replace(/\{\{\s*([a-zA-Z0-9_-]+)\s*\}\}/g, (entier, nom: string) =>
-    nom in connues ? connues[nom] : entier,
+  return content.replace(/\{\{\s*([a-zA-Z0-9_-]+)\s*\}\}/g, (entier, name: string) =>
+    name in connues ? connues[name] : entier,
   )
 }

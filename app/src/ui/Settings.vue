@@ -17,8 +17,8 @@ import {
   type RolePolice,
 } from '../domain/settings'
 
-const props = defineProps<{ reglages: Reglages }>()
-const emit = defineEmits<{ maj: [patch: Partial<Reglages>]; reinitialiser: [] }>()
+const props = defineProps<{ settings: Reglages }>()
+const emit = defineEmits<{ update: [patch: Partial<Reglages>]; reset: [] }>()
 
 const ouvert = defineModel<boolean>('ouvert', { default: false })
 
@@ -44,64 +44,64 @@ const LIBELLE_MOTEUR: Record<(typeof MOTEURS)[number], string> = {
   claude: 'Claude (API)',
 }
 
-const poser = (cle: keyof Reglages, valeur: unknown) =>
-  emit('maj', { [cle]: valeur } as Partial<Reglages>)
+const set = (key: keyof Reglages, value: unknown) =>
+  emit('update', { [key]: value } as Partial<Reglages>)
 
 /* --------------------------------------------------------------- polices */
 
-const ROLES: { cle: RolePolice; libelle: string; aide: string }[] = [
-  { cle: 'interface', libelle: 'Interface', aide: 'Menus, listes, panneaux.' },
-  { cle: 'notes', libelle: 'Notes', aide: 'Lecture et édition du corps.' },
-  { cle: 'code', libelle: 'Code', aide: 'Chemins, cellules, mode Source.' },
+const ROLES: { key: RolePolice; label: string; aide: string }[] = [
+  { key: 'interface', label: 'Interface', aide: 'Menus, listes, panneaux.' },
+  { key: 'notes', label: 'Notes', aide: 'Lecture et édition du corps.' },
+  { key: 'code', label: 'Code', aide: 'Chemins, cellules, mode Source.' },
 ]
 
-const poserPolice = (role: RolePolice, cle: string) =>
-  emit('maj', { polices: { ...props.reglages.polices, [role]: cle } })
+const poserPolice = (role: RolePolice, key: string) =>
+  emit('update', { polices: { ...props.settings.polices, [role]: key } })
 
-const poserPolicePerso = (role: RolePolice, nom: string) =>
-  emit('maj', { policesPerso: { ...props.reglages.policesPerso, [role]: nom } })
+const poserPolicePerso = (role: RolePolice, name: string) =>
+  emit('update', { policesPerso: { ...props.settings.policesPerso, [role]: name } })
 
 /* ------------------------------------------------------------- apparence */
 
 function couleurJeton(jeton: Jeton): string {
-  const choisi = props.reglages.palette[jeton]
-  if (choisi) return choisi
+  const chosen = props.settings.palette[jeton]
+  if (chosen) return chosen
   const calculee = getComputedStyle(document.documentElement)
     .getPropertyValue(`--th-${jeton}`)
     .trim()
   return /^#[0-9a-f]{6}$/i.test(calculee) ? calculee : '#808080'
 }
 
-const poserJeton = (jeton: Jeton, valeur: string) =>
-  emit('maj', { palette: { ...props.reglages.palette, [jeton]: valeur } })
+const poserJeton = (jeton: Jeton, value: string) =>
+  emit('update', { palette: { ...props.settings.palette, [jeton]: value } })
 
 const retirerJeton = (jeton: Jeton) => {
-  const { [jeton]: _retire, ...reste } = props.reglages.palette
-  emit('maj', { palette: reste })
+  const { [jeton]: _retire, ...reste } = props.settings.palette
+  emit('update', { palette: reste })
 }
 
 /* ----------------------------------------------------------- calendriers */
 
 let compteur = 0
-const nouvelId = () => `cal-${Date.now().toString(36)}-${compteur++}`
+const newId = () => `cal-${Date.now().toString(36)}-${compteur++}`
 
 const ajouterCalendrier = () =>
-  emit('maj', {
+  emit('update', {
     calendriers: [
-      ...props.reglages.calendriers,
-      { id: nouvelId(), nom: 'Nouveau calendrier', url: '', actif: true },
+      ...props.settings.calendriers,
+      { id: newId(), name: 'Nouveau calendrier', url: '', active: true },
     ],
   })
 
 const majCalendrier = (id: string, patch: Partial<Calendrier>) =>
-  emit('maj', {
-    calendriers: props.reglages.calendriers.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+  emit('update', {
+    calendriers: props.settings.calendriers.map((c) => (c.id === id ? { ...c, ...patch } : c)),
   })
 
 const retirerCalendrier = (id: string) =>
-  emit('maj', { calendriers: props.reglages.calendriers.filter((c) => c.id !== id) })
+  emit('update', { calendriers: props.settings.calendriers.filter((c) => c.id !== id) })
 
-const champ =
+const field =
   'rounded-md border border-forte bg-transparent px-2 py-1 text-sm outline-none focus:border-focus'
 </script>
 
@@ -132,13 +132,13 @@ const champ =
               v-for="t in THEMES"
               :key="t"
               class="px-3 py-1 text-sm first:rounded-l-md last:rounded-r-md"
-              :class="reglages.theme === t ? 'bg-actif' : 'hover:bg-survol'"
-              @click="poser('theme', t)"
+              :class="settings.theme === t ? 'bg-actif' : 'hover:bg-survol'"
+              @click="set('theme', t)"
             >{{ LIBELLE_THEME[t] }}</button>
           </div>
         </div>
 
-        <div v-if="reglages.theme === 'custom'" class="mb-3 rounded-lg border border-bordure p-3">
+        <div v-if="settings.theme === 'custom'" class="mb-3 rounded-lg border border-bordure p-3">
           <div class="mb-2 flex items-center justify-between gap-4">
             <label class="text-sm">Palette de départ</label>
             <div class="flex rounded-md border border-forte">
@@ -146,8 +146,8 @@ const champ =
                 v-for="b in (['clair', 'sombre'] as const)"
                 :key="b"
                 class="px-3 py-1 text-sm first:rounded-l-md last:rounded-r-md"
-                :class="reglages.baseCustom === b ? 'bg-actif' : 'hover:bg-survol'"
-                @click="poser('baseCustom', b)"
+                :class="settings.baseCustom === b ? 'bg-actif' : 'hover:bg-survol'"
+                @click="set('baseCustom', b)"
               >{{ b === 'clair' ? 'Claire' : 'Sombre' }}</button>
             </div>
           </div>
@@ -166,7 +166,7 @@ const champ =
               />
               <button
                 class="w-12 text-right text-xs text-doux underline-offset-2 hover:underline disabled:opacity-0"
-                :disabled="!reglages.palette[j]"
+                :disabled="!settings.palette[j]"
                 @click="retirerJeton(j)"
               >défaut</button>
             </div>
@@ -181,13 +181,13 @@ const champ =
           <div class="flex items-center gap-2">
             <input
               type="color"
-              :value="reglages.accent"
+              :value="settings.accent"
               class="h-8 w-12 cursor-pointer rounded border border-forte bg-transparent"
-              @input="poser('accent', ($event.target as HTMLInputElement).value)"
+              @input="set('accent', ($event.target as HTMLInputElement).value)"
             />
             <button
               class="text-xs text-doux underline-offset-2 hover:underline"
-              @click="poser('accent', DEFAUTS.accent)"
+              @click="set('accent', DEFAUTS.accent)"
             >défaut</button>
           </div>
         </div>
@@ -200,31 +200,31 @@ const champ =
             installée sur la machine.
           </p>
 
-          <div v-for="r in ROLES" :key="r.cle" class="mb-2 last:mb-0">
+          <div v-for="r in ROLES" :key="r.key" class="mb-2 last:mb-0">
             <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
-                <span class="block text-sm">{{ r.libelle }}</span>
+                <span class="block text-sm">{{ r.label }}</span>
                 <span class="block text-xs text-doux">{{ r.aide }}</span>
               </div>
               <select
-                :class="champ"
-                :value="reglages.polices[r.cle]"
-                @change="poserPolice(r.cle, ($event.target as HTMLSelectElement).value)"
+                :class="field"
+                :value="settings.polices[r.key]"
+                @change="poserPolice(r.key, ($event.target as HTMLSelectElement).value)"
               >
-                <option v-for="p in POLICES[r.cle]" :key="p.cle" :value="p.cle">
-                  {{ p.nom }}
+                <option v-for="p in POLICES[r.key]" :key="p.key" :value="p.key">
+                  {{ p.name }}
                 </option>
                 <option :value="PERSONNALISE">Personnalisée…</option>
               </select>
             </div>
             <input
-              v-if="reglages.polices[r.cle] === PERSONNALISE"
+              v-if="settings.polices[r.key] === PERSONNALISE"
               type="text"
-              :class="`${champ} mt-1.5 w-full`"
-              :style="{ fontFamily: `var(--police-${r.cle})` }"
+              :class="`${field} mt-1.5 w-full`"
+              :style="{ fontFamily: `var(--police-${r.key})` }"
               placeholder="Nom exact, par exemple Berkeley Mono"
-              :value="reglages.policesPerso[r.cle]"
-              @change="poserPolicePerso(r.cle, ($event.target as HTMLInputElement).value)"
+              :value="settings.policesPerso[r.key]"
+              @change="poserPolicePerso(r.key, ($event.target as HTMLInputElement).value)"
             />
           </div>
         </div>
@@ -236,11 +236,11 @@ const champ =
               type="range"
               min="11"
               max="24"
-              :value="reglages.tailleTexte"
-              @input="poser('tailleTexte', Number(($event.target as HTMLInputElement).value))"
+              :value="settings.tailleTexte"
+              @input="set('tailleTexte', Number(($event.target as HTMLInputElement).value))"
             />
             <span class="w-14 text-right text-sm tabular-nums text-doux">
-              {{ reglages.tailleTexte }}px
+              {{ settings.tailleTexte }}px
             </span>
           </div>
         </div>
@@ -256,19 +256,19 @@ const champ =
               min="480"
               max="1600"
               step="20"
-              :value="reglages.largeurTexte || DEFAUTS.largeurTexte"
-              :disabled="!reglages.largeurTexte"
+              :value="settings.largeurTexte || DEFAUTS.largeurTexte"
+              :disabled="!settings.largeurTexte"
               class="disabled:opacity-40"
-              @input="poser('largeurTexte', Number(($event.target as HTMLInputElement).value))"
+              @input="set('largeurTexte', Number(($event.target as HTMLInputElement).value))"
             />
             <button
               class="rounded-md border border-forte px-2 py-0.5 text-xs"
-              :class="!reglages.largeurTexte ? 'bg-actif' : 'hover:bg-survol'"
+              :class="!settings.largeurTexte ? 'bg-actif' : 'hover:bg-survol'"
               title="Occuper toute la largeur disponible"
-              @click="poser('largeurTexte', reglages.largeurTexte ? 0 : DEFAUTS.largeurTexte)"
+              @click="set('largeurTexte', settings.largeurTexte ? 0 : DEFAUTS.largeurTexte)"
             >full</button>
             <span class="w-14 text-right text-sm tabular-nums text-doux">
-              {{ reglages.largeurTexte ? `${reglages.largeurTexte}px` : '100 %' }}
+              {{ settings.largeurTexte ? `${settings.largeurTexte}px` : '100 %' }}
             </span>
           </div>
         </div>
@@ -295,8 +295,8 @@ const champ =
             <input
               type="checkbox"
               class="mt-1 shrink-0"
-              :checked="reglages.audio"
-              @change="poser('audio', ($event.target as HTMLInputElement).checked)"
+              :checked="settings.audio"
+              @change="set('audio', ($event.target as HTMLInputElement).checked)"
             />
           </label>
         </div>
@@ -311,18 +311,18 @@ const champ =
             <input
               type="checkbox"
               class="mt-1 shrink-0"
-              :checked="reglages.transcription"
-              @change="poser('transcription', ($event.target as HTMLInputElement).checked)"
+              :checked="settings.transcription"
+              @change="set('transcription', ($event.target as HTMLInputElement).checked)"
             />
           </label>
 
-          <div v-if="reglages.transcription" class="mt-3 border-t border-bordure pt-3">
+          <div v-if="settings.transcription" class="mt-3 border-t border-bordure pt-3">
             <div class="mb-2 flex items-center justify-between gap-4">
               <label class="text-sm">Langue</label>
               <select
-                :class="champ"
-                :value="reglages.langueTranscription"
-                @change="poser('langueTranscription', ($event.target as HTMLSelectElement).value)"
+                :class="field"
+                :value="settings.langueTranscription"
+                @change="set('langueTranscription', ($event.target as HTMLSelectElement).value)"
               >
                 <option v-for="l in LANGUES" :key="l" :value="l">{{ LIBELLE_LANGUE[l] }}</option>
               </select>
@@ -330,10 +330,10 @@ const champ =
             <label class="mb-1 block text-sm">Modèle whisper</label>
             <input
               type="text"
-              :class="`${champ} w-full font-mono text-xs`"
-              :value="reglages.modeleWhisper"
+              :class="`${field} w-full font-mono text-xs`"
+              :value="settings.modeleWhisper"
               placeholder="~/.cache/whisper/ggml-large-v3-turbo.bin"
-              @change="poser('modeleWhisper', ($event.target as HTMLInputElement).value)"
+              @change="set('modeleWhisper', ($event.target as HTMLInputElement).value)"
             />
             <p class="mt-1 text-xs text-doux">
               Vide : <code>~/.cache/whisper/ggml-tiny.bin</code>
@@ -353,18 +353,18 @@ const champ =
             <input
               type="checkbox"
               class="mt-1 shrink-0"
-              :checked="reglages.extraction"
-              @change="poser('extraction', ($event.target as HTMLInputElement).checked)"
+              :checked="settings.extraction"
+              @change="set('extraction', ($event.target as HTMLInputElement).checked)"
             />
           </label>
 
-          <div v-if="reglages.extraction" class="mt-3 border-t border-bordure pt-3">
+          <div v-if="settings.extraction" class="mt-3 border-t border-bordure pt-3">
             <div class="mb-2 flex items-center justify-between gap-4">
               <label class="text-sm">Moteur par défaut</label>
               <select
-                :class="champ"
-                :value="reglages.moteurExtraction"
-                @change="poser('moteurExtraction', ($event.target as HTMLSelectElement).value)"
+                :class="field"
+                :value="settings.moteurExtraction"
+                @change="set('moteurExtraction', ($event.target as HTMLSelectElement).value)"
               >
                 <option v-for="m in MOTEURS" :key="m" :value="m">{{ LIBELLE_MOTEUR[m] }}</option>
               </select>
@@ -373,9 +373,9 @@ const champ =
               <label class="text-sm">Modèle Ollama</label>
               <input
                 type="text"
-                :class="`${champ} w-44 font-mono text-xs`"
-                :value="reglages.modeleOllama"
-                @change="poser('modeleOllama', ($event.target as HTMLInputElement).value)"
+                :class="`${field} w-44 font-mono text-xs`"
+                :value="settings.modeleOllama"
+                @change="set('modeleOllama', ($event.target as HTMLInputElement).value)"
               />
             </div>
             <p class="mt-2 text-xs text-doux">
@@ -397,8 +397,8 @@ const champ =
             <input
               type="checkbox"
               class="mt-1 shrink-0"
-              :checked="reglages.cellules"
-              @change="poser('cellules', ($event.target as HTMLInputElement).checked)"
+              :checked="settings.cells"
+              @change="set('cells', ($event.target as HTMLInputElement).checked)"
             />
           </label>
         </div>
@@ -413,8 +413,8 @@ const champ =
             <input
               type="checkbox"
               class="mt-1 shrink-0"
-              :checked="reglages.blocsHub"
-              @change="poser('blocsHub', ($event.target as HTMLInputElement).checked)"
+              :checked="settings.blocsHub"
+              @change="set('blocsHub', ($event.target as HTMLInputElement).checked)"
             />
           </label>
         </div>
@@ -431,8 +431,8 @@ const champ =
             <input
               type="checkbox"
               class="mt-1 shrink-0"
-              :checked="reglages.diagrammes"
-              @change="poser('diagrammes', ($event.target as HTMLInputElement).checked)"
+              :checked="settings.diagrammes"
+              @change="set('diagrammes', ($event.target as HTMLInputElement).checked)"
             />
           </label>
         </div>
@@ -449,8 +449,8 @@ const champ =
             <input
               type="checkbox"
               class="mt-1 shrink-0"
-              :checked="reglages.rechercheSemantique"
-              @change="poser('rechercheSemantique', ($event.target as HTMLInputElement).checked)"
+              :checked="settings.rechercheSemantique"
+              @change="set('rechercheSemantique', ($event.target as HTMLInputElement).checked)"
             />
           </label>
         </div>
@@ -467,8 +467,8 @@ const champ =
             <input
               type="checkbox"
               class="mt-1 shrink-0"
-              :checked="reglages.raccourcisVscode"
-              @change="poser('raccourcisVscode', ($event.target as HTMLInputElement).checked)"
+              :checked="settings.raccourcisVscode"
+              @change="set('raccourcisVscode', ($event.target as HTMLInputElement).checked)"
             />
           </label>
         </div>
@@ -485,13 +485,13 @@ const champ =
             <input
               type="checkbox"
               class="mt-1 shrink-0"
-              :checked="reglages.captureRapide"
-              @change="poser('captureRapide', ($event.target as HTMLInputElement).checked)"
+              :checked="settings.captureRapide"
+              @change="set('captureRapide', ($event.target as HTMLInputElement).checked)"
             />
           </label>
 
           <div
-            v-if="reglages.captureRapide"
+            v-if="settings.captureRapide"
             class="mt-3 flex items-center justify-between gap-4 border-t border-bordure pt-3"
           >
             <div>
@@ -500,9 +500,9 @@ const champ =
             </div>
             <input
               type="text"
-              :class="`${champ} w-56 font-mono text-xs`"
-              :value="reglages.raccourciCapture"
-              @change="poser('raccourciCapture', ($event.target as HTMLInputElement).value)"
+              :class="`${field} w-56 font-mono text-xs`"
+              :value="settings.raccourciCapture"
+              @change="set('raccourciCapture', ($event.target as HTMLInputElement).value)"
             />
           </div>
         </div>
@@ -516,20 +516,20 @@ const champ =
             l'a lit ton agenda.
           </p>
 
-          <div v-for="c in reglages.calendriers" :key="c.id" class="mb-2">
+          <div v-for="c in settings.calendriers" :key="c.id" class="mb-2">
             <div class="mb-1 flex items-center gap-2">
               <input
                 type="checkbox"
-                :checked="c.actif"
-                :title="c.actif ? 'Affiché dans l\'agenda' : 'Masqué'"
-                @change="majCalendrier(c.id, { actif: ($event.target as HTMLInputElement).checked })"
+                :checked="c.active"
+                :title="c.active ? 'Affiché dans l\'agenda' : 'Masqué'"
+                @change="majCalendrier(c.id, { active: ($event.target as HTMLInputElement).checked })"
               />
               <input
                 type="text"
-                :value="c.nom"
+                :value="c.name"
                 placeholder="Nom"
-                :class="`${champ} min-w-0 flex-1`"
-                @change="majCalendrier(c.id, { nom: ($event.target as HTMLInputElement).value })"
+                :class="`${field} min-w-0 flex-1`"
+                @change="majCalendrier(c.id, { name: ($event.target as HTMLInputElement).value })"
               />
               <button
                 class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
@@ -541,7 +541,7 @@ const champ =
               type="url"
               :value="c.url"
               placeholder="https://calendar.google.com/calendar/ical/…/basic.ics"
-              :class="`${champ} w-full font-mono text-xs`"
+              :class="`${field} w-full font-mono text-xs`"
               @change="majCalendrier(c.id, { url: ($event.target as HTMLInputElement).value })"
             />
           </div>
@@ -560,9 +560,9 @@ const champ =
         <div class="mb-3 flex items-center justify-between gap-4">
           <label class="text-sm">Mode d'ouverture d'une note</label>
           <select
-            :class="champ"
-            :value="reglages.modeNoteDefaut"
-            @change="poser('modeNoteDefaut', ($event.target as HTMLSelectElement).value)"
+            :class="field"
+            :value="settings.modeNoteDefaut"
+            @change="set('modeNoteDefaut', ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="m in MODES_NOTE" :key="m" :value="m">{{ LIBELLE_MODE[m] }}</option>
           </select>
@@ -574,9 +574,9 @@ const champ =
             <p class="text-xs text-doux">Pour le bouton « Ouvrir le dépôt » d'un projet.</p>
           </div>
           <select
-            :class="champ"
-            :value="reglages.editeurCode"
-            @change="poser('editeurCode', ($event.target as HTMLSelectElement).value)"
+            :class="field"
+            :value="settings.editeurCode"
+            @change="set('editeurCode', ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="e in EDITEURS" :key="e" :value="e">{{ LIBELLE_EDITEUR[e] }}</option>
           </select>
@@ -592,9 +592,9 @@ const champ =
               type="number"
               min="1"
               max="365"
-              :class="`${champ} w-20`"
-              :value="reglages.seuilDormant"
-              @change="poser('seuilDormant', Number(($event.target as HTMLInputElement).value))"
+              :class="`${field} w-20`"
+              :value="settings.seuilDormant"
+              @change="set('seuilDormant', Number(($event.target as HTMLInputElement).value))"
             />
             <span class="text-sm text-doux">jours</span>
           </div>
@@ -604,7 +604,7 @@ const champ =
       <footer class="border-t border-bordure px-5 py-3">
         <button
           class="text-sm text-doux underline-offset-2 hover:underline"
-          @click="emit('reinitialiser')"
+          @click="emit('reset')"
         >Tout réinitialiser</button>
       </footer>
     </div>

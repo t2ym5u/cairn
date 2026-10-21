@@ -18,13 +18,13 @@ export interface Cellule {
   /** Queries declared at the head of the cell, injected before it runs. */
   requetes: Record<string, Critere | CritereAgrege>
   /** Offset just past the fence, used to write the output back into the note. */
-  fin: number
+  end: number
 }
 
 export type Segment =
   | { genre: 'markdown'; html: string }
-  | { genre: 'hub'; bloc: BlocHub }
-  | { genre: 'cellule'; cellule: Cellule }
+  | { genre: 'hub'; block: BlocHub }
+  | { genre: 'cellule'; cell: Cellule }
   | { genre: 'mermaid'; source: string }
   | { genre: 'erreur'; message: string; source: string }
 
@@ -56,54 +56,54 @@ md.renderer.rules.image = (jetons, i, options, env, self) => {
 md.inline.ruler.before('link', 'wikilink', (state, silent) => {
   const src = state.src
   if (src.charCodeAt(state.pos) !== 0x5b || src.charCodeAt(state.pos + 1) !== 0x5b) return false
-  const fin = src.indexOf(']]', state.pos + 2)
-  if (fin < 0) return false
+  const end = src.indexOf(']]', state.pos + 2)
+  if (end < 0) return false
 
-  const brut = src.slice(state.pos + 2, fin)
-  const [cible, alias] = brut.split('|')
-  const propre = cible.split('#')[0].trim()
-  if (!propre) return false
+  const raw = src.slice(state.pos + 2, end)
+  const [cible, alias] = raw.split('|')
+  const clean = cible.split('#')[0].trim()
+  if (!clean) return false
 
   if (!silent) {
-    const ouvrir = state.push('link_open', 'a', 1)
-    ouvrir.attrs = [
+    const open = state.push('link_open', 'a', 1)
+    open.attrs = [
       ['href', '#'],
-      ['data-lien', propre],
+      ['data-lien', clean],
       ['class', 'wikilink'],
     ]
-    const texte = state.push('text', '', 0)
-    texte.content = (alias ?? propre).trim()
+    const text = state.push('text', '', 0)
+    text.content = (alias ?? clean).trim()
     state.push('link_close', 'a', -1)
   }
-  state.pos = fin + 2
+  state.pos = end + 2
   return true
 })
 
-function analyserCellule(info: string, corps: string, fin: number): Cellule {
+function analyserCellule(info: string, corps: string, end: number): Cellule {
   const mot = info.trim().split(/\s+/)[0].toLowerCase()
   const langage: Langage = mot === 'js' || mot === 'javascript' ? 'javascript' : 'typescript'
 
   const entete = corps.match(ENTETE_HUB)
-  if (!entete) return { code: corps, langage, requetes: {}, fin }
+  if (!entete) return { code: corps, langage, requetes: {}, end }
 
-  let brut: unknown
+  let raw: unknown
   try {
-    brut = parseYaml(entete[1]) ?? {}
+    raw = parseYaml(entete[1]) ?? {}
   } catch (e) {
     throw new ErreurBloc(`En-tête hub invalide : ${e instanceof Error ? e.message : String(e)}`)
   }
-  if (typeof brut !== 'object' || brut === null || Array.isArray(brut)) {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     throw new ErreurBloc("L'en-tête hub attend un objet « nom: critère ».")
   }
 
   const requetes: Record<string, Critere | CritereAgrege> = {}
-  for (const [nom, critere] of Object.entries(brut as Record<string, unknown>)) {
+  for (const [name, critere] of Object.entries(raw as Record<string, unknown>)) {
     if (typeof critere !== 'object' || critere === null || Array.isArray(critere)) {
-      throw new ErreurBloc(`La requête « ${nom} » attend un objet.`)
+      throw new ErreurBloc(`La requête « ${name} » attend un objet.`)
     }
-    requetes[nom] = construireCritere(critere as Record<string, unknown>)
+    requetes[name] = construireCritere(critere as Record<string, unknown>)
   }
-  return { code: corps, langage, requetes, fin }
+  return { code: corps, langage, requetes, end }
 }
 
 /**
@@ -117,8 +117,8 @@ export function decouperRendu(content: string, base?: string): Segment[] {
   let dernier = 0
 
   const pousserMarkdown = (jusqua: number) => {
-    const avant = content.slice(dernier, jusqua)
-    if (avant.trim()) segments.push({ genre: 'markdown', html: md.render(avant, { base }) })
+    const before = content.slice(dernier, jusqua)
+    if (before.trim()) segments.push({ genre: 'markdown', html: md.render(before, { base }) })
   }
 
   FENCE.lastIndex = 0
@@ -131,15 +131,15 @@ export function decouperRendu(content: string, base?: string): Segment[] {
     if (!estHub && !estCode && !estMermaid) continue
 
     const i = m.index!
-    const fin = i + m[0].length
+    const end = i + m[0].length
     pousserMarkdown(i)
     try {
       if (estMermaid) segments.push({ genre: 'mermaid', source: m[2] })
       else {
         segments.push(
           estHub
-            ? { genre: 'hub', bloc: analyserBloc(m[2]) }
-            : { genre: 'cellule', cellule: analyserCellule(info, m[2], fin) },
+            ? { genre: 'hub', block: analyserBloc(m[2]) }
+            : { genre: 'cellule', cell: analyserCellule(info, m[2], end) },
         )
       }
     } catch (e) {
@@ -149,7 +149,7 @@ export function decouperRendu(content: string, base?: string): Segment[] {
         source: m[2].trim(),
       })
     }
-    dernier = fin
+    dernier = end
   }
 
   pousserMarkdown(content.length)
@@ -163,14 +163,14 @@ const FENCE_SORTIE = /^[ \t]*```sortie[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*$\r?\n?
  * so it is visible in Obsidian too. A previous output in the same place is
  * replaced, never stacked.
  */
-export function insererSortie(content: string, fin: number, sortie: string): string {
-  const avant = content.slice(0, fin)
-  let apres = content.slice(fin)
+export function insererSortie(content: string, end: number, output: string): string {
+  const before = content.slice(0, end)
+  let after = content.slice(end)
 
-  const separateur = apres.match(/^\r?\n\s*/)?.[0] ?? '\n'
-  const reste = apres.slice(separateur.length)
-  apres = FENCE_SORTIE.test(reste) ? reste.replace(FENCE_SORTIE, '') : reste
+  const separateur = after.match(/^\r?\n\s*/)?.[0] ?? '\n'
+  const reste = after.slice(separateur.length)
+  after = FENCE_SORTIE.test(reste) ? reste.replace(FENCE_SORTIE, '') : reste
 
-  const bloc = `\`\`\`sortie\n${sortie.replace(/\s+$/, '')}\n\`\`\`\n`
-  return `${avant}\n\n${bloc}${apres.startsWith('\n') ? apres : `\n${apres}`}`
+  const block = `\`\`\`sortie\n${output.replace(/\s+$/, '')}\n\`\`\`\n`
+  return `${before}\n\n${block}${after.startsWith('\n') ? after : `\n${after}`}`
 }

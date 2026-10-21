@@ -2,8 +2,8 @@
 import { computed, ref } from 'vue'
 import { normaliserTag } from '../domain/fields'
 
-const props = defineProps<{ valeur: string[]; connus: string[] }>()
-const emit = defineEmits<{ maj: [tags: string[]] }>()
+const props = defineProps<{ value: string[]; connus: string[] }>()
+const emit = defineEmits<{ update: [tags: string[]] }>()
 
 const saisie = ref('')
 
@@ -11,29 +11,29 @@ const suggestions = computed(() => {
   const q = normaliserTag(saisie.value)
   if (!q) return []
   return props.connus
-    .filter((t) => t.includes(q) && !props.valeur.includes(t))
+    .filter((t) => t.includes(q) && !props.value.includes(t))
     .slice(0, 6)
 })
 
-function ajouter(brut: string) {
-  const t = normaliserTag(brut)
+function add(raw: string) {
+  const t = normaliserTag(raw)
   // Le doublon n'est pas une erreur : on l'ignore silencieusement.
-  if (t && !props.valeur.includes(t)) emit('maj', [...props.valeur, t])
+  if (t && !props.value.includes(t)) emit('update', [...props.value, t])
   saisie.value = ''
 }
 
-const retirer = (t: string) => emit('maj', props.valeur.filter((x) => x !== t))
+const without = (t: string) => emit('update', props.value.filter((x) => x !== t))
 
 /** Retour arrière sur un champ vide retire le dernier tag — raccourci usuel. */
 function surRetour() {
-  if (!saisie.value && props.valeur.length) emit('maj', props.valeur.slice(0, -1))
+  if (!saisie.value && props.value.length) emit('update', props.value.slice(0, -1))
 }
 </script>
 
 <template>
   <div class="flex flex-wrap items-center gap-1">
     <span
-      v-for="t in valeur"
+      v-for="t in value"
       :key="t"
       class="group inline-flex items-center gap-1 rounded bg-survol px-1.5 py-0.5 text-xs"
     >
@@ -41,7 +41,7 @@ function surRetour() {
       <button
         class="text-faible hover:text-texte"
         title="Retirer"
-        @click="retirer(t)"
+        @click="without(t)"
       >✕</button>
     </span>
 
@@ -51,7 +51,7 @@ function surRetour() {
         type="text"
         placeholder="+ tag"
         class="w-full bg-transparent py-0.5 text-xs outline-none placeholder:text-faible"
-        @keydown.enter.prevent="ajouter(saisie)"
+        @keydown.enter.prevent="add(saisie)"
         @keydown.delete="surRetour"
         @keydown.esc="saisie = ''"
       />
@@ -62,7 +62,7 @@ function surRetour() {
         <li v-for="s in suggestions" :key="s">
           <button
             class="block w-full px-2 py-1 text-left text-xs hover:bg-survol"
-            @click="ajouter(s)"
+            @click="add(s)"
           >{{ s }}</button>
         </li>
       </ul>

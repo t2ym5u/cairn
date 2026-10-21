@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { analyserIcs } from './calendar'
 
-const ics = (...lignes: string[]) =>
-  ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//test//FR', ...lignes, 'END:VCALENDAR'].join('\r\n')
+const ics = (...rows: string[]) =>
+  ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//test//FR', ...rows, 'END:VCALENDAR'].join('\r\n')
 
-const vevent = (...lignes: string[]) => ['BEGIN:VEVENT', ...lignes, 'END:VEVENT']
+const vevent = (...rows: string[]) => ['BEGIN:VEVENT', ...rows, 'END:VEVENT']
 
 const DEPUIS = new Date('2026-10-01T00:00:00Z')
 const JUSQU = new Date('2026-11-30T23:59:59Z')

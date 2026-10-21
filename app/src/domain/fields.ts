@@ -20,8 +20,8 @@ export type Controle =
   | 'lecture'
 
 export interface ChampEditable {
-  cle: string
-  libelle: string
+  key: string
+  label: string
   controle: Controle
   /** Allowed values for a `select`. */
   options?: readonly string[]
@@ -35,47 +35,47 @@ const ORIGINE = ['manuel', 'reunion', 'note'] as const
 
 /** Fields every entity carries. `modified` is stamped on write. */
 const COMMUNS: ChampEditable[] = [
-  { cle: 'area', libelle: 'Domaine', controle: 'texte' },
+  { key: 'area', label: 'Domaine', controle: 'texte' },
   // The frontmatter title, distinct from the file name: moving or renaming the
   // file goes through the dedicated action, which also rewrites the links.
-  { cle: 'titre', libelle: 'Titre', controle: 'texte' },
-  { cle: 'tags', libelle: 'Tags', controle: 'tags' },
-  { cle: 'cree', libelle: 'Créé', controle: 'date' },
-  { cle: 'modifie', libelle: 'Modifié', controle: 'lecture' },
+  { key: 'titre', label: 'Titre', controle: 'texte' },
+  { key: 'tags', label: 'Tags', controle: 'tags' },
+  { key: 'cree', label: 'Créé', controle: 'date' },
+  { key: 'modifie', label: 'Modifié', controle: 'lecture' },
 ]
 
 const PROPRES: Record<EntityType, ChampEditable[]> = {
   'projet': [
-    { cle: 'statut', libelle: 'Statut', controle: 'select', options: STATUT_PROJET },
-    { cle: 'debut', libelle: 'Début', controle: 'date' },
-    { cle: 'echeance', libelle: 'Échéance', controle: 'date' },
-    { cle: 'depot', libelle: 'Dépôt de code', controle: 'texte' },
+    { key: 'statut', label: 'Statut', controle: 'select', options: STATUT_PROJET },
+    { key: 'debut', label: 'Début', controle: 'date' },
+    { key: 'echeance', label: 'Échéance', controle: 'date' },
+    { key: 'depot', label: 'Dépôt de code', controle: 'texte' },
   ],
   action: [
-    { cle: 'statut', libelle: 'Statut', controle: 'select', options: STATUT_ACTION },
-    { cle: 'projet', libelle: 'Project', controle: 'reference', cible: 'projet' },
-    { cle: 'debut', libelle: 'Début', controle: 'date' },
-    { cle: 'echeance', libelle: 'Échéance', controle: 'date' },
-    { cle: 'origine', libelle: 'Origine', controle: 'select', options: ORIGINE },
-    { cle: 'reunion', libelle: 'Réunion', controle: 'reference', cible: 'reunion' },
+    { key: 'statut', label: 'Statut', controle: 'select', options: STATUT_ACTION },
+    { key: 'projet', label: 'Project', controle: 'reference', cible: 'projet' },
+    { key: 'debut', label: 'Début', controle: 'date' },
+    { key: 'echeance', label: 'Échéance', controle: 'date' },
+    { key: 'origine', label: 'Origine', controle: 'select', options: ORIGINE },
+    { key: 'reunion', label: 'Réunion', controle: 'reference', cible: 'reunion' },
   ],
   'reunion': [
-    { cle: 'date', libelle: 'Date', controle: 'date' },
-    { cle: 'participants', libelle: 'Participants', controle: 'references', cible: 'personne' },
-    { cle: 'projets', libelle: 'Projets', controle: 'references', cible: 'projet' },
-    { cle: 'transcrit', libelle: 'Transcrit le', controle: 'lecture' },
-    { cle: 'audio', libelle: 'Audio', controle: 'lecture' },
+    { key: 'date', label: 'Date', controle: 'date' },
+    { key: 'participants', label: 'Participants', controle: 'references', cible: 'personne' },
+    { key: 'projets', label: 'Projets', controle: 'references', cible: 'projet' },
+    { key: 'transcrit', label: 'Transcrit le', controle: 'lecture' },
+    { key: 'audio', label: 'Audio', controle: 'lecture' },
   ],
   decision: [
-    { cle: 'date', libelle: 'Date', controle: 'date' },
-    { cle: 'projet', libelle: 'Project', controle: 'reference', cible: 'projet' },
-    { cle: 'reunion', libelle: 'Réunion', controle: 'reference', cible: 'reunion' },
-    { cle: 'area', libelle: 'Domaine', controle: 'texte' },
-    { cle: 'choix', libelle: 'Choix', controle: 'texte' },
-    { cle: 'consequences', libelle: 'Conséquences', controle: 'texte' },
+    { key: 'date', label: 'Date', controle: 'date' },
+    { key: 'projet', label: 'Project', controle: 'reference', cible: 'projet' },
+    { key: 'reunion', label: 'Réunion', controle: 'reference', cible: 'reunion' },
+    { key: 'area', label: 'Domaine', controle: 'texte' },
+    { key: 'choix', label: 'Choix', controle: 'texte' },
+    { key: 'consequences', label: 'Conséquences', controle: 'texte' },
   ],
-  note: [{ cle: 'projet', libelle: 'Project', controle: 'reference', cible: 'projet' }],
-  personne: [{ cle: 'email', libelle: 'Courriel', controle: 'texte' }],
+  note: [{ key: 'projet', label: 'Project', controle: 'reference', cible: 'projet' }],
+  personne: [{ key: 'email', label: 'Courriel', controle: 'texte' }],
 }
 
 export const champsEditables = (type: EntityType): ChampEditable[] => [
@@ -91,10 +91,10 @@ export const NON_EDITABLES = new Set(['jalons', 'compteRendu'])
 
 /** Areas of work present in the vault, most frequent first. */
 export function inventaireDomaines(
-  entites: { area?: string }[],
+  entities: { area?: string }[],
 ): { area: string; nombre: number }[] {
   const comptes = new Map<string, number>()
-  for (const e of entites) {
+  for (const e of entities) {
     const c = e.area?.trim()
     if (c) comptes.set(c, (comptes.get(c) ?? 0) + 1)
   }
@@ -105,10 +105,10 @@ export function inventaireDomaines(
 
 /** Every tag in the vault with its usage count, most frequent first. */
 export function inventaireTags(
-  entites: { tags: string[] }[],
+  entities: { tags: string[] }[],
 ): { tag: string; nombre: number }[] {
   const comptes = new Map<string, number>()
-  for (const e of entites) {
+  for (const e of entities) {
     // A tag repeated within one note counts once.
     for (const t of new Set(e.tags)) comptes.set(t, (comptes.get(t) ?? 0) + 1)
   }
@@ -118,8 +118,8 @@ export function inventaireTags(
 }
 
 /** Normalises a typed tag: lower case, spaces to hyphens, accents kept. */
-export const normaliserTag = (brut: string): string =>
-  brut.trim().toLowerCase().replace(/\s+/g, '-').replace(/^#+/, '')
+export const normaliserTag = (raw: string): string =>
+  raw.trim().toLowerCase().replace(/\s+/g, '-').replace(/^#+/, '')
 
 /**
  * Applies a tag rename or merge to a list.
@@ -127,6 +127,6 @@ export const normaliserTag = (brut: string): string =>
  */
 export function renommerTag(tags: string[], depuis: string, vers: string): string[] {
   const cible = normaliserTag(vers)
-  const sortie = tags.flatMap((t) => (t === depuis ? (cible ? [cible] : []) : [t]))
-  return [...new Set(sortie)]
+  const output = tags.flatMap((t) => (t === depuis ? (cible ? [cible] : []) : [t]))
+  return [...new Set(output)]
 }

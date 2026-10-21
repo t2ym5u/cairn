@@ -37,7 +37,7 @@ export const LIAISONS_VSCODE: KeyBinding[] = [
   // tabulation ordinaire — c'est le comportement attendu dans du Markdown.
   {
     key: 'Tab',
-    run: (vue) => (vue.state.selection.ranges.some((r) => !r.empty) ? indentMore(vue) : false),
+    run: (view) => (view.state.selection.ranges.some((r) => !r.empty) ? indentMore(view) : false),
     shift: indentLess,
   },
 ]

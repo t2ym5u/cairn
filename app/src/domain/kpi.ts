@@ -19,7 +19,7 @@ import {
 
 const JOUR = 86_400_000
 
-const jours = (depuis: string, maintenant: number): number =>
+const days = (depuis: string, maintenant: number): number =>
   Math.floor((maintenant - Date.parse(depuis)) / JOUR)
 
 export interface Avancement {
@@ -32,9 +32,9 @@ export interface Avancement {
   jalonsTotal: number
 }
 
-export function avancementParProjet(entites: Entity[]): Avancement[] {
-  const actions = entites.filter(isAction)
-  return entites.filter(isProject).map((project) => {
+export function avancementParProjet(entities: Entity[]): Avancement[] {
+  const actions = entities.filter(isAction)
+  return entities.filter(isProject).map((project) => {
     const siennes = actions.filter((a) => a.project === project.id)
     const terminees = siennes.filter((a) => a.status === 'fait').length
     return {
@@ -49,20 +49,20 @@ export function avancementParProjet(entites: Entity[]): Avancement[] {
 }
 
 /** Open actions with no due date: the most direct signal of scatter. */
-export const actionsSansEcheance = (entites: Entity[]): Action[] =>
-  entites.filter(isAction).filter((a) => isActionOpen(a) && !a.due)
+export const actionsSansEcheance = (entities: Entity[]): Action[] =>
+  entities.filter(isAction).filter((a) => isActionOpen(a) && !a.due)
 
 /** Open actions whose due date has passed. */
-export const actionsEnRetard = (entites: Entity[], maintenant = Date.now()): Action[] =>
-  entites
+export const actionsEnRetard = (entities: Entity[], maintenant = Date.now()): Action[] =>
+  entities
     .filter(isAction)
     .filter((a) => isActionOpen(a) && !!a.due && Date.parse(a.due) < maintenant)
 
 /** Mean age of open actions, in days. `null` when there are none. */
-export function ageMoyenActionsOuvertes(entites: Entity[], maintenant = Date.now()): number | null {
-  const ouvertes = entites.filter(isAction).filter(isActionOpen)
+export function ageMoyenActionsOuvertes(entities: Entity[], maintenant = Date.now()): number | null {
+  const ouvertes = entities.filter(isAction).filter(isActionOpen)
   if (!ouvertes.length) return null
-  const total = ouvertes.reduce((somme, a) => somme + jours(a.created, maintenant), 0)
+  const total = ouvertes.reduce((somme, a) => somme + days(a.created, maintenant), 0)
   return Math.round(total / ouvertes.length)
 }
 
@@ -72,10 +72,10 @@ export function ageMoyenActionsOuvertes(entites: Entity[], maintenant = Date.now
  * to it.
  */
 export function projetsDormants(
-  entites: Entity[],
+  entities: Entity[],
   seuilJours = 30,
   maintenant = Date.now(),
-): { project: Project; jours: number }[] {
+): { project: Project; days: number }[] {
   const rattache = (e: Entity): string | undefined =>
     isAction(e) || isNote(e) || isDecision(e)
       ? e.project
@@ -83,28 +83,28 @@ export function projetsDormants(
         ? e.projects[0]
         : undefined
 
-  return entites
+  return entities
     .filter(isProject)
     .filter((p) => p.status === 'actif')
     .map((project) => {
-      const liees = entites.filter((e) => rattache(e) === project.id)
+      const liees = entities.filter((e) => rattache(e) === project.id)
       const dernier = Math.max(
         Date.parse(project.modified),
         ...liees.map((e) => Date.parse(e.modified)),
       )
-      return { project, jours: Math.floor((maintenant - dernier) / JOUR) }
+      return { project, days: Math.floor((maintenant - dernier) / JOUR) }
     })
-    .filter((p) => p.jours >= seuilJours)
-    .sort((a, b) => b.jours - a.jours)
+    .filter((p) => p.days >= seuilJours)
+    .sort((a, b) => b.days - a.days)
 }
 
 /** Notes attached to no project: a direct measure of the catch-all. */
-export const notesOrphelines = (entites: Entity[]): Entity[] =>
-  entites.filter(isNote).filter((n) => !n.project && n.links.length === 0)
+export const notesOrphelines = (entities: Entity[]): Entity[] =>
+  entities.filter(isNote).filter((n) => !n.project && n.links.length === 0)
 
 export interface Hebdo {
   /** Monday of the week, `YYYY-MM-DD`. */
-  semaine: string
+  week: string
   ouvertes: number
   fermees: number
   reunions: number
@@ -132,15 +132,15 @@ const semainesAvant = (ms: number, n: number): number => {
 }
 
 /** Weekly flow over the last `semaines` weeks, oldest first. */
-export function flux(entites: Entity[], semaines = 12, maintenant = Date.now()): Hebdo[] {
+export function flux(entities: Entity[], weeks = 12, maintenant = Date.now()): Hebdo[] {
   const seaux = new Map<string, Hebdo>()
-  for (let i = semaines - 1; i >= 0; i--) {
+  for (let i = weeks - 1; i >= 0; i--) {
     const s = lundi(semainesAvant(maintenant, i))
-    seaux.set(s, { semaine: s, ouvertes: 0, fermees: 0, reunions: 0 })
+    seaux.set(s, { week: s, ouvertes: 0, fermees: 0, reunions: 0 })
   }
   const dans = (iso: string): Hebdo | undefined => seaux.get(lundi(Date.parse(iso)))
 
-  for (const e of entites) {
+  for (const e of entities) {
     if (isAction(e)) {
       dans(e.created) && dans(e.created)!.ouvertes++
       if (e.status === 'fait') dans(e.modified) && dans(e.modified)!.fermees++
@@ -163,18 +163,18 @@ export interface Tableau {
 }
 
 export function tableau(
-  entites: Entity[],
+  entities: Entity[],
   maintenant = Date.now(),
   seuilDormant = 30,
 ): Tableau {
   return {
-    projetsActifs: entites.filter(isProject).filter((p) => p.status === 'actif').length,
-    actionsOuvertes: entites.filter(isAction).filter(isActionOpen).length,
-    actionsSansEcheance: actionsSansEcheance(entites).length,
-    actionsEnRetard: actionsEnRetard(entites, maintenant).length,
-    ageMoyenActionsOuvertes: ageMoyenActionsOuvertes(entites, maintenant),
-    projetsDormants: projetsDormants(entites, seuilDormant, maintenant).length,
-    notesOrphelines: notesOrphelines(entites).length,
-    decisions: entites.filter(isDecision).length,
+    projetsActifs: entities.filter(isProject).filter((p) => p.status === 'actif').length,
+    actionsOuvertes: entities.filter(isAction).filter(isActionOpen).length,
+    actionsSansEcheance: actionsSansEcheance(entities).length,
+    actionsEnRetard: actionsEnRetard(entities, maintenant).length,
+    ageMoyenActionsOuvertes: ageMoyenActionsOuvertes(entities, maintenant),
+    projetsDormants: projetsDormants(entities, seuilDormant, maintenant).length,
+    notesOrphelines: notesOrphelines(entities).length,
+    decisions: entities.filter(isDecision).length,
   }
 }

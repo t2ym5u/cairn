@@ -28,24 +28,24 @@ const absent = (quoi: string) => (): never => {
 
 /** Index en mémoire : sous-chaîne au lieu de FTS5, suffisant pour l'amorçage. */
 class MockIndex implements IndexPort {
-  #entites: Entity[] = []
+  #entities: Entity[] = []
 
   async utiliser() {
-    this.#entites = []
+    this.#entities = []
   }
 
-  async reconstruire(entites: Entity[]) {
-    this.#entites = entites
+  async rebuild(entities: Entity[]) {
+    this.#entities = entities
   }
-  async majEntite(entite: Entity) {
-    this.#entites = [...this.#entites.filter((e) => e.id !== entite.id), entite]
+  async majEntite(entity: Entity) {
+    this.#entities = [...this.#entities.filter((e) => e.id !== entity.id), entity]
   }
-  async retirer(id: string) {
-    this.#entites = this.#entites.filter((e) => e.id !== id)
+  async without(id: string) {
+    this.#entities = this.#entities.filter((e) => e.id !== id)
   }
   async chercher(critere: Critere): Promise<Resultat[]> {
-    const q = critere.texte?.toLowerCase().trim()
-    let r = this.#entites
+    const q = critere.text?.toLowerCase().trim()
+    let r = this.#entities
     if (critere.types?.length) r = r.filter((e) => critere.types!.includes(e.type))
     if (critere.project) r = r.filter((e) => (e as { project?: string }).project === critere.project)
     if (critere.tags?.length) r = r.filter((e) => critere.tags!.some((t) => e.tags.includes(t)))
@@ -60,18 +60,18 @@ class MockIndex implements IndexPort {
     }
     return r
       .slice(0, critere.limite ?? 50)
-      .map((entite) => ({ entite, score: entite.title.toLowerCase() === q ? 1 : 0.5 }))
+      .map((entity) => ({ entity, score: entity.title.toLowerCase() === q ? 1 : 0.5 }))
   }
   async agreger(critere: CritereAgrege): Promise<Groupe[]> {
-    const lignes = (await this.chercher({ ...critere, limite: 10_000 })).map((r) => r.entite)
+    const rows = (await this.chercher({ ...critere, limite: 10_000 })).map((r) => r.entity)
     const seaux = new Map<string | null, number[]>()
-    for (const e of lignes) {
-      const cle = (e as unknown as Record<string, unknown>)[critere.grouperPar]
-      const k = cle === undefined || cle === null ? null : String(cle)
-      const brut = critere.sur
+    for (const e of rows) {
+      const key = (e as unknown as Record<string, unknown>)[critere.grouperPar]
+      const k = key === undefined || key === null ? null : String(key)
+      const raw = critere.sur
         ? Number((e as unknown as Record<string, unknown>)[critere.sur])
         : 1
-      seaux.set(k, [...(seaux.get(k) ?? []), Number.isFinite(brut) ? brut : 0])
+      seaux.set(k, [...(seaux.get(k) ?? []), Number.isFinite(raw) ? raw : 0])
     }
     const reduire = (v: number[]): number => {
       switch (critere.agregat ?? 'compte') {
@@ -83,15 +83,15 @@ class MockIndex implements IndexPort {
       }
     }
     return [...seaux]
-      .map(([cle, v]) => ({ cle, valeur: reduire(v) }))
-      .sort((a, b) => b.valeur - a.valeur)
+      .map(([key, v]) => ({ key, value: reduire(v) }))
+      .sort((a, b) => b.value - a.value)
       .slice(0, critere.limite ?? 100)
   }
 
   chercherSemantique = absent('Recherche sémantique')
   async retroliens(id: string) {
     const nu = id.replace(/\.md$/i, '')
-    return this.#entites.filter((e) => e.links.some((l) => l === id || l === nu))
+    return this.#entities.filter((e) => e.links.some((l) => l === id || l === nu))
   }
 }
 
@@ -115,7 +115,7 @@ const mockRunner: RunnerPort = { executer: absent('Exécution de code') }
 const mockCapture: CapturePort = {
   // Un raccourci global n'existe pas dans un navigateur : l'absence est
   // silencieuse ici, puisqu'aucune action utilisateur n'en dépend.
-  activer: async () => {},
+  activate: async () => {},
   desactiver: async () => {},
 }
 
@@ -128,7 +128,7 @@ export function creerMockPlatform(): Platform {
     index: new MockIndex(),
     // La capture fonctionne aussi dans un navigateur — seule l'écriture du
     // fichier échoue, et elle doit échouer bruyamment.
-    audio: new CaptureAudio((chemin, octets) => vault.ecrireBinaire(chemin, octets)),
+    audio: new CaptureAudio((path, octets) => vault.ecrireBinaire(path, octets)),
     transcriber: mockTranscriber,
     extractor: mockExtractor,
     shell: mockShell,

@@ -21,17 +21,17 @@ const EXTENSIONS: Record<string, string> = {
 export const estImage = (type: string): boolean => type.startsWith('image/')
 
 /** Extension depuis un type MIME, ou depuis le nom d'origin en secours. */
-export function extension(type: string, nom?: string): string {
+export function extension(type: string, name?: string): string {
   if (EXTENSIONS[type]) return EXTENSIONS[type]
   // Jusqu'à douze caractères : « drawio » en fait six, « excalidraw » dix.
-  const depuisNom = nom?.match(/\.([a-z0-9]{1,12})$/i)?.[1]
+  const depuisNom = name?.match(/\.([a-z0-9]{1,12})$/i)?.[1]
   return depuisNom?.toLowerCase() ?? 'bin'
 }
 
 /** Translittère en nom de fichier sûr, sans accent ni espace. */
-export function nomSur(brut: string): string {
+export function nomSur(raw: string): string {
   return (
-    brut
+    raw
       .replace(/\.[^.]*$/, '')
       .normalize('NFD')
       .replace(/[̀-ͯ]/g, '')
@@ -67,7 +67,7 @@ export function cheminJoint(
 }
 
 /** Markdown d'insertion : une image s'affiche, le reste devient un lien. */
-export const markdownJoint = (chemin: string, type: string, nom?: string): string => {
-  const etiquette = nom ? nomSur(nom) : 'fichier'
-  return estImage(type) ? `![${etiquette}](${chemin})` : `[${etiquette}](${chemin})`
+export const markdownJoint = (path: string, type: string, name?: string): string => {
+  const etiquette = name ? nomSur(name) : 'fichier'
+  return estImage(type) ? `![${etiquette}](${path})` : `[${etiquette}](${path})`
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { versMarkdown } from '../domain/extraction'
-import { proposer, type Esquisse } from '../domain/extraction-entities'
+import { propose, type Esquisse } from '../domain/extraction-entities'
 import type { Entity, Meeting } from '../domain/types'
 import type { Extraction, ExtractorPort, MoteurExtraction } from '../ports'
 import { useReglages } from './settings-context'
@@ -10,11 +10,11 @@ const props = defineProps<{
   extractor: ExtractorPort
   transcription: string
   meeting: Meeting
-  entites: Entity[]
+  entities: Entity[]
 }>()
 const emit = defineEmits<{
-  extrait: [markdown: string, resultat: Extraction]
-  creer: [esquisses: Esquisse[]]
+  extracted: [markdown: string, result: Extraction]
+  create: [drafts: Esquisse[]]
 }>()
 
 const LIBELLE: Record<MoteurExtraction, string> = {
@@ -22,17 +22,17 @@ const LIBELLE: Record<MoteurExtraction, string> = {
   claude: 'Claude (API)',
 }
 
-const reglages = useReglages()
+const settings = useReglages()
 const moteurs = ref<MoteurExtraction[]>([])
-const moteur = ref<MoteurExtraction>(reglages.value.moteurExtraction)
-const occupe = ref(false)
-const erreur = ref<string>()
+const moteur = ref<MoteurExtraction>(settings.value.moteurExtraction)
+const busy = ref(false)
+const error = ref<string>()
 
 /** Propositions relues avant création : rien n'entre au coffre sans accord. */
-const esquisses = ref<Esquisse[]>([])
-const retenues = ref<Set<number>>(new Set())
+const drafts = ref<Esquisse[]>([])
+const selected = ref<Set<number>>(new Set())
 
-const nbRetenues = computed(() => retenues.value.size)
+const nbRetenues = computed(() => selected.value.size)
 
 onMounted(async () => {
   moteurs.value = await props.extractor.moteursDisponibles()
@@ -41,38 +41,38 @@ onMounted(async () => {
 })
 
 async function extraire() {
-  occupe.value = true
-  erreur.value = undefined
+  busy.value = true
+  error.value = undefined
   try {
     const r = await props.extractor.extraire(props.transcription, moteur.value)
-    emit('extrait', versMarkdown(r), r)
+    emit('extracted', versMarkdown(r), r)
 
-    const propositions = proposer(r, props.meeting, props.entites)
-    esquisses.value = propositions
+    const propositions = propose(r, props.meeting, props.entities)
+    drafts.value = propositions
     // Ce qui existe déjà reste visible mais décoché : on ne duplique pas par défaut.
-    retenues.value = new Set(
+    selected.value = new Set(
       propositions.map((e, i) => (e.deja ? -1 : i)).filter((i) => i >= 0),
     )
   } catch (e) {
-    erreur.value = e instanceof Error ? e.message : String(e)
+    error.value = e instanceof Error ? e.message : String(e)
   } finally {
-    occupe.value = false
+    busy.value = false
   }
 }
 
-function basculer(i: number) {
-  const s = new Set(retenues.value)
+function toggle(i: number) {
+  const s = new Set(selected.value)
   s.has(i) ? s.delete(i) : s.add(i)
-  retenues.value = s
+  selected.value = s
 }
 
-function creer() {
+function create() {
   emit(
-    'creer',
-    esquisses.value.filter((_, i) => retenues.value.has(i)),
+    'create',
+    drafts.value.filter((_, i) => selected.value.has(i)),
   )
-  esquisses.value = []
-  retenues.value = new Set()
+  drafts.value = []
+  selected.value = new Set()
 }
 </script>
 
@@ -84,16 +84,16 @@ function creer() {
       <select
         v-model="moteur"
         class="ml-auto rounded-md border border-forte bg-transparent px-1.5 py-1 text-xs outline-none"
-        :disabled="occupe || !moteurs.length"
+        :disabled="busy || !moteurs.length"
       >
         <option v-for="m in moteurs" :key="m" :value="m">{{ LIBELLE[m] }}</option>
       </select>
 
       <button
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol disabled:opacity-50"
-        :disabled="occupe || !moteurs.length"
+        :disabled="busy || !moteurs.length"
         @click="extraire"
-      >{{ occupe ? 'Extraction…' : 'Extraire' }}</button>
+      >{{ busy ? 'Extraction…' : 'Extraire' }}</button>
     </div>
 
     <p v-if="!moteurs.length" class="mt-2 text-xs text-doux">
@@ -103,24 +103,24 @@ function creer() {
     </p>
 
     <pre
-      v-if="erreur"
+      v-if="error"
       class="mt-3 whitespace-pre-wrap rounded-md bg-alerte-fond p-3 font-sans text-xs text-alerte"
-    >{{ erreur }}</pre>
+    >{{ error }}</pre>
 
-    <div v-if="esquisses.length" class="mt-4 border-t border-bordure pt-3">
+    <div v-if="drafts.length" class="mt-4 border-t border-bordure pt-3">
       <p class="mb-2 text-xs text-doux">
         Relis avant de créer. Les entités créées entrent dans les indicateurs et
         pointent vers cette réunion.
       </p>
 
       <ul class="mb-3 space-y-1">
-        <li v-for="(e, i) in esquisses" :key="i">
+        <li v-for="(e, i) in drafts" :key="i">
           <label class="flex cursor-pointer items-start gap-2 rounded px-1 py-1 hover:bg-survol">
             <input
               type="checkbox"
               class="mt-1 shrink-0"
-              :checked="retenues.has(i)"
-              @change="basculer(i)"
+              :checked="selected.has(i)"
+              @change="toggle(i)"
             />
             <span class="min-w-0 flex-1">
               <span class="block text-sm">{{ e.title }}</span>
@@ -146,11 +146,11 @@ function creer() {
         <button
           class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
           :disabled="!nbRetenues"
-          @click="creer"
+          @click="create"
         >Créer {{ nbRetenues }} entité{{ nbRetenues > 1 ? 's' : '' }}</button>
         <button
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
-          @click="esquisses = []"
+          @click="drafts = []"
         >Ignorer</button>
       </div>
     </div>

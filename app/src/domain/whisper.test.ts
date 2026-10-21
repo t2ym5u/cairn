@@ -6,8 +6,8 @@ describe('analyserLigne', () => {
   it('analyse un segment horodaté', () => {
     expect(analyserLigne('[00:00:01.200 --> 00:00:04.900]   Bonjour à tous')).toEqual({
       start: 1.2,
-      fin: 4.9,
-      texte: 'Bonjour à tous',
+      end: 4.9,
+      text: 'Bonjour à tous',
     })
   })
 
@@ -35,51 +35,51 @@ describe('ligne réelle de whisper-cli 1.9.5', () => {
       'what your country can do for you, ask what you can do for your country.'
     expect(analyserLigne(brute)).toMatchObject({
       start: 0,
-      fin: 10.5,
-      texte: expect.stringContaining('fellow Americans'),
+      end: 10.5,
+      text: expect.stringContaining('fellow Americans'),
     })
   })
 })
 
 describe('analyserSortie', () => {
   it('ne retient que les segments au milieu du bruit', () => {
-    const sortie = [
+    const output = [
       'whisper_model_load: loading model',
       '',
       '[00:00:00.000 --> 00:00:02.000]   Premier',
       'system_info: n_threads = 4',
       '[00:00:02.000 --> 00:00:04.000]   Second',
     ].join('\n')
-    expect(analyserSortie(sortie).map((s) => s.texte)).toEqual(['Premier', 'Second'])
+    expect(analyserSortie(output).map((s) => s.text)).toEqual(['Premier', 'Second'])
   })
 })
 
 describe('versMarkdown', () => {
   it('horodate chaque segment en minutes et secondes', () => {
-    expect(versMarkdown([{ start: 65, fin: 70, texte: 'Salut' }])).toBe('**[01:05]** Salut')
+    expect(versMarkdown([{ start: 65, end: 70, text: 'Salut' }])).toBe('**[01:05]** Salut')
   })
 })
 
 describe('encoderWav', () => {
   it('produit un en-tête RIFF/WAVE conforme', () => {
     const wav = encoderWav(new Float32Array([0, 0.5, -0.5]))
-    const texte = (d: number, n: number) =>
+    const text = (d: number, n: number) =>
       String.fromCharCode(...wav.slice(d, d + n))
-    expect(texte(0, 4)).toBe('RIFF')
-    expect(texte(8, 4)).toBe('WAVE')
-    expect(texte(36, 4)).toBe('data')
+    expect(text(0, 4)).toBe('RIFF')
+    expect(text(8, 4)).toBe('WAVE')
+    expect(text(36, 4)).toBe('data')
     expect(wav.length).toBe(44 + 3 * 2)
 
-    const vue = new DataView(wav.buffer)
-    expect(vue.getUint16(22, true)).toBe(1) // mono
-    expect(vue.getUint32(24, true)).toBe(TAUX_WHISPER)
-    expect(vue.getUint16(34, true)).toBe(16) // bits
+    const view = new DataView(wav.buffer)
+    expect(view.getUint16(22, true)).toBe(1) // mono
+    expect(view.getUint32(24, true)).toBe(TAUX_WHISPER)
+    expect(view.getUint16(34, true)).toBe(16) // bits
   })
 
   it('écrête au lieu de replier les valeurs hors bornes', () => {
     // Sans écrêtage, 1.5 déborderait l'entier signé et produirait un craquement.
-    const vue = new DataView(encoderWav(new Float32Array([1.5, -1.5])).buffer)
-    expect(vue.getInt16(44, true)).toBe(0x7fff)
-    expect(vue.getInt16(46, true)).toBe(-0x8000)
+    const view = new DataView(encoderWav(new Float32Array([1.5, -1.5])).buffer)
+    expect(view.getInt16(44, true)).toBe(0x7fff)
+    expect(view.getInt16(46, true)).toBe(-0x8000)
   })
 })

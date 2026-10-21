@@ -48,7 +48,7 @@ describe('pileDe', () => {
   })
 
   it('ne propose une serif que pour les notes', () => {
-    const serif = (r: 'interface' | 'notes') => CHOIX[r].some((p) => p.cle === 'charter')
+    const serif = (r: 'interface' | 'notes') => CHOIX[r].some((p) => p.key === 'charter')
     expect(serif('notes')).toBe(true)
     expect(serif('interface')).toBe(false)
   })

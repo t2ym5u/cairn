@@ -53,9 +53,9 @@ Réponds en français.`
  * Les chaînes vides deviennent `undefined` : le modèle est contraint de
  * toujours produire le champ, mais l'absence doit rester une absence en aval.
  */
-export function normaliser(brut: unknown): Extraction {
-  const v = SchemaExtraction.parse(brut)
-  const vide = (s: string) => (s.trim() ? s.trim() : undefined)
+export function normalise(raw: unknown): Extraction {
+  const v = SchemaExtraction.parse(raw)
+  const empty = (s: string) => (s.trim() ? s.trim() : undefined)
   return {
     resume: v.resume.trim(),
     participants: v.participants.map((p) => p.trim()).filter(Boolean),
@@ -63,8 +63,8 @@ export function normaliser(brut: unknown): Extraction {
       .filter((a) => a.title.trim())
       .map((a) => ({
         title: a.title.trim(),
-        due: vide(a.due),
-        assigneA: vide(a.assigneA),
+        due: empty(a.due),
+        assigneA: empty(a.assigneA),
       })),
     decisions: v.decisions
       .filter((d) => d.title.trim())
@@ -79,27 +79,27 @@ export function normaliser(brut: unknown): Extraction {
 
 /** Rend l'extraction en Markdown, inséré dans la note sous un title dédié. */
 export function versMarkdown(e: Extraction): string {
-  const lignes: string[] = ['### Résumé', '', e.resume, '']
+  const rows: string[] = ['### Résumé', '', e.resume, '']
   if (e.participants.length) {
-    lignes.push('### Participants', '', e.participants.map((p) => `- ${p}`).join('\n'), '')
+    rows.push('### Participants', '', e.participants.map((p) => `- ${p}`).join('\n'), '')
   }
   if (e.actions.length) {
-    lignes.push('### Actions', '')
+    rows.push('### Actions', '')
     for (const a of e.actions) {
       const suffixe = [a.assigneA, a.due].filter(Boolean).join(' · ')
-      lignes.push(`- [ ] ${a.title}${suffixe ? ` — *${suffixe}*` : ''}`)
+      rows.push(`- [ ] ${a.title}${suffixe ? ` — *${suffixe}*` : ''}`)
     }
-    lignes.push('')
+    rows.push('')
   }
   if (e.decisions.length) {
-    lignes.push('### Décisions', '')
+    rows.push('### Décisions', '')
     for (const d of e.decisions) {
-      lignes.push(`- **${d.title}**`)
-      if (d.context) lignes.push(`  - Contexte : ${d.context}`)
-      if (d.choice) lignes.push(`  - Choix : ${d.choice}`)
-      if (d.consequences) lignes.push(`  - Conséquences : ${d.consequences}`)
+      rows.push(`- **${d.title}**`)
+      if (d.context) rows.push(`  - Contexte : ${d.context}`)
+      if (d.choice) rows.push(`  - Choix : ${d.choice}`)
+      if (d.consequences) rows.push(`  - Conséquences : ${d.consequences}`)
     }
-    lignes.push('')
+    rows.push('')
   }
-  return lignes.join('\n').trimEnd()
+  return rows.join('\n').trimEnd()
 }

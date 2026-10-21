@@ -3,27 +3,27 @@ import { computed, ref } from 'vue'
 import { journalDecisions } from '../domain/agenda'
 import type { Entity } from '../domain/types'
 
-const props = defineProps<{ entites: Entity[] }>()
-const emit = defineEmits<{ choisir: [id: string] }>()
+const props = defineProps<{ entities: Entity[] }>()
+const emit = defineEmits<{ choose: [id: string] }>()
 
 const project = ref('')
 
 const projects = computed(() =>
-  props.entites
+  props.entities
     .filter((e) => e.type === 'projet')
     .sort((a, b) => a.title.localeCompare(b.title, 'fr')),
 )
 
-const mois = computed(() => journalDecisions(props.entites, project.value || undefined))
+const months = computed(() => journalDecisions(props.entities, project.value || undefined))
 
-const libelleMois = (cle: string) =>
-  new Date(`${cle}-01T12:00:00`).toLocaleDateString('fr-FR', {
+const libelleMois = (key: string) =>
+  new Date(`${key}-01T12:00:00`).toLocaleDateString('fr-FR', {
     month: 'long',
     year: 'numeric',
   })
 
 const titreProjet = (id?: string) =>
-  id ? (props.entites.find((e) => e.id === id)?.title ?? id) : undefined
+  id ? (props.entities.find((e) => e.id === id)?.title ?? id) : undefined
 </script>
 
 <template>
@@ -42,11 +42,11 @@ const titreProjet = (id?: string) =>
       Ce qui a été tranché, du plus récent au plus ancien.
     </p>
 
-    <p v-if="!mois.length" class="text-sm text-doux">Aucune décision enregistrée.</p>
+    <p v-if="!months.length" class="text-sm text-doux">Aucune décision enregistrée.</p>
 
-    <section v-for="m in mois" :key="m.cle" class="mb-6">
+    <section v-for="m in months" :key="m.key" class="mb-6">
       <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-doux">
-        {{ libelleMois(m.cle) }}
+        {{ libelleMois(m.key) }}
       </h2>
 
       <article
@@ -57,7 +57,7 @@ const titreProjet = (id?: string) =>
         <div class="flex items-baseline justify-between gap-3">
           <button
             class="min-w-0 flex-1 text-left text-sm font-medium hover:underline"
-            @click="emit('choisir', d.id)"
+            @click="emit('choose', d.id)"
           >{{ d.title }}</button>
           <span class="shrink-0 text-xs tabular-nums text-faible">{{ d.date }}</span>
         </div>

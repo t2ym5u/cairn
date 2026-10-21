@@ -26,103 +26,103 @@ const FENETRE_ECRITURE = 2_000
 
 /** The real vault on disk. Entity paths are relative to its root. */
 export class TauriVault implements VaultPort {
-  #racine: string | null = localStorage.getItem(CLE_RACINE)
+  #root: string | null = localStorage.getItem(CLE_RACINE)
   /** Recent writes, keyed by relative path, so we do not listen to ourselves. */
-  #miennes = new Map<string, number>()
+  #ourWrites = new Map<string, number>()
 
-  async racine() {
-    return this.#racine
+  async root() {
+    return this.#root
   }
 
   /** Synchronous access, for callers that cannot await. */
   racineSync(): string | null {
-    return this.#racine
+    return this.#root
   }
 
   /** With no argument, opens the native folder picker. */
-  async ouvrir(chemin?: string): Promise<string | null> {
-    const choisi =
-      chemin ??
+  async open(path?: string): Promise<string | null> {
+    const chosen =
+      path ??
       (await open({ directory: true, multiple: false, title: 'Choisir le coffre' }))
-    if (typeof choisi !== 'string') return null
-    if (!(await exists(choisi))) throw new Error(`Coffre introuvable : ${choisi}`)
-    this.#racine = choisi
-    localStorage.setItem(CLE_RACINE, choisi)
-    await this.#assurerGitignore()
-    return choisi
+    if (typeof chosen !== 'string') return null
+    if (!(await exists(chosen))) throw new Error(`Coffre introuvable : ${chosen}`)
+    this.#root = chosen
+    localStorage.setItem(CLE_RACINE, chosen)
+    await this.#ensureGitignore()
+    return chosen
   }
 
   /**
    * Tops up the vault's `.gitignore`. Audio recordings have no business in Git
    * history, and that is irreversible once committed.
    */
-  async #assurerGitignore() {
-    const chemin = `${this.#exigerRacine()}/.gitignore`
+  async #ensureGitignore() {
+    const path = `${this.#requireRoot()}/.gitignore`
     try {
-      const actuel = (await exists(chemin)) ? await readTextFile(chemin) : ''
+      const actuel = (await exists(path)) ? await readTextFile(path) : ''
       const complete = completer(actuel)
-      if (complete !== null) await writeTextFile(chemin, complete)
+      if (complete !== null) await writeTextFile(path, complete)
     } catch {
       // A read-only vault must not stop us from opening it.
     }
   }
 
   async lister(): Promise<Entity[]> {
-    const racine = this.#exigerRacine()
-    const chemins = await this.#parcourir(racine, '')
-    const entites = await Promise.all(chemins.map((id) => this.lire(id)))
-    return entites.filter((e): e is Entity => e !== null)
+    const root = this.#requireRoot()
+    const chemins = await this.#walk(root, '')
+    const entities = await Promise.all(chemins.map((id) => this.read(id)))
+    return entities.filter((e): e is Entity => e !== null)
   }
 
-  async lire(id: string) {
-    const racine = this.#exigerRacine()
-    const absolu = `${racine}/${id}`
+  async read(id: string) {
+    const root = this.#requireRoot()
+    const absolu = `${root}/${id}`
     if (!(await exists(absolu))) return null
-    const brut = await readTextFile(absolu)
+    const raw = await readTextFile(absolu)
     // Fallback timestamp: the real dates live in the frontmatter.
-    return versEntite(id, brut, new Date().toISOString())
+    return versEntite(id, raw, new Date().toISOString())
   }
 
-  async ecrire(entite: Entity) {
-    const racine = this.#exigerRacine()
-    const maj = { ...entite, modified: new Date().toISOString() }
+  async write(entity: Entity) {
+    const root = this.#requireRoot()
+    const update = { ...entity, modified: new Date().toISOString() }
     // The folder may not exist: creating a note inside one is precisely how
     // a folder gets created.
-    const dossier = maj.id.split('/').slice(0, -1).join('/')
-    if (dossier) await mkdir(`${racine}/${dossier}`, { recursive: true })
-    this.#miennes.set(maj.id, Date.now())
-    await writeTextFile(`${racine}/${maj.id}`, versFichier(maj))
-    return maj
+    const folder = update.id.split('/').slice(0, -1).join('/')
+    if (folder) await mkdir(`${root}/${folder}`, { recursive: true })
+    this.#ourWrites.set(update.id, Date.now())
+    await writeTextFile(`${root}/${update.id}`, versFichier(update))
+    return update
   }
 
-  async supprimer(id: string) {
-    this.#miennes.set(id, Date.now())
-    await remove(`${this.#exigerRacine()}/${id}`)
+  async remove(id: string) {
+    this.#ourWrites.set(id, Date.now())
+    await remove(`${this.#requireRoot()}/${id}`)
   }
 
-  async ecrireBinaire(chemin: string, octets: Uint8Array) {
-    const racine = this.#exigerRacine()
-    const dossier = chemin.split('/').slice(0, -1).join('/')
-    if (dossier) await mkdir(`${racine}/${dossier}`, { recursive: true })
-    await writeFile(`${racine}/${chemin}`, octets)
-    return chemin
+  async ecrireBinaire(path: string, octets: Uint8Array) {
+    const root = this.#requireRoot()
+    const folder = path.split('/').slice(0, -1).join('/')
+    if (folder) await mkdir(`${root}/${folder}`, { recursive: true })
+    await writeFile(`${root}/${path}`, octets)
+    return path
   }
 
-  async lireBinaire(chemin: string) {
-    return readFile(`${this.#exigerRacine()}/${chemin}`)
+  async lireBinaire(path: string) {
+    return readFile(`${this.#requireRoot()}/${path}`)
   }
 
-  async surveiller(rappel: (evenements: EvenementCoffre[]) => void) {
-    const racine = this.#exigerRacine()
+  async watch(rappel: (evenements: EvenementCoffre[]) => void) {
+    const root = this.#requireRoot()
     return watch(
-      racine,
+      root,
       (evenement) => {
         const suppression =
           typeof evenement.type === 'object' && 'remove' in evenement.type
         const evenements = evenement.paths
-          .map((absolu) => this.#relatif(racine, absolu))
+          .map((absolu) => this.#relative(root, absolu))
           .filter((id): id is string => id !== null)
-          .filter((id) => !this.#estMienne(id))
+          .filter((id) => !this.#isOurOwn(id))
           .map((id) => ({ id, genre: suppression ? 'suppression' : 'maj' }) as const)
         if (evenements.length) rappel(evenements)
       },
@@ -131,9 +131,9 @@ export class TauriVault implements VaultPort {
   }
 
   /** Relative path of a vault `.md`, or `null` when the file is none of our business. */
-  #relatif(racine: string, absolu: string): string | null {
-    if (!absolu.startsWith(`${racine}/`)) return null
-    const id = absolu.slice(racine.length + 1)
+  #relative(root: string, absolu: string): string | null {
+    if (!absolu.startsWith(`${root}/`)) return null
+    const id = absolu.slice(root.length + 1)
     if (!id.toLowerCase().endsWith('.md')) return null
     const segments = id.split('/')
     if (segments.some((s) => s.startsWith('.') || IGNORES.has(s))) return null
@@ -141,31 +141,31 @@ export class TauriVault implements VaultPort {
   }
 
   /** True when we have just written this file ourselves. */
-  #estMienne(id: string): boolean {
-    const quand = this.#miennes.get(id)
+  #isOurOwn(id: string): boolean {
+    const quand = this.#ourWrites.get(id)
     if (quand === undefined) return false
     if (Date.now() - quand > FENETRE_ECRITURE) {
-      this.#miennes.delete(id)
+      this.#ourWrites.delete(id)
       return false
     }
     return true
   }
 
   /** Recursive walk, returning `.md` paths relative to the root. */
-  async #parcourir(absolu: string, prefixe: string): Promise<string[]> {
+  async #walk(absolu: string, prefixe: string): Promise<string[]> {
     const entrees = await readDir(absolu)
     const sorties: string[] = []
     for (const e of entrees) {
       if (e.name.startsWith('.') || IGNORES.has(e.name)) continue
-      const relatif = prefixe ? `${prefixe}/${e.name}` : e.name
-      if (e.isDirectory) sorties.push(...(await this.#parcourir(`${absolu}/${e.name}`, relatif)))
-      else if (e.name.toLowerCase().endsWith('.md')) sorties.push(relatif)
+      const relative = prefixe ? `${prefixe}/${e.name}` : e.name
+      if (e.isDirectory) sorties.push(...(await this.#walk(`${absolu}/${e.name}`, relative)))
+      else if (e.name.toLowerCase().endsWith('.md')) sorties.push(relative)
     }
     return sorties
   }
 
-  #exigerRacine(): string {
-    if (!this.#racine) throw new Error('Aucun coffre ouvert.')
-    return this.#racine
+  #requireRoot(): string {
+    if (!this.#root) throw new Error('Aucun coffre ouvert.')
+    return this.#root
   }
 }

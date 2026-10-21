@@ -12,31 +12,31 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ transcribed: [markdown: string] }>()
 
-const occupe = ref(false)
+const busy = ref(false)
 const avancement = ref(0)
-const erreur = ref<string>()
-const reglages = useReglages()
-const langue = ref<string>(reglages.value.langueTranscription)
+const error = ref<string>()
+const settings = useReglages()
+const langue = ref<string>(settings.value.langueTranscription)
 
 async function transcrire() {
   if (!props.meeting.audio) return
-  occupe.value = true
+  busy.value = true
   avancement.value = 0
-  erreur.value = undefined
+  error.value = undefined
   try {
     const segments = await props.transcriber.transcrire(props.meeting.audio, {
       langue: langue.value,
       progression: (p) => (avancement.value = p),
     })
     if (!segments.length) {
-      erreur.value = 'Aucune parole détectée dans l\'enregistrement.'
+      error.value = 'Aucune parole détectée dans l\'enregistrement.'
       return
     }
     emit('transcribed', versMarkdown(segments))
   } catch (e) {
-    erreur.value = e instanceof Error ? e.message : String(e)
+    error.value = e instanceof Error ? e.message : String(e)
   } finally {
-    occupe.value = false
+    busy.value = false
   }
 }
 </script>
@@ -55,7 +55,7 @@ async function transcrire() {
       <select
         v-model="langue"
         class="ml-auto rounded-md border border-forte bg-transparent px-1.5 py-1 text-xs outline-none"
-        :disabled="occupe"
+        :disabled="busy"
       >
         <option value="fr">français</option>
         <option value="en">anglais</option>
@@ -65,12 +65,12 @@ async function transcrire() {
 
       <button
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol disabled:opacity-50"
-        :disabled="occupe"
+        :disabled="busy"
         @click="transcrire"
       >{{ meeting.transcribedAt ? 'Retranscrire' : 'Transcrire' }}</button>
     </div>
 
-    <div v-if="occupe" class="mt-3">
+    <div v-if="busy" class="mt-3">
       <div class="h-1.5 overflow-hidden rounded-full" :style="{ background: 'var(--viz-piste)' }">
         <div
           class="h-full rounded-r-[4px] transition-[width]"
@@ -88,8 +88,8 @@ async function transcrire() {
     >Transcrit le {{ meeting.transcribedAt.slice(0, 10) }}.</p>
 
     <pre
-      v-if="erreur"
+      v-if="error"
       class="mt-3 whitespace-pre-wrap rounded-md bg-alerte-fond p-3 font-sans text-xs text-alerte"
-    >{{ erreur }}</pre>
+    >{{ error }}</pre>
   </section>
 </template>

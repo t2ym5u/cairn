@@ -9,21 +9,21 @@ describe('formaterChamp', () => {
       { title: 'Couche de ports', reached: true },
       { title: 'Lecture du coffre', reached: false },
     ]
-    const lignes = formaterChamp(milestones)
-    expect(lignes).toEqual([
-      { texte: 'Couche de ports', reached: true },
-      { texte: 'Lecture du coffre', reached: false },
+    const rows = formaterChamp(milestones)
+    expect(rows).toEqual([
+      { text: 'Couche de ports', reached: true },
+      { text: 'Lecture du coffre', reached: false },
     ])
-    expect(JSON.stringify(lignes)).not.toContain('object Object')
+    expect(JSON.stringify(rows)).not.toContain('object Object')
   })
 
   it('expose les champs annexes d\'un jalon', () => {
     const [l] = formaterChamp([{ title: 'Recette', due: '2026-12-01', reached: false }])
-    expect(l.texte).toBe('Recette · échéance 2026-12-01')
+    expect(l.text).toBe('Recette · échéance 2026-12-01')
   })
 
   it('joint les tableaux de valeurs simples sur une ligne', () => {
-    expect(formaterChamp(['outil', 'perso'])).toEqual([{ texte: 'outil, perso' }])
+    expect(formaterChamp(['outil', 'perso'])).toEqual([{ text: 'outil, perso' }])
   })
 
   it('rend un tableau vide comme aucune ligne', () => {
@@ -31,11 +31,11 @@ describe('formaterChamp', () => {
   })
 
   it('traduit les booléens', () => {
-    expect(formaterChamp(true)).toEqual([{ texte: 'oui' }])
+    expect(formaterChamp(true)).toEqual([{ text: 'oui' }])
   })
 
   it('aplatit un objet simple', () => {
-    expect(formaterChamp({ champ: 'cree', valeur: '2026-01-01' })[0].texte).toBe(
+    expect(formaterChamp({ champ: 'cree', valeur: '2026-01-01' })[0].text).toBe(
       'champ cree · valeur 2026-01-01',
     )
   })

@@ -6,12 +6,12 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { raccourcisVscode } from './shortcuts'
 import { useReglages } from './settings-context'
 
-const props = defineProps<{ content: string; cle: string }>()
-const emit = defineEmits<{ maj: [content: string] }>()
+const props = defineProps<{ content: string; key: string }>()
+const emit = defineEmits<{ update: [content: string] }>()
 
-const reglages = useReglages()
+const settings = useReglages()
 const hote = ref<HTMLElement>()
-let vue: EditorView | undefined
+let view: EditorView | undefined
 
 /*
  * Thème volontairement transparent : CodeMirror hérite des couleurs du corps,
@@ -26,7 +26,7 @@ const theme = EditorView.theme({
   '.cm-activeLine': { backgroundColor: 'transparent' },
 })
 
-const creer = (content: string) =>
+const create = (content: string) =>
   EditorState.create({
     doc: content,
     extensions: [
@@ -35,26 +35,26 @@ const creer = (content: string) =>
       theme,
       // Placé avant `minimalSetup` dans l'ordre de priorité : les liaisons
       // VS Code doivent l'emporter sur le clavier par défaut.
-      ...(reglages.value.raccourcisVscode ? [raccourcisVscode()] : []),
+      ...(settings.value.raccourcisVscode ? [raccourcisVscode()] : []),
       EditorView.lineWrapping,
       EditorView.updateListener.of((v) => {
-        if (v.docChanged) emit('maj', v.state.doc.toString())
+        if (v.docChanged) emit('update', v.state.doc.toString())
       }),
     ],
   })
 
 onMounted(() => {
-  vue = new EditorView({ state: creer(props.content), parent: hote.value! })
+  view = new EditorView({ state: create(props.content), parent: hote.value! })
 })
 
 // Ne resynchroniser que sur changement de note : sinon chaque enregistrement
 // réécrirait le document sous le curseur de l'utilisateur.
 watch(
-  () => props.cle,
-  () => vue?.setState(creer(props.content)),
+  () => props.key,
+  () => view?.setState(create(props.content)),
 )
 
-onBeforeUnmount(() => vue?.destroy())
+onBeforeUnmount(() => view?.destroy())
 </script>
 
 <template>

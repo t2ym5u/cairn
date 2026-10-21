@@ -23,14 +23,14 @@ const COLONNE: Record<Champ, string> = {
   modifie: 'e.modifie',
 }
 
-const colonne = (c: Champ): string => {
+const column = (c: Champ): string => {
   const col = COLONNE[c]
   if (!col) throw new Error(`Champ inconnu dans le critère : ${String(c)}`)
   return col
 }
 
 /** A term in double quotes, which neutralises FTS5 syntax. */
-const citer = (t: string) => `"${t.replace(/"/g, '""')}"`
+const quote = (t: string) => `"${t.replace(/"/g, '""')}"`
 
 /**
  * Turns what the user typed into an FTS5 query.
@@ -44,12 +44,12 @@ const citer = (t: string) => `"${t.replace(/"/g, '""')}"`
  * **Everything is quoted before it reaches SQLite**: an `OR`, `NEAR`, `*` or
  * `:` typed by the user is text, never an operator.
  */
-export function versFts(texte: string): string {
+export function versFts(text: string): string {
   const positifs: string[] = []
   const negatifs: string[] = []
 
   // Quoted phrases first, then the remaining words.
-  const jetons = texte.match(/-?"[^"]*"|\S+/g) ?? []
+  const jetons = text.match(/-?"[^"]*"|\S+/g) ?? []
   for (const jeton of jetons) {
     const exclu = jeton.startsWith('-')
     const nu = exclu ? jeton.slice(1) : jeton
@@ -57,11 +57,11 @@ export function versFts(texte: string): string {
 
     if (nu.startsWith('"')) {
       const phrase = nu.replace(/^"|"$/g, '').trim()
-      if (phrase) (exclu ? negatifs : positifs).push(citer(phrase))
+      if (phrase) (exclu ? negatifs : positifs).push(quote(phrase))
     } else {
       // Prefix matching applies to positive terms only: excluding a prefix
       // would rule out far more than the user means to.
-      ;(exclu ? negatifs : positifs).push(exclu ? citer(nu) : `${citer(nu)}*`)
+      ;(exclu ? negatifs : positifs).push(exclu ? quote(nu) : `${quote(nu)}*`)
     }
   }
 
@@ -101,15 +101,15 @@ function filtres(c: Critere, params: unknown[]): string[] {
       `EXISTS (SELECT 1 FROM json_each(e.tags) WHERE json_each.value = ${lier(tag)})`,
     )
   }
-  if (c.depuis) clauses.push(`${colonne(c.depuis.champ)} >= ${lier(c.depuis.valeur)}`)
-  if (c.jusqu) clauses.push(`${colonne(c.jusqu.champ)} <= ${lier(c.jusqu.valeur)}`)
+  if (c.depuis) clauses.push(`${column(c.depuis.field)} >= ${lier(c.depuis.value)}`)
+  if (c.jusqu) clauses.push(`${column(c.jusqu.field)} <= ${lier(c.jusqu.value)}`)
   return clauses
 }
 
 const ordre = (tris: Tri[] | undefined, defaut: string): string => {
   if (!tris?.length) return defaut
   return tris
-    .map((t) => `${colonne(t.champ)} ${t.sens === 'asc' ? 'ASC' : 'DESC'}`)
+    .map((t) => `${column(t.field)} ${t.sens === 'asc' ? 'ASC' : 'DESC'}`)
     .join(', ')
 }
 
@@ -125,24 +125,24 @@ export function requeteRecherche(c: Critere): Fragment {
 
   // `snippet` returns the excerpt with the matches marked up: that is what
   // lets the interface show *why* a note came up.
-  let extrait = "''"
+  let extracted = "''"
 
-  const fts = c.texte?.trim() ? versFts(c.texte) : ''
+  const fts = c.text?.trim() ? versFts(c.text) : ''
   if (fts) {
     params.push(fts)
     source = `entites_fts f JOIN entites e ON e.id = f.id`
     clauses.push(`entites_fts MATCH $${params.length}`)
     score = '-bm25(entites_fts)'
     // Colonne 2 = content (0 = id, 1 = title).
-    extrait = `snippet(entites_fts, 2, '${MARQUE_DEBUT}', '${MARQUE_FIN}', '…', 14)`
+    extracted = `snippet(entites_fts, 2, '${MARQUE_DEBUT}', '${MARQUE_FIN}', '…', 14)`
   }
 
   params.push(Math.min(c.limite ?? 100, 1000))
   const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : ''
-  const tri = ordre(c.trier, fts ? 'score DESC' : 'e.modifie DESC')
+  const tri = ordre(c.sort, fts ? 'score DESC' : 'e.modifie DESC')
 
   return {
-    sql: `SELECT e.donnees AS donnees, ${score} AS score, ${extrait} AS extrait
+    sql: `SELECT e.donnees AS donnees, ${score} AS score, ${extracted} AS extrait
           FROM ${source} ${where}
           ORDER BY ${tri}
           LIMIT $${params.length}`,
@@ -169,21 +169,21 @@ export function requeteAgregation(c: CritereAgrege): Fragment {
   }
 
   let source = 'entites e'
-  if (c.texte?.trim()) {
-    params.push(versFts(c.texte))
+  if (c.text?.trim()) {
+    params.push(versFts(c.text))
     source = `entites_fts f JOIN entites e ON e.id = f.id`
     clauses.push(`entites_fts MATCH $${params.length}`)
   }
 
-  const cle = colonne(c.grouperPar)
-  const valeur = EXPRESSION[agregat](c.sur ? colonne(c.sur) : '1')
+  const key = column(c.grouperPar)
+  const value = EXPRESSION[agregat](c.sur ? column(c.sur) : '1')
   const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : ''
 
   params.push(Math.min(c.limite ?? 100, 1000))
   return {
-    sql: `SELECT ${cle} AS cle, ${valeur} AS valeur
+    sql: `SELECT ${key} AS cle, ${value} AS valeur
           FROM ${source} ${where}
-          GROUP BY ${cle}
+          GROUP BY ${key}
           ORDER BY valeur DESC
           LIMIT $${params.length}`,
     params,

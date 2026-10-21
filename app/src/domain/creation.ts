@@ -46,8 +46,8 @@ export function slug(title: string): string {
 }
 
 /** Normalises a freely typed folder: stray slashes dropped, segments transliterated. */
-export function normaliserDossier(dossier: string): string {
-  return dossier
+export function normaliserDossier(folder: string): string {
+  return folder
     .split('/')
     .map((s) => s.trim())
     .filter(Boolean)
@@ -65,10 +65,10 @@ export function identifiant(
   type: EntityType,
   title: string,
   pris: Iterable<string>,
-  dossier?: string,
+  folder?: string,
 ): string {
   const occupes = new Set(pris)
-  const range = dossier ? normaliserDossier(dossier) : ''
+  const range = folder ? normaliserDossier(folder) : ''
   const base = `${range || DOSSIER[type]}/${slug(title)}`
   if (!occupes.has(`${base}.md`)) return `${base}.md`
   for (let n = 2; ; n++) {
@@ -99,14 +99,14 @@ export function actionDepuisNote(
   passage: string,
   source: { id: string; title: string; type: EntityType; project?: string },
 ): ActionIssueDeNote {
-  const propre = passage.replace(/\s+/g, ' ').trim()
-  const premierePhrase = propre.split(/(?<=[.!?])\s/)[0] ?? propre
+  const clean = passage.replace(/\s+/g, ' ').trim()
+  const premierePhrase = clean.split(/(?<=[.!?])\s/)[0] ?? clean
   const title =
     premierePhrase.length <= TITRE_MAX
       ? premierePhrase
       : `${premierePhrase.slice(0, TITRE_MAX).replace(/\s\S*$/, '')}…`
 
-  const corps = [`> ${propre}`, '', `Issu de [[${source.id.replace(/\.md$/i, '')}]].`]
+  const corps = [`> ${clean}`, '', `Issu de [[${source.id.replace(/\.md$/i, '')}]].`]
   return {
     title,
     project: source.type === 'projet' ? source.id : source.project,
@@ -119,15 +119,15 @@ export function nouvelleEntite(
   type: EntityType,
   title: string,
   pris: Iterable<string>,
-  dossier?: string,
+  folder?: string,
   maintenant = new Date(),
 ): Entity {
-  const jour = maintenant.toISOString().slice(0, 10)
+  const day = maintenant.toISOString().slice(0, 10)
   const base = {
-    id: identifiant(type, title, pris, dossier),
+    id: identifiant(type, title, pris, folder),
     title,
-    created: jour,
-    modified: jour,
+    created: day,
+    modified: day,
     content: '',
     links: [],
     tags: [],
@@ -138,9 +138,9 @@ export function nouvelleEntite(
     case 'action':
       return { ...base, type, status: 'a-faire', origin: 'manuel' }
     case 'reunion':
-      return { ...base, type, date: jour, participants: [], projects: [] }
+      return { ...base, type, date: day, participants: [], projects: [] }
     case 'decision':
-      return { ...base, type, date: jour, context: '', choice: '', consequences: '' }
+      return { ...base, type, date: day, context: '', choice: '', consequences: '' }
     case 'personne':
       return { ...base, type }
     default:

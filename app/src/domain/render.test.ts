@@ -24,13 +24,13 @@ describe('decouperRendu', () => {
 
   it('reconnaît js comme javascript', () => {
     const [s] = decouperRendu(cloture('js run', 'x'))
-    expect(s.genre === 'cellule' && s.cellule.langage).toBe('javascript')
+    expect(s.genre === 'cellule' && s.cell.langage).toBe('javascript')
   })
 
   it('analyse les requêtes déclarées en tête de cellule', () => {
     const corps = '/* hub\nouvertes: {types: [action], statuts: [a-faire]}\n*/\nconsole.log(1)'
     const [s] = decouperRendu(cloture('ts run', corps))
-    expect(s.genre === 'cellule' && s.cellule.requetes).toMatchObject({
+    expect(s.genre === 'cellule' && s.cell.requetes).toMatchObject({
       ouvertes: { types: ['action'], statuts: ['a-faire'] },
     })
   })
@@ -43,25 +43,25 @@ describe('decouperRendu', () => {
 })
 
 describe('insererSortie', () => {
-  const cellule = cloture('ts run', 'console.log(1)')
+  const cell = cloture('ts run', 'console.log(1)')
 
   it('insère la sortie juste après la cellule', () => {
-    const r = insererSortie(cellule, cellule.length, '1')
+    const r = insererSortie(cell, cell.length, '1')
     expect(r).toContain('```sortie\n1\n```')
     expect(r.indexOf('```sortie')).toBeGreaterThan(r.indexOf('console.log'))
   })
 
   it('remplace une sortie précédente au lieu de l\'empiler', () => {
-    const avec = insererSortie(cellule, cellule.length, 'ancien')
-    const apres = insererSortie(avec, cellule.length, 'nouveau')
-    expect(apres).toContain('nouveau')
-    expect(apres).not.toContain('ancien')
-    expect(apres.match(/```sortie/g)).toHaveLength(1)
+    const avec = insererSortie(cell, cell.length, 'ancien')
+    const after = insererSortie(avec, cell.length, 'nouveau')
+    expect(after).toContain('nouveau')
+    expect(after).not.toContain('ancien')
+    expect(after.match(/```sortie/g)).toHaveLength(1)
   })
 
   it('préserve le contenu qui suit', () => {
-    const content = `${cellule}\n\nTexte après.`
-    const r = insererSortie(content, cellule.length, 'ok')
+    const content = `${cell}\n\nTexte après.`
+    const r = insererSortie(content, cell.length, 'ok')
     expect(r).toContain('Texte après.')
   })
 })

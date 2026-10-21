@@ -16,10 +16,10 @@ import { $prose } from '@milkdown/utils'
 /** Bornes du bloc de premier niveau contenant le curseur. */
 function blocCourant(
   state: Parameters<Command>[0],
-): { start: number; fin: number } | null {
+): { start: number; end: number } | null {
   const $pos = state.selection.$from
   if ($pos.depth < 1) return null
-  return { start: $pos.before(1), fin: $pos.after(1) }
+  return { start: $pos.before(1), end: $pos.after(1) }
 }
 
 /** Échange le bloc courant avec son voisin. `-1` monte, `1` descend. */
@@ -28,21 +28,21 @@ export const deplacerBloc =
   (state, dispatch) => {
     const bornes = blocCourant(state)
     if (!bornes) return false
-    const { start, fin } = bornes
+    const { start, end } = bornes
     const noeud = state.doc.nodeAt(start)
     if (!noeud) return false
 
     const voisin =
-      direction < 0 ? state.doc.resolve(start).nodeBefore : state.doc.resolve(fin).nodeAfter
+      direction < 0 ? state.doc.resolve(start).nodeBefore : state.doc.resolve(end).nodeAfter
     // Aucun voisin : on est déjà à l'extrémité, la touche doit rester inerte.
     if (!voisin) return false
 
     if (!dispatch) return true
     const decalage = state.selection.from - start
-    const tr = state.tr.delete(start, fin)
+    const tr = state.tr.delete(start, end)
     // En descendant, la suppression a décalé toutes les positions suivantes.
     const insertion =
-      direction < 0 ? start - voisin.nodeSize : fin + voisin.nodeSize - (fin - start)
+      direction < 0 ? start - voisin.nodeSize : end + voisin.nodeSize - (end - start)
     tr.insert(insertion, noeud)
     tr.setSelection(
       TextSelection.near(tr.doc.resolve(Math.min(insertion + decalage, tr.doc.content.size))),
@@ -58,7 +58,7 @@ export const dupliquerBloc: Command = (state, dispatch) => {
   const noeud = state.doc.nodeAt(bornes.start)
   if (!noeud) return false
   if (!dispatch) return true
-  dispatch(state.tr.insert(bornes.fin, noeud.copy(noeud.content)).scrollIntoView())
+  dispatch(state.tr.insert(bornes.end, noeud.copy(noeud.content)).scrollIntoView())
   return true
 }
 
@@ -66,7 +66,7 @@ export const supprimerBloc: Command = (state, dispatch) => {
   const bornes = blocCourant(state)
   if (!bornes) return false
   if (!dispatch) return true
-  dispatch(state.tr.delete(bornes.start, bornes.fin).scrollIntoView())
+  dispatch(state.tr.delete(bornes.start, bornes.end).scrollIntoView())
   return true
 }
 

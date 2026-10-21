@@ -46,21 +46,21 @@ export { EDITEURS, LIBELLE_EDITEUR, type EditeurCode } from './external-editor'
 export interface Coffre {
   /** Identifiant local : sert de nom de fichier d'index. */
   id: string
-  nom: string
-  chemin: string
+  name: string
+  path: string
 }
 
 export interface Calendrier {
   /** Local identifier, unrelated to anything the remote calendar knows. */
   id: string
-  nom: string
+  name: string
   /**
    * Secret iCal URL. A credential in itself: whoever holds it reads the
    * calendar. It lives in the settings (application data), never in the vault,
    * which is tracked in Git.
    */
   url: string
-  actif: boolean
+  active: boolean
 }
 
 export interface Reglages {
@@ -89,7 +89,7 @@ export interface Reglages {
   audio: boolean
   transcription: boolean
   extraction: boolean
-  cellules: boolean
+  cells: boolean
   /** Editing shortcuts modelled on Visual Studio Code. */
   raccourcisVscode: boolean
   /** Capture rapide par raccourci global. */
@@ -103,7 +103,7 @@ export interface Reglages {
   calendriers: Calendrier[]
 
   /** Known vaults. A vault means a real boundary, not a tidying preference. */
-  coffres: Coffre[]
+  vaults: Coffre[]
   /** Identifier of the open vault. */
   coffreActif: string
   blocsHub: boolean
@@ -136,13 +136,13 @@ export const DEFAUTS: Reglages = {
   audio: true,
   transcription: true,
   extraction: true,
-  cellules: true,
+  cells: true,
   raccourcisVscode: true,
   captureRapide: true,
   raccourciCapture: 'CommandOrControl+Shift+Space',
   editeurCode: 'vscode',
   calendriers: [],
-  coffres: [],
+  vaults: [],
   coffreActif: '',
   blocsHub: true,
   diagrammes: true,
@@ -159,8 +159,8 @@ export const DEFAUTS: Reglages = {
 const CLE = 'personal-hub.reglages'
 const HEXA = /^#[0-9a-f]{6}$/i
 
-const dans = <T>(valeurs: readonly T[], v: unknown, defaut: T): T =>
-  valeurs.includes(v as T) ? (v as T) : defaut
+const dans = <T>(values: readonly T[], v: unknown, defaut: T): T =>
+  values.includes(v as T) ? (v as T) : defaut
 
 const entier = (v: unknown, defaut: number, min: number, max: number): number => {
   const n = Number(v)
@@ -171,8 +171,8 @@ const booleen = (v: unknown, defaut: boolean): boolean =>
   typeof v === 'boolean' ? v : defaut
 
 /** Validates any object into complete settings, field by field. */
-export function normaliser(brut: unknown): Reglages {
-  const o = (typeof brut === 'object' && brut !== null ? brut : {}) as Record<string, unknown>
+export function normalise(raw: unknown): Reglages {
+  const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
   const palette: Partial<Record<Jeton, string>> = {}
   const brutPalette = (
     typeof o.palette === 'object' && o.palette !== null ? o.palette : {}
@@ -191,7 +191,7 @@ export function normaliser(brut: unknown): Reglages {
     tailleTexte: entier(o.tailleTexte, DEFAUTS.tailleTexte, 11, 24),
     // `0` is the sentinel for full width, deliberately outside the usual range.
     polices: roles(o.polices, (role, v) =>
-      v === PERSONNALISE || CHOIX[role].some((p) => p.cle === v) ? v : DEFAUTS.polices[role],
+      v === PERSONNALISE || CHOIX[role].some((p) => p.key === v) ? v : DEFAUTS.polices[role],
       (role) => DEFAUTS.polices[role],
     ),
     policesPerso: roles(o.policesPerso, (_role, v) => v.slice(0, 64), () => ''),
@@ -204,7 +204,7 @@ export function normaliser(brut: unknown): Reglages {
     audio: booleen(o.audio, DEFAUTS.audio),
     transcription: booleen(o.transcription, DEFAUTS.transcription),
     extraction: booleen(o.extraction, DEFAUTS.extraction),
-    cellules: booleen(o.cellules, DEFAUTS.cellules),
+    cells: booleen(o.cells, DEFAUTS.cells),
     raccourcisVscode: booleen(o.raccourcisVscode, DEFAUTS.raccourcisVscode),
     captureRapide: booleen(o.captureRapide, DEFAUTS.captureRapide),
     raccourciCapture:
@@ -213,7 +213,7 @@ export function normaliser(brut: unknown): Reglages {
         : DEFAUTS.raccourciCapture,
     editeurCode: dans(EDITEURS_INTERNE, o.editeurCode, DEFAUTS.editeurCode),
     calendriers: calendriers(o.calendriers),
-    coffres: coffres(o.coffres),
+    vaults: vaults(o.vaults),
     coffreActif: typeof o.coffreActif === 'string' ? o.coffreActif : '',
     blocsHub: booleen(o.blocsHub, DEFAUTS.blocsHub),
     diagrammes: booleen(o.diagrammes, DEFAUTS.diagrammes),
@@ -231,27 +231,27 @@ export function normaliser(brut: unknown): Reglages {
 }
 
 /** A vault with no id or no path cannot be opened, so it is dropped. */
-function coffres(brut: unknown): Coffre[] {
-  if (!Array.isArray(brut)) return []
-  return brut
+function vaults(raw: unknown): Coffre[] {
+  if (!Array.isArray(raw)) return []
+  return raw
     .filter((c): c is Record<string, unknown> => typeof c === 'object' && c !== null)
     .map((c) => ({
       id: String(c.id ?? '').replace(/[^a-z0-9_-]/gi, ''),
-      nom: String(c.nom ?? '').trim() || 'Coffre',
-      chemin: String(c.chemin ?? '').trim(),
+      name: String(c.name ?? '').trim() || 'Coffre',
+      path: String(c.path ?? '').trim(),
     }))
-    .filter((c) => c.id && c.chemin)
+    .filter((c) => c.id && c.path)
 }
 
 const ROLES: RolePolice[] = ['interface', 'notes', 'code']
 
 /** Validates all three roles at once, each falling back to its default. */
 function roles(
-  brut: unknown,
-  valider: (role: RolePolice, valeur: string) => string,
+  raw: unknown,
+  valider: (role: RolePolice, value: string) => string,
   defaut: (role: RolePolice) => string,
 ): Record<RolePolice, string> {
-  const o = (typeof brut === 'object' && brut !== null ? brut : {}) as Record<string, unknown>
+  const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
   return Object.fromEntries(
     ROLES.map((role) => [
       role,
@@ -261,29 +261,29 @@ function roles(
 }
 
 /** A calendar with no usable URL is dropped rather than kept around inert. */
-function calendriers(brut: unknown): Calendrier[] {
-  if (!Array.isArray(brut)) return []
-  return brut
+function calendriers(raw: unknown): Calendrier[] {
+  if (!Array.isArray(raw)) return []
+  return raw
     .filter((c): c is Record<string, unknown> => typeof c === 'object' && c !== null)
     .map((c) => ({
       id: String(c.id ?? ''),
-      nom: String(c.nom ?? '').trim() || 'Calendrier',
+      name: String(c.name ?? '').trim() || 'Calendrier',
       url: String(c.url ?? '').trim(),
-      actif: typeof c.actif === 'boolean' ? c.actif : true,
+      active: typeof c.active === 'boolean' ? c.active : true,
     }))
     .filter((c) => c.id && /^https?:\/\//i.test(c.url))
 }
 
-export function charger(): Reglages {
+export function load(): Reglages {
   try {
-    return normaliser(JSON.parse(localStorage.getItem(CLE) ?? '{}'))
+    return normalise(JSON.parse(localStorage.getItem(CLE) ?? '{}'))
   } catch {
     // Corrupted configuration: start from the defaults rather than refuse to run.
     return { ...DEFAUTS }
   }
 }
 
-export const enregistrer = (r: Reglages): void =>
+export const save = (r: Reglages): void =>
   localStorage.setItem(CLE, JSON.stringify(r))
 
 /**
@@ -293,35 +293,35 @@ export const enregistrer = (r: Reglages): void =>
  * `prefers-color-scheme` decide. The custom theme sets the requested base and
  * then overrides the redefined tokens, so the rest stays coherent.
  */
-export function appliquer(r: Reglages, racine: HTMLElement): void {
+export function apply(r: Reglages, root: HTMLElement): void {
   // Start from a clean slate: without this, a token removed from the palette
   // would stay stuck on the document until the next reload.
-  for (const j of JETONS) racine.style.removeProperty(`--th-${j}`)
+  for (const j of JETONS) root.style.removeProperty(`--th-${j}`)
 
   if (r.theme === 'systeme') {
-    racine.removeAttribute('data-theme')
+    root.removeAttribute('data-theme')
   } else {
     const base = r.theme === 'custom' ? r.baseCustom : r.theme
-    racine.setAttribute('data-theme', base === 'sombre' ? 'dark' : 'light')
+    root.setAttribute('data-theme', base === 'sombre' ? 'dark' : 'light')
   }
 
   if (r.theme === 'custom') {
-    for (const [jeton, valeur] of Object.entries(r.palette)) {
-      if (valeur) racine.style.setProperty(`--th-${jeton}`, valeur)
+    for (const [jeton, value] of Object.entries(r.palette)) {
+      if (value) root.style.setProperty(`--th-${jeton}`, value)
     }
   }
 
-  racine.style.setProperty('--th-accent', r.accent)
+  root.style.setProperty('--th-accent', r.accent)
   for (const role of ROLES) {
-    racine.style.setProperty(
+    root.style.setProperty(
       `--police-${role}`,
       pileDe(role, r.polices[role], r.policesPerso[role]),
     )
   }
 
-  racine.style.setProperty(
+  root.style.setProperty(
     '--largeur-texte',
     r.largeurTexte ? `${r.largeurTexte}px` : '100%',
   )
-  racine.style.fontSize = `${r.tailleTexte}px`
+  root.style.fontSize = `${r.tailleTexte}px`
 }

@@ -21,23 +21,23 @@ interface NoeudWikilink extends MarkdownNode {
 }
 
 /** Découpe un nœud texte sur les `[[…]]`. Rend une liste vide s'il n'y en a pas. */
-function decouper(texte: string): MarkdownNode[] {
-  const sortie: MarkdownNode[] = []
+function split(text: string): MarkdownNode[] {
+  const output: MarkdownNode[] = []
   let dernier = 0
-  for (const m of texte.matchAll(MOTIF)) {
+  for (const m of text.matchAll(MOTIF)) {
     const i = m.index!
     if (i > dernier) {
-      sortie.push({ type: 'text', value: texte.slice(dernier, i) } as MarkdownNode)
+      output.push({ type: 'text', value: text.slice(dernier, i) } as MarkdownNode)
     }
     const [cible, alias] = m[1].split('|')
-    sortie.push({ type: 'wikilink', value: cible.trim(), alias: alias?.trim() } as NoeudWikilink)
+    output.push({ type: 'wikilink', value: cible.trim(), alias: alias?.trim() } as NoeudWikilink)
     dernier = i + m[0].length
   }
-  if (!sortie.length) return []
-  if (dernier < texte.length) {
-    sortie.push({ type: 'text', value: texte.slice(dernier) } as MarkdownNode)
+  if (!output.length) return []
+  if (dernier < text.length) {
+    output.push({ type: 'text', value: text.slice(dernier) } as MarkdownNode)
   }
-  return sortie
+  return output
 }
 
 /**
@@ -50,17 +50,17 @@ function decouper(texte: string): MarkdownNode[] {
 function transformer(noeud: unknown): void {
   const enfants = (noeud as { children?: MarkdownNode[] }).children
   if (!enfants) return
-  const sortie: MarkdownNode[] = []
+  const output: MarkdownNode[] = []
   for (const enfant of enfants) {
     if (enfant.type === 'text' && typeof enfant.value === 'string') {
-      const morceaux = decouper(enfant.value)
-      sortie.push(...(morceaux.length ? morceaux : [enfant]))
+      const parts = split(enfant.value)
+      output.push(...(parts.length ? parts : [enfant]))
     } else {
       transformer(enfant)
-      sortie.push(enfant)
+      output.push(enfant)
     }
   }
-  ;(noeud as { children: MarkdownNode[] }).children = sortie
+  ;(noeud as { children: MarkdownNode[] }).children = output
 }
 
 export const wikilinkRemark = $remark('wikilink', () => {
