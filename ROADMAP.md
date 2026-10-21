@@ -18,27 +18,51 @@ Promettre une fonctionnalité absente est pire que son absence.
 
 ## Plus tard
 
-### Multi-langue
+### Autres vues de bloc `hub`
 
-Possible, et le terrain est déjà déblayé — à condition de ne pas traduire la
-mauvaise chose. Il y a **quatre surfaces en français**, et une seule doit suivre
-la langue de l'utilisateur :
+Le bloc `hub` rend aujourd'hui `table`, `liste`, `compteur`, `barres` et
+`gantt`. Les suivantes, par ordre d'utilité décroissante :
 
-| Surface | Traduisible ? | Pourquoi |
+| Vue | Ce qu'elle montre | Coût |
 |---|---|---|
-| Textes de l'interface | **Oui** | C'est ce que le multi-langue veut dire. ~700 chaînes, aujourd'hui en dur dans les `.vue`. |
-| Clés de frontmatter (`titre`, `statut`, `domaine`) | **Non** | C'est le format de fichier. Les traduire par utilisateur rendrait les coffres non portables et casserait la compatibilité Obsidian (ADR-0001). |
-| Valeurs de champs (`actif`, `a-faire`) | **Non** | Même raison : elles sont indexées, requêtées et comparées. |
-| Grammaire de recherche et blocs ```hub | **Alias seulement** | Elle est tapée par l'utilisateur *et stockée dans ses notes*. Traduire casserait les notes existantes ; ajouter des alias anglais ne casse rien. |
+| `calendrier` | Un mois, les entités posées sur leurs jours | Faible — la grille existe dans `Agenda.vue`, à extraire comme le Gantt l'a été |
+| `tableau-kanban` | Une colonne par valeur d'un champ fermé (`statut`) | Faible pour la lecture ; le glisser-déposer écrit dans le coffre et demande plus de soin |
+| `chronologie` | Les décisions ou réunions sur un axe de temps | Faible — `Decisions.vue` groupe déjà par mois |
+| `jauge` | Un ratio : actions terminées sur total, jalons franchis | Très faible, mais `compteur` + `barres` couvrent déjà presque tout |
+| `tendance` | Un compteur dans le temps, par semaine | Moyen — exige d'agréger sur une date, pas seulement de grouper |
+| `matrice` | Croiser deux champs : domaine × statut | Moyen — `agreger` ne groupe que sur un champ |
+| `graphe` | Les notes et leurs liens | Élevé, et c'est ce qu'Obsidian fait déjà mieux |
 
-Autrement dit : **l'interface se traduit, le format ne se traduit pas.** Un
-coffre français s'ouvre dans une interface anglaise et inversement.
+Deux remarques valent plus que la liste :
 
-Le travail préparatoire est déjà fait : `domain/frontmatter.ts` est le seul
-endroit où le format est décidé, et `domain/display.ts` empêche déjà un nom de
-champ du code d'atteindre l'interface. Reste l'extraction des chaînes — gros,
-mécanique, et vérifiable par un test qui refuse une chaîne littérale dans un
-gabarit, sur le modèle de `architecture.test.ts`.
+- **Une vue n'a d'intérêt que si elle répond à une question qu'on se pose.**
+  `graphe` est le plus impressionnant et le moins utile : on le regarde une
+  fois. `calendrier` et `kanban` se consultent toutes les semaines.
+- **Chaque vue est une dette d'affichage.** Elles partagent la requête, pas le
+  rendu. Extraire le composant comme pour le Gantt est ce qui évite que la vue
+  autonome et le bloc divergent.
+
+### Schéma de réglages dans le manifeste
+
+`Settings.vue` écrit encore à la main le bloc de chaque fonctionnalité. Le
+manifeste porte le libellé, la description, la clé d'activation et les
+permissions ; il lui manque le schéma de ses réglages propres (modèles, langue,
+seuils). Le jour où il le portera, le `v-if` par identifiant disparaît et le
+panneau se rend tout seul.
+
+### Partage d'état entre cellules d'une note
+
+Chaque cellule tourne dans un processus Deno neuf : une constante déclarée dans
+l'une est invisible dans la suivante. `vars` couvre la configuration ; il ne
+couvre pas « calculer ici, réutiliser plus bas ». Un état partagé suppose soit
+un processus persistant par note, soit une sérialisation explicite entre
+cellules — deux conceptions, à trancher avant d'écrire.
+
+### Pliage des sections en mode Édition
+
+L'aperçu plie et déplie par titre. Milkdown ne le fait pas : il faudrait un
+décorateur ProseMirror par titre et un état de pliage dans la vue. Même famille
+que les correctifs de `ui/milkdown/`, mais plus gros.
 
 ### Recherche sémantique
 
@@ -78,16 +102,26 @@ Ces points ont été instruits et refusés. Les rouvrir demande un fait nouveau.
    stable et versionnée, un bac à sable, et une politique de confiance. C'est
    un autre produit, et rien ne l'exige aujourd'hui.
 
+**Les neuf fonctionnalités ont un manifeste**, y compris les trois qui
+n'apportent rien à une note. Chacune déclare son libellé, sa description, sa
+clé d'activation, ses permissions Tauri et ses propres messages. Le panneau de
+réglages se rend à partir du registre.
+
 Ce qui reste du chantier, et qui a de la valeur sans aller jusqu'aux greffons :
 
-- **Réglages déclarés par la fonctionnalité.** `Settings.vue` écrit encore à la
-  main le bloc de chaque fonctionnalité. Le manifeste porte déjà `label`,
-  `description` et `reglage` ; il lui manque le schéma de ses réglages propres
-  (modèles, langue, seuils) pour que le panneau se rende tout seul.
-- **Trois fonctionnalités sans manifeste** — diagrammes, blocs `hub` et capture
-  rapide. Elles contribuent ailleurs que dans une note : au rendu Markdown pour
-  les deux premières, au niveau fenêtre pour la troisième. Leur donner une place
-  dans le registre demande deux types d'emplacement de plus.
+- **Schéma de réglages dans le manifeste** — voir « Plus tard ».
+- **Un second type d'emplacement : le rendu d'une clôture.** Trois
+  fonctionnalités se disputent le même point de contribution — `diagrams` rend
+  ```mermaid, `hub` rend ```hub, `cells` rend ```ts run — et aucune ne passe
+  par le registre : `Preview.vue` les cite en dur. C'est **le** cas qui mérite
+  un type d'emplacement de plus, parce qu'il a trois demandeurs. Il demande sa
+  propre règle : une clé d'enregistrement (le langage de la clôture), une
+  interdiction de collision, et un ordre en cas d'égalité.
+- **Un troisième, le cycle de vie, n'en vaut pas la peine.** La capture rapide
+  possède une fenêtre et un raccourci global, enregistrés au démarrage et
+  retirés à l'extinction. Elle est la seule. Inventer un type d'emplacement
+  pour un unique demandeur coûte plus qu'il ne rapporte — le registre paie
+  quand un emplacement a plusieurs prétendants, pas avant.
 
 ## Dettes à surveiller
 

@@ -63,6 +63,35 @@ export const transcription: Fonctionnalite = {
 *forme* d'une contribution, jamais la liste. Ajouter une fonctionnalité, c'est
 un dossier et une ligne dans `features/index.ts` — le host ne bouge pas.
 
+### Multi-langue : l'interface se traduit, le format non
+
+Quatre surfaces étaient en français, **une seule** suit la langue choisie :
+
+| Surface | Traduite ? | Pourquoi |
+|---|---|---|
+| Textes de l'interface | **oui** | C'est ce que le multi-langue veut dire. |
+| Clés de frontmatter (`titre`, `statut`, `domaine`) | **non** | C'est le format de fichier. Les traduire par utilisateur rendrait les coffres non portables et casserait la compatibilité Obsidian (ADR-0001). |
+| Valeurs de champs (`actif`, `a-faire`) | **non** | Même raison : elles sont indexées, requêtées, comparées. |
+| Grammaire `hub` et variables de modèle | **non** | Tapées par l'utilisateur **et stockées dans ses notes**. Des alias anglais ne casseraient rien ; une traduction casserait l'existant. |
+
+Conséquences pratiques :
+
+- `domain/i18n.ts` porte la recherche, l'interpolation, le repli et la règle
+  de pluriel — « 0 note » en français, « 0 notes » en anglais. C'est cette
+  règle qui justifie un module plutôt qu'un littéral.
+- **Le domaine n'apprend aucune langue.** Il expose des clés (`field.due`,
+  `tranche.retard`, `signal.dormants`) et reçoit un traducteur quand il doit
+  composer du texte. Il reste testable sans catalogue.
+- **Les messages d'une fonctionnalité vivent dans `features/<id>/i18n/`.** La
+  supprimer emporte ses chaînes ; un greffon pourra livrer les siennes.
+- Une erreur affichée porte une clé, pas une phrase (`domain/errors.ts`) : un
+  adaptateur sait *ce qui* a échoué, pas dans quelle langue on le lit.
+
+Quatre tests tiennent l'ensemble (`src/i18n/i18n.test.ts`) : clés alignées
+entre langues, clés de fonctionnalité rangées sous leur identifiant, aucune
+clé morte, aucun français en dur dans un gabarit ou une table de libellés.
+Une traduction se dégrade en silence ; sans eux elle pourrirait.
+
 ### Les règles de couches sont testées, pas écrites
 
 `src/architecture.test.ts` refuse :

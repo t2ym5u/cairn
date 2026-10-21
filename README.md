@@ -102,6 +102,17 @@ Si tu veux essayer sans risque, duplique ton coffre **une fois, à la main**, et
 pointe Cairn sur la copie — une décision ponctuelle que tu contrôles, pas une
 divergence permanente.
 
+### Langue
+
+Français ou anglais, au choix ou selon le système. **L'interface se traduit, le
+format de tes notes non** : les clés de frontmatter (`titre`, `statut`,
+`domaine`), les valeurs de champs et la grammaire des blocs `hub` restent
+identiques dans les deux langues. Elles sont écrites dans tes fichiers et lues
+par Obsidian — les traduire rendrait ton coffre non portable.
+
+Autrement dit : un coffre écrit en français s'ouvre dans une interface
+anglaise, et l'inverse.
+
 ### Notes et édition
 
 - **Trois modes** : *Aperçu* (rendu, blocs de requête exécutés), *Édition*
@@ -117,6 +128,8 @@ divergence permanente.
 - **Images et pièces jointes** par glisser-déposer ou collage : le fichier
   entre dans le coffre, le lien reste relatif — et elles s'affichent dans
   l'aperçu **comme dans l'éditeur par blocs**.
+- **Plier et déplier par section** dans l'aperçu : plier un titre emporte ses
+  sous-titres, et un bouton plie toute la note d'un coup.
 
 ### Structure
 
@@ -180,6 +193,13 @@ rien**.
   son projet et **entrent dans les indicateurs**. Rejouer une extraction marque
   ce qui existe déjà au lieu de le dupliquer.
 
+### Réglages
+
+Une **page**, pas une fenêtre modale : on garde les réglages ouverts à côté de
+la note qu'on règle, au lieu de tout refermer pour vérifier l'effet d'un
+changement. Chaque fonctionnalité est un bloc **replié par défaut**, avec son
+libellé, sa bascule et les permissions qu'elle exige.
+
 ### Journal des opérations
 
 Git rend réversible ce que Cairn écrit dans ton coffre, mais ne dit pas
@@ -206,8 +226,13 @@ trier: [{champ: echeance, sens: asc}]
 ```
 ````
 
-`vue` vaut `table`, `liste`, `compteur` ou `barres`. Une clé inconnue affiche
-une erreur dans la note plutôt que de produire un résultat faux.
+`vue` vaut `table`, `liste`, `compteur`, `barres` ou **`gantt`**. Une clé
+inconnue affiche une erreur dans la note plutôt que de produire un résultat
+faux.
+
+`vue: gantt` dessine le même diagramme que la vue Gantt, mais sur la requête du
+bloc : la note d'un projet porte ainsi le planning de son propre sujet, au lieu
+d'envoyer le lecteur vers une vue globale qu'il devra refiltrer.
 
 ### Cellules de code
 
@@ -223,6 +248,30 @@ console.log(`${hub.ouvertes.length} actions ouvertes`)
 Exécutées par Deno, **sans accès au réseau ni au disque**. La sortie est
 réécrite dans la note sous ` ```sortie `.
 
+**Des variables, deux portées.** Une cellule tourne dans un processus neuf :
+tout ce sur quoi elle travaille doit lui être remis d'avance. Elle reçoit donc
+une constante `vars`, alimentée par :
+
+- les **variables du coffre**, dans les réglages — hors de Git ;
+- les **variables de la note**, dans son frontmatter — elles l'emportent.
+
+```yaml
+---
+type: note
+variables:
+  env: staging
+  base: https://api.exemple.test
+---
+```
+
+```ts run
+console.log(`${vars.env} → ${vars.base}`)
+```
+
+**Ce n'est pas une cachette.** Les variables d'une note sont dans un fichier
+Markdown, habituellement sous Git ; celles du coffre sont hors de Git mais en
+clair. Un vrai secret va au Trousseau, comme la clé d'API.
+
 ### Capture rapide
 
 `⌘⇧Espace` ouvre une fenêtre minimale depuis n'importe où. Entrée capture,
@@ -237,12 +286,13 @@ lecture seule. Aucun OAuth, aucune inscription d'application, **aucun
 consentement d'administrateur** — c'est le mur sur lequel butait l'accès à
 Teams. Plusieurs calendriers, activables séparément, dans les réglages.
 
-### Réglages
+### Apparence et préférences
 
 Thème clair / sombre / système / **personnalisé** (palette jeton par jeton sur
-une base claire ou sombre), couleur d'accent, taille du texte, largeur des
-notes (`full` disponible), activation de chaque fonctionnalité, préférences
-(modèles, langue, moteur d'extraction, éditeur de code, seuils).
+une base claire ou sombre), couleur d'accent, **taille du texte des notes**
+— elle ne redimensionne que les notes, jamais les menus —, largeur des notes
+(`full` disponible), polices par rôle, langue de l'interface, et préférences
+par fonctionnalité (modèles, moteur d'extraction, éditeur de code, seuils).
 
 ---
 
