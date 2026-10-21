@@ -18,19 +18,35 @@ Promettre une fonctionnalité absente est pire que son absence.
 
 ## Plus tard
 
-- **Affichage des images dans l'éditeur par blocs.** Elles s'affichent dans
-  l'aperçu ; en mode Édition, Milkdown ne connaît pas le préfixe du coffre.
-  Correctif du même ordre que ceux de `ui/milkdown/`.
-- **Rafraîchissement automatique des calendriers.** Aujourd'hui au démarrage et
-  au changement de réglage ; une période serait plus naturelle.
-- **Diarisation** des transcriptions — qui a dit quoi. `sherpa-onnx` la gère,
-  écartée de la v1 (ADR-0003).
-- **Jalons éditables.** Structure imbriquée, aucun contrôle simple ne la
-  couvre ; ils se modifient dans l'éditeur Markdown.
-- **Journal d'audit** — qui a fait quoi et quand. Peu utile en mono-utilisateur,
-  mais c'est ce qui permettrait de reconstruire une chronologie.
+### Multi-langue
 
----
+Possible, et le terrain est déjà déblayé — à condition de ne pas traduire la
+mauvaise chose. Il y a **quatre surfaces en français**, et une seule doit suivre
+la langue de l'utilisateur :
+
+| Surface | Traduisible ? | Pourquoi |
+|---|---|---|
+| Textes de l'interface | **Oui** | C'est ce que le multi-langue veut dire. ~700 chaînes, aujourd'hui en dur dans les `.vue`. |
+| Clés de frontmatter (`titre`, `statut`, `domaine`) | **Non** | C'est le format de fichier. Les traduire par utilisateur rendrait les coffres non portables et casserait la compatibilité Obsidian (ADR-0001). |
+| Valeurs de champs (`actif`, `a-faire`) | **Non** | Même raison : elles sont indexées, requêtées et comparées. |
+| Grammaire de recherche et blocs ```hub | **Alias seulement** | Elle est tapée par l'utilisateur *et stockée dans ses notes*. Traduire casserait les notes existantes ; ajouter des alias anglais ne casse rien. |
+
+Autrement dit : **l'interface se traduit, le format ne se traduit pas.** Un
+coffre français s'ouvre dans une interface anglaise et inversement.
+
+Le travail préparatoire est déjà fait : `domain/frontmatter.ts` est le seul
+endroit où le format est décidé, et `domain/display.ts` empêche déjà un nom de
+champ du code d'atteindre l'interface. Reste l'extraction des chaînes — gros,
+mécanique, et vérifiable par un test qui refuse une chaîne littérale dans un
+gabarit, sur le modèle de `architecture.test.ts`.
+
+### Recherche sémantique
+
+Voir « Prochain ».
+
+### Greffons tiers
+
+Troisième étape de l'isolation, voir plus bas.
 
 ## Écarté, et pourquoi
 
@@ -49,28 +65,29 @@ Ces points ont été instruits et refusés. Les rouvrir demande un fait nouveau.
 
 ## Isolation des fonctionnalités
 
-Le code est organisé **par couche technique** — `domain/`, `ports/`,
-`adapters/`, `ui/` — et non par fonctionnalité. La couche de ports isole
-l'application de Tauri ; elle n'isole pas les fonctionnalités entre elles.
+**Étapes 1 et 2 faites.** Le code est organisé par fonctionnalité sous
+`src/features/`, et le host rend un registre au lieu de citer les composants.
 
-Mesure : la transcription touche **22 fichiers**. Extraire une fonctionnalité,
-a fortiori en faire un greffon tiers, n'est pas possible en l'état.
-
-Ce qu'il faudrait, par ordre de coût croissant :
-
-1. **Dossiers par fonctionnalité** — `features/transcription/{domaine,port,adaptateur,ui}.ts`,
-   chacun exportant un objet unique. Refactorisation mécanique, sans changement
-   de comportement.
-2. **Registre de contributions** — chaque fonctionnalité déclare ce qu'elle
-   apporte : son port, son schéma de réglages, ses emplacements d'interface,
-   ses permissions Tauri. `NoteVue` rend les contributions enregistrées au lieu
-   de citer `<Transcription>` en dur.
+1. ~~**Dossiers par fonctionnalité**~~ — fait. Neuf fonctionnalités portent
+   leur domaine, leurs adaptateurs et leur interface côte à côte.
+2. ~~**Registre de contributions**~~ — fait. `features/types.ts` définit ce
+   qu'une fonctionnalité déclare, `features/index.ts` les recense, et
+   `NoteVue` rend `apportsNote(FONCTIONNALITES, contexte)`. Les règles de
+   couches sont vérifiées par `architecture.test.ts`.
 3. **Greffons tiers** — chargement de code externe. Demande en plus une API
    stable et versionnée, un bac à sable, et une politique de confiance. C'est
-   un autre produit.
+   un autre produit, et rien ne l'exige aujourd'hui.
 
-Les étapes 1 et 2 ont de la valeur **même sans store** : elles rendent chaque
-fonctionnalité compréhensible et supprimable isolément.
+Ce qui reste du chantier, et qui a de la valeur sans aller jusqu'aux greffons :
+
+- **Réglages déclarés par la fonctionnalité.** `Settings.vue` écrit encore à la
+  main le bloc de chaque fonctionnalité. Le manifeste porte déjà `label`,
+  `description` et `reglage` ; il lui manque le schéma de ses réglages propres
+  (modèles, langue, seuils) pour que le panneau se rende tout seul.
+- **Trois fonctionnalités sans manifeste** — diagrammes, blocs `hub` et capture
+  rapide. Elles contribuent ailleurs que dans une note : au rendu Markdown pour
+  les deux premières, au niveau fenêtre pour la troisième. Leur donner une place
+  dans le registre demande deux types d'emplacement de plus.
 
 ## Dettes à surveiller
 

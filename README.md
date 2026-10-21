@@ -56,6 +56,7 @@ d'exemple. C'est le bénéfice de la couche de ports.
 | Compiler | Rust (`rustup`) | — (aucun Rust à écrire, voir ADR-0005) |
 | Cellules de code | **Deno** sur le PATH | message explicite |
 | Transcription | **whisper.cpp** (`brew install whisper.cpp`) + un modèle ggml | message explicite |
+| Intervenants | **sherpa-onnx** + deux modèles ONNX | la case reste masquée |
 | Son d'une visio | **BlackHole** + périphérique agrégé | le micro seul fonctionne |
 | Extraction | **Ollama** lancé, ou une clé d'API dans le Trousseau | le panneau le dit |
 
@@ -114,7 +115,8 @@ divergence permanente.
 - **Renommer, déplacer, supprimer** — un déplacement **réécrit tous les liens
   qui visent la note**.
 - **Images et pièces jointes** par glisser-déposer ou collage : le fichier
-  entre dans le coffre, le lien reste relatif.
+  entre dans le coffre, le lien reste relatif — et elles s'affichent dans
+  l'aperçu **comme dans l'éditeur par blocs**.
 
 ### Structure
 
@@ -122,7 +124,7 @@ Six entités typées, chacune un fichier Markdown à frontmatter contraint :
 
 | Entité | Champs structurants |
 |---|---|
-| `Projet` | statut, **début**, échéance, jalons, dépôt de code |
+| `Projet` | statut, **début**, échéance, **jalons éditables**, dépôt de code |
 | `Action` | projet, statut, **début**, échéance, origine, réunion |
 | `Réunion` | date, participants, projets, audio, transcription |
 | `Décision` | date, projet, contexte, choix, conséquences |
@@ -167,11 +169,28 @@ rien**.
 
 - **Enregistrement** micro et son système, mixés en un seul flux.
 - **Transcription** locale par whisper.cpp, avancement en direct.
+- **Intervenants** (optionnel) : chaque passage attribué à une voix par
+  sherpa-onnx, puis regroupé en paragraphes lisibles. L'attribution se fait au
+  recouvrement majoritaire — un passage à cheval sur une prise de parole
+  revient à qui en tient la plus grosse part. Une diarisation qui échoue ne
+  coûte pas la transcription qui a réussi.
 - **Extraction** des actions et décisions, au choix par Ollama (local) ou
   l'API Claude. Les propositions sont **relues avant création**, puis
   deviennent de vraies entités : elles pointent vers la réunion, héritent de
   son projet et **entrent dans les indicateurs**. Rejouer une extraction marque
   ce qui existe déjà au lieu de le dupliquer.
+
+### Journal des opérations
+
+Git rend réversible ce que Cairn écrit dans ton coffre, mais ne dit pas
+**quelle action** a produit un diff : un renommage ayant réécrit quarante
+fichiers y ressemble à quarante modifications sans rapport.
+
+Le journal consigne donc ce qui **déborde de la note que tu éditais** —
+renommages et déplacements avec le nombre de liens réécrits, fusions et
+suppressions de tags, créations en lot par extraction. Il se lit dans les
+réglages, vit hors du coffre et n'est pas versionné : un enregistrement *sur*
+tes notes n'est pas une note.
 
 ### Blocs de requête
 

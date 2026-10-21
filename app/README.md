@@ -26,9 +26,55 @@ src/
 ├── ports/       les interfaces que l'interface consomme
 ├── adapters/
 │   ├── mock/    en mémoire, pour développer sans Tauri
-│   └── tauri/   SEUL répertoire autorisé à importer @tauri-apps/*
-└── ui/          composants Vue
+│   └── tauri/   coffre, index SQLite, shell — le noyau
+├── features/    une fonctionnalité par dossier
+│   ├── types.ts        ce qu'une fonctionnalité déclare
+│   ├── index.ts        le registre
+│   └── transcription/  feature.ts + domain/ + adapters/ + ui/
+└── ui/          composants Vue du host
 ```
+
+**Deux découpages, pas un.** Le noyau — coffre, index, frontmatter, vues —
+reste organisé par couche, parce qu'il n'a pas de fonctionnalités à séparer :
+c'est le produit. Ce qui est optionnel vit sous `features/`, dossier par
+dossier, avec son domaine, ses adaptateurs et son interface côte à côte.
+
+### Une fonctionnalité
+
+Chacune expose un `feature.ts` qui déclare ce qu'elle est et ce qu'elle
+apporte :
+
+```ts
+export const transcription: Fonctionnalite = {
+  id: 'transcription',
+  label: 'Transcription',
+  description: '…',
+  reglage: 'transcription',        // la clé de réglage qui l'éteint
+  permissions: ['shell:allow-execute'],
+  note: {                          // sa section dans une note
+    composant: Transcription,
+    visible: (c) => c.mode === 'apercu' && isMeeting(c.entity) && !!c.entity.audio,
+    props: (c) => ({ meeting: c.entity, transcriber: c.platform.transcriber }),
+  },
+}
+```
+
+`NoteVue` rend `apportsNote(FONCTIONNALITES, contexte)` : elle connaît la
+*forme* d'une contribution, jamais la liste. Ajouter une fonctionnalité, c'est
+un dossier et une ligne dans `features/index.ts` — le host ne bouge pas.
+
+### Les règles de couches sont testées, pas écrites
+
+`src/architecture.test.ts` refuse :
+
+- un import de `@tauri-apps/*` hors d'un dossier `adapters/` ;
+- un fichier de `domain/` qui connaîtrait une interface ou un adaptateur ;
+- une fonctionnalité qui en importerait une autre (une exception, déclarée :
+  la transcription réutilise la conversion audio) ;
+- une permission Tauri déclarée par une fonctionnalité mais non accordée.
+
+Une règle qui ne tient que par discipline est exactement ce que ce produit
+reproche à Obsidian.
 
 ## Vues
 

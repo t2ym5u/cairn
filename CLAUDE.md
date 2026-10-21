@@ -96,7 +96,7 @@ dépôt : contexte, options, choix, conséquences.
 | Audio micro | `getUserMedia` + `MediaRecorder`, API web standard | — |
 | Audio système | BlackHole, capté via `getUserMedia` comme un micro | MIT |
 | Transcription | whisper.cpp en **sidecar**, accéléré Metal | MIT |
-| Diarisation | sherpa-onnx — optionnel, pas en v1 | Apache 2.0 |
+| Diarisation | sherpa-onnx — optionnelle, modèles à télécharger | Apache 2.0 |
 | Exécution de code | Deno en sidecar Tauri, permissions refusées par défaut | MIT |
 | Ouverture de documents | plugin `opener` de Tauri v2, `openPath()` | MIT / Apache 2.0 |
 | Extraction actions/décisions | Ollama **et** API Claude, derrière un port | MIT / service |
@@ -178,7 +178,8 @@ Ce qui est réellement calculable, et utile :
 
 - Ollama ou API Claude **par défaut** : les deux implémentations coexistent
   (ADR-0004), reste à mesurer l'écart de qualité sur de vraies transcriptions.
-- Diarisation en v1 ou plus tard.
+- Multi-langue de l'interface : possible, le format de fichier n'y entre pas
+  (voir ROADMAP).
 - Faut-il garder Obsidian ouvert en parallèle sur le même coffre, ou l'application
   devient-elle l'unique point d'entrée ?
 
@@ -250,17 +251,21 @@ Fait :
 - diagrammes Mermaid rendus aux couleurs du thème ;
 - dimension `contexte` avec filtre global, et coffres multiples avec un index
   par coffre ;
-- 242 tests.
+- images affichées dans l'éditeur par blocs comme dans l'aperçu ;
+- rafraîchissement automatique des calendriers, et au retour sur l'application ;
+- jalons éditables, et clés de champs remises sur le modèle du code ;
+- journal des opérations, hors du coffre ;
+- diarisation optionnelle par sherpa-onnx — qui a dit quoi ;
+- **isolation des fonctionnalités** : un dossier par fonctionnalité sous
+  `src/features/`, registre de contributions rendu par le host, et règles de
+  couches vérifiées par `architecture.test.ts` ;
+- 295 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.
 
 Excalidraw écarté (ADR-0007 rejetée) : pas de React, les schémas restent ouverts
 dans leur application native.
-
-Reste ouvert : créer de vraies entités `action` et `decision` à partir de
-l'extraction, plutôt que du seul Markdown — c'est ce qui les ferait entrer dans
-les indicateurs.
 
 ## Préalable recommandé avant de développer
 
