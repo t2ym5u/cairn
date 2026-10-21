@@ -20,14 +20,11 @@ Promettre une fonctionnalité absente est pire que son absence.
 
 ### Autres vues de bloc `hub`
 
-Le bloc `hub` rend aujourd'hui `table`, `liste`, `compteur`, `barres` et
-`gantt`. Les suivantes, par ordre d'utilité décroissante :
+Le bloc `hub` rend `table`, `liste`, `compteur`, `barres`, `gantt`,
+**`calendrier`**, **`kanban`** et **`chronologie`**. Ce qui reste :
 
 | Vue | Ce qu'elle montre | Coût |
 |---|---|---|
-| `calendrier` | Un mois, les entités posées sur leurs jours | Faible — la grille existe dans `Agenda.vue`, à extraire comme le Gantt l'a été |
-| `tableau-kanban` | Une colonne par valeur d'un champ fermé (`statut`) | Faible pour la lecture ; le glisser-déposer écrit dans le coffre et demande plus de soin |
-| `chronologie` | Les décisions ou réunions sur un axe de temps | Faible — `Decisions.vue` groupe déjà par mois |
 | `jauge` | Un ratio : actions terminées sur total, jalons franchis | Très faible, mais `compteur` + `barres` couvrent déjà presque tout |
 | `tendance` | Un compteur dans le temps, par semaine | Moyen — exige d'agréger sur une date, pas seulement de grouper |
 | `matrice` | Croiser deux champs : domaine × statut | Moyen — `agreger` ne groupe que sur un champ |
@@ -37,10 +34,19 @@ Deux remarques valent plus que la liste :
 
 - **Une vue n'a d'intérêt que si elle répond à une question qu'on se pose.**
   `graphe` est le plus impressionnant et le moins utile : on le regarde une
-  fois. `calendrier` et `kanban` se consultent toutes les semaines.
+  fois. `calendrier` et `kanban` se consultent toutes les semaines — c'est
+  pourquoi ce sont elles qui ont été faites en premier.
 - **Chaque vue est une dette d'affichage.** Elles partagent la requête, pas le
   rendu. Extraire le composant comme pour le Gantt est ce qui évite que la vue
-  autonome et le bloc divergent.
+  autonome et le bloc divergent — le calendrier du bloc est pour l'instant un
+  rendu distinct de celui de l'agenda, et c'est une dette à solder.
+
+### Glisser-déposer dans le kanban
+
+Le tableau se lit ; il ne se manipule pas. Déplacer une carte écrit dans le
+coffre : il faut une cible de dépôt par colonne, l'écriture du champ, et le
+cas du champ qui n'est pas une liste fermée — déposer dans une colonne
+« projets/refonte » voudrait dire quoi ? À cadrer avant d'écrire.
 
 ### Schéma de réglages dans le manifeste
 
