@@ -135,11 +135,11 @@ function surClic(e: MouseEvent) {
   emit('choisir', cible.dataset.lien!)
 }
 
-onMounted(() => void monter(props.contenu))
+onMounted(() => void monter(props.content))
 
 // Remonter seulement sur changement de note : remonter à chaque frappe
 // détruirait le curseur et l'historique d'annulation.
-watch(() => props.cle, () => void monter(props.contenu))
+watch(() => props.cle, () => void monter(props.content))
 
 onBeforeUnmount(() => {
   fournisseur?.destroy()

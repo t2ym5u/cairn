@@ -36,26 +36,26 @@ const Editeur = defineAsyncComponent({
 })
 
 const props = defineProps<{
-  entite: Entite
-  entites: Entite[]
+  entite: Entity
+  entites: Entity[]
   tagsConnus: string[]
   index: IndexPort
   shell: ShellPort
   runner: RunnerPort
   transcriber: TranscriberPort
   extractor: ExtractorPort
-  blocs: { id: string; nom: string; contenu: string }[]
+  blocs: { id: string; nom: string; content: string }[]
   /** URL de base du coffre, pour résoudre les images relatives. */
   base?: string
 }>()
 const emit = defineEmits<{
   choisir: [cible: string]
-  enregistrer: [entite: Entite]
-  renommer: [titre: string, dossier?: string]
+  enregistrer: [entite: Entity]
+  renommer: [title: string, dossier?: string]
   supprimer: []
   actionDepuisSelection: [passage: string]
   joindre: [fichiers: File[], inserer: (markdown: string) => void]
-  creerDepuisExtraction: [reunion: Reunion, esquisses: Esquisse[]]
+  creerDepuisExtraction: [meeting: Meeting, esquisses: Esquisse[]]
 }>()
 
 type Mode = 'apercu' | 'edition' | 'source'
@@ -73,7 +73,7 @@ const survolDepot = ref(false)
 function inserer(markdown: string) {
   const corps = `${brouillon.value.replace(/\s*$/, '')}\n\n${markdown}\n`
   brouillon.value = corps
-  emit('enregistrer', { ...props.entite, contenu: corps } as Entite)
+  emit('enregistrer', { ...props.entite, content: corps } as Entity)
 }
 
 function surDepot(e: DragEvent) {
@@ -127,7 +127,7 @@ const nouveauTitre = ref('')
 const nouveauDossier = ref('')
 
 function ouvrirRenommage() {
-  nouveauTitre.value = props.entite.titre
+  nouveauTitre.value = props.entite.title
   nouveauDossier.value = props.entite.id.split('/').slice(0, -1).join('/')
   renommage.value = true
   menu.value = false
@@ -139,9 +139,9 @@ function validerRenommage() {
   emit('renommer', t, nouveauDossier.value.trim() || undefined)
   renommage.value = false
 }
-const brouillon = ref(props.entite.contenu)
+const brouillon = ref(props.entite.content)
 const enregistre = ref(true)
-const retroliens = ref<Entite[]>([])
+const retroliens = ref<Entity[]>([])
 const erreurRetroliens = ref<string>()
 
 let minuteur: ReturnType<typeof setTimeout> | undefined
@@ -149,7 +149,7 @@ let minuteur: ReturnType<typeof setTimeout> | undefined
 watch(
   () => props.entite.id,
   async (id) => {
-    brouillon.value = props.entite.contenu
+    brouillon.value = props.entite.content
     enregistre.value = true
     try {
       retroliens.value = await props.index.retroliens(id)
@@ -163,21 +163,21 @@ watch(
 )
 
 /** Enregistrement différé : on écrit après une pause de frappe, pas à chaque touche. */
-function surSaisie(contenu: string) {
-  brouillon.value = contenu
+function surSaisie(content: string) {
+  brouillon.value = content
   enregistre.value = false
   clearTimeout(minuteur)
   minuteur = setTimeout(() => {
-    emit('enregistrer', { ...props.entite, contenu })
+    emit('enregistrer', { ...props.entite, content })
     enregistre.value = true
   }, 600)
 }
 
 /** La sortie d'une cellule est réécrite dans la note (ADR-0003), donc persistée. */
 function surSortie(fin: number, texte: string) {
-  const contenu = insererSortie(brouillon.value, fin, texte)
-  brouillon.value = contenu
-  emit('enregistrer', { ...props.entite, contenu })
+  const content = insererSortie(brouillon.value, fin, texte)
+  brouillon.value = content
+  emit('enregistrer', { ...props.entite, content })
 }
 
 /**
@@ -190,13 +190,13 @@ function surTranscription(markdown: string) {
   brouillon.value = corps
   emit('enregistrer', {
     ...props.entite,
-    contenu: corps,
-    transcrit: new Date().toISOString().slice(0, 10),
-  } as Entite)
+    content: corps,
+    transcribedAt: new Date().toISOString().slice(0, 10),
+  } as Entity)
 }
 
 /** Insère ou remplace une section de niveau 2 dans le corps. */
-function remplacerSection(corps: string, titre: string, contenu: string): string {
+function remplacerSection(corps: string, title: string, content: string): string {
   const bloc = `## ${title}\n\n${content}\n`
   const motif = new RegExp(`^## ${title}\\s*$[\\s\\S]*?(?=^## |\\s*$)`, 'm')
   return motif.test(corps)
@@ -207,7 +207,7 @@ function remplacerSection(corps: string, titre: string, contenu: string): string
 function surExtraction(markdown: string) {
   const corps = remplacerSection(brouillon.value, 'Compte rendu', markdown)
   brouillon.value = corps
-  emit('enregistrer', { ...props.entite, contenu: corps } as Entite)
+  emit('enregistrer', { ...props.entite, content: corps } as Entity)
 }
 
 /** Le texte transcrit, lu dans le corps : c'est lui qu'on donne au moteur. */
@@ -217,11 +217,11 @@ const transcriptionTexte = computed(() => {
 })
 
 const projetAvecDepot = computed(() =>
-  estProjet(props.entite) && props.entite.depot ? (props.entite as Projet) : undefined,
+  isProject(props.entite) && props.entite.repo ? (props.entite as Project) : undefined,
 )
 
 const reunionAvecAudio = computed(() =>
-  estReunion(props.entite) && props.entite.audio ? (props.entite as Reunion) : undefined,
+  isMeeting(props.entite) && props.entite.audio ? (props.entite as Meeting) : undefined,
 )
 
 </script>
@@ -234,7 +234,7 @@ const reunionAvecAudio = computed(() =>
           <span class="text-xs font-medium uppercase tracking-wide text-faible">
             {{ entite.type }}
           </span>
-          <h1 class="mt-0.5 truncate text-2xl font-semibold">{{ entite.titre }}</h1>
+          <h1 class="mt-0.5 truncate text-2xl font-semibold">{{ entite.title }}</h1>
           <button
             class="mt-1 font-mono text-xs text-faible underline-offset-2 hover:underline"
             title="Ouvrir dans l'application par défaut"
@@ -331,7 +331,7 @@ const reunionAvecAudio = computed(() =>
       class="mb-5 rounded-lg border border-erreur-bordure bg-erreur-fond p-4"
     >
       <p class="text-sm text-erreur">
-        Supprimer « {{ entite.titre }} » ? Le fichier est retiré du coffre.
+        Supprimer « {{ entite.title }} » ? Le fichier est retiré du coffre.
       </p>
       <p class="mt-1 text-xs text-erreur">
         Les liens qui la visent ne seront pas réécrits et pointeront dans le vide.
@@ -353,31 +353,31 @@ const reunionAvecAudio = computed(() =>
       class="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-bordure p-3"
     >
       <span class="min-w-0 flex-1 truncate font-mono text-xs text-doux">
-        {{ projetAvecDepot.depot }}
+        {{ projetAvecDepot.repo }}
       </span>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-        @click="shell.ouvrirProjet(projetAvecDepot!.depot!, reglages.editeurCode)"
+        @click="shell.ouvrirProjet(projetAvecDepot!.repo!, reglages.editeurCode)"
       >Ouvrir le dépôt</button>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-        @click="shell.reveler(projetAvecDepot!.depot!)"
+        @click="shell.reveler(projetAvecDepot!.repo!)"
       >Finder</button>
     </section>
 
     <Transcription
       v-if="reglages.transcription && reunionAvecAudio && mode === 'apercu'"
-      :reunion="reunionAvecAudio"
+      :meeting="reunionAvecAudio"
       :transcriber="transcriber"
       :shell="shell"
-      @transcrit="surTranscription"
+      @transcribed="surTranscription"
     />
 
     <Extraction
       v-if="reglages.extraction && transcriptionTexte && reunionAvecAudio && mode === 'apercu'"
       :extractor="extractor"
       :transcription="transcriptionTexte"
-      :reunion="reunionAvecAudio"
+      :meeting="reunionAvecAudio"
       :entites="entites"
       @extrait="surExtraction"
       @creer="emit('creerDepuisExtraction', reunionAvecAudio!, $event)"
@@ -419,7 +419,7 @@ const reunionAvecAudio = computed(() =>
       >Déposer pour joindre au coffre</p>
     <EditeurBloc
       v-if="mode === 'edition'"
-      :contenu="brouillon"
+      :content="brouillon"
       :cle="entite.id"
       :blocs="blocs"
       @maj="surSaisie"
@@ -427,13 +427,13 @@ const reunionAvecAudio = computed(() =>
     />
     <Editeur
       v-else-if="mode === 'source'"
-      :contenu="brouillon"
+      :content="brouillon"
       :cle="entite.id"
       @maj="surSaisie"
     />
     <Apercu
       v-else-if="mode === 'apercu'"
-      :contenu="brouillon"
+      :content="brouillon"
       :index="index"
       :runner="runner"
       :base="base"

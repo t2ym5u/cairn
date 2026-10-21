@@ -31,11 +31,11 @@ const titreProjet = (id?: string) =>
     <div class="mb-1 flex items-baseline justify-between gap-4">
       <h1 class="text-xl font-semibold">Décisions</h1>
       <select
-        v-model="projet"
+        v-model="project"
         class="rounded-md border border-forte bg-transparent px-2 py-1 text-sm outline-none focus:border-focus"
       >
         <option value="">Tous les projects</option>
-        <option v-for="p in projets" :key="p.id" :value="p.id">{{ p.title }}</option>
+        <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.title }}</option>
       </select>
     </div>
     <p class="mb-5 text-sm text-doux">
@@ -62,16 +62,16 @@ const titreProjet = (id?: string) =>
           <span class="shrink-0 text-xs tabular-nums text-faible">{{ d.date }}</span>
         </div>
 
-        <p v-if="titreProjet(d.projet)" class="mt-0.5 text-xs text-faible">
+        <p v-if="titreProjet(d.project)" class="mt-0.5 text-xs text-faible">
           {{ titreProjet(d.project) }}
         </p>
 
         <dl class="mt-2 space-y-1 text-sm">
-          <div v-if="d.contexte" class="flex gap-2">
+          <div v-if="d.context" class="flex gap-2">
             <dt class="w-24 shrink-0 text-xs text-doux">Contexte</dt>
             <dd class="min-w-0">{{ d.context }}</dd>
           </div>
-          <div v-if="d.choix" class="flex gap-2">
+          <div v-if="d.choice" class="flex gap-2">
             <dt class="w-24 shrink-0 text-xs text-doux">Choix</dt>
             <dd class="min-w-0 font-medium">{{ d.choice }}</dd>
           </div>

@@ -21,7 +21,7 @@ export function analyserLigne(ligne: string): Segment | null {
   const texte = m[9].trim()
   if (!texte) return null
   return {
-    debut: secondes(m[1], m[2], m[3], m[4]),
+    start: secondes(m[1], m[2], m[3], m[4]),
     fin: secondes(m[5], m[6], m[7], m[8]),
     texte,
   }
@@ -38,5 +38,5 @@ export const analyserSortie = (sortie: string): Segment[] =>
 export function versMarkdown(segments: Segment[]): string {
   const mmss = (s: number) =>
     `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
-  return segments.map((s) => `**[${mmss(s.debut)}]** ${s.texte}`).join('\n\n')
+  return segments.map((s) => `**[${mmss(s.start)}]** ${s.texte}`).join('\n\n')
 }

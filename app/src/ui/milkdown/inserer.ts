@@ -20,7 +20,7 @@ function construire(bloc: Insertion['bloc'], schema: Schema): Node | null {
     case 'modele':
       // Analysé par l'appelant, qui seul dispose du contexte Milkdown.
       return null
-    case 'title':
+    case 'titre':
       return n.heading?.create({ level: bloc.niveau }) ?? null
     case 'code':
       return n.code_block?.create({ language: bloc.langage, meta: bloc.meta }) ?? null
@@ -67,9 +67,9 @@ export function inserer(
   let tr = view.state.tr.delete(depuis, curseur)
 
   const $pos = tr.selection.$from
-  const debut = $pos.before($pos.depth)
+  const start = $pos.before($pos.depth)
   const fin = $pos.after($pos.depth)
-  tr = tr.replaceWith(debut, fin, remplacement)
+  tr = tr.replaceWith(start, fin, remplacement)
 
   // Placer le curseur dans le bloc neuf plutôt qu'après lui.
   const cible = tr.doc.resolve(Math.min(start + 1, tr.doc.content.size))

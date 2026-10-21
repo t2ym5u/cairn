@@ -74,6 +74,10 @@ fonctionnalité compréhensible et supprimable isolément.
 
 ## Dettes à surveiller
 
+- **Commentaires et noms de fichiers encore en français.** Les identifiants sont
+  passés en anglais (ADR-0012), pas le reste. Un dépôt mi-anglais mi-français
+  est le pire des deux mondes pour qui le reprend : à terminer.
+
 - **Un `.drawio` ou `.excalidraw` ne se prévisualise pas.** Leur export SVG ou
   PNG s'affiche, lui. Convention : garder la source à côté de son export,
   afficher l'export, ouvrir la source dans son application native d'un clic.

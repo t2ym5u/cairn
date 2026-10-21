@@ -105,7 +105,7 @@ const classeChamp =
         >
           <option value="">—</option>
           <option v-for="e in candidats(c.cible!)" :key="e.id" :value="e.id">
-            {{ e.titre }}
+            {{ e.title }}
           </option>
         </select>
 
@@ -134,7 +134,7 @@ const classeChamp =
               v-for="e in candidats(c.cible!).filter((x) => !liste(c.cle).includes(x.id))"
               :key="e.id"
               :value="e.id"
-            >{{ e.titre }}</option>
+            >{{ e.title }}</option>
           </select>
         </div>
 
@@ -155,11 +155,11 @@ const classeChamp =
         <ul class="space-y-0.5">
           <li v-for="(l, i) in c.lignes" :key="i" class="flex items-baseline gap-1.5 text-sm">
             <span
-              v-if="l.atteint !== undefined"
+              v-if="l.reached !== undefined"
               class="shrink-0 text-xs"
-              :class="l.atteint ? 'text-succes' : 'text-faible'"
-            >{{ l.atteint ? '☑' : '☐' }}</span>
-            <span :class="l.atteint ? 'text-doux line-through' : ''">{{ l.texte }}</span>
+              :class="l.reached ? 'text-succes' : 'text-faible'"
+            >{{ l.reached ? '☑' : '☐' }}</span>
+            <span :class="l.reached ? 'text-doux line-through' : ''">{{ l.texte }}</span>
           </li>
         </ul>
         <p class="px-1 text-xs text-faible">modifiable dans l'éditeur Markdown</p>

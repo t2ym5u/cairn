@@ -5,10 +5,10 @@
  * rechargement incrémental, et une erreur y ferait silencieusement diverger
  * l'affichage du contenu réel du coffre.
  */
-import type { Entite } from './types'
+import type { Entity } from './types'
 
 /** Remplace l'entité de même identifiant, ou l'ajoute si elle est nouvelle. */
-export function fusionner(liste: Entite[], entite: Entite): Entite[] {
+export function fusionner(liste: Entity[], entite: Entity): Entity[] {
   const i = liste.findIndex((e) => e.id === entite.id)
   if (i < 0) return [...liste, entite]
   const sortie = [...liste]
@@ -16,7 +16,7 @@ export function fusionner(liste: Entite[], entite: Entite): Entite[] {
   return sortie
 }
 
-export const retirer = (liste: Entite[], id: string): Entite[] =>
+export const retirer = (liste: Entity[], id: string): Entity[] =>
   liste.filter((e) => e.id !== id)
 
 /**

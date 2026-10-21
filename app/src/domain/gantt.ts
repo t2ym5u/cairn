@@ -9,18 +9,18 @@
 import { decaler, jourIso } from './agenda'
 import { avancementParProjet } from './kpi'
 import {
-  actionOuverte,
-  estAction,
-  estProjet,
+  isActionOpen,
+  isAction,
+  isProject,
   type Action,
-  type Entite,
-  type Projet,
+  type Entity,
+  type Project,
 } from './types'
 
 export type EchelleGantt = 'jour' | 'semaine' | 'mois'
 
 export interface LigneGantt {
-  entite: Projet | Action
+  entite: Project | Action
   /** 0 pour un projet, 1 pour une action rattachée. */
   niveau: 0 | 1
   /**
@@ -39,7 +39,7 @@ export interface LigneGantt {
 }
 
 export interface Gantt {
-  debut: string
+  start: string
   nbJours: number
   lignes: LigneGantt[]
 }
@@ -101,53 +101,53 @@ export interface OptionsGantt {
  * temporel. Ses actions datées, elles, restent visibles sous leur projet.
  */
 export function gantt(
-  entites: Entite[],
-  debut: Date,
+  entites: Entity[],
+  start: Date,
   nbJours: number,
   options: OptionsGantt = {},
 ): Gantt {
-  const fenetre = jourIso(debut)
+  const fenetre = jourIso(start)
   const lignes: LigneGantt[] = []
 
   const avancements = new Map(
-    avancementParProjet(entites).map((a) => [a.projet.id, a.ratio]),
+    avancementParProjet(entites).map((a) => [a.project.id, a.ratio]),
   )
 
-  const actions = entites.filter(estAction)
-  const projets = entites
-    .filter(estProjet)
-    .filter((p) => options.tout || (p.statut !== 'termine' && p.statut !== 'abandonne'))
-    .sort((a, b) => (a.debut ?? a.echeance ?? '').localeCompare(b.debut ?? b.echeance ?? ''))
+  const actions = entites.filter(isAction)
+  const projects = entites
+    .filter(isProject)
+    .filter((p) => options.tout || (p.status !== 'termine' && p.status !== 'abandonne'))
+    .sort((a, b) => (a.start ?? a.due ?? '').localeCompare(b.start ?? b.due ?? ''))
 
   const ajouterAction = (a: Action) => {
-    const pos = positionner(jour(a.debut), jour(a.echeance), fenetre, nbJours)
+    const pos = positionner(jour(a.start), jour(a.due), fenetre, nbJours)
     if (!pos) return
     lignes.push({
       entite: a,
       niveau: 1,
       ...pos,
-      jalons: [],
+      milestones: [],
       avancement: null,
-      termine: !actionOuverte(a),
+      termine: !isActionOpen(a),
     })
   }
 
-  for (const projet of projets) {
-    const pos = positionner(jour(projet.debut), jour(projet.echeance), fenetre, nbJours)
-    const siennes = actions.filter((a) => a.projet === projet.id)
+  for (const project of projects) {
+    const pos = positionner(jour(project.start), jour(project.due), fenetre, nbJours)
+    const siennes = actions.filter((a) => a.project === project.id)
 
     if (pos) {
       lignes.push({
-        entite: projet,
+        entite: project,
         niveau: 0,
         ...pos,
-        jalons: projet.jalons
-          .map((j) => ({ titre: j.titre, iso: jour(j.echeance), atteint: j.atteint }))
-          .filter((j): j is { titre: string; iso: string; atteint: boolean } => j.iso !== null)
-          .map((j) => ({ titre: j.titre, index: ecart(fenetre, j.iso), atteint: j.atteint }))
+        milestones: project.milestones
+          .map((j) => ({ title: j.title, iso: jour(j.due), reached: j.reached }))
+          .filter((j): j is { title: string; iso: string; reached: boolean } => j.iso !== null)
+          .map((j) => ({ title: j.title, index: ecart(fenetre, j.iso), reached: j.reached }))
           .filter((j) => j.index >= 0 && j.index < nbJours),
-        avancement: avancements.get(projet.id) ?? null,
-        termine: projet.statut === 'termine' || projet.statut === 'abandonne',
+        avancement: avancements.get(project.id) ?? null,
+        termine: project.status === 'termine' || project.status === 'abandonne',
       })
     }
     // Les actions suivent leur projet même s'il n'est pas lui-même placé :
@@ -155,10 +155,10 @@ export function gantt(
     siennes.forEach(ajouterAction)
   }
 
-  const orphelines = actions.filter((a) => !a.projet || !projets.some((p) => p.id === a.projet))
+  const orphelines = actions.filter((a) => !a.project || !projects.some((p) => p.id === a.project))
   orphelines.forEach(ajouterAction)
 
-  return { debut: fenetre, nbJours, lignes }
+  return { start: fenetre, nbJours, lignes }
 }
 
 /** Fenêtre par défaut : le lundi d'il y a deux semaines, pour `semaines` semaines. */

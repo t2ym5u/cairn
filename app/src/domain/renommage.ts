@@ -22,8 +22,8 @@ export function viseEntite(cible: string, id: string): boolean {
  * du lien, pas au fichier déplacé. L'extension `.md` est conservée seulement
  * si le lien d'origine la portait.
  */
-export function remplacerLiens(contenu: string, ancien: string, nouveau: string): string {
-  return contenu.replace(/\[\[([^\]\n]+?)\]\]/g, (entier, interieur: string) => {
+export function remplacerLiens(content: string, ancien: string, nouveau: string): string {
+  return content.replace(/\[\[([^\]\n]+?)\]\]/g, (entier, interieur: string) => {
     const [avantAlias, alias] = interieur.split('|')
     const [cible, ancre] = avantAlias.split('#')
     if (!viseEntite(cible, ancien)) return entier

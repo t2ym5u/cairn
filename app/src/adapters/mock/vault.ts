@@ -8,9 +8,9 @@
 // Importé en brut : les clôtures Markdown sont intenables dans un littéral TS.
 import exemples from './exemples.md?raw'
 import modeleChecklist from './modele-checklist.md?raw'
-import modeleReunion from './modele-meeting.md?raw'
+import modeleReunion from './modele-reunion.md?raw'
 import { versEntite } from '../../domain/frontmatter'
-import type { Entite } from '../../domain/types'
+import type { Entity } from '../../domain/types'
 import type { EvenementCoffre, VaultPort } from '../../ports'
 
 const jours = (n: number): string =>
@@ -198,7 +198,7 @@ export class MockVault implements VaultPort {
     return this.#racine
   }
 
-  async lister(): Promise<Entite[]> {
+  async lister(): Promise<Entity[]> {
     const maintenant = new Date().toISOString()
     return [...this.#fichiers].map(([id, brut]) => versEntite(id, brut, maintenant))
   }
@@ -208,9 +208,9 @@ export class MockVault implements VaultPort {
     return brut ? versEntite(id, brut, new Date().toISOString()) : null
   }
 
-  async ecrire(entite: Entite) {
+  async ecrire(entite: Entity) {
     const { versFichier } = await import('../../domain/frontmatter')
-    const maj = { ...entite, modifie: new Date().toISOString() }
+    const maj = { ...entite, modified: new Date().toISOString() }
     this.#fichiers.set(maj.id, versFichier(maj))
     return maj
   }

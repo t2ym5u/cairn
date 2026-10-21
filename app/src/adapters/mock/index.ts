@@ -4,7 +4,7 @@
  * Les ports non encore implémentés échouent explicitement plutôt que de
  * renvoyer du faux : une fonctionnalité absente doit se voir.
  */
-import type { Entite } from '../../domain/types'
+import type { Entity } from '../../domain/types'
 import type {
   CalendrierPort,
   CapturePort,
@@ -53,14 +53,14 @@ class MockIndex implements IndexPort {
       // Titre, content **et** tags, comme l'index FTS5.
       r = r.filter(
         (e) =>
-          e.titre.toLowerCase().includes(q) ||
-          e.contenu.toLowerCase().includes(q) ||
+          e.title.toLowerCase().includes(q) ||
+          e.content.toLowerCase().includes(q) ||
           e.tags.some((t) => t.toLowerCase().includes(q)),
       )
     }
     return r
       .slice(0, critere.limite ?? 50)
-      .map((entite) => ({ entite, score: entite.titre.toLowerCase() === q ? 1 : 0.5 }))
+      .map((entite) => ({ entite, score: entite.title.toLowerCase() === q ? 1 : 0.5 }))
   }
   async agreger(critere: CritereAgrege): Promise<Groupe[]> {
     const lignes = (await this.chercher({ ...critere, limite: 10_000 })).map((r) => r.entite)
@@ -91,7 +91,7 @@ class MockIndex implements IndexPort {
   chercherSemantique = absent('Recherche sémantique')
   async retroliens(id: string) {
     const nu = id.replace(/\.md$/i, '')
-    return this.#entites.filter((e) => e.liens.some((l) => l === id || l === nu))
+    return this.#entites.filter((e) => e.links.some((l) => l === id || l === nu))
   }
 }
 

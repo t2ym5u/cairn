@@ -17,36 +17,36 @@ export interface Modele {
   id: string
   nom: string
   /** Type d'entité visé, pour un modèle de note. */
-  pourType?: TypeEntite
+  pourType?: EntityType
   /** Vrai pour un fragment insérable dans une note existante. */
   bloc: boolean
-  contenu: string
+  content: string
 }
 
-const champ = (e: Entite, nom: string): unknown =>
+const champ = (e: Entity, nom: string): unknown =>
   (e as unknown as Record<string, unknown>)[nom]
 
 /** Relève les modèles parmi les entités du coffre. */
-export function modeles(entites: Entite[]): Modele[] {
+export function modeles(entites: Entity[]): Modele[] {
   return entites
     .filter((e) => e.id.startsWith(`${DOSSIER_MODELES}/`))
     .map((e) => ({
       id: e.id,
-      nom: e.titre,
-      pourType: champ(e, 'pourType') as TypeEntite | undefined,
+      nom: e.title,
+      pourType: champ(e, 'pourType') as EntityType | undefined,
       bloc: champ(e, 'bloc') === true,
-      contenu: e.contenu,
+      content: e.content,
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
 }
 
-export const modelesDeNote = (liste: Modele[], type: TypeEntite): Modele[] =>
+export const modelesDeNote = (liste: Modele[], type: EntityType): Modele[] =>
   liste.filter((m) => !m.bloc && (m.pourType === undefined || m.pourType === type))
 
 export const modelesDeBloc = (liste: Modele[]): Modele[] => liste.filter((m) => m.bloc)
 
 export interface Variables {
-  titre?: string
+  title?: string
   /** Horodatage de référence, pour les substitutions de date. */
   maintenant?: Date
   [cle: string]: unknown
@@ -65,7 +65,8 @@ export function appliquerModele(content: string, variables: Variables = {}): str
   const connues: Record<string, string> = {
     date: `${d.getFullYear()}-${deuxChiffres(d.getMonth() + 1)}-${deuxChiffres(d.getDate())}`,
     heure: `${deuxChiffres(d.getHours())}:${deuxChiffres(d.getMinutes())}`,
-    title: variables.title ?? '',
+    // Variables écrites à la main dans un modèle : `{{titre}}`, pas `{{title}}`.
+    titre: variables.title ?? '',
     ...Object.fromEntries(
       Object.entries(variables)
         .filter(([cle, v]) => cle !== 'maintenant' && v !== undefined && v !== null)

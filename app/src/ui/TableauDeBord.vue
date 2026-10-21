@@ -60,11 +60,11 @@ const dormants = computed(() =>
       </h2>
       <p v-if="!avancements.length" class="px-4 py-3 text-sm text-doux">Aucun project actif.</p>
       <ul v-else class="divide-y divide-douce">
-        <li v-for="a in avancements" :key="a.projet.id" class="px-4 py-3">
+        <li v-for="a in avancements" :key="a.project.id" class="px-4 py-3">
           <div class="flex items-baseline justify-between gap-4">
             <button
               class="text-left text-sm hover:underline"
-              @click="emit('choisir', a.projet.id)"
+              @click="emit('choisir', a.project.id)"
             >{{ a.project.title }}</button>
             <span class="text-xs tabular-nums text-doux">
               {{ a.ratio === null ? 'aucune action' : `${a.terminees}/${a.total}` }}

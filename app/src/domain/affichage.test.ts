@@ -19,7 +19,7 @@ describe('formaterChamp', () => {
 
   it('expose les champs annexes d\'un jalon', () => {
     const [l] = formaterChamp([{ title: 'Recette', due: '2026-12-01', reached: false }])
-    expect(l.texte).toBe('Recette · echeance 2026-12-01')
+    expect(l.texte).toBe('Recette · échéance 2026-12-01')
   })
 
   it('joint les tableaux de valeurs simples sur une ligne', () => {

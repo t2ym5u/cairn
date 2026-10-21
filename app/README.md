@@ -121,6 +121,17 @@ Deux correctifs, séparés selon leur espérance de vie (ADR-0009) :
 **Toute construction nouvelle doit entrer dans le document du test avant
 d'entrer dans le produit.**
 
+## Langue : code anglais, coffre français
+
+Les identifiants, types et propriétés sont en **anglais** ; les clés du
+frontmatter, la syntaxe des blocs `hub`, les variables de modèle et les textes
+d'interface restent en **français** — ce sont les données et l'interface de
+l'utilisateur (ADR-0012).
+
+La traduction tient dans `domain/frontmatter.ts` (`VERS_DISQUE` / `VERS_CODE`).
+**Tout champ nouveau doit y avoir son entrée**, sans quoi il serait écrit en
+anglais dans le coffre.
+
 ## Règles
 
 - Aucun `import` de `@tauri-apps/*` hors de `src/adapters/tauri/` (ADR-0002).
@@ -129,6 +140,7 @@ d'entrer dans le produit.**
 - `domain/` reste testable sans navigateur ni Tauri.
 - Ne jamais toucher aux correctifs Milkdown sans relancer `milkdown.test.ts`.
 - Tout nouveau composant utilise des jetons, jamais une couleur en dur.
+- Tout champ d'entité nouveau entre dans la table de traduction du frontmatter.
 
 ## Interface
 

@@ -80,7 +80,7 @@ function reinitialiser() {
   texte.value = ''
   types.value = []
   tags.value = []
-  projet.value = ''
+  project.value = ''
   depuis.value = ''
   jusqu.value = ''
 }
@@ -128,9 +128,9 @@ const champ =
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <select v-model="projet" :class="champ">
+        <select v-model="project" :class="champ">
           <option value="">Tous les projets</option>
-          <option v-for="p in projets" :key="p.id" :value="p.id">{{ p.titre }}</option>
+          <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.title }}</option>
         </select>
         <span class="text-xs text-doux">modifié entre</span>
         <input v-model="depuis" type="date" :class="champ" />
@@ -171,7 +171,7 @@ const champ =
             @click="emit('choisir', r.entite.id)"
           >
             <span class="flex items-baseline gap-2">
-              <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ r.entite.titre }}</span>
+              <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ r.entite.title }}</span>
               <span class="shrink-0 text-xs text-faible">{{ r.entite.type }}</span>
             </span>
             <span class="mt-0.5 block font-mono text-xs text-faible">{{ r.entite.id }}</span>

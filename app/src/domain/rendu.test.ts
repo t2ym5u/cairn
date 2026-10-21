@@ -60,7 +60,7 @@ describe('insererSortie', () => {
   })
 
   it('préserve le contenu qui suit', () => {
-    const contenu = `${cellule}\n\nTexte après.`
+    const content = `${cellule}\n\nTexte après.`
     const r = insererSortie(content, cellule.length, 'ok')
     expect(r).toContain('Texte après.')
   })

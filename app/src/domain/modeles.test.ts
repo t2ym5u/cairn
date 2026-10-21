@@ -46,7 +46,7 @@ describe('appliquerModele', () => {
   })
 
   it('accepte des variables libres', () => {
-    expect(appliquerModele('{{projet}}', { project: 'Alpha', maintenant: quand })).toBe('Alpha')
+    expect(appliquerModele('{{projet}}', { projet: 'Alpha', maintenant: quand })).toBe('Alpha')
   })
 
   it('laisse une variable inconnue telle quelle', () => {

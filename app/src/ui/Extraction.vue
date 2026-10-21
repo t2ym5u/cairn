@@ -47,7 +47,7 @@ async function extraire() {
     const r = await props.extractor.extraire(props.transcription, moteur.value)
     emit('extrait', versMarkdown(r), r)
 
-    const propositions = proposer(r, props.reunion, props.entites)
+    const propositions = proposer(r, props.meeting, props.entites)
     esquisses.value = propositions
     // Ce qui existe déjà reste visible mais décoché : on ne duplique pas par défaut.
     retenues.value = new Set(
@@ -129,10 +129,10 @@ function creer() {
                 <template v-if="e.genre === 'action' && e.assigneA">
                   · {{ e.assigneA }}
                 </template>
-                <template v-if="e.genre === 'action' && e.echeance">
+                <template v-if="e.genre === 'action' && e.due">
                   · {{ e.due }}
                 </template>
-                <template v-if="e.genre === 'decision' && e.choix">
+                <template v-if="e.genre === 'decision' && e.choice">
                   · {{ e.choice }}
                 </template>
                 <template v-if="e.deja"> · déjà créée</template>

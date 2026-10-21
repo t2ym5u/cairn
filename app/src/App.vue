@@ -79,8 +79,8 @@ const contexteActif = ref('')
 
 const entitesVisibles = computed(() => {
   if (!contexteActif.value) return entites.value
-  if (contexteActif.value === '__sans') return entites.value.filter((e) => !e.contexte)
-  return entites.value.filter((e) => e.contexte === contexteActif.value)
+  if (contexteActif.value === '__sans') return entites.value.filter((e) => !e.area)
+  return entites.value.filter((e) => e.area === contexteActif.value)
 })
 
 type VuePrincipale = 'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche'
@@ -332,26 +332,26 @@ watch(
 )
 
 /** Transforme un passage sélectionné en action rattachée à sa source. */
-async function creerActionDepuis(source: Entite, passage: string) {
+async function creerActionDepuis(source: Entity, passage: string) {
   try {
     const esquisse = actionDepuisNote(passage, {
       id: source.id,
-      titre: source.titre,
+      title: source.title,
       type: source.type,
-      projet: (source as { projet?: string }).projet,
+      project: (source as { project?: string }).project,
     })
     const base = nouvelleEntite(
       'action',
-      esquisse.titre,
+      esquisse.title,
       entites.value.map((e) => e.id),
     )
     const entite = {
       ...base,
       type: 'action',
-      origine: 'note',
-      projet: esquisse.projet,
-      contenu: esquisse.contenu,
-    } as Entite
+      origin: 'note',
+      project: esquisse.project,
+      content: esquisse.content,
+    } as Entity
     const ecrite = await platform.value!.vault.ecrire(entite)
     await platform.value!.index.majEntite(ecrite)
     entites.value = fusionner(entites.value, ecrite)
@@ -403,7 +403,7 @@ async function creerDepuisExtraction(meeting: Meeting, esquisses: Esquisse[]) {
               context: esquisse.context,
               choice: esquisse.choice,
               consequences: esquisse.consequences,
-              content: `Issu de [[${reunion.id.replace(/\.md$/i, '')}]].\n`,
+              content: `Issu de [[${meeting.id.replace(/\.md$/i, '')}]].\n`,
             }
       ) as Entity
 

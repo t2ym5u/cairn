@@ -10,7 +10,7 @@
  * modèle ne doit pas peupler un coffre sans relecture.
  */
 import type { Extraction } from '../ports'
-import { estAction, estDecision, type Entite, type Reunion } from './types'
+import { isAction, isDecision, type Entity, type Meeting } from './types'
 
 /** Comparaison tolérante : casse, accents et espaces ne distinguent pas deux titres. */
 export const normaliserTitre = (brut: string): string =>
@@ -23,8 +23,8 @@ export const normaliserTitre = (brut: string): string =>
 
 export interface EsquisseAction {
   genre: 'action'
-  titre: string
-  echeance?: string
+  title: string
+  due?: string
   assigneA?: string
   /** Vrai si une entité équivalente est déjà rattachée à cette réunion. */
   deja: boolean
@@ -32,9 +32,9 @@ export interface EsquisseAction {
 
 export interface EsquisseDecision {
   genre: 'decision'
-  titre: string
-  contexte: string
-  choix: string
+  title: string
+  context: string
+  choice: string
   consequences: string
   deja: boolean
 }
@@ -49,41 +49,41 @@ export type Esquisse = EsquisseAction | EsquisseDecision
  */
 export function proposer(
   extraction: Extraction,
-  reunion: Reunion,
-  entites: Entite[],
+  meeting: Meeting,
+  entites: Entity[],
 ): Esquisse[] {
   const dejaActions = new Set(
     entites
-      .filter(estAction)
-      .filter((a) => a.reunion === reunion.id)
-      .map((a) => normaliserTitre(a.titre)),
+      .filter(isAction)
+      .filter((a) => a.meeting === meeting.id)
+      .map((a) => normaliserTitre(a.title)),
   )
   const dejaDecisions = new Set(
     entites
-      .filter(estDecision)
-      .filter((d) => d.reunion === reunion.id)
-      .map((d) => normaliserTitre(d.titre)),
+      .filter(isDecision)
+      .filter((d) => d.meeting === meeting.id)
+      .map((d) => normaliserTitre(d.title)),
   )
 
   const actions: Esquisse[] = extraction.actions
-    .filter((a) => a.titre.trim())
+    .filter((a) => a.title.trim())
     .map((a) => ({
       genre: 'action',
-      titre: a.titre.trim(),
-      echeance: a.echeance,
+      title: a.title.trim(),
+      due: a.due,
       assigneA: a.assigneA,
-      deja: dejaActions.has(normaliserTitre(a.titre)),
+      deja: dejaActions.has(normaliserTitre(a.title)),
     }))
 
   const decisions: Esquisse[] = extraction.decisions
-    .filter((d) => d.titre.trim())
+    .filter((d) => d.title.trim())
     .map((d) => ({
       genre: 'decision',
-      titre: d.titre.trim(),
-      contexte: d.contexte,
-      choix: d.choix,
+      title: d.title.trim(),
+      context: d.context,
+      choice: d.choice,
       consequences: d.consequences,
-      deja: dejaDecisions.has(normaliserTitre(d.titre)),
+      deja: dejaDecisions.has(normaliserTitre(d.title)),
     }))
 
   return [...actions, ...decisions]
@@ -96,9 +96,9 @@ export function proposer(
  * mono-utilisateur, et un nom extrait d'une transcription est trop incertain
  * pour devenir une référence vers une entité `personne`.
  */
-export function corpsAction(esquisse: EsquisseAction, reunion: Reunion): string {
+export function corpsAction(esquisse: EsquisseAction, meeting: Meeting): string {
   const lignes: string[] = []
   if (esquisse.assigneA) lignes.push(`Assigné à : ${esquisse.assigneA}`, '')
-  lignes.push(`Issu de [[${reunion.id.replace(/\.md$/i, '')}]].`)
+  lignes.push(`Issu de [[${meeting.id.replace(/\.md$/i, '')}]].`)
   return `${lignes.join('\n')}\n`
 }

@@ -16,10 +16,10 @@ import { $prose } from '@milkdown/utils'
 /** Bornes du bloc de premier niveau contenant le curseur. */
 function blocCourant(
   state: Parameters<Command>[0],
-): { debut: number; fin: number } | null {
+): { start: number; fin: number } | null {
   const $pos = state.selection.$from
   if ($pos.depth < 1) return null
-  return { debut: $pos.before(1), fin: $pos.after(1) }
+  return { start: $pos.before(1), fin: $pos.after(1) }
 }
 
 /** Échange le bloc courant avec son voisin. `-1` monte, `1` descend. */
@@ -28,12 +28,12 @@ export const deplacerBloc =
   (state, dispatch) => {
     const bornes = blocCourant(state)
     if (!bornes) return false
-    const { debut, fin } = bornes
-    const noeud = state.doc.nodeAt(debut)
+    const { start, fin } = bornes
+    const noeud = state.doc.nodeAt(start)
     if (!noeud) return false
 
     const voisin =
-      direction < 0 ? state.doc.resolve(debut).nodeBefore : state.doc.resolve(fin).nodeAfter
+      direction < 0 ? state.doc.resolve(start).nodeBefore : state.doc.resolve(fin).nodeAfter
     // Aucun voisin : on est déjà à l'extrémité, la touche doit rester inerte.
     if (!voisin) return false
 

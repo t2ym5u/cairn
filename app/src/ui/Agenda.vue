@@ -73,7 +73,7 @@ const parTrancheCalendrier = computed(() => {
 })
 
 const evenementsDe = (cle: Echeance) =>
-  (parTrancheCalendrier.value.get(cle) ?? []).sort((a, b) => a.debut.localeCompare(b.debut))
+  (parTrancheCalendrier.value.get(cle) ?? []).sort((a, b) => a.start.localeCompare(b.start))
 
 const tranchesVisibles = computed(() =>
   TRANCHES.filter(
@@ -92,7 +92,7 @@ const jours = computed(() => {
     return parJour(props.entites, props.evenements, lundiDe(ancre.value), 7)
   }
   const g = grilleMois(ancre.value)
-  return parJour(props.entites, props.evenements, g.debut, g.nbJours)
+  return parJour(props.entites, props.evenements, g.start, g.nbJours)
 })
 
 const moisAncre = computed(() => ancre.value.getMonth())
@@ -105,7 +105,7 @@ const numeroJour = (date: string) => Number(date.slice(8, 10))
 /* ---------------------------------------------------------------- formats */
 
 const titreProjet = (id?: string) =>
-  id ? (props.entites.find((e) => e.id === id)?.titre ?? id) : undefined
+  id ? (props.entites.find((e) => e.id === id)?.title ?? id) : undefined
 
 const jourCourt = (iso?: string) =>
   iso
@@ -119,7 +119,7 @@ const jourCourt = (iso?: string) =>
 const heure = (e: EvenementCalendrier) =>
   e.journeeEntiere
     ? 'journée'
-    : new Date(e.debut).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    : new Date(e.start).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 </script>
 
 <template>
@@ -211,7 +211,7 @@ const heure = (e: EvenementCalendrier) =>
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-sm">{{ l.entite.title }}</span>
                 <span
-                  v-if="!estReunion(l.entite) && titreProjet(l.entite.projet)"
+                  v-if="!isMeeting(l.entite) && titreProjet(l.entite.project)"
                   class="block truncate text-xs text-faible"
                 >{{ titreProjet(l.entite.project) }}</span>
               </span>
@@ -249,15 +249,15 @@ const heure = (e: EvenementCalendrier) =>
           v-for="e in j.evenements"
           :key="e.id"
           class="mb-1 truncate rounded bg-survol px-1.5 py-0.5 text-xs"
-          :title="`${heure(e)} · ${e.titre}`"
+          :title="`${heure(e)} · ${e.title}`"
         >{{ heure(e) }} {{ e.title }}</p>
 
         <button
           v-for="l in j.lignes"
           :key="l.entite.id"
           class="mb-1 block w-full truncate rounded px-1.5 py-0.5 text-left text-xs hover:bg-survol"
-          :class="estReunion(l.entite) ? 'text-doux' : ''"
-          :title="l.entite.titre"
+          :class="isMeeting(l.entite) ? 'text-doux' : ''"
+          :title="l.entite.title"
           @click="emit('choisir', l.entite.id)"
         >{{ isMeeting(l.entite) ? '▪' : '☐' }} {{ l.entite.title }}</button>
       </section>
@@ -292,14 +292,14 @@ const heure = (e: EvenementCalendrier) =>
             v-for="e in j.evenements.slice(0, 2)"
             :key="e.id"
             class="truncate rounded bg-survol px-1 text-xs"
-            :title="`${heure(e)} · ${e.titre}`"
+            :title="`${heure(e)} · ${e.title}`"
           >{{ e.title }}</p>
 
           <button
             v-for="l in j.lignes.slice(0, 3)"
             :key="l.entite.id"
             class="block w-full truncate rounded px-1 text-left text-xs hover:bg-survol"
-            :title="l.entite.titre"
+            :title="l.entite.title"
             @click="emit('choisir', l.entite.id)"
           >{{ isMeeting(l.entite) ? '▪' : '☐' }} {{ l.entite.title }}</button>
 

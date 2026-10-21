@@ -12,16 +12,16 @@ import type { Agregat, Champ, Critere, CritereAgrege, Tri } from '../../ports'
 /** Correspondance fermée champ → colonne. Tout champ inconnu est rejeté. */
 const COLONNE: Record<Champ, string> = {
   type: 'e.type',
-  title: 'e.titre',
-  status: 'e.statut',
-  project: 'e.projet',
-  origin: 'e.origine',
-  context: 'e.contexte',
-  start: 'e.debut',
-  due: 'e.echeance',
+  titre: 'e.titre',
+  statut: 'e.statut',
+  projet: 'e.projet',
+  origine: 'e.origine',
+  contexte: 'e.contexte',
+  debut: 'e.debut',
+  echeance: 'e.echeance',
   date: 'e.date',
-  created: 'e.cree',
-  modified: 'e.modifie',
+  cree: 'e.cree',
+  modifie: 'e.modifie',
 }
 
 const colonne = (c: Champ): string => {
@@ -91,8 +91,8 @@ function filtres(c: Critere, params: unknown[]): string[] {
   if (c.types?.length) {
     clauses.push(`e.type IN (${c.types.map(lier).join(', ')})`)
   }
-  if (c.project) clauses.push(`e.projet = ${lier(c.projet)}`)
-  if (c.context) clauses.push(`e.contexte = ${lier(c.contexte)}`)
+  if (c.project) clauses.push(`e.projet = ${lier(c.project)}`)
+  if (c.context) clauses.push(`e.contexte = ${lier(c.context)}`)
   if (c.statuts?.length) {
     clauses.push(`e.statut IN (${c.statuts.map(lier).join(', ')})`)
   }

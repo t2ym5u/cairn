@@ -114,7 +114,7 @@ describe('journalDecisions', () => {
 describe('resume', () => {
   it('ne rend que les signaux non nuls', () => {
     // Un résumé vide vaut mieux qu'une liste de zéros.
-    const e: Entite[] = [projet('p'), action('a', { echeance: jour(-1) })]
+    const e: Entity[] = [project('p'), action('a', { due: jour(-1) })]
     const s = resume(e, MAINTENANT)
     expect(s.map((x) => x.cle)).toEqual(['retard'])
     expect(s[0].nombre).toBe(1)

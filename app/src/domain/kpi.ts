@@ -6,15 +6,15 @@
  * `actionsSansEcheance`, `projetsDormants` et `notesOrphelines`.
  */
 import {
-  actionOuverte,
-  estAction,
-  estDecision,
-  estNote,
-  estProjet,
-  estReunion,
+  isActionOpen,
+  isAction,
+  isDecision,
+  isNote,
+  isProject,
+  isMeeting,
   type Action,
-  type Entite,
-  type Projet,
+  type Entity,
+  type Project,
 } from './types'
 
 const JOUR = 86_400_000
@@ -23,7 +23,7 @@ const jours = (depuis: string, maintenant: number): number =>
   Math.floor((maintenant - Date.parse(depuis)) / JOUR)
 
 export interface Avancement {
-  projet: Projet
+  project: Project
   total: number
   terminees: number
   /** Entre 0 et 1. `null` si le projet n'a aucune action : non mesurable. */
@@ -49,8 +49,8 @@ export function avancementParProjet(entites: Entity[]): Avancement[] {
 }
 
 /** Actions ouvertes sans échéance : le signal le plus direct d'éparpillement. */
-export const actionsSansEcheance = (entites: Entite[]): Action[] =>
-  entites.filter(estAction).filter((a) => actionOuverte(a) && !a.echeance)
+export const actionsSansEcheance = (entites: Entity[]): Action[] =>
+  entites.filter(isAction).filter((a) => isActionOpen(a) && !a.due)
 
 /** Actions ouvertes dont l'échéance est dépassée. */
 export const actionsEnRetard = (entites: Entity[], maintenant = Date.now()): Action[] =>
@@ -132,7 +132,7 @@ const semainesAvant = (ms: number, n: number): number => {
 }
 
 /** Flux hebdomadaire sur les `semaines` dernières semaines, de la plus ancienne à la plus récente. */
-export function flux(entites: Entite[], semaines = 12, maintenant = Date.now()): Hebdo[] {
+export function flux(entites: Entity[], semaines = 12, maintenant = Date.now()): Hebdo[] {
   const seaux = new Map<string, Hebdo>()
   for (let i = semaines - 1; i >= 0; i--) {
     const s = lundi(semainesAvant(maintenant, i))
@@ -141,10 +141,10 @@ export function flux(entites: Entite[], semaines = 12, maintenant = Date.now()):
   const dans = (iso: string): Hebdo | undefined => seaux.get(lundi(Date.parse(iso)))
 
   for (const e of entites) {
-    if (estAction(e)) {
-      dans(e.cree) && dans(e.cree)!.ouvertes++
-      if (e.statut === 'fait') dans(e.modifie) && dans(e.modifie)!.fermees++
-    } else if (estReunion(e)) {
+    if (isAction(e)) {
+      dans(e.created) && dans(e.created)!.ouvertes++
+      if (e.status === 'fait') dans(e.modified) && dans(e.modified)!.fermees++
+    } else if (isMeeting(e)) {
       dans(e.date) && dans(e.date)!.reunions++
     }
   }
@@ -163,12 +163,12 @@ export interface Tableau {
 }
 
 export function tableau(
-  entites: Entite[],
+  entites: Entity[],
   maintenant = Date.now(),
   seuilDormant = 30,
 ): Tableau {
   return {
-    projetsActifs: entites.filter(estProjet).filter((p) => p.statut === 'actif').length,
+    projetsActifs: entites.filter(isProject).filter((p) => p.status === 'actif').length,
     actionsOuvertes: entites.filter(isAction).filter(isActionOpen).length,
     actionsSansEcheance: actionsSansEcheance(entites).length,
     actionsEnRetard: actionsEnRetard(entites, maintenant).length,

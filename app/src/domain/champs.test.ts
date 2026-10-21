@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   champsEditables,
-  inventaireContextes,
+  inventaireDomaines,
   inventaireTags,
   normaliserTag,
   renommerTag,
@@ -47,7 +47,7 @@ describe('renommerTag', () => {
 
   it('fusionne sans créer de doublon', () => {
     // C'est tout l'intérêt d'unifier : « projets » et « projet » deviennent un seul tag.
-    expect(renommerTag(['project', 'projects'], 'projects', 'project')).toEqual(['project'])
+    expect(renommerTag(['projet', 'projets'], 'projets', 'projet')).toEqual(['projet'])
   })
 
   it('supprime quand la cible est vide', () => {
@@ -59,19 +59,19 @@ describe('renommerTag', () => {
   })
 })
 
-describe('inventaireContextes', () => {
+describe('inventaireDomaines', () => {
   it('compte et classe par fréquence', () => {
     const e = [
-      { contexte: 'interne' }, { contexte: 'dev' }, { contexte: 'interne' },
-      { contexte: '  ' }, {},
+      { area: 'interne' }, { area: 'dev' }, { area: 'interne' },
+      { area: '  ' }, {},
     ]
-    expect(inventaireContextes(e)).toEqual([
-      { contexte: 'interne', nombre: 2 },
-      { contexte: 'dev', nombre: 1 },
+    expect(inventaireDomaines(e)).toEqual([
+      { area: 'interne', nombre: 2 },
+      { area: 'dev', nombre: 1 },
     ])
   })
 
-  it('ignore les contextes vides ou absents', () => {
-    expect(inventaireContextes([{}, { contexte: '' }])).toEqual([])
+  it('ignore les domaines vides ou absents', () => {
+    expect(inventaireDomaines([{}, { area: '' }])).toEqual([])
   })
 })

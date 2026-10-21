@@ -10,7 +10,7 @@ const props = defineProps<{
   transcriber: TranscriberPort
   shell: ShellPort
 }>()
-const emit = defineEmits<{ transcribedAt: [markdown: string] }>()
+const emit = defineEmits<{ transcribed: [markdown: string] }>()
 
 const occupe = ref(false)
 const avancement = ref(0)
@@ -32,7 +32,7 @@ async function transcrire() {
       erreur.value = 'Aucune parole détectée dans l\'enregistrement.'
       return
     }
-    emit('transcrit', versMarkdown(segments))
+    emit('transcribed', versMarkdown(segments))
   } catch (e) {
     erreur.value = e instanceof Error ? e.message : String(e)
   } finally {
@@ -49,7 +49,7 @@ async function transcrire() {
       <button
         class="font-mono text-xs text-doux underline-offset-2 hover:underline"
         title="Ouvrir l'enregistrement dans l'application par défaut"
-        @click="shell.ouvrirChemin(reunion.audio!)"
+        @click="shell.ouvrirChemin(meeting.audio!)"
       >{{ meeting.audio }}</button>
 
       <select
@@ -83,7 +83,7 @@ async function transcrire() {
     </div>
 
     <p
-      v-else-if="reunion.transcrit"
+      v-else-if="meeting.transcribedAt"
       class="mt-2 text-xs text-doux"
     >Transcrit le {{ meeting.transcribedAt.slice(0, 10) }}.</p>
 

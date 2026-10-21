@@ -60,18 +60,18 @@ export function normaliser(brut: unknown): Extraction {
     resume: v.resume.trim(),
     participants: v.participants.map((p) => p.trim()).filter(Boolean),
     actions: v.actions
-      .filter((a) => a.titre.trim())
+      .filter((a) => a.title.trim())
       .map((a) => ({
-        titre: a.titre.trim(),
-        echeance: vide(a.echeance),
+        title: a.title.trim(),
+        due: vide(a.due),
         assigneA: vide(a.assigneA),
       })),
     decisions: v.decisions
-      .filter((d) => d.titre.trim())
+      .filter((d) => d.title.trim())
       .map((d) => ({
-        titre: d.titre.trim(),
-        contexte: d.contexte.trim(),
-        choix: d.choix.trim(),
+        title: d.title.trim(),
+        context: d.context.trim(),
+        choice: d.choice.trim(),
         consequences: d.consequences.trim(),
       })),
   }
@@ -87,16 +87,16 @@ export function versMarkdown(e: Extraction): string {
     lignes.push('### Actions', '')
     for (const a of e.actions) {
       const suffixe = [a.assigneA, a.due].filter(Boolean).join(' · ')
-      lignes.push(`- [ ] ${a.titre}${suffixe ? ` — *${suffixe}*` : ''}`)
+      lignes.push(`- [ ] ${a.title}${suffixe ? ` — *${suffixe}*` : ''}`)
     }
     lignes.push('')
   }
   if (e.decisions.length) {
     lignes.push('### Décisions', '')
     for (const d of e.decisions) {
-      lignes.push(`- **${d.titre}**`)
-      if (d.context) lignes.push(`  - Contexte : ${d.contexte}`)
-      if (d.choice) lignes.push(`  - Choix : ${d.choix}`)
+      lignes.push(`- **${d.title}**`)
+      if (d.context) lignes.push(`  - Contexte : ${d.context}`)
+      if (d.choice) lignes.push(`  - Choix : ${d.choice}`)
       if (d.consequences) lignes.push(`  - Conséquences : ${d.consequences}`)
     }
     lignes.push('')

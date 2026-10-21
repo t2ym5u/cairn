@@ -1,9 +1,63 @@
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml'
 import { TYPES, type Entity, type EntityType } from './types'
 
-const DELIMITEUR = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/
+/**
+ * Frontière entre le disque et le code.
+ *
+ * **Le coffre parle français, le code parle anglais.** Les clés du frontmatter
+ * sont ce que l'utilisateur tape et ce qu'Obsidian affiche : les traduire
+ * casserait chaque note existante et la compatibilité promise par l'ADR-0001.
+ *
+ * Toute la traduction tient dans ce fichier. Un champ ajouté ailleurs sans
+ * entrée ici serait écrit en anglais dans le coffre — d'où le test qui vérifie
+ * qu'un aller-retour ne change aucune clé.
+ */
 
+const DELIMITEUR = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/
 const WIKILINK = /\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]/g
+
+/** Champ du code → clé du frontmatter. Les absents gardent leur nom. */
+const VERS_DISQUE: Record<string, string> = {
+  title: 'titre',
+  created: 'cree',
+  modified: 'modifie',
+  // Le domaine de travail, distinct du `contexte` d'une décision.
+  area: 'domaine',
+  status: 'statut',
+  start: 'debut',
+  due: 'echeance',
+  milestones: 'jalons',
+  repo: 'depot',
+  project: 'projet',
+  projects: 'projets',
+  origin: 'origine',
+  meeting: 'reunion',
+  transcribedAt: 'transcrit',
+  summary: 'compteRendu',
+  context: 'contexte',
+  choice: 'choix',
+}
+
+const VERS_CODE: Record<string, string> = Object.fromEntries(
+  Object.entries(VERS_DISQUE).map(([code, disque]) => [disque, code]),
+)
+
+/** Clés d'un jalon, qui a son propre vocabulaire imbriqué. */
+const JALON_VERS_DISQUE: Record<string, string> = {
+  title: 'titre',
+  due: 'echeance',
+  reached: 'atteint',
+}
+const JALON_VERS_CODE: Record<string, string> = Object.fromEntries(
+  Object.entries(JALON_VERS_DISQUE).map(([code, disque]) => [disque, code]),
+)
+
+const traduire = (o: unknown, table: Record<string, string>): Record<string, unknown> => {
+  if (typeof o !== 'object' || o === null) return {}
+  return Object.fromEntries(
+    Object.entries(o as Record<string, unknown>).map(([cle, v]) => [table[cle] ?? cle, v]),
+  )
+}
 
 /** Extrait les cibles des wikilinks `[[cible]]`, `[[cible|alias]]`, `[[cible#ancre]]`. */
 export function extraireLiens(markdown: string): string[] {
@@ -32,97 +86,107 @@ export function decouper(brut: string): FichierDecoupe {
 }
 
 /** Recompose un fichier. Un frontmatter vide n'est pas écrit. */
-export function recomposer(donnees: Record<string, unknown>, contenu: string): string {
+export function recomposer(donnees: Record<string, unknown>, content: string): string {
   const propres = Object.fromEntries(
     Object.entries(donnees).filter(([, v]) => v !== undefined && v !== null),
   )
-  if (Object.keys(propres).length === 0) return contenu
-  return `---\n${stringifyYaml(propres).trimEnd()}\n---\n${contenu}`
+  if (Object.keys(propres).length === 0) return content
+  return `---\n${stringifyYaml(propres).trimEnd()}\n---\n${content}`
 }
 
 const tableau = (v: unknown): string[] =>
   Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? [v] : []
 
+const texte = (v: unknown): string | undefined =>
+  v === undefined || v === null ? undefined : String(v)
+
 /**
  * Construit une entité typée depuis un fichier du coffre.
  *
- * Le type est lu dans le frontmatter. Un fichier sans champ `type` est traité
- * comme une note libre : c'est ce qui permet d'ouvrir un coffre Obsidian
- * existant sans rien y modifier.
+ * Un fichier sans champ `type` devient une note libre : c'est ce qui permet
+ * d'ouvrir un coffre Obsidian existant sans rien y modifier.
  */
-export function versEntite(id: string, brut: string, horodatage: string): Entite {
-  const { donnees, contenu } = decouper(brut)
-  const brutType = String(donnees.type ?? 'note')
-  const type: TypeEntite = (TYPES as readonly string[]).includes(brutType)
-    ? (brutType as TypeEntite)
+export function versEntite(id: string, brut: string, horodatage: string): Entity {
+  const { donnees: disque, content } = decouper(brut)
+  const d = traduire(disque, VERS_CODE)
+
+  const brutType = String(d.type ?? 'note')
+  const type: EntityType = (TYPES as readonly string[]).includes(brutType)
+    ? (brutType as EntityType)
     : 'note'
 
   const base = {
     id,
-    titre: String(donnees.titre ?? nomDeFichier(id)),
-    cree: String(donnees.cree ?? horodatage),
-    modifie: String(donnees.modifie ?? horodatage),
-    contenu,
-    liens: extraireLiens(contenu),
-    tags: tableau(donnees.tags),
-    contexte: donnees.contexte ? String(donnees.contexte).trim() || undefined : undefined,
+    title: String(d.title ?? nomDeFichier(id)),
+    created: String(d.created ?? horodatage),
+    modified: String(d.modified ?? horodatage),
+    content,
+    links: extraireLiens(content),
+    tags: tableau(d.tags),
+    area: texte(d.area)?.trim() || undefined,
   }
 
   switch (type) {
-    case 'project':
+    case 'projet':
       return {
         ...base,
         type,
-        statut: (donnees.statut as never) ?? 'actif',
-        debut: donnees.debut ? String(donnees.debut) : undefined,
-        echeance: donnees.echeance ? String(donnees.echeance) : undefined,
-        jalons: Array.isArray(donnees.jalons) ? (donnees.jalons as never) : [],
-        depot: donnees.depot ? String(donnees.depot) : undefined,
+        status: (d.status as never) ?? 'actif',
+        start: texte(d.start),
+        due: texte(d.due),
+        milestones: Array.isArray(d.milestones)
+          ? (d.milestones.map((j) => traduire(j, JALON_VERS_CODE)) as never)
+          : [],
+        repo: texte(d.repo),
       }
     case 'action':
       return {
         ...base,
         type,
-        statut: (donnees.statut as never) ?? 'a-faire',
-        projet: donnees.projet ? String(donnees.projet) : undefined,
-        debut: donnees.debut ? String(donnees.debut) : undefined,
-        echeance: donnees.echeance ? String(donnees.echeance) : undefined,
-        origine: (donnees.origine as never) ?? 'manuel',
-        reunion: donnees.reunion ? String(donnees.reunion) : undefined,
+        status: (d.status as never) ?? 'a-faire',
+        project: texte(d.project),
+        start: texte(d.start),
+        due: texte(d.due),
+        origin: (d.origin as never) ?? 'manuel',
+        meeting: texte(d.meeting),
       }
-    case 'meeting':
+    case 'reunion':
       return {
         ...base,
         type,
-        date: String(donnees.date ?? base.cree),
-        participants: tableau(donnees.participants),
-        projets: tableau(donnees.projets),
-        audio: donnees.audio ? String(donnees.audio) : undefined,
-        transcrit: donnees.transcrit ? String(donnees.transcrit) : undefined,
-        compteRendu: donnees.compteRendu ? String(donnees.compteRendu) : undefined,
+        date: String(d.date ?? base.created),
+        participants: tableau(d.participants),
+        projects: tableau(d.projects),
+        audio: texte(d.audio),
+        transcribedAt: texte(d.transcribedAt),
+        summary: texte(d.summary),
       }
     case 'decision':
       return {
         ...base,
         type,
-        date: String(donnees.date ?? base.cree),
-        projet: donnees.projet ? String(donnees.projet) : undefined,
-        reunion: donnees.reunion ? String(donnees.reunion) : undefined,
-        contexte: String(donnees.contexte ?? ''),
-        choix: String(donnees.choix ?? ''),
-        consequences: String(donnees.consequences ?? ''),
+        date: String(d.date ?? base.created),
+        project: texte(d.project),
+        meeting: texte(d.meeting),
+        context: String(d.context ?? ''),
+        choice: String(d.choice ?? ''),
+        consequences: String(d.consequences ?? ''),
       }
     case 'personne':
-      return { ...base, type, email: donnees.email ? String(donnees.email) : undefined }
+      return { ...base, type, email: texte(d.email) }
     default:
-      return { ...base, type: 'note', projet: donnees.projet ? String(donnees.projet) : undefined }
+      return { ...base, type: 'note', project: texte(d.project) }
   }
 }
 
-/** Sérialise une entité vers le format fichier. `contenu` et champs dérivés exclus. */
-export function versFichier(e: Entite): string {
-  const { id: _id, contenu, liens: _liens, ...reste } = e
-  return recomposer(reste as Record<string, unknown>, contenu)
+/** Sérialise une entité vers le format fichier. `content` et champs dérivés exclus. */
+export function versFichier(e: Entity): string {
+  const { id: _id, content, links: _links, ...reste } = e
+  const disque = traduire(reste, VERS_DISQUE)
+  if (Array.isArray(disque.jalons)) {
+    disque.jalons = disque.jalons.map((j) => traduire(j, JALON_VERS_DISQUE))
+  }
+  return recomposer(disque, content)
 }
 
 const nomDeFichier = (chemin: string): string =>

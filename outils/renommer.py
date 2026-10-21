@@ -33,7 +33,14 @@ INERTE = re.compile(
 INTERPOLATION = re.compile(r"\$\{[^{}]*\}")
 
 # Attributs Vue porteurs de code, et moustaches.
-ATTR_CODE = re.compile(r"""((?::|@|v-)[\w.:-]+=)(["'])(.*?)\2""", re.DOTALL)
+# Le **nom** d'un attribut lié est lui aussi un identifiant : `:contenu=` doit
+# suivre le renommage de la propriété qu'il alimente.
+# Trois familles d'attributs :
+#   `:prop` et `@evenement` — le nom **et** la valeur sont des identifiants ;
+#   `v-if`, `v-for`, `v-model` — seule la valeur en est une ;
+#   le reste — du HTML, intouchable.
+ATTR_LIE = re.compile(r"""([:@])([\w.-]+)(=)(["'])(.*?)\4""", re.DOTALL)
+ATTR_DIRECTIVE = re.compile(r"""(\bv-[\w-]+(?::[\w.-]+)?)(=)(["'])(.*?)\3""", re.DOTALL)
 MOUSTACHE = re.compile(r"\{\{(.*?)\}\}", re.DOTALL)
 
 
@@ -64,25 +71,36 @@ def script(texte, motif, table):
 
 def gabarit_vue(texte, motif, table):
     """Dans un `<template>`, seuls les attributs liés et les moustaches sont du code."""
-    texte = ATTR_CODE.sub(
-        lambda m: f"{m.group(1)}{m.group(2)}{script(m.group(3), motif, table)}{m.group(2)}", texte
-    )
+    def par_lie(m):
+        prefixe, nom, egal, guillemet, valeur = m.groups()
+        return (
+            f"{prefixe}{_code(nom, motif, table)}{egal}"
+            f"{guillemet}{script(valeur, motif, table)}{guillemet}"
+        )
+
+    def par_directive(m):
+        nom, egal, guillemet, valeur = m.groups()
+        return f"{nom}{egal}{guillemet}{script(valeur, motif, table)}{guillemet}"
+
+    texte = ATTR_DIRECTIVE.sub(par_directive, texte)
+    texte = ATTR_LIE.sub(par_lie, texte)
     return MOUSTACHE.sub(lambda m: "{{" + script(m.group(1), motif, table) + "}}", texte)
 
 
-BLOC = re.compile(r"(<(script|template|style)\b[^>]*>)([\s\S]*?)(</\2>)")
+# `<script>` et `<style>` ne s'imbriquent jamais ; `<template>` si — d'où un
+# découpage par soustraction plutôt que par appariement du bloc `template`.
+NON_GABARIT = re.compile(r"<(script|style)\b[^>]*>[\s\S]*?</\1>")
 
 
 def vue(texte, motif, table):
-    def par_bloc(m):
-        ouverture, nom, corps, fermeture = m.group(1), m.group(2), m.group(3), m.group(4)
-        if nom == "script":
-            corps = script(corps, motif, table)
-        elif nom == "template":
-            corps = gabarit_vue(corps, motif, table)
-        return ouverture + corps + fermeture
-
-    return BLOC.sub(par_bloc, texte)
+    sortie, position = [], 0
+    for bloc in NON_GABARIT.finditer(texte):
+        sortie.append(gabarit_vue(texte[position : bloc.start()], motif, table))
+        brut = bloc.group(0)
+        sortie.append(script(brut, motif, table) if brut.startswith("<script") else brut)
+        position = bloc.end()
+    sortie.append(gabarit_vue(texte[position:], motif, table))
+    return "".join(sortie)
 
 
 def appliquer(racine: Path, table: dict) -> int:

@@ -21,13 +21,13 @@ const tout = ref(false)
 const fenetre = computed(() => fenetreDepuis(ancre.value, echelle.value.semaines))
 
 const diagramme = computed(() =>
-  gantt(props.entites, fenetre.value.debut, fenetre.value.nbJours, { tout: tout.value }),
+  gantt(props.entites, fenetre.value.start, fenetre.value.nbJours, { tout: tout.value }),
 )
 
 const aujourdhui = computed(() => {
   const i = Math.round(
     (new Date(jourIso(new Date())).getTime() -
-      new Date(diagramme.value.debut).getTime()) /
+      new Date(diagramme.value.start).getTime()) /
       86_400_000,
   )
   return i >= 0 && i < diagramme.value.nbJours ? i : null
@@ -37,7 +37,7 @@ const aujourdhui = computed(() => {
 const mois = computed(() => {
   const blocs: { cle: string; libelle: string; jours: number }[] = []
   for (let i = 0; i < diagramme.value.nbJours; i++) {
-    const d = decaler(fenetre.value.debut, i)
+    const d = decaler(fenetre.value.start, i)
     const cle = `${d.getFullYear()}-${d.getMonth()}`
     const dernier = blocs.at(-1)
     if (dernier && blocs.at(-1)!.cle === cle) dernier.jours++
@@ -56,7 +56,7 @@ const mois = computed(() => {
 const lundis = computed(() => {
   const out: number[] = []
   for (let i = 0; i < diagramme.value.nbJours; i++) {
-    if (decaler(fenetre.value.debut, i).getDay() === 1) out.push(i)
+    if (decaler(fenetre.value.start, i).getDay() === 1) out.push(i)
   }
   return out
 })
@@ -71,12 +71,12 @@ const largeurTotale = computed(
   () => `${diagramme.value.nbJours * echelle.value.largeur}px`,
 )
 
-const dateDe = (i: number) => jourIso(decaler(fenetre.value.debut, i))
+const dateDe = (i: number) => jourIso(decaler(fenetre.value.start, i))
 
 const infobulle = (l: (typeof diagramme.value.lignes)[number]) => {
-  const e = l.entite as { debut?: string; echeance?: string }
-  const bornes = [e.debut, e.echeance].filter(Boolean).join(' → ') || 'sans date'
-  return `${l.entite.titre}\n${bornes}`
+  const e = l.entite as { start?: string; due?: string }
+  const bornes = [e.start, e.due].filter(Boolean).join(' → ') || 'sans date'
+  return `${l.entite.title}\n${bornes}`
 }
 </script>
 
@@ -148,7 +148,7 @@ const infobulle = (l: (typeof diagramme.value.lignes)[number]) => {
           <button
             class="w-56 shrink-0 truncate border-r border-bordure px-3 py-1 text-left"
             :class="l.niveau === 1 ? 'pl-6' : ''"
-            :title="l.entite.titre"
+            :title="l.entite.title"
             @click="emit('choisir', l.entite.id)"
           >
             <span
@@ -223,15 +223,15 @@ const infobulle = (l: (typeof diagramme.value.lignes)[number]) => {
 
             <!-- milestones du project -->
             <span
-              v-for="(j, k) in l.jalons"
+              v-for="(j, k) in l.milestones"
               :key="k"
               class="absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border"
               :style="{
                 left: `${(j.index + 0.5) * echelle.largeur}px`,
-                background: j.atteint ? 'var(--th-texte)' : 'var(--th-surface)',
+                background: j.reached ? 'var(--th-texte)' : 'var(--th-surface)',
                 borderColor: 'var(--th-texte)',
               }"
-              :title="`${j.titre}${j.atteint ? ' — atteint' : ''}`"
+              :title="`${j.title}${j.reached ? ' — reached' : ''}`"
             />
           </div>
         </div>

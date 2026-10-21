@@ -19,54 +19,56 @@ export type IsoDate = string
 export interface Base {
   /** Chemin relatif dans le coffre. Sert d'identifiant stable. */
   id: string
-  type: TypeEntite
-  titre: string
-  cree: DateISO
-  modifie: DateISO
+  type: EntityType
+  title: string
+  created: IsoDate
+  modified: IsoDate
   /** Corps Markdown, frontmatter exclu. */
-  contenu: string
+  content: string
   /** Cibles des wikilinks `[[...]]` présents dans le contenu. */
-  liens: string[]
+  links: string[]
   tags: string[]
   /**
-   * Contexte de travail : `interne`, `client-acme`, `dev`…
+   * Domaine de travail : `interne`, `client-acme`, `dev`…
    *
-   * Une dimension, pas une frontière. Elle permet de filtrer sans perdre la
-   * lecture transversale — savoir qu'on a onze actions en retard *au total*.
-   * Ce qui exige une frontière réelle relève d'un coffre séparé.
+   * Une dimension, pas une frontière : elle filtre sans perdre la lecture
+   * transversale. Ce qui exige une frontière réelle relève d'un coffre séparé.
+   *
+   * Nommé `area` et non `context` : une décision porte déjà un `context`, au
+   * sens ADR du terme, et les confondre ferait lire l'un pour l'autre.
    */
-  contexte?: string
+  area?: string
 }
 
-export interface Projet extends Base {
-  type: 'project'
-  statut: StatutProjet
+export interface Project extends Base {
+  type: 'projet'
+  status: ProjectStatus
   /** Début des travaux. Sans lui, le projet n'est qu'un jalon à son échéance. */
-  debut?: DateISO
-  echeance?: DateISO
-  jalons: { titre: string; echeance?: DateISO; atteint: boolean }[]
+  start?: IsoDate
+  due?: IsoDate
+  milestones: { title: string; due?: IsoDate; reached: boolean }[]
   /** Chemin du dépôt de code associé, absolu ou commençant par `~/`. */
-  depot?: string
+  repo?: string
 }
 
 export interface Action extends Base {
   type: 'action'
-  statut: StatutAction
+  status: ActionStatus
   /** Identifiant du projet de rattachement. */
-  projet?: string
-  debut?: DateISO
-  echeance?: DateISO
-  origine: OrigineAction
-  /** Réunion d'où l'action est issue, si `origine === 'meeting'`. */
-  reunion?: string
+  project?: string
+  start?: IsoDate
+  due?: IsoDate
+  origin: ActionOrigin
+  /** Réunion d'où l'action est issue, si `origine === 'reunion'`. */
+  meeting?: string
 }
 
-export interface Reunion extends Base {
-  type: 'meeting'
-  date: DateISO
+export interface Meeting extends Base {
+  type: 'reunion'
+  date: IsoDate
   /** Identifiants de personnes. */
   participants: string[]
-  projets: string[]
+  projects: string[]
   /** Chemin de l'enregistrement dans le coffre, si capturé. */
   audio?: string
   /** Date à laquelle la transcription a été produite. Le texte vit dans le corps. */

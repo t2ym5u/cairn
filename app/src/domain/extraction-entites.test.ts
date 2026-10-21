@@ -24,13 +24,13 @@ const extraction: Extraction = {
 
 const action = (title: string, p: Partial<Action> = {}): Entity =>
   ({
-    id: `actions/${titre}.md`, type: 'action', title, status: 'a-faire', origin: 'reunion',
+    id: `actions/${title}.md`, type: 'action', title, status: 'a-faire', origin: 'reunion',
     created: '2026-10-21', modified: '2026-10-21', content: '', links: [], tags: [], ...p,
   }) as Action
 
 const decision = (title: string, p: Partial<Decision> = {}): Entity =>
   ({
-    id: `decisions/${titre}.md`, type: 'decision', title, date: '2026-10-21',
+    id: `decisions/${title}.md`, type: 'decision', title, date: '2026-10-21',
     context: '', choice: '', consequences: '',
     created: '2026-10-21', modified: '2026-10-21', content: '', links: [], tags: [], ...p,
   }) as Decision

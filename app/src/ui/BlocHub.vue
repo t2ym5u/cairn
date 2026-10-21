@@ -51,7 +51,7 @@ const part = (v: number): number => {
     class="my-4 rounded-lg border border-bordure bg-surface"
   >
     <figcaption
-      v-if="bloc.titre"
+      v-if="bloc.title"
       class="border-b border-bordure px-4 py-2 text-sm font-semibold"
     >{{ bloc.title }}</figcaption>
 

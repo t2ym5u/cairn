@@ -40,12 +40,12 @@ export type Ecrivain = (chemin: string, octets: Uint8Array) => Promise<string>
 
 export class CaptureAudio implements AudioPort {
   #ecrire: Ecrivain
-  #contexte?: AudioContext
+  #context?: AudioContext
   #flux: MediaStream[] = []
   #enregistreur?: MediaRecorder
   #morceaux: Blob[] = []
   #analyseur?: AnalyserNode
-  #debut = 0
+  #start = 0
   #ext = 'webm'
 
   constructor(ecrire: Ecrivain) {
@@ -92,16 +92,16 @@ export class CaptureAudio implements AudioPort {
       ),
     )
 
-    const contexte = new AudioContext()
-    const destination = contexte.createMediaStreamDestination()
-    const analyseur = contexte.createAnalyser()
+    const context = new AudioContext()
+    const destination = context.createMediaStreamDestination()
+    const analyseur = context.createAnalyser()
     analyseur.fftSize = 512
     for (const flux of this.#flux) {
-      const source = contexte.createMediaStreamSource(flux)
+      const source = context.createMediaStreamSource(flux)
       source.connect(destination)
       source.connect(analyseur)
     }
-    this.#contexte = contexte
+    this.#context = context
     this.#analyseur = analyseur
 
     this.#morceaux = []
@@ -112,7 +112,7 @@ export class CaptureAudio implements AudioPort {
     // Un morceau par seconde : si l'application tombe, on ne perd qu'une seconde.
     enregistreur.start(1000)
     this.#enregistreur = enregistreur
-    this.#debut = performance.now()
+    this.#start = performance.now()
   }
 
   async arreter(): Promise<string> {

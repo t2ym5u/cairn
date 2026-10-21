@@ -82,22 +82,22 @@ describe('projetsDormants', () => {
   })
 
   it('signale un project actif sans aucune activité', () => {
-    const entites: Entite[] = [projet('p', { modifie: jours(90) })]
+    const entites: Entity[] = [project('p', { modified: jours(90) })]
     expect(projetsDormants(entites, 30, MAINTENANT)[0]).toMatchObject({ jours: 90 })
   })
 
   it('ignore les projects qui ne sont pas actifs', () => {
-    const entites: Entite[] = [projet('p', { statut: 'en-pause', modifie: jours(90) })]
+    const entites: Entity[] = [project('p', { status: 'en-pause', modified: jours(90) })]
     expect(projetsDormants(entites, 30, MAINTENANT)).toEqual([])
   })
 })
 
 describe('notesOrphelines', () => {
   it('épargne une note rattachée à un project ou porteuse de links', () => {
-    const entites: Entite[] = [
+    const entites: Entity[] = [
       note('seule'),
-      note('rattachee', { projet: 'p' }),
-      { ...note('liee'), liens: ['p'] },
+      note('rattachee', { project: 'p' }),
+      { ...note('liee'), links: ['p'] },
     ]
     expect(notesOrphelines(entites).map((n) => n.id)).toEqual(['seule'])
   })

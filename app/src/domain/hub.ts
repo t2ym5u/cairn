@@ -8,13 +8,13 @@
  */
 import { parse as parseYaml } from 'yaml'
 import { CHAMPS, type Champ, type Critere, type CritereAgrege } from '../ports'
-import { TYPES, type TypeEntite } from './types'
+import { TYPES, type EntityType } from './types'
 
 export const VUES = ['table', 'liste', 'compteur', 'barres'] as const
 export type Vue = (typeof VUES)[number]
 
 export interface BlocHub {
-  titre?: string
+  title?: string
   vue: Vue
   critere: Critere | CritereAgrege
   /** Colonnes affichées en vue `table`. Par défaut : titre, statut, échéance. */
@@ -101,7 +101,8 @@ export function analyserBloc(yaml: string): BlocHub {
     : (['titre', 'statut', 'echeance'] as Champ[])
 
   return {
-    title: o.title === undefined ? undefined : String(o.title),
+    // `titre:` est ce que l'utilisateur tape dans sa note.
+    title: o.titre === undefined ? undefined : String(o.titre),
     vue,
     colonnes,
     critere: critere as Critere | CritereAgrege,

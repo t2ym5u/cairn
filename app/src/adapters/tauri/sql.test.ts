@@ -68,7 +68,7 @@ describe('grammaire de recherche', () => {
   it('traite une expression entre guillemets comme une phrase exacte', () => {
     // Pas de `*` sur une phrase : l'utilisateur demande cette suite de mots.
     expect(versFts('"compte rendu"')).toBe('"compte rendu"')
-    expect(versFts('project "compte rendu"')).toBe('"projet"* AND "compte rendu"')
+    expect(versFts('projet "compte rendu"')).toBe('"projet"* AND "compte rendu"')
   })
 
   it('retranche les termes préfixés d\'un tiret', () => {

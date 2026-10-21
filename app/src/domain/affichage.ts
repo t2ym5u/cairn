@@ -9,7 +9,21 @@
 export interface Ligne {
   texte: string
   /** `true`/`false` pour un élément cochable, `undefined` sinon. */
-  atteint?: boolean
+  reached?: boolean
+}
+
+/**
+ * Libellés des clés affichées.
+ *
+ * Les champs imbriqués — un jalon, par exemple — sont rendus génériquement :
+ * sans cette table, le nom du champ dans le code (`due`) apparaîtrait tel quel
+ * dans une interface française.
+ */
+const LIBELLE_CLE: Record<string, string> = {
+  due: 'échéance',
+  start: 'début',
+  status: 'statut',
+  project: 'projet',
 }
 
 const estObjet = (v: unknown): v is Record<string, unknown> =>
@@ -18,8 +32,12 @@ const estObjet = (v: unknown): v is Record<string, unknown> =>
 /** Aplatit un objet en « clé: valeur », en ignorant les champs d'état déjà rendus. */
 function objetEnTexte(o: Record<string, unknown>): string {
   const parts = Object.entries(o)
-    .filter(([cle, v]) => cle !== 'atteint' && v !== undefined && v !== null && v !== '')
-    .map(([cle, v]) => (cle === 'titre' || cle === 'nom' ? String(v) : `${cle} ${formaterScalaire(v)}`))
+    .filter(([cle, v]) => cle !== 'reached' && v !== undefined && v !== null && v !== '')
+    .map(([cle, v]) =>
+      cle === 'title' || cle === 'nom'
+        ? String(v)
+        : `${LIBELLE_CLE[cle] ?? cle} ${formaterScalaire(v)}`,
+    )
   return parts.join(' · ') || '—'
 }
 

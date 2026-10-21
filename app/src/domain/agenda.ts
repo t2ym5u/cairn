@@ -66,7 +66,7 @@ export function tranche(date: string | undefined, maintenant = Date.now()): Eche
 }
 
 export interface LigneAgenda {
-  entite: Action | Reunion
+  entite: Action | Meeting
   date?: string
   tranche: Echeance
 }
@@ -104,7 +104,7 @@ export function agenda(entites: Entity[], maintenant = Date.now()): GroupeAgenda
     libelle: t.libelle,
     lignes: lignes
       .filter((l) => l.tranche === t.cle)
-      .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') || a.entite.titre.localeCompare(b.entite.titre, 'fr')),
+      .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') || a.entite.title.localeCompare(b.entite.title, 'fr')),
   })).filter((g) => g.lignes.length > 0)
 }
 
@@ -144,14 +144,14 @@ export interface JourAgenda {
  * où les poser. C'est la vue en liste qui les porte.
  */
 export function parJour(
-  entites: Entite[],
+  entites: Entity[],
   evenements: EvenementCalendrier[],
-  debut: Date,
+  start: Date,
   nbJours: number,
 ): JourAgenda[] {
   const vides = (): JourAgenda[] =>
     Array.from({ length: nbJours }, (_, i) => ({
-      date: jourIso(decaler(debut, i)),
+      date: jourIso(decaler(start, i)),
       lignes: [],
       evenements: [],
     }))
@@ -160,14 +160,14 @@ export function parJour(
   const par = new Map(jours.map((j) => [j.date, j]))
 
   for (const e of entites) {
-    if (estAction(e)) {
-      if (!actionOuverte(e) || !e.echeance) continue
-      par.get(e.echeance.slice(0, 10))?.lignes.push({
+    if (isAction(e)) {
+      if (!isActionOpen(e) || !e.due) continue
+      par.get(e.due.slice(0, 10))?.lignes.push({
         entite: e,
-        date: e.echeance,
+        date: e.due,
         tranche: 'sans-date',
       })
-    } else if (estReunion(e)) {
+    } else if (isMeeting(e)) {
       par.get(e.date.slice(0, 10))?.lignes.push({
         entite: e,
         date: e.date,
@@ -177,12 +177,12 @@ export function parJour(
   }
 
   for (const ev of evenements) {
-    par.get(ev.debut.slice(0, 10))?.evenements.push(ev)
+    par.get(ev.start.slice(0, 10))?.evenements.push(ev)
   }
 
   for (const j of jours) {
     j.lignes.sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
-    j.evenements.sort((a, b) => a.debut.localeCompare(b.debut))
+    j.evenements.sort((a, b) => a.start.localeCompare(b.start))
   }
   return jours
 }
@@ -210,15 +210,15 @@ export interface MoisDecisions {
  * C'est ce qu'on cherche six mois plus tard — « qu'est-ce qu'on avait décidé
  * sur ce sujet » — et ce qu'un dossier de notes libres ne sait pas rendre.
  */
-export function journalDecisions(entites: Entite[], projet?: string): MoisDecisions[] {
+export function journalDecisions(entites: Entity[], project?: string): MoisDecisions[] {
   const decisions = entites
-    .filter(estDecision)
-    .filter((d) => !projet || d.projet === projet)
+    .filter(isDecision)
+    .filter((d) => !project || d.project === project)
     .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
 
   const mois = new Map<string, Decision[]>()
   for (const d of decisions) {
-    const cle = (d.date ?? d.cree).slice(0, 7)
+    const cle = (d.date ?? d.created).slice(0, 7)
     mois.set(cle, [...(mois.get(cle) ?? []), d])
   }
   return [...mois].map(([cle, liste]) => ({ cle, decisions: liste }))

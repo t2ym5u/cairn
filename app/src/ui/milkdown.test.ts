@@ -73,7 +73,7 @@ describe('aller-retour Milkdown', () => {
   })
 
   it('préserve les wikilinks sans les échapper', () => {
-    expect(sortie).toContain('[[projects/personal-hub]]')
+    expect(sortie).toContain('[[projets/personal-hub]]')
     expect(sortie).toContain('[[notes/x|autre nom]]')
   })
 

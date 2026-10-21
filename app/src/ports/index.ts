@@ -8,7 +8,7 @@
  * Règle d'hygiène : aucun `import` de `@tauri-apps/*` hors de `src/adapters/tauri/`.
  */
 import type { EditeurCode } from '../domain/editeur-externe'
-import type { Entite, TypeEntite } from '../domain/types'
+import type { Entity, EntityType } from '../domain/types'
 
 export interface EvenementCoffre {
   /** Chemin relatif de l'entité touchée. */
@@ -26,8 +26,8 @@ export interface VaultPort {
    */
   ouvrir(chemin?: string): Promise<string | null>
   /** Toutes les entités du coffre. Les fichiers sans frontmatter deviennent des notes. */
-  lister(): Promise<Entite[]>
-  lire(id: string): Promise<Entite | null>
+  lister(): Promise<Entity[]>
+  lire(id: string): Promise<Entity | null>
   /** Écrit l'entité et renvoie sa version relue, horodatage à jour. */
   ecrire(entite: Entity): Promise<Entity>
   supprimer(id: string): Promise<void>
@@ -50,8 +50,8 @@ export interface VaultPort {
  * (ADR-0006).
  */
 export const CHAMPS = [
-  'type', 'title', 'status', 'project', 'origin', 'context',
-  'start', 'due', 'date', 'created', 'modified',
+  'type', 'titre', 'statut', 'projet', 'origine', 'contexte',
+  'debut', 'echeance', 'date', 'cree', 'modifie',
 ] as const
 export type Champ = (typeof CHAMPS)[number]
 
@@ -67,10 +67,10 @@ export interface Tri {
 export interface Critere {
   /** Recherche plein texte sur le titre et le contenu. */
   texte?: string
-  types?: TypeEntite[]
-  projet?: string
+  types?: EntityType[]
+  project?: string
   /** Contexte de travail. Absent : tous contextes. */
-  contexte?: string
+  context?: string
   statuts?: string[]
   tags?: string[]
   /** Borne basse incluse sur un champ date. */

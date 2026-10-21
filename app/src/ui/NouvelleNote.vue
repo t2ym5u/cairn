@@ -64,7 +64,7 @@ function valider() {
 
       <input
         ref="champ"
-        v-model="titre"
+        v-model="title"
         type="text"
         placeholder="Titre…"
         class="w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
@@ -100,7 +100,7 @@ function valider() {
 
       <button
         class="mt-2 w-full rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
-        :disabled="!titre.trim()"
+        :disabled="!title.trim()"
         @click="valider"
       >Créer</button>
     </div>

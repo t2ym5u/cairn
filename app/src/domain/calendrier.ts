@@ -56,11 +56,11 @@ export function analyserIcs(
     const journeeEntiere = evenement.startDate?.isDate ?? false
     const duree = evenement.duration?.toSeconds() ?? 0
 
-    const ajouter = (debut: Date) => {
-      const fin = duree ? new Date(debut.getTime() + duree * 1000) : undefined
+    const ajouter = (start: Date) => {
+      const fin = duree ? new Date(start.getTime() + duree * 1000) : undefined
       sortie.push({
-        id: `${evenement.uid}@${debut.toISOString()}`,
-        titre: evenement.summary || '(sans title)',
+        id: `${evenement.uid}@${start.toISOString()}`,
+        title: evenement.summary || '(sans titre)',
         start: journeeEntiere ? jourLocal(start) : start.toISOString(),
         fin: fin ? (journeeEntiere ? jourLocal(fin) : fin.toISOString()) : undefined,
         journeeEntiere,

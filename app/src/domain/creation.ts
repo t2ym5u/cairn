@@ -6,9 +6,9 @@
 import type { Entity, EntityType } from './types'
 
 const DOSSIER: Record<EntityType, string> = {
-  project: 'projets',
+  'projet': 'projets',
   action: 'actions',
-  meeting: 'reunions',
+  'reunion': 'reunions',
   decision: 'decisions',
   note: 'notes',
   personne: 'personnes',
@@ -25,9 +25,9 @@ export const dossiersExistants = (ids: Iterable<string>): string[] => {
 }
 
 export const LIBELLE: Record<EntityType, string> = {
-  project: 'Projet',
+  'projet': 'Projet',
   action: 'Action',
-  meeting: 'Réunion',
+  'reunion': 'Réunion',
   decision: 'Décision',
   note: 'Note',
   personne: 'Personne',
@@ -62,14 +62,14 @@ export function normaliserDossier(dossier: string): string {
  * c'est ce qui autorise une arborescence personnelle.
  */
 export function identifiant(
-  type: TypeEntite,
-  titre: string,
+  type: EntityType,
+  title: string,
   pris: Iterable<string>,
   dossier?: string,
 ): string {
   const occupes = new Set(pris)
   const range = dossier ? normaliserDossier(dossier) : ''
-  const base = `${range || DOSSIER[type]}/${slug(titre)}`
+  const base = `${range || DOSSIER[type]}/${slug(title)}`
   if (!occupes.has(`${base}.md`)) return `${base}.md`
   for (let n = 2; ; n++) {
     const candidat = `${base}-${n}.md`
@@ -83,9 +83,9 @@ const TITRE_MAX = 120
 export interface ActionIssueDeNote {
   title: string
   /** Project hérité de la note source, ou la note elle-même si c'est un projet. */
-  projet?: string
+  project?: string
   /** Corps citant le passage et renvoyant vers la source. */
-  contenu: string
+  content: string
 }
 
 /**

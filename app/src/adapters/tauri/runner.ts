@@ -49,7 +49,7 @@ export class DenoRunner implements RunnerPort {
     void langage
     await writeTextFile(chemin, code)
 
-    const debut = performance.now()
+    const start = performance.now()
     const commande = Command.create('deno', ['run', '--no-prompt', '--quiet', chemin])
     let resultat
     try {

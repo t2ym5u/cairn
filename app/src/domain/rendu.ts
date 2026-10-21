@@ -114,17 +114,17 @@ function analyserCellule(info: string, corps: string, fin: number): Cellule {
  * `base` est l'URL sous laquelle le coffre est lisible par le webview ; elle
  * sert à résoudre les images référencées par un chemin relatif.
  */
-export function decouperRendu(contenu: string, base?: string): Segment[] {
+export function decouperRendu(content: string, base?: string): Segment[] {
   const segments: Segment[] = []
   let dernier = 0
 
   const pousserMarkdown = (jusqua: number) => {
-    const avant = contenu.slice(dernier, jusqua)
+    const avant = content.slice(dernier, jusqua)
     if (avant.trim()) segments.push({ genre: 'markdown', html: md.render(avant, { base }) })
   }
 
   FENCE.lastIndex = 0
-  for (const m of contenu.matchAll(FENCE)) {
+  for (const m of content.matchAll(FENCE)) {
     const info = m[1].trim()
     const estHub = info === 'hub'
     const estCode = INFO_CODE.test(info)
@@ -154,7 +154,7 @@ export function decouperRendu(contenu: string, base?: string): Segment[] {
     dernier = fin
   }
 
-  pousserMarkdown(contenu.length)
+  pousserMarkdown(content.length)
   return segments
 }
 
@@ -165,9 +165,9 @@ const FENCE_SORTIE = /^[ \t]*```sortie[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*$\r?\n?
  * ` ```sortie ` (ADR-0003) — donc visible aussi dans Obsidian. Une sortie
  * précédente au même endroit est remplacée, jamais empilée.
  */
-export function insererSortie(contenu: string, fin: number, sortie: string): string {
-  const avant = contenu.slice(0, fin)
-  let apres = contenu.slice(fin)
+export function insererSortie(content: string, fin: number, sortie: string): string {
+  const avant = content.slice(0, fin)
+  let apres = content.slice(fin)
 
   const separateur = apres.match(/^\r?\n\s*/)?.[0] ?? '\n'
   const reste = apres.slice(separateur.length)
