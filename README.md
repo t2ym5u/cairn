@@ -117,9 +117,14 @@ anglaise, et l'inverse.
 
 - **Trois modes** : *Aperçu* (rendu, blocs de requête exécutés), *Édition*
   (éditeur par blocs façon Notion, menu `/`), *Source* (Markdown brut).
-- **Menu `/`** : titres, listes, cases à cocher, citation, séparateur, blocs de
-  requête, cellules exécutables, et **tes propres modèles de blocs**.
-- **Poignées de bloc** : déplacer, dupliquer, insérer.
+- **Menu `/`** : titres, listes, cases à cocher, citation, séparateur, tableau,
+  **encadrés**, blocs de requête, cellules exécutables, diagrammes, et **tes
+  propres modèles de blocs**.
+- **Poignées de bloc** : le `⠿` déplace, le **`+` demande quoi insérer** — il
+  ouvre le même menu que `/`, parce qu'une ligne vide de plus, la touche Entrée
+  la donne déjà.
+- **Cases à cocher cliquables** dans l'aperçu comme en édition : cocher écrit
+  dans la note.
 - **Wikilinks** `[[…]]` cliquables, avec **rétroliens** sous chaque note.
 - **Onglets multiples**, panneau latéral pliable (`⌘\`), bouton ◎ pour révéler
   la note courante dans l'arborescence.
@@ -130,6 +135,24 @@ anglaise, et l'inverse.
   l'aperçu **comme dans l'éditeur par blocs**.
 - **Plier et déplier par section** dans l'aperçu : plier un titre emporte ses
   sous-titres, et un bouton plie toute la note d'un coup.
+
+### Encadrés
+
+Un encadré est une **citation** dont la première ligne porte un marqueur :
+
+```markdown
+> [!attention]
+> Enregistrer une réunion suppose l'accord des participants.
+```
+
+C'est la convention d'Obsidian, délibérément : Obsidian les rend nativement, et
+un coffre ouvert ailleurs y lit une citation ordinaire plutôt qu'un bloc cassé.
+
+Types livrés, en français comme en anglais : `note`, `info`, `astuce`/`tip`,
+`réussite`/`success`, `attention`/`warning`, `danger`/`erreur`, `question`,
+`citation`. Les réglages permettent d'**en ajouter** — couleur et icône — ou
+d'en **redéfinir** un en reprenant son nom. Un type inconnu garde le cadre
+générique au lieu de disparaître : la note t'appartient.
 
 ### Structure
 

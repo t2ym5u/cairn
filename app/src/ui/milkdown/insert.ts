@@ -17,7 +17,7 @@ function build(block: Insertion['block'], schema: Schema): Node | null {
   const paragraph = () => n.paragraph?.create() ?? null
 
   switch (block.genre) {
-    case 'modele':
+    case 'markdown':
       // Parsed by the caller, which alone holds the Milkdown context.
       return null
     case 'titre':
@@ -56,7 +56,7 @@ export function inserer(
   depuis: number,
 ): boolean {
   let remplacement: Node | Fragment | null = build(insertion.block, view.state.schema)
-  if (!remplacement && insertion.block.genre === 'modele') {
+  if (!remplacement && insertion.block.genre === 'markdown') {
     const doc = ctx.get(parserCtx)(insertion.block.markdown)
     if (!doc || !doc.content.childCount) return false
     remplacement = doc.content

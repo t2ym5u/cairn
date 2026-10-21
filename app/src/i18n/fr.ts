@@ -342,6 +342,9 @@ const fr: Messages = {
   'jour.4': 'ven',
   'jour.5': 'sam',
   'jour.6': 'dim',
+  'settings.encadres': 'Encadrés',
+  'settings.encadresAide': 'Types livrés : note, info, astuce, réussite, attention, danger, question, citation — en français comme en anglais. Ajoute les tiens, ou redéfinis-en un en reprenant son nom.',
+  'settings.ajouterUnEncadre': '+ Ajouter un encadré',
 }
 
 export default fr

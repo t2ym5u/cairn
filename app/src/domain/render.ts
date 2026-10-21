@@ -115,6 +115,41 @@ md.core.ruler.push('taches', (state) => {
   return true
 })
 
+/**
+ * Obsidian-style callouts: `> [!note]` and friends.
+ *
+ * A callout **is** a blockquote — that is the whole point. The marker is a
+ * convention Obsidian understands, so a note stays readable there, and a vault
+ * opened anywhere else degrades to an ordinary quote rather than to a broken
+ * block (ADR-0001). We only strip the marker and tag the quote so the stylesheet
+ * can colour it.
+ *
+ * An unknown type keeps the generic style rather than being dropped: the note
+ * is the user's, and inventing a rule about which words are allowed would only
+ * produce surprises.
+ */
+const MARQUEUR = /^\[!(\w+)\]\s*/
+
+md.core.ruler.push('encadres', (state) => {
+  const jetons = state.tokens
+  for (let i = 0; i < jetons.length; i++) {
+    if (jetons[i].type !== 'blockquote_open') continue
+    const inline = jetons.slice(i + 1, i + 4).find((j) => j.type === 'inline')
+    if (!inline) continue
+
+    const m = inline.content.match(MARQUEUR)
+    if (!m) continue
+
+    inline.content = inline.content.slice(m[0].length)
+    const premier = inline.children?.[0]
+    if (premier && premier.type === 'text') {
+      premier.content = premier.content.replace(MARQUEUR, '')
+    }
+    jetons[i].attrJoin('class', `encadre encadre-${m[1].toLowerCase()}`)
+  }
+  return true
+})
+
 md.renderer.rules.image = (jetons, i, options, env, self) => {
   const jeton = jetons[i]
   const src = String(jeton.attrGet('src') ?? '')

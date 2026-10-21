@@ -14,7 +14,7 @@ import { fidelite } from './milkdown/fidelity'
 import { definirBaseImages, images } from './milkdown/image-base'
 import { inserer } from './milkdown/insert'
 import { filter, insertionsDeModeles } from './milkdown/insertions'
-import { slash, type EtatSlash } from './milkdown/slash'
+import { ouvrirMenu, slash, type EtatSlash } from './milkdown/slash'
 import { useReglages } from './settings-context'
 import { useT } from './i18n-context'
 
@@ -149,7 +149,14 @@ function surTouche(e: KeyboardEvent) {
   }
 }
 
-/** Inserts an empty paragraph after the hovered block and puts the caret in it. */
+/**
+ * The `+` handle: creates a block after the hovered one, **and asks what to
+ * put in it**.
+ *
+ * Inserting an empty paragraph and stopping there was the wrong half of the
+ * gesture — pressing Enter already does that. What the handle buys is the
+ * choice, so it opens the same menu « / » opens, with nothing typed.
+ */
 function ajouterApres() {
   const active = fournisseur?.active
   if (!active || !editeur.value) return
@@ -161,7 +168,7 @@ function ajouterApres() {
     const tr = view.state.tr.insert(after, paragraphe)
     tr.setSelection(TextSelection.near(tr.doc.resolve(after + 1)))
     view.dispatch(tr.scrollIntoView())
-    view.focus()
+    ouvrirMenu(view)
   })
   fournisseur?.hide()
 }

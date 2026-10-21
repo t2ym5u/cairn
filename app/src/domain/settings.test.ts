@@ -164,3 +164,30 @@ describe('apply, la taille du texte', () => {
     expect(root.style.getPropertyValue('--taille-note')).toBe('22px')
   })
 })
+
+describe('apply, les encadrés', () => {
+  it('écrit une feuille de styles, et la réutilise au lieu de l’empiler', () => {
+    const root = document.createElement('div')
+    document.head.innerHTML = ''
+
+    apply({ ...DEFAUTS, encadres: [{ type: 'rituel', couleur: '#0a0', icone: '☕' }] }, root)
+    apply({ ...DEFAUTS, encadres: [{ type: 'rituel', couleur: '#00f', icone: '☕' }] }, root)
+
+    const feuilles = document.head.querySelectorAll('style#encadres-perso')
+    expect(feuilles).toHaveLength(1)
+    expect(feuilles[0].textContent).toContain('--encadre-couleur:#00f')
+  })
+})
+
+describe('normalise, les encadrés', () => {
+  it('écarte un encadré sans type utilisable ou sans couleur', () => {
+    const r = normalise({
+      encadres: [
+        { type: 'bon', couleur: '#0a0', icone: '☕' },
+        { type: 'sans couleur' },
+        { type: '', couleur: '#0a0' },
+      ],
+    })
+    expect(r.encadres.map((e) => e.type)).toEqual(['bon'])
+  })
+})

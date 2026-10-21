@@ -16,6 +16,7 @@ import {
   type Reglages,
   type RolePolice,
 } from '../domain/settings'
+import type { Encadre } from '../domain/callouts'
 import { LANGUES_UI, type LangueUI } from '../domain/i18n'
 import type { JournalPort } from '../ports'
 import Journal from '../features/journal/ui/Journal.vue'
@@ -33,6 +34,27 @@ const t = useT()
  * Nothing is persisted — a fold is a reading posture, not a preference.
  */
 const deplie = ref(new Set<string>())
+
+/* -------------------------------------------------------------- encadrés */
+
+/** `<input type="color">` only understands `#rrggbb`; a token is not one. */
+const couleurLisible = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888')
+
+const ecrireEncadres = (v: Encadre[]) => emit('update', { encadres: v })
+
+const ajouterEncadre = () =>
+  ecrireEncadres([
+    ...props.settings.encadres,
+    { type: '', couleur: '#888888', icone: '' },
+  ])
+
+const majEncadre = (i: number, patch: Partial<Encadre>) =>
+  ecrireEncadres(
+    props.settings.encadres.map((e, k) => (k === i ? { ...e, ...patch } : e)),
+  )
+
+const retirerEncadre = (i: number) =>
+  ecrireEncadres(props.settings.encadres.filter((_, k) => k !== i))
 
 /* ------------------------------------------------------------- variables */
 
@@ -261,6 +283,46 @@ const field =
         </div>
 
         <div class="mb-3 rounded-lg border border-bordure p-3">
+          <p class="mb-2 text-sm font-medium">{{ t('settings.encadres') }}</p>
+          <p class="mb-2 text-xs text-doux">{{ t('settings.encadresAide') }}</p>
+
+          <div v-for="(e, i) in settings.encadres" :key="i" class="mb-1 flex items-center gap-2">
+            <input
+              type="text"
+              :value="e.type"
+              placeholder="rituel"
+              :class="`${field} w-32 font-mono text-xs`"
+              @change="majEncadre(i, { type: ($event.target as HTMLInputElement).value })"
+            />
+            <input
+              type="color"
+              :value="couleurLisible(e.couleur)"
+              class="h-7 w-10 shrink-0 cursor-pointer rounded border border-forte bg-transparent"
+              @input="majEncadre(i, { couleur: ($event.target as HTMLInputElement).value })"
+            />
+            <input
+              type="text"
+              :value="e.icone"
+              maxlength="2"
+              placeholder="☕"
+              :class="`${field} w-14 text-center`"
+              @change="majEncadre(i, { icone: ($event.target as HTMLInputElement).value })"
+            />
+            <span class="min-w-0 flex-1 truncate font-mono text-xs text-faible">
+              &gt; [!{{ e.type || '…' }}]
+            </span>
+            <button
+              class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
+              :title="t('settings.retirer')"
+              @click="retirerEncadre(i)"
+            >✕</button>
+          </div>
+
+          <button
+            class="mb-4 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
+            @click="ajouterEncadre"
+          >{{ t('settings.ajouterUnEncadre') }}</button>
+
           <p class="mb-2 text-sm font-medium">{{ t('settings.polices') }}</p>
           <p class="mb-3 text-xs text-doux">
             {{ t('settings.uniquementCeQueLeSysteme') }}

@@ -6,7 +6,8 @@ export interface Insertion {
   alias: string[]
   /** Describes the block to insert. */
   block:
-    | { genre: 'modele'; markdown: string }
+    /** Raw Markdown, parsed on insertion: templates, callouts, tables. */
+    | { genre: 'markdown'; markdown: string }
     | { genre: 'titre'; level: number }
     | { genre: 'liste'; ordonnee: boolean }
     | { genre: 'taches' }
@@ -29,6 +30,20 @@ export const INSERTIONS: Insertion[] = [
   { key: 'js', label: 'Cellule JavaScript', alias: ['code', 'js', 'executable'], block: { genre: 'code', langage: 'js', meta: 'run' } },
   { key: 'mermaid', label: 'Diagramme', alias: ['mermaid', 'schema', 'graphe', 'diagramme'], block: { genre: 'code', langage: 'mermaid', meta: '' } },
   { key: 'bloc-code', label: 'Bloc de code', alias: ['code', 'snippet'], block: { genre: 'code', langage: '', meta: '' } },
+
+  /*
+   * Encadrés et tableau : du Markdown, pas des nœuds à nous.
+   *
+   * Un encadré est une citation dont la première ligne porte `[!type]` — la
+   * convention d'Obsidian. Obsidian les rend donc nativement, et un coffre
+   * ouvert ailleurs y lit une citation ordinaire plutôt qu'un bloc cassé.
+   * C'est la contrainte d'ADR-0001 qui dicte la forme, pas l'inverse.
+   */
+  { key: 'note', label: 'Encadré — note', alias: ['callout', 'encadre', 'info'], block: { genre: 'markdown', markdown: '> [!note]\n> \n' } },
+  { key: 'astuce', label: 'Encadré — astuce', alias: ['callout', 'encadre', 'tip', 'conseil'], block: { genre: 'markdown', markdown: '> [!tip]\n> \n' } },
+  { key: 'attention', label: 'Encadré — attention', alias: ['callout', 'encadre', 'warning'], block: { genre: 'markdown', markdown: '> [!warning]\n> \n' } },
+  { key: 'danger', label: 'Encadré — danger', alias: ['callout', 'encadre', 'danger', 'erreur'], block: { genre: 'markdown', markdown: '> [!danger]\n> \n' } },
+  { key: 'tableau', label: 'Tableau', alias: ['table', 'grille'], block: { genre: 'markdown', markdown: '| | |\n|---|---|\n| | |\n' } },
 ]
 
 /** Turns templates marked `bloc: true` into menu entries. */
@@ -39,7 +54,7 @@ export const insertionsDeModeles = (
     key: `modele:${m.id}`,
     label: m.name,
     alias: ['modele', 'gabarit', 'template'],
-    block: { genre: 'modele', markdown: m.content },
+    block: { genre: 'markdown', markdown: m.content },
   }))
 
 /** Filters without regard to accent or case, over label and aliases. */

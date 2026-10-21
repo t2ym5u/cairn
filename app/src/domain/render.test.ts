@@ -194,3 +194,35 @@ describe('le <br> écrit par l’éditeur par blocs', () => {
     expect(out).toContain('&lt;')
   })
 })
+
+describe('les encadrés', () => {
+  const html = (md: string) =>
+    decouperRendu(md)
+      .filter((s): s is { genre: 'markdown'; html: string } => s.genre === 'markdown')
+      .map((s) => s.html)
+      .join('')
+
+  it('marque la citation et retire le marqueur du texte', () => {
+    const out = html('> [!note]\n> Attention au fuseau.')
+    expect(out).toContain('class="encadre encadre-note"')
+    expect(out).toContain('Attention au fuseau.')
+    expect(out).not.toContain('[!note]')
+  })
+
+  it('accepte les types, quelle que soit la casse', () => {
+    expect(html('> [!WARNING]\n> x')).toContain('encadre-warning')
+    expect(html('> [!tip]\n> x')).toContain('encadre-tip')
+  })
+
+  /** Un type inconnu garde le style générique : la note appartient à l'utilisateur. */
+  it('ne jette pas un type qu’il ne connaît pas', () => {
+    const out = html('> [!bidule]\n> x')
+    expect(out).toContain('encadre encadre-bidule')
+  })
+
+  it('laisse une citation ordinaire intacte', () => {
+    const out = html('> une citation')
+    expect(out).toContain('<blockquote>')
+    expect(out).not.toContain('encadre')
+  })
+})

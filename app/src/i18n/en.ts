@@ -342,6 +342,9 @@ const en: Messages = {
   'jour.4': 'Fri',
   'jour.5': 'Sat',
   'jour.6': 'Sun',
+  'settings.encadres': 'Callouts',
+  'settings.encadresAide': 'Shipped types: note, info, tip, success, warning, danger, question, quote — in French and English alike. Add your own, or redefine one by reusing its name.',
+  'settings.ajouterUnEncadre': '+ Add a callout',
 }
 
 export default en

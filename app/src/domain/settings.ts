@@ -8,6 +8,7 @@
 
 import { EDITEURS as EDITEURS_INTERNE, type EditeurCode as EditeurCodeInterne } from './external-editor'
 import { CHOIX, PERSONNALISE, pileDe, type RolePolice } from './fonts'
+import { cssDesEncadres, resoudreEncadres, TYPE_VALIDE, type Encadre } from './callouts'
 import { LANGUES_UI, type LangueUI } from './i18n'
 
 export { CHOIX as POLICES, PERSONNALISE, type RolePolice } from './fonts'
@@ -117,6 +118,13 @@ export interface Reglages {
   // Preferences
   /** Interface language. The vault's own vocabulary never follows it. */
   langueUI: LangueUI
+  /**
+   * Callout types added or redefined by the user.
+   *
+   * The marker stays in the note whatever the style: a type whose definition
+   * is removed falls back to the plain quote it already was.
+   */
+  encadres: Encadre[]
   modeNoteDefaut: ModeNote
   langueTranscription: Langue
   moteurExtraction: Moteur
@@ -168,6 +176,7 @@ export const DEFAUTS: Reglages = {
   rechercheSemantique: false,
 
   langueUI: 'systeme',
+  encadres: [],
   modeNoteDefaut: 'apercu',
   langueTranscription: 'fr',
   moteurExtraction: 'ollama',
@@ -245,6 +254,7 @@ export function normalise(raw: unknown): Reglages {
     rechercheSemantique: booleen(o.rechercheSemantique, DEFAUTS.rechercheSemantique),
 
     langueUI: dans(LANGUES_UI, o.langueUI, DEFAUTS.langueUI),
+    encadres: encadres(o.encadres),
     modeNoteDefaut: dans(MODES_NOTE, o.modeNoteDefaut, DEFAUTS.modeNoteDefaut),
     langueTranscription: dans(LANGUES, o.langueTranscription, DEFAUTS.langueTranscription),
     moteurExtraction: dans(MOTEURS, o.moteurExtraction, DEFAUTS.moteurExtraction),
@@ -289,6 +299,19 @@ function roles(
       typeof o[role] === 'string' ? valider(role, o[role] as string) : defaut(role),
     ]),
   ) as Record<RolePolice, string>
+}
+
+/** A callout with no usable type is dropped rather than kept around inert. */
+function encadres(raw: unknown): Encadre[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((e): e is Record<string, unknown> => typeof e === 'object' && e !== null)
+    .map((e) => ({
+      type: String(e.type ?? '').trim().toLowerCase(),
+      couleur: String(e.couleur ?? '').trim(),
+      icone: String(e.icone ?? '').trim().slice(0, 2),
+    }))
+    .filter((e) => TYPE_VALIDE.test(e.type) && e.couleur)
 }
 
 /** Only string values: what reaches a cell must survive a JSON round trip. */
@@ -373,4 +396,16 @@ export function apply(r: Reglages, root: HTMLElement): void {
    * reading preference; it has no business resizing the menus.
    */
   root.style.setProperty('--taille-note', `${r.tailleTexte}px`)
+
+  /*
+   * Les encadrés passent par une feuille générée : une règle par type, ce
+   * qu'aucun style en ligne ne peut faire depuis un rendu Markdown pur.
+   * L'élément est réutilisé, jamais empilé.
+   */
+  const doc = root.ownerDocument
+  const id = 'encadres-perso'
+  const feuille =
+    doc.getElementById(id) ??
+    doc.head.appendChild(Object.assign(doc.createElement('style'), { id }))
+  feuille.textContent = cssDesEncadres(resoudreEncadres(r.encadres))
 }
