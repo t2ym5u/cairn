@@ -82,3 +82,26 @@ describe('la vue gantt', () => {
     expect(estAgrege(b.critere)).toBe(false)
   })
 })
+
+describe('les vues de disposition', () => {
+  for (const vue of ['calendrier', 'kanban', 'chronologie'] as const) {
+    it(`accepte « ${vue} » et la laisse travailler sur des entités`, () => {
+      const b = analyserBloc(`vue: ${vue}\ntypes: [action]`)
+      expect(b.view).toBe(vue)
+      expect(estAgrege(b.critere)).toBe(false)
+    })
+  }
+
+  it('donne au kanban le statut comme colonne par défaut', () => {
+    expect(analyserBloc('vue: kanban\ntypes: [action]').colonnesPar).toBe('status')
+  })
+
+  it('accepte un autre champ de colonne, et refuse un champ inconnu', () => {
+    expect(analyserBloc('vue: kanban\ncolonnesPar: projet').colonnesPar).toBe('project')
+    expect(() => analyserBloc('vue: kanban\ncolonnesPar: inconnu')).toThrow(ErreurBloc)
+  })
+
+  it('ne pose `colonnesPar` que sur le kanban', () => {
+    expect(analyserBloc('vue: table\ntypes: [action]').colonnesPar).toBeUndefined()
+  })
+})

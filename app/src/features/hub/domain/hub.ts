@@ -14,7 +14,16 @@ import { TYPES, type EntityType } from '../../../domain/types'
  * query: a note can then hold the schedule of its own subject, rather than
  * sending the reader to a global view and asking them to filter it again.
  */
-export const VUES = ['table', 'liste', 'compteur', 'barres', 'gantt'] as const
+export const VUES = [
+  'table',
+  'liste',
+  'compteur',
+  'barres',
+  'gantt',
+  'calendrier',
+  'kanban',
+  'chronologie',
+] as const
 export type View = (typeof VUES)[number]
 
 export interface BlocHub {
@@ -23,13 +32,20 @@ export interface BlocHub {
   critere: Critere | CritereAgrege
   /** Columns shown in `table` view. Defaults to title, status, due date. */
   columns: Champ[]
+  /**
+   * Field the `kanban` view splits into columns. Defaults to the status.
+   *
+   * A key of its own rather than `grouperPar`: that one turns the query into
+   * an aggregate, which returns counts. A board needs the entities.
+   */
+  colonnesPar?: Champ
 }
 
 const CLES_CRITERE = new Set([
   'texte', 'types', 'projet', 'statuts', 'tags', 'depuis', 'jusqu', 'trier', 'limite',
 ])
 const CLES_AGREGE = new Set(['grouperPar', 'agregat', 'sur'])
-const CLES_BLOC = new Set(['titre', 'vue', 'colonnes'])
+const CLES_BLOC = new Set(['titre', 'vue', 'colonnes', 'colonnesPar'])
 const AGREGATS = new Set(['compte', 'somme', 'moyenne', 'min', 'max'])
 
 export class ErreurBloc extends Error {}
@@ -110,6 +126,10 @@ export function analyserBloc(yaml: string): BlocHub {
     title: o.titre === undefined ? undefined : String(o.titre),
     view,
     columns,
+    colonnesPar:
+      view === 'kanban'
+        ? field(o.colonnesPar ?? 'statut', 'colonnesPar')
+        : undefined,
     critere: critere as Critere | CritereAgrege,
   }
 }

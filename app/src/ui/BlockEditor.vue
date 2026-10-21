@@ -137,12 +137,48 @@ function ajouterApres() {
   fournisseur?.hide()
 }
 
-/** Wikilinks render as `<a data-lien>` nodes: clicks are handled by delegation. */
+/**
+ * Wikilinks and task checkboxes: both handled by delegation.
+ *
+ * A click lands on the `<li>` itself **only** when it fell in the marker
+ * gutter — the text of the item lives inside a `<p>` child. That is what
+ * separates « tick the box » from « put the caret in the text », without
+ * measuring pixels.
+ */
 function surClic(e: MouseEvent) {
-  const cible = (e.target as HTMLElement).closest<HTMLElement>('[data-lien]')
+  const html = e.target as HTMLElement
+
+  if (html.matches('li[data-checked]')) {
+    e.preventDefault()
+    basculerTacheEditeur(html)
+    return
+  }
+
+  const cible = html.closest<HTMLElement>('[data-lien]')
   if (!cible) return
   e.preventDefault()
   emit('choose', cible.dataset.lien!)
+}
+
+/** Flips a task item's `checked` attribute, through ProseMirror. */
+function basculerTacheEditeur(li: HTMLElement) {
+  editeur.value?.action((ctx) => {
+    const view = ctx.get(editorViewCtx)
+    const pos = view.posAtDOM(li, 0)
+    const $pos = view.state.doc.resolve(pos)
+    for (let d = $pos.depth; d > 0; d--) {
+      const node = $pos.node(d)
+      if (node.type.name !== 'list_item' && node.type.name !== 'listItem') continue
+      const avant = $pos.before(d)
+      view.dispatch(
+        view.state.tr.setNodeMarkup(avant, undefined, {
+          ...node.attrs,
+          checked: !node.attrs.checked,
+        }),
+      )
+      return
+    }
+  })
 }
 
 onMounted(() => void monter(props.content))

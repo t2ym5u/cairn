@@ -167,3 +167,30 @@ describe('les cases à cocher', () => {
     expect(html('- une liste')).not.toContain('type="checkbox"')
   })
 })
+
+describe('le <br> écrit par l’éditeur par blocs', () => {
+  const html = (md: string) =>
+    decouperRendu(md)
+      .filter((s): s is { genre: 'markdown'; html: string } => s.genre === 'markdown')
+      .map((s) => s.html)
+      .join('')
+
+  it('devient un vrai saut de ligne, et non du texte', () => {
+    const out = html('une ligne\n\n<br />\n\nune autre')
+    expect(out).toContain('<br>')
+    expect(out).not.toContain('&lt;br')
+  })
+
+  it('accepte les deux écritures', () => {
+    expect(html('a<br>b')).toContain('<br>')
+    expect(html('a<br />b')).toContain('<br>')
+  })
+
+  /** La porte reste fermée pour tout le reste. */
+  it('n’ouvre pas le HTML pour autant', () => {
+    const out = html('<script>alert(1)</script>\n\n<b>gras ?</b>')
+    expect(out).not.toContain('<script')
+    expect(out).not.toContain('<b>')
+    expect(out).toContain('&lt;')
+  })
+})

@@ -36,6 +36,25 @@ const ENTETE_HUB = /^\s*\/\*\s*hub\s*\r?\n([\s\S]*?)\*\//
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false })
 
 /**
+ * `<br>` is the one HTML tag the preview honours.
+ *
+ * `html: false` is deliberate — a note must not be able to inject markup — but
+ * Milkdown serialises an empty paragraph as `<br />`, so a note round-tripped
+ * through the block editor showed « <br /> » in plain text. Allowing exactly
+ * this one void tag fixes that without opening the door: everything else is
+ * still escaped.
+ */
+const BR = /^<br\s*\/?>/i
+
+md.inline.ruler.before('text', 'br-html', (state, silent) => {
+  const m = state.src.slice(state.pos).match(BR)
+  if (!m) return false
+  if (!silent) state.push('hardbreak', 'br', 0)
+  state.pos += m[0].length
+  return true
+})
+
+/**
  * Prefixes relative image paths with the vault's base URL.
  *
  * An `<img src="images/a.png">` loads nothing inside a webview: it has to go

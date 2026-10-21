@@ -216,8 +216,24 @@ body {
 .milkdown-contenu .ProseMirror-selectednode {
   @apply rounded outline outline-2 outline-lien;
 }
+/*
+ * Tâches en mode Édition.
+ *
+ * Le préset GFM pose `data-checked` et `data-item-type="task"` mais ne dessine
+ * aucune case : l'élément s'affichait donc comme un texte indenté, sans puce
+ * ni case. On dessine la case en `::before`, et `BlockEditor` bascule l'état
+ * au clic dans cette gouttière.
+ */
 .milkdown-contenu li[data-checked] {
-  @apply list-none;
+  @apply relative list-none;
+}
+.milkdown-contenu li[data-checked]::before {
+  @apply absolute -ml-5 cursor-pointer select-none text-doux;
+  content: '☐';
+}
+.milkdown-contenu li[data-checked='true']::before {
+  @apply text-succes;
+  content: '☑';
 }
 .milkdown-contenu .wikilink {
   @apply cursor-pointer rounded px-0.5;
@@ -233,13 +249,18 @@ body {
  * la feuille de style de masquer la poignée. Sans cette règle elle restait
  * visible en permanence, figée à sa dernière position — donc inutilisable.
  */
-[data-poignee-bloc] {
-  @apply opacity-0 transition-opacity;
+/*
+ * On ne masque que lorsque le greffon le dit **explicitement**. La règle
+ * inverse — masquer par défaut, révéler sur `data-show="true"` — les faisait
+ * disparaître pour de bon dès que l'attribut n'était pas posé comme attendu.
+ * Ici, au pire, on retombe sur le comportement d'avant.
+ */
+[data-poignee-bloc][data-show='false'] {
+  @apply opacity-0;
   pointer-events: none;
 }
-[data-poignee-bloc][data-show='true'] {
-  @apply opacity-100;
-  pointer-events: auto;
+[data-poignee-bloc] {
+  @apply transition-opacity;
 }
 
 /* Rendu Markdown : volontairement sobre, le contenu prime sur la typographie. */
