@@ -18,6 +18,8 @@ const props = defineProps<{
   entities: Entity[]
   evenements: EvenementCalendrier[]
   erreurs: string[]
+  /** Epoch of the last fetch, or null if nothing has been loaded yet. */
+  chargeA: number | null
 }>()
 const emit = defineEmits<{ choose: [id: string]; refresh: [] }>()
 
@@ -116,6 +118,16 @@ const jourCourt = (iso?: string) =>
       })
     : '—'
 
+/** « Mis à jour à 14:32 » — short, and only once something has been fetched. */
+const majLe = computed(() =>
+  props.chargeA === null
+    ? ''
+    : new Date(props.chargeA).toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+)
+
 const heure = (e: EvenementCalendrier) =>
   e.journeeEntiere
     ? 'journée'
@@ -127,7 +139,14 @@ const heure = (e: EvenementCalendrier) =>
     <div class="mb-4 flex flex-wrap items-center gap-3">
       <h1 class="text-xl font-semibold">Agenda</h1>
 
-      <div class="ml-auto flex rounded-md border border-forte">
+      <button
+        v-if="majLe"
+        class="ml-auto text-xs text-faible hover:text-doux"
+        title="Rafraîchir les calendriers"
+        @click="emit('refresh')"
+      >calendriers à {{ majLe }}</button>
+
+      <div class="flex rounded-md border border-forte" :class="majLe ? '' : 'ml-auto'">
         <button
           v-for="v in VUES"
           :key="v.key"

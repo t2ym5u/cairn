@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch 
 import { creerPlatform } from './adapters'
 import { inventaireTags, renommerTag } from './domain/fields'
 import { fusionner, reconcilierOnglets, without } from './domain/vault'
-import { analyserIcs, type EvenementCalendrier } from './domain/calendar'
+import { analyserIcs, doitRafraichir, type EvenementCalendrier } from './domain/calendar'
 import { corpsAction, type Esquisse } from './domain/extraction-entities'
 import { cheminJoint, markdownJoint } from './domain/attachments'
 import { appliquerModele, templates as relever, modelesDeBloc } from './domain/templates'
@@ -582,6 +582,8 @@ const tagsConnus = computed(() => inventaireTags(entities.value).map((t) => t.ta
 
 const evenementsCalendrier = ref<EvenementCalendrier[]>([])
 const erreursCalendrier = ref<string[]>([])
+/** Epoch of the last successful fetch, shown in the agenda. */
+const calendrierCharge = ref<number | null>(null)
 
 /**
  * Fetches the active calendars over a two-month window.
@@ -615,7 +617,33 @@ async function rafraichirCalendriers() {
   }
   evenementsCalendrier.value = tous
   erreursCalendrier.value = erreurs
+  calendrierCharge.value = Date.now()
 }
+
+/**
+ * Keeps the agenda current without asking for it.
+ *
+ * Two triggers, one rule: a minute tick, and the window regaining focus. The
+ * second matters more in practice — one comes back to the application after a
+ * meeting was moved, and the agenda should already know.
+ */
+function peutEtreRafraichir() {
+  if (doitRafraichir(calendrierCharge.value, Date.now(), settings.value.calendrierMinutes)) {
+    void rafraichirCalendriers()
+  }
+}
+
+const tic = setInterval(peutEtreRafraichir, 60_000)
+const auRetour = () => {
+  if (document.visibilityState === 'visible') peutEtreRafraichir()
+}
+document.addEventListener('visibilitychange', auRetour)
+window.addEventListener('focus', peutEtreRafraichir)
+onBeforeUnmount(() => {
+  clearInterval(tic)
+  document.removeEventListener('visibilitychange', auRetour)
+  window.removeEventListener('focus', peutEtreRafraichir)
+})
 
 watch(
   () => settings.value.calendriers,
@@ -761,6 +789,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :entities="entitesVisibles"
           :evenements="evenementsCalendrier"
           :erreurs="erreursCalendrier"
+          :charge-a="calendrierCharge"
           @choose="choose"
           @refresh="rafraichirCalendriers"
         />

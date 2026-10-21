@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { analyserIcs } from './calendar'
+import { analyserIcs, doitRafraichir } from './calendar'
 
 const ics = (...rows: string[]) =>
   ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//test//FR', ...rows, 'END:VCALENDAR'].join('\r\n')
@@ -75,5 +75,23 @@ describe('analyserIcs', () => {
 
   it('rend une liste vide sur un calendrier sans événement', () => {
     expect(analyserIcs(ics(), 'Vide', DEPUIS, JUSQU)).toEqual([])
+  })
+})
+
+describe('doitRafraichir', () => {
+  const T = 1_700_000_000_000
+
+  it('rafraîchit si rien n’a encore été chargé', () => {
+    expect(doitRafraichir(null, T, 15)).toBe(true)
+  })
+
+  it('attend le délai avant de redemander', () => {
+    expect(doitRafraichir(T, T + 14 * 60_000, 15)).toBe(false)
+    expect(doitRafraichir(T, T + 15 * 60_000, 15)).toBe(true)
+  })
+
+  it('à zéro, ne rafraîchit jamais tout seul', () => {
+    expect(doitRafraichir(null, T, 0)).toBe(false)
+    expect(doitRafraichir(T, T + 10 ** 9, 0)).toBe(false)
   })
 })

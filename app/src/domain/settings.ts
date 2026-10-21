@@ -101,6 +101,8 @@ export interface Reglages {
 
   /** iCal calendars merged into the agenda. */
   calendriers: Calendrier[]
+  /** Minutes between two automatic calendar fetches. Zero disables them. */
+  calendrierMinutes: number
 
   /** Known vaults. A vault means a real boundary, not a tidying preference. */
   vaults: Coffre[]
@@ -142,6 +144,7 @@ export const DEFAUTS: Reglages = {
   raccourciCapture: 'CommandOrControl+Shift+Space',
   editeurCode: 'vscode',
   calendriers: [],
+  calendrierMinutes: 15,
   vaults: [],
   coffreActif: '',
   blocsHub: true,
@@ -213,6 +216,7 @@ export function normalise(raw: unknown): Reglages {
         : DEFAUTS.raccourciCapture,
     editeurCode: dans(EDITEURS_INTERNE, o.editeurCode, DEFAUTS.editeurCode),
     calendriers: calendriers(o.calendriers),
+    calendrierMinutes: entier(o.calendrierMinutes, DEFAUTS.calendrierMinutes, 0, 1440),
     vaults: vaults(o.vaults),
     coffreActif: typeof o.coffreActif === 'string' ? o.coffreActif : '',
     blocsHub: booleen(o.blocsHub, DEFAUTS.blocsHub),

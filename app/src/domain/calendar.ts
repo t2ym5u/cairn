@@ -85,3 +85,24 @@ export function analyserIcs(
 
   return output.sort((a, b) => a.start.localeCompare(b.start))
 }
+
+/**
+ * Whether the calendars are stale enough to be fetched again.
+ *
+ * An ICS subscription is a file downloaded over HTTP: refreshing is cheap but
+ * not free, and the upstream only republishes every few minutes anyway. The
+ * decision lives here rather than inside a timer so that both triggers — the
+ * tick and the window regaining focus — ask the same question.
+ *
+ * `minutes` at zero disables automatic refresh entirely; the manual button in
+ * the agenda keeps working.
+ */
+export function doitRafraichir(
+  lastAt: number | null,
+  now: number,
+  minutes: number,
+): boolean {
+  if (minutes <= 0) return false
+  if (lastAt === null) return true
+  return now - lastAt >= minutes * 60_000
+}

@@ -82,6 +82,15 @@ const retirerJeton = (jeton: Jeton) => {
 
 /* ----------------------------------------------------------- calendriers */
 
+/** An ICS subscription is republished every few minutes at best. */
+const INTERVALLES = [
+  { minutes: 0, label: 'jamais' },
+  { minutes: 5, label: 'toutes les 5 min' },
+  { minutes: 15, label: 'tous les quarts d\'heure' },
+  { minutes: 60, label: 'toutes les heures' },
+  { minutes: 480, label: 'deux fois par jour' },
+]
+
 let compteur = 0
 const newId = () => `cal-${Date.now().toString(36)}-${compteur++}`
 
@@ -550,6 +559,24 @@ const field =
             class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
             @click="ajouterCalendrier"
           >+ Ajouter un calendrier</button>
+
+          <label class="mt-3 flex items-center gap-2 border-t border-bordure pt-3 text-sm">
+            <span class="flex-1">Rafraîchir automatiquement</span>
+            <select
+              :value="settings.calendrierMinutes"
+              :class="field"
+              @change="set('calendrierMinutes', Number(($event.target as HTMLSelectElement).value))"
+            >
+              <option
+                v-for="o in INTERVALLES"
+                :key="o.minutes"
+                :value="o.minutes"
+              >{{ o.label }}</option>
+            </select>
+          </label>
+          <p class="mt-1 text-xs text-doux">
+            Aussi au retour sur l'application, et à la demande depuis l'agenda.
+          </p>
         </div>
       </section>
 
