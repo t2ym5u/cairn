@@ -259,7 +259,15 @@ Fait :
 - **isolation des fonctionnalités** : un dossier par fonctionnalité sous
   `src/features/`, registre de contributions rendu par le host, et règles de
   couches vérifiées par `architecture.test.ts` ;
-- 295 tests.
+- multi-langue français / anglais : l'interface se traduit, le format des
+  notes non ; messages portés par chaque fonctionnalité, erreurs portant une
+  clé, quatre tests qui empêchent la traduction de pourrir ;
+- réglages en page pliable, pilotés par le registre ; les neuf fonctionnalités
+  ont un manifeste ;
+- pliage des sections d'une note dans l'aperçu ;
+- `vue: gantt` dans un bloc `hub` — le diagramme entre dans une note ;
+- variables de cellule, deux portées (coffre et note) ;
+- 344 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.
