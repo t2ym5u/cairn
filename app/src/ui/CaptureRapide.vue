@@ -5,7 +5,7 @@ import type { Platform } from '../ports'
 
 const props = defineProps<{ platform: Platform; close: () => void }>()
 
-/** Dossier des captures : volontairement à part, pour être trié ensuite. */
+/** Capture folder: deliberately set apart, to be sorted later. */
 const DOSSIER = 'inbox'
 
 const text = ref('')
@@ -18,7 +18,7 @@ onMounted(async () => {
   field.value?.focus()
 })
 
-/** Le title est la première ligne ; le reste devient le corps. */
+/** The title is the first line; the rest becomes the body. */
 async function capturer() {
   const raw = text.value.trim()
   if (!raw || busy.value) return
@@ -49,8 +49,8 @@ function surTouche(e: KeyboardEvent) {
     text.value = ''
     props.close()
   } else if (e.key === 'Enter' && !e.shiftKey) {
-    // Entrée capture, Maj+Entrée passe à la ligne : la capture doit être
-    // plus rapide que la mise en forme.
+    // Enter captures, Shift+Enter breaks the line: capturing must be faster
+    // than formatting.
     e.preventDefault()
     void capturer()
   }

@@ -17,7 +17,7 @@ describe('urlEditeur', () => {
   })
 
   it('encode segment par segment, sans échapper les séparateurs', () => {
-    // Encoder le chemin entier casserait la structure du chemin.
+    // Encoding the whole path would destroy the path's structure.
     expect(urlEditeur('vscode', '/Users/moi/mon projet/sous dossier')).toBe(
       'vscode://file/Users/moi/mon%20projet/sous%20dossier',
     )

@@ -11,8 +11,8 @@ describe('citerFamille', () => {
   })
 
   it('neutralise une tentative d\'injection CSS', () => {
-    // Sans ce nettoyage, un nom saisi pourrait fermer la déclaration et en
-    // ouvrir une autre.
+    // Without this scrubbing, a typed name could close the declaration and open
+    // another one.
     expect(citerFamille('a; color: red')).toBe('"a color red"')
     expect(citerFamille('x"}')).toBe('x')
     expect(citerFamille('url(evil.css)')).toBe('"urlevil.css"')

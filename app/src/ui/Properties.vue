@@ -23,7 +23,7 @@ const list = (key: string): string[] => {
   return Array.isArray(v) ? v.map(String) : []
 }
 
-/** Entités référençables pour un champ donné, triées par title. */
+/** Entities referenceable for a given field, sorted by title. */
 const candidats = (cible: EntityType): Entity[] =>
   props.entities
     .filter((e) => e.type === cible)
@@ -32,7 +32,7 @@ const candidats = (cible: EntityType): Entity[] =>
 const titreDe = (id: string): string =>
   props.entities.find((e) => e.id === id)?.title ?? id
 
-/** Une valeur vide efface le champ plutôt que d'y écrire une chaîne vide. */
+/** An empty value clears the field rather than writing an empty string. */
 function set(key: string, value: unknown) {
   const clean =
     typeof value === 'string' && !value.trim() ? undefined : value
@@ -48,7 +48,7 @@ function ajouterReference(field: ChampEditable, id: string) {
 const retirerReference = (field: ChampEditable, id: string) =>
   set(field.key, list(field.key).filter((x) => x !== id))
 
-/** Champs présents sur l'entité qu'aucun contrôle ne sait éditer. */
+/** Fields present on the entity that no control knows how to edit. */
 const lectureSeule = computed(() =>
   [...NON_EDITABLES]
     .filter((key) => read(key) !== undefined && read(key) !== null)

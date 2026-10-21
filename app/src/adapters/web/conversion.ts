@@ -1,31 +1,30 @@
 /**
- * Conversion d'un enregistrement vers le format attendu par whisper.cpp :
- * PCM 16 kHz mono.
+ * Converts a recording into the format whisper.cpp expects: 16 kHz mono PCM.
  *
- * Tout se fait dans le webview via l'API Web Audio — **aucune dépendance à
- * ffmpeg**. Le décodeur du webview sait lire l'AAC produit par WKWebView comme
- * l'Opus produit ailleurs, ce qui couvre tous les formats d'enregistrement.
+ * Everything happens in the webview through the Web Audio API — **no ffmpeg
+ * dependency**. The webview's decoder reads the AAC produced by WKWebView just
+ * as it reads the Opus produced elsewhere, which covers every recording format.
  */
 import { TAUX_WHISPER } from '../../domain/wav'
 
 export interface AudioDecode {
   echantillons: Float32Array
-  /** Durée en secondes, utile pour estimer l'avancement de la transcription. */
+  /** Duration in seconds, used to estimate transcription progress. */
   duree: number
 }
 
 /**
- * Décode, rééchantillonne à 16 kHz et replie en mono.
+ * Decodes, resamples to 16 kHz and folds down to mono.
  *
- * Le repliement est une moyenne des canaux : sur une réunion, la voix locale et
- * celle de la visio sont souvent sur des canaux distincts, et n'en garder qu'un
- * perdrait la moitié de la conversation.
+ * The fold is an average of the channels: in a meeting the local voice and the
+ * call's often sit on separate channels, and keeping only one would lose half
+ * the conversation.
  */
 export async function versMono16k(octets: Uint8Array): Promise<AudioDecode> {
   const context = new AudioContext()
   let decode: AudioBuffer
   try {
-    // `decodeAudioData` consomme le tampon : on lui en passe une copie.
+    // `decodeAudioData` consumes the buffer, so it gets a copy.
     decode = await context.decodeAudioData(octets.slice().buffer as ArrayBuffer)
   } catch (e) {
     await context.close()

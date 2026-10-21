@@ -1,20 +1,20 @@
 /**
- * Ce que Milkdown doit recevoir pour que l'aller-retour soit fidèle.
+ * What Milkdown needs so the round trip stays faithful.
  *
- * Un éditeur WYSIWYG réécrit le fichier Markdown à chaque enregistrement : tout
- * ce qu'il ne modélise pas est détruit. Deux de nos constructions n'y
- * survivaient pas, et `milkdown.test.ts` l'a établi avant qu'on écrive la
- * moindre ligne d'interface :
+ * A WYSIWYG editor rewrites the Markdown file on every save: anything it does
+ * not model is destroyed. Two of our constructs did not survive, and
+ * `milkdown.test.ts` established that before a single line of interface was
+ * written:
  *
- * - ` ```ts run ` devenait ` ```ts `  → voir `cloture-meta.ts` (rustine) ;
- * - `[[lien]]` devenait `\[\[lien]]` → voir `wikilink.ts` (fonctionnalité).
+ * - ` ```ts run ` became ` ```ts `  → see `fence-meta.ts` (a patch);
+ * - `[[link]]` became `\[\[link]]` → see `wikilink.ts` (a feature).
  *
- * Les deux sont séparés à dessein : la rustine disparaîtra si Milkdown porte
- * `meta` en amont, le wikilink est là pour durer.
+ * The two are kept apart on purpose: the patch disappears if Milkdown carries
+ * `meta` upstream, the wikilink is here to stay.
  *
- * **Ne rien modifier ici sans relancer `milkdown.test.ts`** — en particulier le
- * cas de stabilité, qui garantit qu'ouvrir et enregistrer une note sans la
- * toucher ne salit pas l'historique Git du coffre.
+ * **Change nothing here without rerunning `milkdown.test.ts`** — in particular
+ * the stability case, which guarantees that opening and saving a note without
+ * touching it does not dirty the vault's Git history.
  */
 import { clotureAvecMeta } from './fence-meta'
 import { wikilink } from './wikilink'

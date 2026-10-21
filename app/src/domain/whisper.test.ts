@@ -21,15 +21,15 @@ describe('analyserLigne', () => {
   })
 
   it('ignore un segment au texte vide', () => {
-    // whisper émet des segments vides sur les silences : les garder polluerait
-    // la transcription de lignes sans content.
+    // whisper emits empty segments over silences: keeping them would litter the
+    // transcript with contentless lines.
     expect(analyserLigne('[00:00:00.000 --> 00:00:02.000]  ')).toBeNull()
   })
 })
 
 describe('ligne réelle de whisper-cli 1.9.5', () => {
   it('analyse la sortie capturée sur l\'échantillon jfk.wav', () => {
-    // Ligne relevée telle quelle le 21/10/2026, pour figer le format attendu.
+    // Line captured verbatim on 2026-10-21, to pin down the expected format.
     const brute =
       '[00:00:00.000 --> 00:00:10.500]   And so, my fellow Americans, ask not ' +
       'what your country can do for you, ask what you can do for your country.'
@@ -77,7 +77,7 @@ describe('encoderWav', () => {
   })
 
   it('écrête au lieu de replier les valeurs hors bornes', () => {
-    // Sans écrêtage, 1.5 déborderait l'entier signé et produirait un craquement.
+    // Without clipping, 1.5 would overflow the signed integer and crackle.
     const view = new DataView(encoderWav(new Float32Array([1.5, -1.5])).buffer)
     expect(view.getInt16(44, true)).toBe(0x7fff)
     expect(view.getInt16(46, true)).toBe(-0x8000)

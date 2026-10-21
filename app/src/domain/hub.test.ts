@@ -13,7 +13,7 @@ describe('analyserBloc', () => {
   })
 
   it('rejette une clé inconnue plutôt que de l\'ignorer', () => {
-    // Une faute de frappe doit se voir, pas produire un résultat silencieusement faux.
+    // A typo must be visible, not produce a silently wrong result.
     expect(() => parse('limites: 5')).toThrow(/Clé inconnue/)
   })
 

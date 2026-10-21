@@ -12,9 +12,9 @@ const error = ref<string>()
 const busy = ref(false)
 
 /**
- * Exécute les requêtes déclarées en tête, puis injecte leurs résultats comme
- * constante `hub` en préambule du code (ADR-0006). La cellule elle-même ne
- * touche ni au disque ni au réseau.
+ * Runs the queries declared at the head, then injects their results as a `hub`
+ * constant ahead of the code (ADR-0006). The cell itself touches neither disk
+ * nor network.
  */
 async function executer() {
   busy.value = true

@@ -1,8 +1,8 @@
 /**
- * Sélection de l'adaptateur.
+ * Adapter selection.
  *
- * Hors Tauri — `pnpm dev` dans un navigateur — on retombe sur l'adaptateur
- * factice, ce qui permet de développer l'interface sans compiler quoi que ce soit.
+ * Outside Tauri — `pnpm dev` in a browser — we fall back to the fake adapter,
+ * which allows building the interface without compiling anything.
  */
 import type { Platform } from '../ports'
 

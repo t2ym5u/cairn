@@ -17,14 +17,14 @@ const suggestions = computed(() => {
 
 function add(raw: string) {
   const t = normaliserTag(raw)
-  // Le doublon n'est pas une erreur : on l'ignore silencieusement.
+  // A duplicate is not an error: it is silently ignored.
   if (t && !props.value.includes(t)) emit('update', [...props.value, t])
   saisie.value = ''
 }
 
 const without = (t: string) => emit('update', props.value.filter((x) => x !== t))
 
-/** Retour arrière sur un champ vide retire le dernier tag — raccourci usuel. */
+/** Backspace on an empty field removes the last tag — the usual shortcut. */
 function surRetour() {
   if (!saisie.value && props.value.length) emit('update', props.value.slice(0, -1))
 }

@@ -1,8 +1,8 @@
 /**
- * Adaptateur factice complet. Fait tourner l'interface sans Tauri ni Rust.
+ * Complete fake adapter. Runs the interface without Tauri or Rust.
  *
- * Les ports non encore implémentés échouent explicitement plutôt que de
- * renvoyer du faux : une fonctionnalité absente doit se voir.
+ * Ports not wired up yet fail loudly rather than returning something made up:
+ * a missing feature has to be visible.
  */
 import type { Entity } from '../../domain/types'
 import type {
@@ -26,7 +26,7 @@ const absent = (quoi: string) => (): never => {
   throw new Error(`${quoi} : non disponible dans l'adaptateur factice. Lancer l'application Tauri.`)
 }
 
-/** Index en mémoire : sous-chaîne au lieu de FTS5, suffisant pour l'amorçage. */
+/** In-memory index: substring matching instead of FTS5, enough to get going. */
 class MockIndex implements IndexPort {
   #entities: Entity[] = []
 
@@ -113,8 +113,8 @@ const mockShell: ShellPort = {
 const mockRunner: RunnerPort = { executer: absent('Exécution de code') }
 
 const mockCapture: CapturePort = {
-  // Un raccourci global n'existe pas dans un navigateur : l'absence est
-  // silencieuse ici, puisqu'aucune action utilisateur n'en dépend.
+  // A global shortcut does not exist in a browser: the absence is silent here,
+  // since no user action depends on it.
   activate: async () => {},
   desactiver: async () => {},
 }
@@ -126,8 +126,8 @@ export function creerMockPlatform(): Platform {
   return {
     vault,
     index: new MockIndex(),
-    // La capture fonctionne aussi dans un navigateur — seule l'écriture du
-    // fichier échoue, et elle doit échouer bruyamment.
+    // Capture works in a browser too — only writing the file fails, and it must
+    // fail loudly.
     audio: new CaptureAudio((path, octets) => vault.ecrireBinaire(path, octets)),
     transcriber: mockTranscriber,
     extractor: mockExtractor,

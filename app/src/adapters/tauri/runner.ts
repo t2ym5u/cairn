@@ -1,14 +1,13 @@
 /**
- * Exécution des cellules de code (ADR-0003).
+ * Running code cells (ADR-0003).
  *
- * Deno est invoqué via `plugin-shell`. Le code est écrit dans un fichier au
- * chemin **fixe** sous le répertoire de données de l'application, ce qui permet
- * de verrouiller les arguments autorisés dans les capacités Tauri : le front ne
- * peut pas faire exécuter autre chose que ce fichier.
+ * Deno is invoked through `plugin-shell`. The code is written to a file at a
+ * **fixed** path under the application data directory, which is what allows
+ * locking down the permitted arguments in the Tauri capabilities: the front end
+ * cannot have anything but that file executed.
  *
- * `--no-prompt` fait échouer toute demande de permission au lieu de la
- * solliciter. Deno refusant tout par défaut, la cellule ne touche ni au réseau
- * ni au disque.
+ * `--no-prompt` makes any permission request fail rather than prompt. Since
+ * Deno denies everything by default, the cell touches neither network nor disk.
  */
 import { appLocalDataDir, join } from '@tauri-apps/api/path'
 import { mkdir, writeTextFile } from '@tauri-apps/plugin-fs'
@@ -19,7 +18,7 @@ const SOUS_DOSSIER = 'cellules'
 const NOM_FICHIER = 'cellule.ts'
 
 export class DenoRunner implements RunnerPort {
-  /** Le chemin étant fixe, les exécutions sont sérialisées. */
+  /** Since the path is fixed, runs are serialised. */
   #file: Promise<unknown> = Promise.resolve()
 
   async executer(
@@ -34,7 +33,7 @@ export class DenoRunner implements RunnerPort {
       )
     }
     const tache = this.#file.then(() => this.#lancer(code, langage))
-    // Une cellule en échec ne doit pas bloquer la file.
+    // A failing cell must not block the queue.
     this.#file = tache.catch(() => undefined)
     return tache
   }
@@ -44,8 +43,8 @@ export class DenoRunner implements RunnerPort {
     await mkdir(folder, { recursive: true })
     const path = await join(folder, NOM_FICHIER)
 
-    // Le fichier porte toujours l'extension .ts : Deno lit le JavaScript comme
-    // un sur-ensemble, inutile de faire varier le chemin.
+    // The file always carries the .ts extension: Deno reads JavaScript as a
+    // superset, so there is no need to vary the path.
     void langage
     await writeTextFile(path, code)
 

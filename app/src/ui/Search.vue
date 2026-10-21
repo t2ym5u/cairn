@@ -30,7 +30,7 @@ const critere = computed<Critere>(() => ({
   types: types.value.length ? types.value : undefined,
   tags: tags.value.length ? tags.value : undefined,
   project: project.value || undefined,
-  // `__sans` ne se traduit pas en SQL : le filtrage se fait déjà en amont.
+  // `__sans` has no SQL translation: that filtering already happened upstream.
   context: props.context && props.context !== '__sans' ? props.context : undefined,
   depuis: depuis.value ? { field: 'modifie', value: depuis.value } : undefined,
   jusqu: jusqu.value ? { field: 'modifie', value: jusqu.value } : undefined,
@@ -55,7 +55,7 @@ watch(
     cherche.value = true
     try {
       const r = await props.index.chercher(c)
-      // Une requête plus ancienne ne doit pas écraser une plus récente.
+      // An older query must not overwrite a newer one.
       if (mien === jeton) {
         results.value = r
         error.value = undefined
@@ -72,7 +72,7 @@ watch(
   { deep: true },
 )
 
-/** Rend la liste avec `v` ajouté ou retiré. Le modèle est réassigné par l'appelant. */
+/** Returns the list with `v` added or removed. The caller reassigns the model. */
 const toggle = <T,>(current: T[], v: T): T[] =>
   current.includes(v) ? current.filter((x) => x !== v) : [...current, v]
 

@@ -30,7 +30,7 @@ export type Segment =
 
 const FENCE = /^[ \t]*```([^\n`]*)\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/gm
 const INFO_CODE = /^(ts|typescript|js|javascript)\s+run$/i
-/** Déclaration de requêtes en tête de cellule : `/* hub … *\/`. */
+/** Query declaration at the head of a cell: `/* hub … *\/`. */
 const ENTETE_HUB = /^\s*\/\*\s*hub\s*\r?\n([\s\S]*?)\*\//
 
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false })

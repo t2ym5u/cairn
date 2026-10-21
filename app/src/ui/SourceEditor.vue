@@ -14,8 +14,8 @@ const hote = ref<HTMLElement>()
 let view: EditorView | undefined
 
 /*
- * Thème volontairement transparent : CodeMirror hérite des couleurs du corps,
- * donc le mode sombre suit `prefers-color-scheme` sans bascule en JavaScript.
+ * Deliberately transparent theme: CodeMirror inherits the body's colours, so
+ * dark mode follows `prefers-color-scheme` with no JavaScript toggle.
  */
 const theme = EditorView.theme({
   '&': { backgroundColor: 'transparent', color: 'inherit', fontSize: '13px' },
@@ -33,8 +33,8 @@ const create = (content: string) =>
       minimalSetup,
       markdown(),
       theme,
-      // Placé avant `minimalSetup` dans l'ordre de priorité : les liaisons
-      // VS Code doivent l'emporter sur le clavier par défaut.
+      // Placed ahead of `minimalSetup` in priority order: the VS Code bindings
+      // must win over the default keymap.
       ...(settings.value.raccourcisVscode ? [raccourcisVscode()] : []),
       EditorView.lineWrapping,
       EditorView.updateListener.of((v) => {
@@ -47,8 +47,8 @@ onMounted(() => {
   view = new EditorView({ state: create(props.content), parent: hote.value! })
 })
 
-// Ne resynchroniser que sur changement de note : sinon chaque enregistrement
-// réécrirait le document sous le curseur de l'utilisateur.
+// Resync only when the note changes: otherwise every save would rewrite the
+// document out from under the user's caret.
 watch(
   () => props.key,
   () => view?.setState(create(props.content)),

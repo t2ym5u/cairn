@@ -1,9 +1,9 @@
 /**
- * Construction et insertion des blocs choisis dans le menu « / ».
+ * Builds and inserts the blocks chosen from the « / » menu.
  *
- * Chaque insertion remplace le paragraphe courant, barre oblique et filtre
- * compris. Les types de nœuds sont cherchés par leur nom et l'absence est
- * tolérée : un greffon retiré ne doit pas faire planter l'éditeur.
+ * Each insertion replaces the current paragraph, slash and filter included.
+ * Node types are looked up by name and absence is tolerated: a removed plugin
+ * must not crash the editor.
  */
 import type { Ctx } from '@milkdown/ctx'
 import { parserCtx } from '@milkdown/core'
@@ -18,7 +18,7 @@ function build(block: Insertion['block'], schema: Schema): Node | null {
 
   switch (block.genre) {
     case 'modele':
-      // Analysé par l'appelant, qui seul dispose du contexte Milkdown.
+      // Parsed by the caller, which alone holds the Milkdown context.
       return null
     case 'titre':
       return n.heading?.create({ level: block.level }) ?? null
@@ -36,7 +36,7 @@ function build(block: Insertion['block'], schema: Schema): Node | null {
       const item = n.list_item
       const list = block.genre === 'taches' ? n.bullet_list : block.ordonnee ? n.ordered_list : n.bullet_list
       if (!p || !item || !list) return null
-      // En GFM, une case à cocher est un élément de liste porteur de `checked`.
+      // In GFM a checkbox is a list item carrying `checked`.
       const attrs = block.genre === 'taches' ? { checked: false } : null
       return list.create(null, item.create(attrs, p))
     }
@@ -44,10 +44,10 @@ function build(block: Insertion['block'], schema: Schema): Node | null {
 }
 
 /**
- * Remplace le bloc courant par l'insertion. `depuis` pointe sur la barre oblique.
+ * Replaces the current block with the insertion. `depuis` points at the slash.
  *
- * Un modèle est analysé depuis son Markdown : il peut donc contenir plusieurs
- * blocs, des listes, des clôtures — tout ce qu'une note sait porter.
+ * A template is parsed from its Markdown, so it may hold several blocks, lists
+ * or fences — anything a note can carry.
  */
 export function inserer(
   ctx: Ctx,
@@ -71,7 +71,7 @@ export function inserer(
   const end = $pos.after($pos.depth)
   tr = tr.replaceWith(start, end, remplacement)
 
-  // Placer le curseur dans le bloc neuf plutôt qu'après lui.
+  // Put the caret inside the new block rather than after it.
   const cible = tr.doc.resolve(Math.min(start + 1, tr.doc.content.size))
   tr = tr.setSelection(TextSelection.near(cible))
 

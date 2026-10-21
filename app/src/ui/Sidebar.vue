@@ -48,8 +48,8 @@ const results = ref<Entity[] | null>(null)
 const error = ref<string>()
 const replies = ref(new Set<string>())
 
-// La recherche passe par l'index (FTS5 en natif), pas par un filtre local :
-// c'est elle qui devra tenir sur un coffre de plusieurs milliers de notes.
+// Search goes through the index (FTS5 natively), not a local filter: it is
+// what will have to hold up on a vault of several thousand notes.
 watch(search, async (q) => {
   const text = q.trim()
   if (!text) {
@@ -68,9 +68,8 @@ watch(search, async (q) => {
 })
 
 /**
- * Les entités sans valeur pour le critère de tri — une note sans échéance —
- * sont renvoyées en fin de liste quel que soit le sens, plutôt que de polluer
- * la tête du classement.
+ * Entities with no value for the sort key — a note with no due date — go to the
+ * end of the list whichever way it is sorted, rather than crowding the top.
  */
 function comparer(a: Entity, b: Entity): number {
   if (tri.value === 'titre') return a.title.localeCompare(b.title, 'fr')
@@ -84,7 +83,7 @@ function comparer(a: Entity, b: Entity): number {
 
 const sort = (list: Entity[]): Entity[] => {
   const sorties = [...list].sort(comparer)
-  // Le tri par title reste alphabétique ascendant : l'inverser n'a pas de sens.
+  // Sorting by title stays ascending alphabetical: reversing it makes no sense.
   return descendant.value && tri.value !== 'titre' ? sorties.reverse() : sorties
 }
 
@@ -101,7 +100,7 @@ const parType = (): Groupe[] =>
     entities: sort(props.entities.filter((e) => e.type === s.type)),
   })).filter((g) => g.entities.length > 0)
 
-/** Regroupe sur le dossier parent. Une note à la racine tombe dans « / ». */
+/** Groups by parent folder. A note at the root falls under « / ». */
 const parDossier = (): Groupe[] => {
   const seaux = new Map<string, Entity[]>()
   for (const e of props.entities) {
@@ -116,8 +115,8 @@ const parDossier = (): Groupe[] => {
 const groupes = computed(() => (view.value === 'type' ? parType() : parDossier()))
 
 /**
- * Révèle une note dans l'arborescence : efface le filtre, déplie la section qui
- * la contient, puis l'amène dans le champ de vision.
+ * Reveals a note in the tree: clears the filter, unfolds the section holding
+ * it, then scrolls it into view.
  */
 async function reveler(id: string) {
   search.value = ''
@@ -127,7 +126,7 @@ async function reveler(id: string) {
   const s = new Set(replies.value)
   s.delete(key)
   replies.value = s
-  // Attendre le rendu : l'élément n'existe pas tant que la section est repliée.
+  // Wait for the render: the element does not exist while the section is folded.
   await nextTick()
   nav.value
     ?.querySelector(`[data-id="${CSS.escape(id)}"]`)

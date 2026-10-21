@@ -12,7 +12,7 @@ const saisie = ref('')
 
 const tags = computed(() => inventaireTags(props.entities))
 
-/** Renommer vers un tag existant fusionne les deux : c'est le même geste. */
+/** Renaming onto an existing tag merges them: it is the same gesture. */
 const fusionne = computed(() => {
   const cible = normaliserTag(saisie.value)
   return !!cible && cible !== edite.value && tags.value.some((t) => t.tag === cible)

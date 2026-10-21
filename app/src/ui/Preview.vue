@@ -21,10 +21,10 @@ const emit = defineEmits<{
 const settings = useReglages()
 const segments = computed(() => decouperRendu(props.content, props.base))
 
-/** Une fonctionnalité coupée rend le bloc tel quel, sans le masquer. */
+/** A disabled feature renders the block as it stands, rather than hiding it. */
 const raw = (text: string) => text
 
-/** Les wikilinks sont rendus en HTML : on intercepte le clic par délégation. */
+/** Wikilinks are rendered as HTML: clicks are caught by delegation. */
 function surClic(e: MouseEvent) {
   const cible = (e.target as HTMLElement).closest<HTMLElement>('[data-lien]')
   if (!cible) return

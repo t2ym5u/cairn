@@ -2,7 +2,7 @@
 defineProps<{
   label: string
   value: number | string | null
-  /** Une tuile d'alerte signale un indicateur à traiter, pas une erreur. */
+  /** A warning tile flags an indicator to act on, not an error. */
   warning?: boolean
   unit?: string
 }>()

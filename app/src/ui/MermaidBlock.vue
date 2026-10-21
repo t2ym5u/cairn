@@ -7,15 +7,15 @@ const svg = ref('')
 const error = ref<string>()
 const busy = ref(true)
 
-/** Compteur d'identifiants : Mermaid en exige un unique par rendu. */
+/** Identifier counter: Mermaid demands a unique one per render. */
 let next = 0
 
 /**
- * Les couleurs sont passées en `var(--th-…)`.
+ * Colours are passed through as `var(--th-…)`.
  *
- * Mermaid les écrit telles quelles dans le SVG, où elles se résolvent contre
- * la racine du document : le diagramme **suit donc le thème en direct**, sans
- * qu'on ait à le redessiner au changement de palette.
+ * Mermaid writes them as they stand into the SVG, where they resolve against
+ * the document root: the diagram **therefore follows the theme live**, with no
+ * need to redraw it when the palette changes.
  */
 const VARIABLES = {
   background: 'var(--th-surface)',
@@ -49,7 +49,7 @@ async function render(source: string) {
     const { svg: rendu } = await mermaid.render(`mermaid-${next++}`, source.trim())
     svg.value = rendu
   } catch (e) {
-    // Un diagramme mal écrit doit afficher son erreur, pas disparaître.
+    // A malformed diagram must show its error, not vanish.
     svg.value = ''
     error.value = e instanceof Error ? e.message : String(e)
   } finally {

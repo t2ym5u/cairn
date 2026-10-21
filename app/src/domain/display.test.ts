@@ -3,7 +3,7 @@ import { formaterChamp } from './display'
 
 describe('formaterChamp', () => {
   it('ne produit jamais « [object Object] »', () => {
-    // Le bug d'origine : jalons est un tableau d'objets, et Array.join()
+    // The original bug: milestones is an array of objects, and Array.join()
     // rendait « [object Object], [object Object] ».
     const milestones = [
       { title: 'Couche de ports', reached: true },

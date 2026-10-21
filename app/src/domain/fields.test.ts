@@ -46,7 +46,7 @@ describe('renommerTag', () => {
   })
 
   it('fusionne sans créer de doublon', () => {
-    // C'est tout l'intérêt d'unifier : « projets » et « projet » deviennent un seul tag.
+    // This is the whole point of merging: « projets » and « projet » become one tag.
     expect(renommerTag(['projet', 'projets'], 'projets', 'projet')).toEqual(['projet'])
   })
 

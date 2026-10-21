@@ -53,8 +53,8 @@ describe('proposer', () => {
   })
 
   it('marque ce qui existe déjà sans le masquer', () => {
-    // Rejouer une extraction ne doit ni dupliquer en silence, ni cacher ce que
-    // le modèle a trouvé.
+    // Replaying an extraction must neither duplicate silently nor hide what the
+    // model found.
     const vault = [action('Installer blackhole', { meeting: meeting.id })]
     const p = propose(extraction, meeting, vault)
     expect(p).toHaveLength(3)

@@ -1,19 +1,18 @@
 /**
- * Raccourcis VS Code transposés à l'éditeur par blocs.
+ * VS Code shortcuts transposed to the block editor.
  *
- * VS Code déplace des **lignes**, Milkdown manipule des **blocs** : un
- * paragraphe, un titre, une liste entière. La transposition est volontaire —
- * déplacer une ligne au milieu d'une liste n'aurait pas de sens dans un
- * document structuré.
+ * VS Code moves **lines**; Milkdown handles **blocks**: a paragraph, a heading,
+ * a whole list. The transposition is deliberate — moving a line out of the
+ * middle of a list would make no sense in a structured document.
  *
- * Toutes les commandes travaillent au premier niveau du document : c'est
- * l'échelle à laquelle un bloc se déplace sans casser son conteneur.
+ * Every command works at the document's top level: that is the scale at which
+ * a block moves without breaking its container.
  */
 import { keymap } from '@milkdown/prose/keymap'
 import { TextSelection, type Command } from '@milkdown/prose/state'
 import { $prose } from '@milkdown/utils'
 
-/** Bornes du bloc de premier niveau contenant le curseur. */
+/** Bounds of the top-level block holding the caret. */
 function blocCourant(
   state: Parameters<Command>[0],
 ): { start: number; end: number } | null {
@@ -22,7 +21,7 @@ function blocCourant(
   return { start: $pos.before(1), end: $pos.after(1) }
 }
 
-/** Échange le bloc courant avec son voisin. `-1` monte, `1` descend. */
+/** Swaps the current block with its neighbour. `-1` up, `1` down. */
 export const deplacerBloc =
   (direction: -1 | 1): Command =>
   (state, dispatch) => {
@@ -34,13 +33,13 @@ export const deplacerBloc =
 
     const voisin =
       direction < 0 ? state.doc.resolve(start).nodeBefore : state.doc.resolve(end).nodeAfter
-    // Aucun voisin : on est déjà à l'extrémité, la touche doit rester inerte.
+    // No neighbour: we are already at the end, so the key must stay inert.
     if (!voisin) return false
 
     if (!dispatch) return true
     const decalage = state.selection.from - start
     const tr = state.tr.delete(start, end)
-    // En descendant, la suppression a décalé toutes les positions suivantes.
+    // Moving down, the deletion has shifted every position after it.
     const insertion =
       direction < 0 ? start - voisin.nodeSize : end + voisin.nodeSize - (end - start)
     tr.insert(insertion, noeud)
@@ -51,7 +50,7 @@ export const deplacerBloc =
     return true
   }
 
-/** Insère une copie du bloc courant juste en dessous. */
+/** Inserts a copy of the current block just below it. */
 export const dupliquerBloc: Command = (state, dispatch) => {
   const bornes = blocCourant(state)
   if (!bornes) return false
@@ -70,7 +69,7 @@ export const supprimerBloc: Command = (state, dispatch) => {
   return true
 }
 
-/** `Mod` est traduit en ⌘ sur macOS et en Ctrl ailleurs. */
+/** `Mod` maps to ⌘ on macOS and Ctrl elsewhere. */
 export const raccourcisBlocs = $prose(() =>
   keymap({
     'Alt-ArrowUp': deplacerBloc(-1),

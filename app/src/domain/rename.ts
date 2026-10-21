@@ -1,26 +1,25 @@
 /**
- * Réécriture des wikilinks lors d'un déplacement de fichier.
+ * Rewriting wikilinks when a file moves.
  *
- * Déplacer une note casse tous les liens qui la visent. Comme un lien peut
- * s'écrire de plusieurs façons — avec ou sans `.md`, avec un alias, avec une
- * ancre — la réécriture doit reconnaître toutes les formes tout en préservant
- * ce que l'auteur avait écrit.
+ * Moving a note breaks every link pointing at it. Since a link can be written
+ * several ways — with or without `.md`, with an alias, with an anchor — the
+ * rewrite has to recognise every form while preserving what the author wrote.
  */
 
 const sansExtension = (id: string): string => id.replace(/\.md$/i, '')
 
-/** Vrai si la cible d'un lien désigne cette entité. */
+/** True when a link's target names this entity. */
 export function viseEntite(cible: string, id: string): boolean {
   const c = sansExtension(cible.trim())
   return c === sansExtension(id)
 }
 
 /**
- * Réécrit les links visant `ancien` vers `nouveau`, dans un content.
+ * Rewrites links pointing at `ancien` to `nouveau`, inside a body.
  *
- * L'alias et l'ancre sont conservés tels quels : ils appartiennent à l'auteur
- * du lien, pas au fichier déplacé. L'extension `.md` est conservée seulement
- * si le lien d'origine la portait.
+ * Alias and anchor are kept as they stand: they belong to the link's author,
+ * not to the moved file. The `.md` extension is kept only when the original
+ * link carried it.
  */
 export function remplacerLiens(content: string, ancien: string, nouveau: string): string {
   return content.replace(/\[\[([^\]\n]+?)\]\]/g, (entier, interieur: string) => {

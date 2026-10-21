@@ -1,10 +1,10 @@
 /**
- * Choix des polices.
+ * Font selection.
  *
- * **Aucune police n'est chargée depuis le réseau** : ce serait contraire au
- * « 100 % local » et obligerait à ouvrir la liste blanche d'hôtes qui protège
- * la clé d'API. On ne propose donc que ce que le système fournit déjà, plus un
- * champ libre pour une police installée à la main.
+ * **No font is ever loaded over the network**: that would break the local-only
+ * constraint and force opening the host allow-list that protects the API key.
+ * So only what the system already provides is offered, plus a free field for a
+ * font installed by hand.
  */
 
 export type RolePolice = 'interface' | 'notes' | 'code'
@@ -12,11 +12,11 @@ export type RolePolice = 'interface' | 'notes' | 'code'
 export interface Police {
   key: string
   name: string
-  /** Pile CSS complète, repli compris. */
+  /** Complete CSS stack, fallbacks included. */
   pile: string
 }
 
-/** Repli de dernier recours, par rôle. */
+/** Last-resort fallback, per role. */
 const REPLI: Record<RolePolice, string> = {
   interface: 'system-ui, -apple-system, "Segoe UI", sans-serif',
   notes: 'system-ui, -apple-system, "Segoe UI", sans-serif',
@@ -48,10 +48,10 @@ const MONO: Police[] = [
 ]
 
 /**
- * Choix proposés par rôle.
+ * Choices offered per role.
  *
- * Les notes acceptent une serif : c'est le seul endroit où l'on lit longtemps,
- * et c'est là que ça change quelque chose.
+ * Notes accept a serif: it is the one place where one reads at length, and the
+ * one place where it makes a difference.
  */
 export const CHOIX: Record<RolePolice, Police[]> = {
   interface: SANS,
@@ -59,16 +59,15 @@ export const CHOIX: Record<RolePolice, Police[]> = {
   code: MONO,
 }
 
-/** Valeur indiquant qu'une police est saisie à la main. */
+/** Marker value meaning the font name is typed by hand. */
 export const PERSONNALISE = 'perso'
 
 /**
- * Rend un nom de famille sûr à insérer dans une déclaration CSS.
+ * Makes a family name safe to drop into a CSS declaration.
  *
- * Liste **blanche** plutôt que noire : un nom de police n'a besoin que de
- * lettres, chiffres, espaces, tirets, points et tirets bas. Tout le reste est
- * retiré, ce qui ferme la question de l'injection sans avoir à énumérer les
- * caractères dangereux.
+ * An **allow**-list rather than a deny-list: a font name only needs letters,
+ * digits, spaces, hyphens, dots and underscores. Everything else is stripped,
+ * which settles the injection question without enumerating what is dangerous.
  */
 export function citerFamille(raw: string): string | null {
   const clean = raw
@@ -80,10 +79,10 @@ export function citerFamille(raw: string): string | null {
 }
 
 /**
- * Pile CSS pour un rôle.
+ * CSS stack for a role.
  *
- * Un choix inconnu, ou un nom personnalisé irrecevable, retombe sur la
- * première entrée du rôle plutôt que de produire une règle CSS cassée.
+ * An unknown choice, or an unacceptable custom name, falls back to the role's
+ * first entry rather than producing a broken CSS rule.
  */
 export function pileDe(role: RolePolice, key: string, personnalise = ''): string {
   if (key === PERSONNALISE) {

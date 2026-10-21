@@ -25,12 +25,12 @@ describe('normaliser', () => {
     expect(normalise({ seuilDormant: 0 }).seuilDormant).toBe(30)
     expect(normalise({ largeurTexte: 100 }).largeurTexte).toBe(DEFAUTS.largeurTexte)
     expect(normalise({ largeurTexte: 900 }).largeurTexte).toBe(900)
-    // 0 est la sentinelle « pleine largeur », elle doit survivre au bornage.
+    // 0 is the full-width sentinel; it must survive the range clamping.
     expect(normalise({ largeurTexte: 0 }).largeurTexte).toBe(0)
   })
 
   it('survit à n\'importe quelle entrée', () => {
-    // Une configuration corrompue ne doit jamais empêcher le démarrage.
+    // A corrupted configuration must never keep the app from starting.
     expect(normalise(null)).toEqual(DEFAUTS)
     expect(normalise('nimporte quoi')).toEqual(DEFAUTS)
     expect(normalise([1, 2])).toEqual(DEFAUTS)
@@ -110,12 +110,12 @@ describe('thème personnalisé', () => {
     )
     expect(el.getAttribute('data-theme')).toBe('dark')
     expect(el.style.getPropertyValue('--th-fond')).toBe('#101010')
-    // Un jeton non redéfini reste celui de la base, donc non posé en ligne.
+    // A token left alone comes from the base, so it is not set inline.
     expect(el.style.getPropertyValue('--th-surface')).toBe('')
   })
 
   it('nettoie les jetons d\'un thème précédent', () => {
-    // Sans ce nettoyage, retirer une couleur la laisserait collée au document.
+    // Without this cleanup, removing a colour would leave it stuck on the document.
     const el = document.createElement('html')
     apply({ ...DEFAUTS, theme: 'custom', palette: { fond: '#101010' } }, el)
     apply({ ...DEFAUTS, theme: 'clair' }, el)

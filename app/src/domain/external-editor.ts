@@ -1,10 +1,10 @@
 /**
- * Ouverture d'un dépôt dans un éditeur de code.
+ * Opening a repository in a code editor.
  *
- * On passe par le **schéma d'URL** de l'éditeur plutôt que par son binaire en
- * ligne de commande : `vscode://file/...` fonctionne dès que l'application est
- * installée, sans dépendre de la présence de `code` dans le PATH ni d'une
- * permission d'exécution supplémentaire.
+ * We go through the editor's **URL scheme** rather than its command-line
+ * binary: `vscode://file/...` works as soon as the application is installed,
+ * without depending on `code` being on the PATH or on an extra execution
+ * permission.
  */
 
 export const EDITEURS = ['vscode', 'cursor', 'systeme'] as const
@@ -16,7 +16,7 @@ export const LIBELLE_EDITEUR: Record<EditeurCode, string> = {
   systeme: 'Application par défaut',
 }
 
-/** Schéma d'URL de l'éditeur, ou `null` pour laisser le système décider. */
+/** The editor's URL scheme, or `null` to let the system decide. */
 const SCHEMA: Record<EditeurCode, string | null> = {
   vscode: 'vscode',
   cursor: 'cursor',
@@ -24,11 +24,11 @@ const SCHEMA: Record<EditeurCode, string | null> = {
 }
 
 /**
- * Construit l'URL d'ouverture d'un chemin **absolu**.
+ * Builds the opening URL for an **absolute** path.
  *
- * Rend `null` pour l'éditeur « système », auquel cas l'appelant ouvre le chemin
- * directement. Chaque segment est encodé séparément : encoder le chemin entier
- * échapperait les séparateurs.
+ * Returns `null` for the « system » editor, in which case the caller opens the
+ * path directly. Each segment is encoded separately: encoding the whole path
+ * would escape the separators.
  */
 export function urlEditeur(editeur: EditeurCode, cheminAbsolu: string): string | null {
   const schema = SCHEMA[editeur]

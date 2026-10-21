@@ -1,13 +1,13 @@
 /**
- * Réconciliation de la liste d'entités avec les changements du disque.
+ * Reconciling the entity list with on-disk changes.
  *
- * Fonctions pures, extraites pour être testables : c'est le cœur du
- * rechargement incrémental, et une erreur y ferait silencieusement diverger
- * l'affichage du contenu réel du coffre.
+ * Pure functions, extracted to be testable: this is the heart of incremental
+ * reloading, and a mistake here would silently let the display drift away from
+ * what the vault actually holds.
  */
 import type { Entity } from './types'
 
-/** Remplace l'entité de même identifiant, ou l'ajoute si elle est nouvelle. */
+/** Replaces the entity with the same identifier, or appends it if new. */
 export function fusionner(list: Entity[], entity: Entity): Entity[] {
   const i = list.findIndex((e) => e.id === entity.id)
   if (i < 0) return [...list, entity]
@@ -20,10 +20,10 @@ export const without = (list: Entity[], id: string): Entity[] =>
   list.filter((e) => e.id !== id)
 
 /**
- * Ferme les onglets dont la note n'existe plus et rend l'onglet à activer.
+ * Closes tabs whose note is gone and returns the tab to activate.
  *
- * `actif` reste inchangé s'il est toujours vivant ; sinon on bascule sur le
- * dernier onglet restant, ou sur rien du tout.
+ * `active` is left alone while it is still alive; otherwise we fall back to the
+ * last remaining tab, or to nothing at all.
  */
 export function reconcilierOnglets(
   openIds: string[],

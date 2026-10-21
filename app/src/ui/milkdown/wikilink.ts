@@ -1,13 +1,12 @@
 /**
- * Les wikilinks `[[cible]]` et `[[cible|alias]]` comme nœud à part entière.
+ * Wikilinks `[[target]]` and `[[target|alias]]` as a node in their own right.
  *
- * Markdown ne connaît pas cette construction : laissée en texte, elle ressort
- * échappée en `\[\[cible]]` et cesse d'être un lien. On en fait donc un vrai
- * nœud en ligne — ce qui le rend aussi cliquable dans l'éditeur.
+ * Markdown knows nothing of this construct: left as text it comes back escaped
+ * as `\[\[target]]` and stops being a link. So it becomes a real inline node —
+ * which also makes it clickable inside the editor.
  *
- * Contrairement à `cloture-meta.ts`, ce fichier est une fonctionnalité durable :
- * c'est ici que viendront la complétion des cibles et l'affichage du title de
- * la note plutôt que de son chemin.
+ * Unlike `fence-meta.ts`, this file is a lasting feature: target completion and
+ * showing the note's title rather than its path will land here.
  */
 import type { MarkdownNode } from '@milkdown/transformer'
 import { $nodeSchema, $remark } from '@milkdown/utils'
@@ -20,7 +19,7 @@ interface NoeudWikilink extends MarkdownNode {
   alias?: string
 }
 
-/** Découpe un nœud texte sur les `[[…]]`. Rend une liste vide s'il n'y en a pas. */
+/** Splits a text node on `[[…]]`. Returns an empty list when there are none. */
 function split(text: string): MarkdownNode[] {
   const output: MarkdownNode[] = []
   let dernier = 0
@@ -41,11 +40,10 @@ function split(text: string): MarkdownNode[] {
 }
 
 /**
- * Parcours récursif : remplace les nœuds texte contenant des wikilinks.
+ * Recursive walk: replaces text nodes containing wikilinks.
  *
- * Typé sur `unknown` : l'arbre reçu est un `Root` de mdast, dont les types ne
- * coïncident pas avec `MarkdownNode` de Milkdown bien qu'il s'agisse de la
- * même structure.
+ * Typed on `unknown`: the incoming tree is an mdast `Root`, whose types do not
+ * line up with Milkdown's `MarkdownNode` even though the structure is the same.
  */
 function transformer(noeud: unknown): void {
   const enfants = (noeud as { children?: MarkdownNode[] }).children
@@ -64,8 +62,8 @@ function transformer(noeud: unknown): void {
 }
 
 export const wikilinkRemark = $remark('wikilink', () => {
-  // Fonction classique et non fléchée : `this` porte le registre unified, où
-  // l'on déclare comment réécrire le nœud en Markdown.
+  // A plain function rather than an arrow: `this` carries the unified registry,
+  // where we declare how to write the node back to Markdown.
   return function (this: { data: () => { toMarkdownExtensions?: unknown[] } }) {
     const data = this.data()
     const extensions = (data.toMarkdownExtensions ??= [])
@@ -79,7 +77,7 @@ export const wikilinkRemark = $remark('wikilink', () => {
   }
 })
 
-/** Nœud en ligne, insécable : le lien est une unité, pas du texte éditable. */
+/** Inline atomic node: the link is one unit, not editable text. */
 export const wikilinkSchema = $nodeSchema('wikilink', () => ({
   group: 'inline',
   inline: true,

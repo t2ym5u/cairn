@@ -1,10 +1,10 @@
 /**
- * Transcription par whisper.cpp (ADR-0005 : binaire externe, aucun Rust).
+ * Transcription through whisper.cpp (ADR-0005: external binary, no Rust).
  *
- * L'audio est converti en WAV 16 kHz mono dans le webview, écrit à un chemin
- * **fixe** sous le répertoire de données de l'application — ce qui permet de
- * verrouiller les arguments autorisés dans les capacités Tauri — puis
- * `whisper-cli` est lancé et sa sortie analysée au fil de l'eau.
+ * Audio is converted to 16 kHz mono WAV inside the webview and written to a
+ * **fixed** path under the application data directory — which is what allows
+ * locking down the permitted arguments in the Tauri capabilities — then
+ * `whisper-cli` is run and its output parsed as it streams.
  */
 import { appLocalDataDir, homeDir, join } from '@tauri-apps/api/path'
 import { exists, mkdir, writeFile } from '@tauri-apps/plugin-fs'
@@ -18,10 +18,10 @@ import { versMono16k } from '../web/conversion'
 const SOUS_DOSSIER = 'transcription'
 const NOM_WAV = 'entree.wav'
 
-/** Lit un fichier audio du coffre. Fourni par l'adaptateur, comme pour la capture. */
+/** Reads an audio file from the vault. Supplied by the adapter, as for capture. */
 export type LecteurAudio = (path: string) => Promise<Uint8Array>
 
-/** Chemin du modèle : celui des réglages, sinon le défaut sous le répertoire personnel. */
+/** Model path: the one from the settings, else the default under the home directory. */
 export async function cheminModele(): Promise<string> {
   const chosen = load().modeleWhisper.trim()
   if (chosen) {
@@ -34,7 +34,7 @@ export async function cheminModele(): Promise<string> {
 
 export class WhisperTranscriber implements TranscriberPort {
   #read: LecteurAudio
-  /** Le chemin du WAV étant fixe, les transcriptions sont sérialisées. */
+  /** Since the WAV path is fixed, transcriptions are serialised. */
   #file: Promise<unknown> = Promise.resolve()
 
   constructor(read: LecteurAudio) {
@@ -55,8 +55,8 @@ export class WhisperTranscriber implements TranscriberPort {
     options: { langue?: string; progression?: (part: number) => void },
   ): Promise<Segment[]> {
     const langue = options.langue ?? 'fr'
-    // Le code langue descend jusqu'aux arguments : on le valide ici aussi,
-    // sans se reposer sur la seule validation des capacités.
+    // The language code reaches the arguments, so it is validated here too,
+    // not solely relying on the capabilities' own validation.
     if (!/^[a-z]{2}$/.test(langue)) throw new Error(`Code langue invalide : ${langue}`)
 
     const template = await cheminModele()
@@ -89,7 +89,7 @@ export class WhisperTranscriber implements TranscriberPort {
         const segment = analyserLigne(row)
         if (!segment) continue
         segments.push(segment)
-        // L'avancement se déduit de l'horodatage atteint, pas d'un compteur de lignes.
+        // Progress is derived from the timestamp reached, not from a line counter.
         if (duree > 0) options.progression?.(Math.min(1, segment.end / duree))
       }
     })

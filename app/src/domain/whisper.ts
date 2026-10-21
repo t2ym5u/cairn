@@ -1,10 +1,10 @@
 /**
- * Analyse de la sortie de `whisper-cli`.
+ * Parsing of `whisper-cli` output.
  *
- * Chaque segment est imprimé sur stdout sous la forme
- * `[00:00:01.200 --> 00:00:04.900]   texte`. On analyse le flux plutôt qu'un
- * fichier de sortie : cela permet de suivre l'avancement pendant que la
- * transcription tourne.
+ * Each segment is printed on stdout as
+ * `[00:00:01.200 --> 00:00:04.900]   text`. We parse the stream rather than an
+ * output file: that is what allows following progress while the transcription
+ * is still running.
  */
 import type { Segment } from '../ports'
 
@@ -14,7 +14,7 @@ const LIGNE =
 const secondes = (h: string, m: string, s: string, ms: string): number =>
   Number(h) * 3600 + Number(m) * 60 + Number(s) + Number(ms) / 1000
 
-/** Analyse une ligne. Rend `null` si ce n'est pas un segment (bannière, log). */
+/** Parses one line. Returns `null` when it is not a segment (banner, log). */
 export function analyserLigne(row: string): Segment | null {
   const m = row.trim().match(LIGNE)
   if (!m) return null
@@ -27,14 +27,14 @@ export function analyserLigne(row: string): Segment | null {
   }
 }
 
-/** Analyse une sortie complète, en ignorant tout ce qui n'est pas un segment. */
+/** Parses a whole output, ignoring everything that is not a segment. */
 export const analyserSortie = (output: string): Segment[] =>
   output
     .split(/\r?\n/)
     .map(analyserLigne)
     .filter((s): s is Segment => s !== null)
 
-/** Rend les segments en Markdown horodaté, prêt à être inséré dans une note. */
+/** Renders the segments as timestamped Markdown, ready to drop into a note. */
 export function versMarkdown(segments: Segment[]): string {
   const mmss = (s: number) =>
     `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`

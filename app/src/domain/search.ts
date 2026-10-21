@@ -1,10 +1,10 @@
 /**
- * Contrat partagé entre l'index et l'interface pour les extraits de recherche.
+ * Contract shared by the index and the interface for search excerpts.
  *
- * Vit dans le domaine parce que les deux côtés en dépendent : l'index pose les
- * marques, l'interface les lit. Les caractères sont imprimables et absents de
- * tout Markdown courant — préférés à des caractères de contrôle, qui se
- * déboguent mal et se faufilent dans les outils.
+ * It lives in the domain because both sides depend on it: the index writes the
+ * markers, the interface reads them. The characters are printable and absent
+ * from any ordinary Markdown — preferred over control characters, which debug
+ * badly and slip through tooling.
  */
 export const MARQUE_DEBUT = '⟦'
 export const MARQUE_FIN = '⟧'
@@ -13,11 +13,11 @@ const SEPARATEUR = new RegExp(`[${MARQUE_DEBUT}${MARQUE_FIN}]`)
 
 export interface Morceau {
   text: string
-  /** Vrai pour un passage correspondant à la recherche. */
+  /** True for a passage matching the search. */
   trouve: boolean
 }
 
-/** Découpe un extrait balisé en morceaux trouvés et non trouvés. */
+/** Splits a marked-up excerpt into matched and unmatched parts. */
 export const decouperExtrait = (extracted: string): Morceau[] =>
   extracted
     .split(SEPARATEUR)

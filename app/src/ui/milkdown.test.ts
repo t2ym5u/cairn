@@ -1,12 +1,11 @@
 /**
  * @vitest-environment jsdom
  *
- * Fidélité de l'aller-retour Milkdown.
+ * Round-trip fidelity of the Milkdown editor.
  *
- * Un éditeur WYSIWYG au-dessus d'un fichier Markdown le **réécrit** à chaque
- * enregistrement : tout ce qu'il ne modélise pas est détruit. Ce test est la
- * garantie que nos constructions survivent — il doit tourner avant toute
- * évolution de l'éditeur.
+ * A WYSIWYG editor over a Markdown file **rewrites** it on every save:
+ * anything it does not model is destroyed. This test is the guarantee that our
+ * constructs survive — it must run before any change to the editor.
  */
 import { Editor, editorViewOptionsCtx, defaultValueCtx, rootCtx } from '@milkdown/core'
 import { history } from '@milkdown/plugin-history'
@@ -67,8 +66,8 @@ describe('aller-retour Milkdown', () => {
   })
 
   it('préserve le « meta » d\'une clôture — `ts run`, pas `ts`', () => {
-    // C'est le point de rupture attendu : mdast range `run` dans `meta`, que le
-    // schéma ProseMirror par défaut ne porte pas.
+    // This is the expected breaking point: mdast puts `run` into `meta`, which
+    // the default ProseMirror schema does not carry.
     expect(output).toContain('```ts run')
   })
 
@@ -83,9 +82,9 @@ describe('aller-retour Milkdown', () => {
   })
 
   it('est stable : un second passage ne modified plus rien', async () => {
-    // La propriété qui compte vraiment. Ouvrir et enregistrer une note sans
-    // l'éditer ne doit produire aucune dérive, sinon chaque consultation
-    // salirait l'historique Git du coffre.
+    // The property that really matters. Opening and saving a note without
+    // editing it must produce no drift, otherwise every read would dirty the
+    // vault's Git history.
     const second = await allerRetour(output)
     expect(second).toBe(output)
   }, 30_000)

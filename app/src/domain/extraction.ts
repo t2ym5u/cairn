@@ -1,9 +1,9 @@
 /**
- * Schéma et consigne d'extraction, partagés par les deux moteurs (ADR-0004).
+ * Extraction schema and prompt, shared by both engines (ADR-0004).
  *
- * Le schéma sert de sortie structurée côté Claude **et** de validation côté
- * Ollama : un petit modèle local produit souvent du JSON approximatif, et il
- * vaut mieux un échec net qu'une action inventée.
+ * The schema serves as structured output on the Claude side **and** as
+ * validation on the Ollama side: a small local model often produces loose JSON,
+ * and a clean failure beats an invented action.
  */
 import { z } from 'zod'
 import type { Extraction } from '../ports'
@@ -48,10 +48,10 @@ Extrais uniquement ce qui est réellement dit.
 Réponds en français.`
 
 /**
- * Valide une réponse brute contre le schéma et la normalise.
+ * Validates a raw answer against the schema and normalises it.
  *
- * Les chaînes vides deviennent `undefined` : le modèle est contraint de
- * toujours produire le champ, mais l'absence doit rester une absence en aval.
+ * Empty strings become `undefined`: the model is forced to always emit the
+ * field, but an absence must stay an absence downstream.
  */
 export function normalise(raw: unknown): Extraction {
   const v = SchemaExtraction.parse(raw)
@@ -77,7 +77,7 @@ export function normalise(raw: unknown): Extraction {
   }
 }
 
-/** Rend l'extraction en Markdown, inséré dans la note sous un title dédié. */
+/** Renders the extraction as Markdown, inserted under a heading of its own. */
 export function versMarkdown(e: Extraction): string {
   const rows: string[] = ['### Résumé', '', e.resume, '']
   if (e.participants.length) {

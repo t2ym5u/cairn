@@ -1,10 +1,10 @@
 /**
- * Extraction des actions et décisions : deux moteurs derrière un port (ADR-0004).
+ * Extraction of actions and decisions: two engines behind one port (ADR-0004).
  *
- * Les deux appels sortants passent par `plugin-http`, dont le client HTTP vit
- * côté Rust : pas de CORS, et la destination est contrainte par les capacités
- * Tauri à `api.anthropic.com` et `localhost:11434`. C'est cette restriction,
- * appliquée hors du webview, qui protège la clé d'API.
+ * Both outbound calls go through `plugin-http`, whose HTTP client lives on the
+ * Rust side: no CORS, and the destination is constrained by the Tauri
+ * capabilities to `api.anthropic.com` and `localhost:11434`. That restriction,
+ * enforced outside the webview, is what protects the API key.
  */
 import Anthropic from '@anthropic-ai/sdk'
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
@@ -22,13 +22,13 @@ const COMPTE_TROUSSEAU = 'anthropic'
 export const modeleOllama = (): string => load().modeleOllama
 
 /**
- * Lit la clé d'API dans le Trousseau macOS.
+ * Reads the API key from the macOS Keychain.
  *
- * Jamais dans localStorage ni dans un fichier : le coffre est versionné en Git,
- * et c'est de là que vient le vrai risque de fuite (ADR-0004).
+ * Never in localStorage, never in a file: the vault is tracked in Git, and that
+ * is where the real leak risk comes from (ADR-0004).
  *
- * À créer une fois :
- * `security add-generic-password -s personal-hub -a anthropic -w <clé>`
+ * Create it once with:
+ * `security add-generic-password -s personal-hub -a anthropic -w <key>`
  */
 export async function cleTrousseau(): Promise<string | null> {
   try {
@@ -42,7 +42,7 @@ export async function cleTrousseau(): Promise<string | null> {
   }
 }
 
-/** Les modèles installés localement, liste vide si Ollama ne répond pas. */
+/** Locally installed models; an empty list when Ollama does not answer. */
 export async function modelesOllama(): Promise<string[]> {
   try {
     const r = await fetchTauri(`${OLLAMA}/api/tags`, { method: 'GET' })
@@ -65,8 +65,8 @@ async function viaOllama(transcription: string): Promise<Extraction> {
     body: JSON.stringify({
       model: template,
       stream: false,
-      // Ollama accepte un schéma JSON pour contraindre la sortie : c'est le
-      // seul moyen d'obtenir du JSON exploitable d'un petit modèle.
+      // Ollama accepts a JSON schema to constrain its output: that is the only
+      // way to get usable JSON out of a small model.
       format: z.toJSONSchema(SchemaExtraction),
       options: { temperature: 0 },
       messages: [{ role: 'user', content: invite(transcription) }],
@@ -100,8 +100,8 @@ async function viaClaude(transcription: string): Promise<Extraction> {
 
   const client = new Anthropic({
     apiKey,
-    // Le fetch de Tauri passe par le client HTTP Rust : pas de CORS, et la
-    // destination reste contrainte par les capacités.
+    // Tauri's fetch goes through the Rust HTTP client: no CORS, and the
+    // destination stays constrained by the capabilities.
     fetch: fetchTauri as unknown as typeof globalThis.fetch,
     dangerouslyAllowBrowser: true,
   })
@@ -110,8 +110,8 @@ async function viaClaude(transcription: string): Promise<Extraction> {
     model: 'claude-opus-5',
     max_tokens: 16000,
     thinking: { type: 'adaptive' },
-    // Repli serveur : une transcription de réunion peut déclencher un
-    // classificateur, et un refus laisserait l'utilisateur sans résultat.
+    // Server-side fallback: a meeting transcript can trip a safety classifier,
+    // and a refusal would leave the user with nothing.
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
     messages: [{ role: 'user', content: invite(transcription) }],

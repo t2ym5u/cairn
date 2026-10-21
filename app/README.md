@@ -123,6 +123,8 @@ d'entrer dans le produit.**
 
 ## Langue : code anglais, coffre français
 
+Identifiants, types, noms de fichiers **et commentaires** sont en anglais.
+
 Les identifiants, types et propriétés sont en **anglais** ; les clés du
 frontmatter, la syntaxe des blocs `hub`, les variables de modèle et les textes
 d'interface restent en **français** — ce sont les données et l'interface de

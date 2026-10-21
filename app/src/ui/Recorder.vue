@@ -17,8 +17,8 @@ async function open() {
   error.value = undefined
   try {
     peripheriques.value = await props.audio.peripheriques()
-    // Par défaut : le micro et, s'il existe, le périphérique qui porte le son
-    // système — c'est la combinaison qui capte une visio en entier.
+    // By default: the microphone and, if present, the device carrying system
+    // audio — that is the combination which catches a call whole.
     const systeme = peripheriques.value.find((p) => p.sonSysteme)
     const micro = peripheriques.value.find((p) => !p.sonSysteme)
     chosen.value = [micro?.id, systeme?.id].filter((x): x is string => !!x)

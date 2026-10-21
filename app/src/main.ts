@@ -3,8 +3,8 @@ import App from './App.vue'
 import CaptureApp from './CaptureApp.vue'
 import './style.css'
 
-// Les deux fenêtres partagent le même bundle : le paramètre d'URL décide
-// laquelle des deux applications monter.
+// Both windows share the same bundle: the URL parameter decides which of the
+// two applications to mount.
 const fenetre = new URLSearchParams(location.search).get('fenetre')
 
 createApp(fenetre === 'capture' ? CaptureApp : App).mount('#app')

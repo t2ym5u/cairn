@@ -1,15 +1,15 @@
 /**
- * Récupération d'un flux iCalendar.
+ * Fetching an iCalendar feed.
  *
- * Passe par `plugin-http`, dont le client vit côté Rust : pas de CORS, et
- * surtout la destination est contrainte par les capacités. Les hôtes autorisés
- * sont **énumérés** : ouvrir le plugin à tout le web annulerait la protection
- * qui empêche une dépendance compromise d'exfiltrer la clé d'API.
+ * Goes through `plugin-http`, whose client lives on the Rust side: no CORS, and
+ * above all the destination is constrained by the capabilities. Allowed hosts
+ * are **enumerated**: opening the plugin to the whole web would undo the
+ * protection that keeps a compromised dependency from exfiltrating the API key.
  */
 import { fetch as fetchTauri } from '@tauri-apps/plugin-http'
 import type { CalendrierPort } from '../../ports'
 
-/** Hôtes publiant des calendriers, en miroir des capacités Tauri. */
+/** Hosts that publish calendars, mirroring the Tauri capabilities. */
 export const HOTES_AUTORISES = [
   'calendar.google.com',
   'outlook.office365.com',

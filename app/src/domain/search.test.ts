@@ -16,7 +16,7 @@ describe('decouperExtrait', () => {
   })
 
   it('écarte les morceaux vides', () => {
-    // Une correspondance en tête produit un premier morceau vide.
+    // A match at the very start produces an empty first part.
     expect(decouperExtrait(`${D}debut${F} suite`)[0]).toEqual({ text: 'debut', trouve: true })
   })
 

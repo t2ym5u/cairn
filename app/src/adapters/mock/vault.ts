@@ -1,11 +1,11 @@
 /**
- * Coffre en mémoire, amorcé avec un jeu d'exemple.
+ * In-memory vault, seeded with a sample set.
  *
- * Permet de faire tourner toute l'interface sans Tauri ni Rust : `pnpm dev`
- * suffit. C'est le gain immédiat de la couche de ports (ADR-0002), indépendant
- * de toute bascule web.
+ * Runs the whole interface without Tauri or Rust: `pnpm dev` is enough. This is
+ * the immediate payoff of the port layer (ADR-0002), quite apart from any move
+ * to the web.
  */
-// Importé en brut : les clôtures Markdown sont intenables dans un littéral TS.
+// Imported raw: Markdown fences are unmanageable inside a TS literal.
 import exemples from './examples.md?raw'
 import modeleChecklist from './template-checklist.md?raw'
 import modeleReunion from './template-meeting.md?raw'

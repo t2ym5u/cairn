@@ -1,26 +1,25 @@
 /**
- * Lecture d'un calendrier publié au format iCalendar.
+ * Reads a calendar published in iCalendar format.
  *
- * On passe par l'URL iCal secrète que Google et Microsoft savent produire,
- * plutôt que par leurs API : **aucun OAuth, aucune inscription d'application,
- * aucun consentement d'administrateur** — c'est précisément le mur sur lequel
- * butait l'accès à Teams.
+ * We go through the secret iCal URL that Google and Microsoft can both produce,
+ * rather than through their APIs: **no OAuth, no app registration, no admin
+ * consent** — precisely the wall that blocked access to Teams.
  *
- * L'analyse est déléguée à `ical.js` : le pliage de lignes, les fuseaux et
- * surtout les règles de récurrence sont un nid à bugs qu'on n'écrit pas soi-même.
+ * Parsing is left to `ical.js`: line folding, time zones and above all
+ * recurrence rules are a nest of bugs one does not write oneself.
  */
 import ICAL from 'ical.js'
 
 export interface EvenementCalendrier {
-  /** Identifiant stable : UID de l'événement, suffixé de sa date pour les récurrences. */
+  /** Stable identifier: the event UID, suffixed with its date for recurrences. */
   id: string
   title: string
-  /** Début, `AAAA-MM-JJ` pour une journée entière, ISO complet sinon. */
+  /** Start: `YYYY-MM-DD` for an all-day event, full ISO otherwise. */
   start: string
   end?: string
   journeeEntiere: boolean
   lieu?: string
-  /** Nom du calendrier d'origine, pour l'affichage. */
+  /** Name of the originating calendar, for display. */
   calendrier: string
 }
 
@@ -29,15 +28,14 @@ const jourLocal = (d: Date): string =>
     d.getDate(),
   ).padStart(2, '0')}`
 
-/** Plafond d'occurrences par série, garde-fou contre une récurrence infinie. */
+/** Cap on occurrences per series, a guard against an endless recurrence. */
 const MAX_OCCURRENCES = 400
 
 /**
- * Analyse un flux ICS et rend les événements d'une fenêtre temporelle.
+ * Parses an ICS feed and returns the events within a time window.
  *
- * Les séries récurrentes sont développées sur la fenêtre demandée seulement :
- * sans borne, une règle « tous les lundis, sans fin » produirait une liste
- * infinie.
+ * Recurring series are expanded over the requested window only: unbounded, a
+ * « every Monday, forever » rule would produce an infinite list.
  */
 export function analyserIcs(
   ics: string,
@@ -50,7 +48,7 @@ export function analyserIcs(
 
   for (const composant of root.getAllSubcomponents('vevent')) {
     const evenement = new ICAL.Event(composant)
-    // Les occurrences modifiées d'une série sont portées par leur série.
+    // Modified occurrences of a series are carried by the series itself.
     if (evenement.isRecurrenceException()) continue
 
     const journeeEntiere = evenement.startDate?.isDate ?? false

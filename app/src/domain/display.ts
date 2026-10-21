@@ -1,23 +1,23 @@
 /**
- * Mise en forme des valeurs de frontmatter pour l'affichage.
+ * Formats frontmatter values for display.
  *
- * Un `Array.join()` naïf rend « [object Object] » dès qu'un champ contient des
- * objets — c'est le cas de `jalons`. On descend donc dans les structures.
+ * A naive `Array.join()` yields « [object Object] » as soon as a field holds
+ * objects — which `milestones` does. So we walk into the structures.
  */
 
-/** Un champ structuré rendu en lignes : une par élément, avec son état éventuel. */
+/** A structured field rendered as rows: one per item, with its state if any. */
 export interface Ligne {
   text: string
-  /** `true`/`false` pour un élément cochable, `undefined` sinon. */
+  /** `true`/`false` for a tickable item, `undefined` otherwise. */
   reached?: boolean
 }
 
 /**
- * Libellés des clés affichées.
+ * Labels for the displayed keys.
  *
- * Les champs imbriqués — un jalon, par exemple — sont rendus génériquement :
- * sans cette table, le nom du champ dans le code (`due`) apparaîtrait tel quel
- * dans une interface française.
+ * Nested fields — a milestone, say — are rendered generically: without this
+ * table the code's field name (`due`) would show up as is in a French
+ * interface.
  */
 const LIBELLE_CLE: Record<string, string> = {
   due: 'échéance',
@@ -29,7 +29,7 @@ const LIBELLE_CLE: Record<string, string> = {
 const estObjet = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
-/** Aplatit un objet en « clé: valeur », en ignorant les champs d'état déjà rendus. */
+/** Flattens an object into « key: value », skipping state fields already drawn. */
 function objetEnTexte(o: Record<string, unknown>): string {
   const parts = Object.entries(o)
     .filter(([key, v]) => key !== 'reached' && v !== undefined && v !== null && v !== '')
@@ -50,10 +50,10 @@ function formaterScalaire(v: unknown): string {
 }
 
 /**
- * Rend une valeur de frontmatter en lignes affichables.
+ * Renders a frontmatter value as displayable rows.
  *
- * Une valeur simple donne une ligne ; un tableau d'objets en donne une par
- * élément, avec l'état `atteint` séparé pour être affiché comme une case.
+ * A plain value gives one row; an array of objects gives one per item, with the
+ * `reached` state pulled out so it can be drawn as a checkbox.
  */
 export function formaterChamp(value: unknown): Ligne[] {
   if (Array.isArray(value)) {

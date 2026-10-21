@@ -1,23 +1,23 @@
 /**
- * Entretien du `.gitignore` du coffre.
+ * Upkeep of the vault's `.gitignore`.
  *
- * Le coffre est versionné en Git (ADR-0001) et les enregistrements audio y sont
- * écrits. Une heure de réunion pèse des dizaines de méga-octets, et Git garde
- * l'historique : une fois commité, c'est irréversible sans réécrire l'historique.
+ * The vault is tracked in Git (ADR-0001) and audio recordings are written into
+ * it. An hour of meeting weighs tens of megabytes, and Git keeps history: once
+ * committed, that is irreversible short of rewriting history.
  *
- * On ajoute donc les règles manquantes, sans jamais retirer ce qui s'y trouve.
+ * So missing rules are added, and nothing already there is ever removed.
  */
 
-/** Règles que l'application tient à voir présentes. */
+/** Rules the application insists on seeing present. */
 export const REGLES = ['_audio/', '.DS_Store']
 
 const EN_TETE = '# Ajouté par personal-hub'
 
 /**
- * Rend le contenu complété, ou `null` si rien ne manque.
+ * Returns the topped-up content, or `null` when nothing is missing.
  *
- * Renvoyer `null` plutôt qu'un content identique évite une écriture inutile —
- * donc un commit parasite dans le coffre.
+ * Returning `null` rather than identical content avoids a pointless write — and
+ * therefore a stray commit in the vault.
  */
 export function completer(content: string, regles = REGLES): string | null {
   const rows = content.split(/\r?\n/).map((l) => l.trim())

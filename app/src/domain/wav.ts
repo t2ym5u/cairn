@@ -1,9 +1,9 @@
 /**
- * Encodage WAV PCM 16 bits.
+ * 16-bit PCM WAV encoding.
  *
- * whisper.cpp n'accepte que du WAV 16 kHz mono. Plutôt que de dépendre de
- * ffmpeg, la conversion se fait dans le webview (API Web Audio) et
- * l'encodage ici — en TypeScript pur, donc testable sans navigateur.
+ * whisper.cpp only accepts 16 kHz mono WAV. Rather than depend on ffmpeg, the
+ * conversion happens in the webview (Web Audio API) and the encoding here — in
+ * plain TypeScript, so testable without a browser.
  */
 
 export const TAUX_WHISPER = 16_000
@@ -13,10 +13,10 @@ const ecrireTexte = (view: DataView, decalage: number, text: string) => {
 }
 
 /**
- * Encode des échantillons mono en WAV PCM 16 bits signé.
+ * Encodes mono samples into signed 16-bit PCM WAV.
  *
- * Les valeurs hors de [-1, 1] sont écrêtées : un dépassement produirait un
- * repliement en entier et donc un craquement audible.
+ * Values outside [-1, 1] are clipped: an overflow would wrap around in integer
+ * arithmetic and produce an audible crackle.
  */
 export function encoderWav(echantillons: Float32Array, taux = TAUX_WHISPER): Uint8Array {
   const octetsDonnees = echantillons.length * 2
@@ -27,13 +27,13 @@ export function encoderWav(echantillons: Float32Array, taux = TAUX_WHISPER): Uin
   view.setUint32(4, 36 + octetsDonnees, true)
   ecrireTexte(view, 8, 'WAVE')
   ecrireTexte(view, 12, 'fmt ')
-  view.setUint32(16, 16, true) // taille du bloc fmt
+  view.setUint32(16, 16, true) // size of the fmt chunk
   view.setUint16(20, 1, true) // PCM entier
   view.setUint16(22, 1, true) // mono
   view.setUint32(24, taux, true)
   view.setUint32(28, taux * 2, true) // octets par seconde
   view.setUint16(32, 2, true) // alignement de bloc
-  view.setUint16(34, 16, true) // bits par échantillon
+  view.setUint16(34, 16, true) // bits per sample
   ecrireTexte(view, 36, 'data')
   view.setUint32(40, octetsDonnees, true)
 

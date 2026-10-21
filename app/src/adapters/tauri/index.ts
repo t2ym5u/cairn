@@ -1,9 +1,9 @@
 /**
- * Adaptateur Tauri. **Seul répertoire autorisé à importer `@tauri-apps/*`**
+ * The Tauri adapter. **The only directory allowed to import `@tauri-apps/*`**
  * (ADR-0002).
  *
- * Aucun Rust applicatif ici non plus : tout passe par les plugins officiels
- * et des sidecars (ADR-0005).
+ * No application Rust here either: everything goes through the official plugins
+ * and external binaries (ADR-0005).
  */
 import type { Platform } from '../../ports'
 import { CaptureAudio } from '../web/audio'

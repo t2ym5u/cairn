@@ -8,19 +8,19 @@ import CaptureRapide from './ui/CaptureRapide.vue'
 const platform = shallowRef<Platform>()
 const error = ref<string>()
 
-/** Masque la fenêtre plutôt que de la fermer : la rouvrir doit être instantané. */
+/** Hides the window rather than closing it: reopening must be instant. */
 async function close() {
   try {
     const { getCurrentWindow } = await import('@tauri-apps/api/window')
     await getCurrentWindow().hide()
   } catch {
-    // Hors Tauri, il n'y a rien à masquer.
+    // Outside Tauri there is nothing to hide.
   }
 }
 
 onMounted(async () => {
-  // La fenêtre de capture a son propre context : elle recharge les réglages
-  // pour en hériter le thème.
+  // The capture window has its own context: it reloads the settings to
+  // inherit the theme.
   apply(load(), document.documentElement)
   try {
     const { platform: p } = await creerPlatform()

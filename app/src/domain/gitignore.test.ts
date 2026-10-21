@@ -8,7 +8,7 @@ describe('completer', () => {
   })
 
   it('rend null quand tout est déjà présent', () => {
-    // Pas d'écriture inutile : elle produirait un commit parasite.
+    // No pointless write: it would produce a stray commit.
     expect(completer(REGLES.join('\n'))).toBeNull()
   })
 

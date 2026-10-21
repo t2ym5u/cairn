@@ -1,13 +1,13 @@
 /**
- * Modèles de notes et blocs réutilisables.
+ * Note templates and reusable blocks.
  *
- * Un modèle est **une note ordinaire du coffre**, rangée dans `_modeles/`.
- * C'est volontaire : il s'édite comme le reste, reste lisible dans Obsidian et
- * survit à l'application (ADR-0001). Rien n'est codé en dur.
+ * A template is **an ordinary note of the vault**, filed under `_modeles/`.
+ * That is deliberate: it is edited like anything else, stays readable in
+ * Obsidian and outlives the application (ADR-0001). Nothing is hard-coded.
  *
- * Son frontmatter porte :
- * - `pourType: action` — modèle de note, proposé à la création de ce type ;
- * - `bloc: true` — fragment insérable depuis le menu « / ».
+ * Its frontmatter carries:
+ * - `pourType: action` — a note template, offered when creating that type;
+ * - `bloc: true` — a fragment insertable from the « / » menu.
  */
 import type { Entity, EntityType } from './types'
 
@@ -16,9 +16,9 @@ export const DOSSIER_MODELES = '_modeles'
 export interface Modele {
   id: string
   name: string
-  /** Type d'entité visé, pour un modèle de note. */
+  /** Entity type targeted, for a note template. */
   pourType?: EntityType
-  /** Vrai pour un fragment insérable dans une note existante. */
+  /** True for a fragment insertable into an existing note. */
   block: boolean
   content: string
 }
@@ -26,7 +26,7 @@ export interface Modele {
 const field = (e: Entity, name: string): unknown =>
   (e as unknown as Record<string, unknown>)[name]
 
-/** Relève les modèles parmi les entités du coffre. */
+/** Picks the templates out of the vault's entities. */
 export function templates(entities: Entity[]): Modele[] {
   return entities
     .filter((e) => e.id.startsWith(`${DOSSIER_MODELES}/`))
@@ -47,7 +47,7 @@ export const modelesDeBloc = (list: Modele[]): Modele[] => list.filter((m) => m.
 
 export interface Variables {
   title?: string
-  /** Horodatage de référence, pour les substitutions de date. */
+  /** Reference timestamp, for the date substitutions. */
   maintenant?: Date
   [key: string]: unknown
 }
@@ -55,17 +55,17 @@ export interface Variables {
 const deuxChiffres = (n: number) => String(n).padStart(2, '0')
 
 /**
- * Substitue les `{{variables}}` d'un modèle.
+ * Substitutes a template's `{{variables}}`.
  *
- * Une variable inconnue est **laissée telle quelle** plutôt que remplacée par
- * du vide : une coquille doit se voir dans la note produite, pas disparaître.
+ * An unknown variable is **left as it stands** rather than replaced by nothing:
+ * a typo should show up in the resulting note, not vanish.
  */
 export function appliquerModele(content: string, variables: Variables = {}): string {
   const d = variables.maintenant ?? new Date()
   const connues: Record<string, string> = {
     date: `${d.getFullYear()}-${deuxChiffres(d.getMonth() + 1)}-${deuxChiffres(d.getDate())}`,
     heure: `${deuxChiffres(d.getHours())}:${deuxChiffres(d.getMinutes())}`,
-    // Variables écrites à la main dans un modèle : `{{titre}}`, pas `{{title}}`.
+    // Variables typed by hand in a template: `{{titre}}`, not `{{title}}`.
     titre: variables.title ?? '',
     ...Object.fromEntries(
       Object.entries(variables)

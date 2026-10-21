@@ -16,8 +16,8 @@ const raw = {
 
 describe('normaliser', () => {
   it('convertit les chaînes vides en absence', () => {
-    // Le modèle est contraint de toujours produire le champ ; en aval, une
-    // échéance vide doit redevenir une absence.
+    // The model is forced to always emit the field; downstream, an empty due
+    // date must become an absence again.
     const e = normalise(raw)
     expect(e.actions[1]).toEqual({ title: 'Relire la spec', due: undefined, assigneA: undefined })
   })
@@ -29,8 +29,8 @@ describe('normaliser', () => {
   })
 
   it('rejette une réponse hors schéma plutôt que de la rafistoler', () => {
-    // Un petit modèle local produit souvent du JSON approximatif : mieux vaut
-    // un échec net qu'une action inventée.
+    // A small local model often produces loose JSON: a clean failure beats an
+    // invented action.
     expect(() => normalise({ resume: 'x' })).toThrow()
     expect(() => normalise({ ...raw, actions: 'aucune' })).toThrow()
   })

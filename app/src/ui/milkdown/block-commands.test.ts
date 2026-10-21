@@ -10,7 +10,7 @@ import { fidelite } from './fidelity'
 
 const SOURCE = ['Premier', '', 'Deuxième', '', 'Troisième'].join('\n')
 
-/** Monte un éditeur, place le curseur dans le n-ième bloc, exécute la commande. */
+/** Mounts an editor, puts the caret in the nth block, runs the command. */
 async function executer(commande: Command, block: number): Promise<string> {
   const root = document.createElement('div')
   document.body.appendChild(root)
@@ -55,7 +55,7 @@ describe('deplacerBloc', () => {
   }, 30_000)
 
   it('reste inerte au sommet du document', async () => {
-    // Sans ce garde-fou, la touche avalerait l'événement sans rien faire.
+    // Without this guard the key would swallow the event and do nothing.
     expect(blocks(await executer(deplacerBloc(-1), 0))).toEqual([
       'Premier', 'Deuxième', 'Troisième',
     ])

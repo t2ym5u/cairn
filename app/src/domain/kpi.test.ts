@@ -30,7 +30,7 @@ const note = (id: string, p: Partial<Note> = {}): Note => ({
 describe('avancementParProjet', () => {
   it('rend un ratio nul plutôt que zéro quand le projet n\'a aucune action', () => {
     const [a] = avancementParProjet([project('p')])
-    // Distinguer « pas commencé » de « non mesurable » : zéro serait un mensonge.
+    // Telling « not started » from « not measurable »: zero would be a lie.
     expect(a.ratio).toBeNull()
     expect(a.total).toBe(0)
   })
@@ -77,7 +77,7 @@ describe('projetsDormants', () => {
       project('p', { modified: days(90) }),
       action('a', { project: 'p', modified: days(2) }),
     ]
-    // Le project n'a pas bougé depuis 90 jours, mais une de ses actions, si.
+    // The project has not moved in 90 days, but one of its actions has.
     expect(projetsDormants(entities, 30, MAINTENANT)).toEqual([])
   })
 

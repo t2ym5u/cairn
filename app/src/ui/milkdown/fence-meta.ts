@@ -1,13 +1,12 @@
 /**
- * Rustine : faire porter `meta` au nœud de clôture Milkdown.
+ * A patch: making Milkdown's fence node carry `meta`.
  *
- * L'information d'une clôture Markdown est `lang meta` — pour ` ```ts run `,
- * `lang` vaut `ts` et `meta` vaut `run`. Le nœud `code_block` par défaut ne
- * porte que `language`, donc l'enregistrement réécrit ` ```ts ` et **les
- * cellules cessent d'être exécutables**.
+ * A Markdown fence's info string is `lang meta` — for ` ```ts run `, `lang` is
+ * `ts` and `meta` is `run`. The default `code_block` node only carries
+ * `language`, so saving rewrites ` ```ts ` and **cells stop being runnable**.
  *
- * Ce fichier n'a pas vocation à durer : si Milkdown porte `meta` en amont, il
- * se supprime entièrement, et `milkdown.test.ts` dira s'il manque quelque chose.
+ * This file is not meant to last: if Milkdown carries `meta` upstream it can be
+ * deleted outright, and `milkdown.test.ts` will say whether anything is missing.
  */
 import { codeBlockSchema } from '@milkdown/preset-commonmark'
 
@@ -32,8 +31,8 @@ export const clotureAvecMeta = codeBlockSchema.extendSchema((prev) => (ctx) => {
       runner: (state, node) => {
         state.addNode('code', undefined, node.textContent, {
           lang: node.attrs.language,
-          // `undefined` plutôt que chaîne vide : sinon remark écrit une espace
-          // parasite après la langue.
+          // `undefined` rather than an empty string: otherwise remark writes a stray
+          // space after the language.
           meta: node.attrs.meta || undefined,
         })
       },

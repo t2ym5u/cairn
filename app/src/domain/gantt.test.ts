@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { fenetreDepuis, gantt } from './gantt'
 import type { Action, Entity, Project } from './types'
 
-const FENETRE = new Date('2026-10-05T00:00:00') // un lundi
+const FENETRE = new Date('2026-10-05T00:00:00') // a Monday
 const NB = 28
 
 const base = (id: string) => ({
@@ -28,8 +28,8 @@ describe('gantt', () => {
   })
 
   it('rogne et signale ce qui déborde de la fenêtre', () => {
-    // Sans ce rognage, la barre sortirait de la grille ; sans le signalement,
-    // on croirait que le project commence le premier jour affiché.
+    // Without the clipping the bar would spill out of the grid; without the
+    // marker one would think the project starts on the first day shown.
     const e: Entity[] = [project('p', { start: '2026-09-01', due: '2026-12-01' })]
     expect(row(gantt(e, FENETRE, NB), 'p')).toMatchObject({
       debutIndex: 0, finIndex: NB - 1, deborde: { before: true, after: true },

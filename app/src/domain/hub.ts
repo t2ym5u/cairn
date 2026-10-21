@@ -1,10 +1,9 @@
 /**
- * Blocs de requête ` ```hub ` (ADR-0006).
+ * ` ```hub ` query blocks (ADR-0006).
  *
- * Le contenu du bloc est du YAML écrit à la main par l'utilisateur. Il est
- * validé contre une liste fermée de clés et de champs : rien d'inconnu ne
- * descend vers la couche SQL, et une erreur de saisie doit produire un message
- * lisible dans la note plutôt qu'un plantage.
+ * The block's body is YAML written by hand by the user. It is validated against
+ * a closed list of keys and fields: nothing unknown reaches the SQL layer, and
+ * a typo must produce a readable message inside the note rather than a crash.
  */
 import { parse as parseYaml } from 'yaml'
 import { CHAMPS, type Champ, type Critere, type CritereAgrege } from '../ports'
@@ -17,7 +16,7 @@ export interface BlocHub {
   title?: string
   view: View
   critere: Critere | CritereAgrege
-  /** Colonnes affichées en vue `table`. Par défaut : titre, statut, échéance. */
+  /** Columns shown in `table` view. Defaults to title, status, due date. */
   columns: Champ[]
 }
 
@@ -50,13 +49,13 @@ const borne = (v: unknown, key: string): { field: Champ; value: string } => {
     throw new ErreurBloc(`« ${key} » attend { champ, valeur }.`)
   }
   const o = v as Record<string, unknown>
-  // `champ` et `valeur` sont ce que l'on tape dans la note.
+  // `champ` and `valeur` are what one types in the note.
   return { field: field(o.champ, key), value: String(o.valeur ?? '') }
 }
 
 /**
- * Valide un objet de critère déjà décodé. Partagé par les blocs ` ```hub ` et
- * par les requêtes déclarées en tête d'une cellule de code (ADR-0006).
+ * Validates an already decoded criteria object. Shared by ` ```hub ` blocks and
+ * by the queries declared at the head of a code cell (ADR-0006).
  */
 export function construireCritere(o: Record<string, unknown>): Critere | CritereAgrege {
   for (const key of Object.keys(o)) {
@@ -67,7 +66,7 @@ export function construireCritere(o: Record<string, unknown>): Critere | Critere
   return batirCritere(o)
 }
 
-/** Analyse le corps YAML d'un bloc. Lève `ErreurBloc` avec un message affichable. */
+/** Parses a block's YAML body. Throws `ErreurBloc` with a displayable message. */
 export function analyserBloc(yaml: string): BlocHub {
   let raw: unknown
   try {
@@ -102,7 +101,7 @@ export function analyserBloc(yaml: string): BlocHub {
     : (['titre', 'statut', 'echeance'] as Champ[])
 
   return {
-    // `titre:` est ce que l'utilisateur tape dans sa note.
+    // `titre:` is what the user types in the note.
     title: o.titre === undefined ? undefined : String(o.titre),
     view,
     columns,

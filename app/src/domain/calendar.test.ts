@@ -45,7 +45,7 @@ describe('analyserIcs', () => {
       ),
     )
     const e = analyserIcs(flux, 'Pro', DEPUIS, new Date('2026-10-31T23:59:59Z'))
-    // 5, 12, 19 et 26 octobre : quatre lundis, pas une série infinie.
+    // 5, 12, 19 and 26 October: four Mondays, not an endless series.
     expect(e).toHaveLength(4)
     expect(e.every((x) => x.title === 'Hebdo')).toBe(true)
   })

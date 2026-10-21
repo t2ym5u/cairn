@@ -28,7 +28,7 @@ const moteur = ref<MoteurExtraction>(settings.value.moteurExtraction)
 const busy = ref(false)
 const error = ref<string>()
 
-/** Propositions relues avant création : rien n'entre au coffre sans accord. */
+/** Proposals reviewed before creation: nothing enters the vault unapproved. */
 const drafts = ref<Esquisse[]>([])
 const selected = ref<Set<number>>(new Set())
 
@@ -36,7 +36,7 @@ const nbRetenues = computed(() => selected.value.size)
 
 onMounted(async () => {
   moteurs.value = await props.extractor.moteursDisponibles()
-  // Le moteur préféré s'il est disponible, sinon le premier qui l'est.
+  // The preferred engine when available, otherwise the first that is.
   if (!moteurs.value.includes(moteur.value)) moteur.value = moteurs.value[0]
 })
 
@@ -49,7 +49,7 @@ async function extraire() {
 
     const propositions = propose(r, props.meeting, props.entities)
     drafts.value = propositions
-    // Ce qui existe déjà reste visible mais décoché : on ne duplique pas par défaut.
+    // What already exists stays visible but unticked: no duplication by default.
     selected.value = new Set(
       propositions.map((e, i) => (e.deja ? -1 : i)).filter((i) => i >= 0),
     )

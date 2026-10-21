@@ -1,9 +1,8 @@
 /**
- * Raccourci global de capture rapide.
+ * Global quick-capture shortcut.
  *
- * Affiche la fenêtre `capture` déclarée dans `tauri.conf.json`. Elle est créée
- * masquée au démarrage : on ne la crée pas à la demande, afin que son
- * apparition soit instantanée.
+ * Shows the `capture` window declared in `tauri.conf.json`. It is created
+ * hidden at startup rather than on demand, so that it appears instantly.
  */
 import { Window } from '@tauri-apps/api/window'
 import { register, unregister } from '@tauri-apps/plugin-global-shortcut'
@@ -16,7 +15,7 @@ export class RaccourciCapture implements CapturePort {
     if (this.#actuel === combinaison) return
     await this.desactiver()
     await register(combinaison, async (evenement) => {
-      // Sans ce filtre, le rappel se déclenche aussi au relâchement.
+      // Without this guard the callback also fires on key release.
       if (evenement.state !== 'Pressed') return
       const fenetre = await Window.getByLabel('capture')
       if (!fenetre) return
@@ -32,7 +31,7 @@ export class RaccourciCapture implements CapturePort {
     try {
       await unregister(this.#actuel)
     } catch {
-      // Déjà libéré, ou jamais enregistré : rien à faire.
+      // Already released, or never registered: nothing to do.
     }
     this.#actuel = undefined
   }

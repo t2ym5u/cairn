@@ -1,10 +1,10 @@
-/** Blocs insérables depuis le menu « / ». */
+/** Blocks insertable from the « / » menu. */
 export interface Insertion {
   key: string
   label: string
-  /** Mots-clés complémentaires pour le filtrage. */
+  /** Extra keywords used for filtering. */
   alias: string[]
-  /** Construit le bloc à insérer. */
+  /** Describes the block to insert. */
   block:
     | { genre: 'modele'; markdown: string }
     | { genre: 'titre'; level: number }
@@ -31,7 +31,7 @@ export const INSERTIONS: Insertion[] = [
   { key: 'bloc-code', label: 'Bloc de code', alias: ['code', 'snippet'], block: { genre: 'code', langage: '', meta: '' } },
 ]
 
-/** Transforme les modèles marqués `bloc: true` en entrées du menu. */
+/** Turns templates marked `bloc: true` into menu entries. */
 export const insertionsDeModeles = (
   templates: { id: string; name: string; content: string }[],
 ): Insertion[] =>
@@ -42,7 +42,7 @@ export const insertionsDeModeles = (
     block: { genre: 'modele', markdown: m.content },
   }))
 
-/** Filtre sans accent ni casse, sur le libellé et les alias. */
+/** Filters without regard to accent or case, over label and aliases. */
 export function filter(filtre: string, sup: Insertion[] = []): Insertion[] {
   const toutes = [...INSERTIONS, ...sup]
   const q = filtre

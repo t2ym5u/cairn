@@ -14,7 +14,7 @@ describe('requeteRecherche', () => {
       statuts: ['a-faire'],
       limite: 10,
     })
-    // Aucune valeur du critère ne doit apparaître littéralement dans le SQL.
+    // No value from the criteria may appear literally in the SQL.
     for (const v of ['action', 'note', 'projets/p.md', 'a-faire']) {
       expect(sql).not.toContain(v)
     }
@@ -66,7 +66,7 @@ describe('grammaire de recherche', () => {
   })
 
   it('traite une expression entre guillemets comme une phrase exacte', () => {
-    // Pas de `*` sur une phrase : l'utilisateur demande cette suite de mots.
+    // No `*` on a phrase: the user is asking for that exact run of words.
     expect(versFts('"compte rendu"')).toBe('"compte rendu"')
     expect(versFts('projet "compte rendu"')).toBe('"projet"* AND "compte rendu"')
   })
@@ -80,8 +80,8 @@ describe('grammaire de recherche', () => {
   })
 
   it('rend une requête vide quand il n\'y a que des exclusions', () => {
-    // FTS5 refuse une requête purement négative, et il n'y aurait rien à
-    // retrancher de toute façon.
+    // FTS5 rejects a purely negative query, and there would be nothing to
+    // subtract from anyway.
     expect(versFts('-archive')).toBe('')
   })
 

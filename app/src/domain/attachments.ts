@@ -1,9 +1,9 @@
 /**
- * Fichiers joints aux notes : images, exports de diagrammes, pièces jointes.
+ * Files attached to notes: images, diagram exports, attachments.
  *
- * Ils sont écrits dans le coffre et référencés par un chemin **relatif** — ce
- * qui les rend lisibles depuis Obsidian comme depuis n'importe quel éditeur
- * Markdown, et portables si le coffre déménage.
+ * They are written into the vault and referenced by a **relative** path — which
+ * keeps them readable from Obsidian or any other Markdown editor, and portable
+ * if the vault moves.
  */
 
 export const DOSSIER_FICHIERS = '_fichiers'
@@ -20,15 +20,15 @@ const EXTENSIONS: Record<string, string> = {
 
 export const estImage = (type: string): boolean => type.startsWith('image/')
 
-/** Extension depuis un type MIME, ou depuis le nom d'origin en secours. */
+/** Extension from a MIME type, falling back to the original file name. */
 export function extension(type: string, name?: string): string {
   if (EXTENSIONS[type]) return EXTENSIONS[type]
-  // Jusqu'à douze caractères : « drawio » en fait six, « excalidraw » dix.
+  // Up to twelve characters: « drawio » is six, « excalidraw » is ten.
   const depuisNom = name?.match(/\.([a-z0-9]{1,12})$/i)?.[1]
   return depuisNom?.toLowerCase() ?? 'bin'
 }
 
-/** Translittère en nom de fichier sûr, sans accent ni espace. */
+/** Transliterates into a safe file name, free of accents and spaces. */
 export function nomSur(raw: string): string {
   return (
     raw
@@ -43,10 +43,10 @@ export function nomSur(raw: string): string {
 }
 
 /**
- * Chemin de destination d'un fichier joint, unique par horodatage.
+ * Destination path for an attachment, made unique by its timestamp.
  *
- * L'horodatage précède le nom : le dossier se trie chronologiquement, ce qui
- * est l'ordre dans lequel on cherche une pièce jointe.
+ * The timestamp comes first: the folder then sorts chronologically, which is
+ * the order in which one looks for an attachment.
  */
 export function cheminJoint(
   type: string,
@@ -66,7 +66,7 @@ export function cheminJoint(
   return candidat
 }
 
-/** Markdown d'insertion : une image s'affiche, le reste devient un lien. */
+/** Markdown to insert: an image is displayed, anything else becomes a link. */
 export const markdownJoint = (path: string, type: string, name?: string): string => {
   const etiquette = name ? nomSur(name) : 'fichier'
   return estImage(type) ? `![${etiquette}](${path})` : `[${etiquette}](${path})`

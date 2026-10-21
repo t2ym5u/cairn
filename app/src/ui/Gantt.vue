@@ -7,7 +7,7 @@ import type { Entity } from '../domain/types'
 const props = defineProps<{ entities: Entity[] }>()
 const emit = defineEmits<{ choose: [id: string] }>()
 
-/** Zoom : largeur d'un jour en pixels, et étendue de la fenêtre. */
+/** Zoom: width of a day in pixels, and span of the window. */
 const ECHELLES = [
   { key: 'serre', label: '1 mois', weeks: 6, width: 20 },
   { key: 'moyen', label: '3 mois', weeks: 14, width: 10 },
@@ -33,7 +33,7 @@ const aujourdhui = computed(() => {
   return i >= 0 && i < diagramme.value.nbJours ? i : null
 })
 
-/** En-tête : un bloc par mois couvert, avec son nombre de jours dans la fenêtre. */
+/** Header: one block per month covered, with its day count inside the window. */
 const months = computed(() => {
   const blocks: { key: string; label: string; days: number }[] = []
   for (let i = 0; i < diagramme.value.nbJours; i++) {
@@ -52,7 +52,7 @@ const months = computed(() => {
   return blocks
 })
 
-/** Repères de semaine : index des lundis, pour les traits verticaux. */
+/** Week markers: indexes of the Mondays, for the vertical rules. */
 const lundis = computed(() => {
   const out: number[] = []
   for (let i = 0; i < diagramme.value.nbJours; i++) {

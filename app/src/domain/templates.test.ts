@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { appliquerModele, templates, modelesDeBloc, modelesDeNote } from './templates'
 import type { Entity } from './types'
 
-// Titre par défaut : le nom de fichier sans extension, comme le fait `versEntite`.
+// Default title: the file name without extension, as `versEntite` does.
 const note = (id: string, extra: Record<string, unknown> = {}): Entity =>
   ({
     id, type: 'note', title: id.split('/').pop()!.replace(/\.md$/, ''), created: '2026-01-01',
@@ -50,7 +50,7 @@ describe('appliquerModele', () => {
   })
 
   it('laisse une variable inconnue telle quelle', () => {
-    // Une coquille doit se voir dans la note produite, pas disparaître.
+    // A typo should show up in the resulting note, not vanish.
     expect(appliquerModele('{{inexistant}}', { maintenant: quand })).toBe('{{inexistant}}')
   })
 

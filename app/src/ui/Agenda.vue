@@ -29,7 +29,7 @@ const VUES: { key: View; label: string }[] = [
 ]
 
 const view = ref<View>('liste')
-/** Date de référence des vues calendaires. La liste, elle, part de maintenant. */
+/** Reference date for the calendar views. The list starts from now instead. */
 const anchor = ref(new Date())
 
 const aujourdhui = jourIso(new Date())
@@ -65,7 +65,7 @@ const parTrancheCalendrier = computed(() => {
   const seaux = new Map<Echeance, EvenementCalendrier[]>()
   for (const e of props.evenements) {
     const t = tranche(e.start.slice(0, 10))
-    // Un rendez-vous passé a eu lieu : il n'est pas « en retard ».
+    // A past appointment took place: it is not « overdue ».
     if (t === 'retard' || t === 'sans-date') continue
     seaux.set(t, [...(seaux.get(t) ?? []), e])
   }

@@ -1,18 +1,17 @@
 /**
- * Transformation d'une extraction en **vraies entités** du coffre.
+ * Turns an extraction into **real entities** of the vault.
  *
- * Sans cette étape, les actions d'une réunion restent du Markdown : elles
- * n'entrent dans aucun indicateur, ni « actions ouvertes », ni « sans
- * échéance ». Le chemin « j'enregistre une réunion » → « mon tableau de bord
- * le sait » s'arrêtait là.
+ * Without this step a meeting's actions stay Markdown: they enter no indicator,
+ * neither « open actions » nor « without a due date ». The path from « I
+ * recorded a meeting » to « my dashboard knows » stopped there.
  *
- * Rien n'est créé automatiquement : on **propose**, l'utilisateur relit. Un
- * modèle ne doit pas peupler un coffre sans relecture.
+ * Nothing is created automatically: we **propose**, the user reviews. A model
+ * must not populate a vault without being read first.
  */
 import type { Extraction } from '../ports'
 import { isAction, isDecision, type Entity, type Meeting } from './types'
 
-/** Comparaison tolérante : casse, accents et espaces ne distinguent pas deux titres. */
+/** Forgiving comparison: case, accents and spaces do not tell two titles apart. */
 export const normaliserTitre = (raw: string): string =>
   raw
     .normalize('NFD')
@@ -26,7 +25,7 @@ export interface EsquisseAction {
   title: string
   due?: string
   assigneA?: string
-  /** Vrai si une entité équivalente est déjà rattachée à cette réunion. */
+  /** True when an equivalent entity is already attached to this meeting. */
   deja: boolean
 }
 
@@ -42,10 +41,10 @@ export interface EsquisseDecision {
 export type Esquisse = EsquisseAction | EsquisseDecision
 
 /**
- * Propose les entités à créer depuis une extraction.
+ * Proposes the entities to create from an extraction.
  *
- * Les doublons ne sont pas écartés mais **marqués** : rejouer une extraction
- * ne doit ni dupliquer en silence, ni masquer ce que le modèle a trouvé.
+ * Duplicates are not dropped but **marked**: replaying an extraction must
+ * neither duplicate silently nor hide what the model found.
  */
 export function propose(
   extraction: Extraction,
@@ -90,11 +89,11 @@ export function propose(
 }
 
 /**
- * Corps d'une action issue d'une réunion.
+ * Body of an action that came out of a meeting.
  *
- * `assigneA` y figure en texte plutôt qu'en champ : le modèle de données reste
- * mono-utilisateur, et un nom extrait d'une transcription est trop incertain
- * pour devenir une référence vers une entité `personne`.
+ * `assignedTo` appears there as text rather than a field: the data model stays
+ * single-user, and a name pulled from a transcript is far too uncertain to
+ * become a reference to a `personne` entity.
  */
 export function corpsAction(draft: EsquisseAction, meeting: Meeting): string {
   const rows: string[] = []

@@ -7,7 +7,7 @@ describe('filtrer', () => {
   })
 
   it('ignore les accents et la casse', () => {
-    // On tape « requete » sans accent, le libellé en porte un.
+    // One types « requete » unaccented; the label carries the accent.
     expect(filter('requete').map((i) => i.key)).toContain('hub')
     expect(filter('TITRE').length).toBeGreaterThan(0)
   })

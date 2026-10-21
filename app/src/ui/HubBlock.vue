@@ -39,7 +39,7 @@ const cell = (e: Entity, field: string): string => {
   return v === undefined || v === null || v === '' ? '—' : String(v)
 }
 
-/** Échelle rapportée au maximum : les barres comparent, elles ne mesurent pas. */
+/** Scaled to the maximum: the bars compare, they do not measure. */
 const part = (v: number): number => {
   const max = Math.max(...groupes.value.map((g) => g.value), 0)
   return max > 0 ? v / max : 0
