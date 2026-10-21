@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 import { decouperRendu } from '../domain/render'
 import type { IndexPort, RunnerPort } from '../ports'
-import BlocHub from './HubBlock.vue'
-import BlocMermaid from './MermaidBlock.vue'
-import CelluleCode from './CodeCell.vue'
+import BlocHub from '../features/hub/ui/HubBlock.vue'
+import BlocMermaid from '../features/diagrams/ui/MermaidBlock.vue'
+import CelluleCode from '../features/cells/ui/CodeCell.vue'
 import { useReglages } from './settings-context'
 
 const props = defineProps<{

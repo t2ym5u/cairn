@@ -16,7 +16,7 @@ import {
   type Entity,
   type Meeting,
 } from './types'
-import type { EvenementCalendrier } from './calendar'
+import type { EvenementCalendrier } from '../features/calendar/domain/calendar'
 import { projetsDormants } from './kpi'
 
 /** Local midnight of a timestamp's day. */

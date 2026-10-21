@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, h, ref, watch } from 'vue'
 import { isProject, isMeeting, type Entity, type Project, type Meeting } from '../domain/types'
-import type { Esquisse } from '../domain/extraction-entities'
+import type { Esquisse } from '../features/extraction/domain/entities'
 import { insererSortie } from '../domain/render'
 import type {
   DiarizerPort,
@@ -12,9 +12,9 @@ import type {
   TranscriberPort,
 } from '../ports'
 import Apercu from './Preview.vue'
-import Extraction from './Extraction.vue'
+import Extraction from '../features/extraction/ui/Extraction.vue'
 import Proprietes from './Properties.vue'
-import Transcription from './Transcription.vue'
+import Transcription from '../features/transcription/ui/Transcription.vue'
 import { useReglages } from './settings-context'
 
 // Neither Milkdown nor CodeMirror is needed at startup: loaded on demand.

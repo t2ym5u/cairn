@@ -19,10 +19,10 @@ import type {
   ShellPort,
   TranscriberPort,
 } from '../../ports'
-import { CaptureAudio } from '../web/audio'
+import { CaptureAudio } from '../../features/audio/adapters/capture'
 import { MockVault } from './vault'
-import { MockJournal } from './journal'
-import { mockDiarizer } from './diarizer'
+import { MockJournal } from '../../features/journal/adapters/journal-mock'
+import { mockDiarizer } from '../../features/transcription/adapters/diarizer-mock'
 
 const absent = (quoi: string) => (): never => {
   throw new Error(`${quoi} : non disponible dans l'adaptateur factice. Lancer l'application Tauri.`)

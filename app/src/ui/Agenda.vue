@@ -11,7 +11,7 @@ import {
   tranche,
   type Echeance,
 } from '../domain/agenda'
-import type { EvenementCalendrier } from '../domain/calendar'
+import type { EvenementCalendrier } from '../features/calendar/domain/calendar'
 import { isMeeting, type Entity } from '../domain/types'
 
 const props = defineProps<{

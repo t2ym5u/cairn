@@ -1,0 +1,94 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { estAgrege } from '../../hub/domain/hub'
+import type { Cellule } from '../../../domain/render'
+import type { IndexPort, RunnerPort, Sortie } from '../../../ports'
+
+const props = defineProps<{ cell: Cellule; runner: RunnerPort; index: IndexPort }>()
+const emit = defineEmits<{ output: [end: number, text: string] }>()
+
+const result = ref<Sortie>()
+const error = ref<string>()
+const busy = ref(false)
+
+/**
+ * Runs the queries declared at the head, then injects their results as a `hub`
+ * constant ahead of the code (ADR-0006). The cell itself touches neither disk
+ * nor network.
+ */
+async function executer() {
+  busy.value = true
+  error.value = undefined
+  result.value = undefined
+  try {
+    const data: Record<string, unknown> = {}
+    for (const [name, critere] of Object.entries(props.cell.requetes)) {
+      data[name] = estAgrege(critere)
+        ? await props.index.agreger(critere)
+        : (await props.index.chercher(critere)).map((r) => r.entity)
+    }
+
+    const preambule = Object.keys(data).length
+      ? `const hub = ${JSON.stringify(data)} as Record<string, any>;\n`
+      : ''
+    const r = await props.runner.executer(
+      preambule + props.cell.code,
+      props.cell.langage,
+    )
+    result.value = r
+
+    const text = [r.stdout, r.stderr].filter((x) => x.trim()).join('\n').trim()
+    if (text) emit('output', props.cell.end, text)
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : String(e)
+  } finally {
+    busy.value = false
+  }
+}
+</script>
+
+<template>
+  <figure
+    class="my-4 overflow-hidden rounded-lg border border-bordure"
+  >
+    <figcaption
+      class="flex items-center gap-2 border-b border-bordure bg-survol px-3 py-1.5"
+    >
+      <span class="font-mono text-xs text-doux">
+        {{ cell.langage === 'javascript' ? 'js' : 'ts' }}
+      </span>
+      <span
+        v-if="Object.keys(cell.requetes).length"
+        class="font-mono text-xs text-faible"
+      >hub: {{ Object.keys(cell.requetes).join(', ') }}</span>
+      <button
+        class="ml-auto rounded border border-forte px-2 py-0.5 text-xs hover:bg-survol disabled:opacity-50"
+        :disabled="busy"
+        @click="executer"
+      >{{ busy ? 'Exécution…' : 'Exécuter' }}</button>
+    </figcaption>
+
+    <pre
+      class="overflow-x-auto bg-survol p-3 font-mono text-xs"
+    >{{ cell.code.trim() }}</pre>
+
+    <div
+      v-if="error"
+      class="border-t border-alerte-bordure bg-alerte-fond p-3 text-xs text-alerte"
+    >{{ error }}</div>
+
+    <div v-else-if="result" class="border-t border-bordure">
+      <pre
+        v-if="result.stdout.trim()"
+        class="overflow-x-auto p-3 font-mono text-xs"
+      >{{ result.stdout.trim() }}</pre>
+      <pre
+        v-if="result.stderr.trim()"
+        class="overflow-x-auto p-3 font-mono text-xs text-erreur"
+      >{{ result.stderr.trim() }}</pre>
+      <p class="px-3 pb-2 text-xs text-faible">
+        code {{ result.code }} · {{ result.duree }} ms
+      </p>
+    </div>
+  </figure>
+</template>

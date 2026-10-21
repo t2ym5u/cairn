@@ -3,7 +3,7 @@ import { onMounted, ref, shallowRef } from 'vue'
 import { creerPlatform } from './adapters'
 import { apply, load } from './domain/settings'
 import type { Platform } from './ports'
-import CaptureRapide from './ui/CaptureRapide.vue'
+import CaptureRapide from './features/quick-capture/ui/CaptureRapide.vue'
 
 const platform = shallowRef<Platform>()
 const error = ref<string>()

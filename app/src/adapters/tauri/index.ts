@@ -6,15 +6,15 @@
  * and external binaries (ADR-0005).
  */
 import type { Platform } from '../../ports'
-import { CaptureAudio } from '../web/audio'
-import { CalendrierIcs } from './calendar'
-import { RaccourciCapture } from './capture'
-import { SherpaDiarizer } from './diarizer'
-import { Extracteur } from './extractor'
+import { CaptureAudio } from '../../features/audio/adapters/capture'
+import { CalendrierIcs } from '../../features/calendar/adapters/calendar'
+import { RaccourciCapture } from '../../features/quick-capture/adapters/shortcut'
+import { SherpaDiarizer } from '../../features/transcription/adapters/diarizer'
+import { Extracteur } from '../../features/extraction/adapters/extractor'
 import { SqliteIndex } from './index-sqlite'
-import { JournalFichier } from './journal'
-import { DenoRunner } from './runner'
-import { WhisperTranscriber } from './transcriber'
+import { JournalFichier } from '../../features/journal/adapters/journal'
+import { DenoRunner } from '../../features/cells/adapters/runner'
+import { WhisperTranscriber } from '../../features/transcription/adapters/transcriber'
 import { TauriShell } from './shell'
 import { TauriVault } from './vault'
 

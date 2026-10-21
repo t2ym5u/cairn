@@ -8,7 +8,7 @@
 import MarkdownIt from 'markdown-it'
 import { parse as parseYaml } from 'yaml'
 import type { Critere, CritereAgrege } from '../ports'
-import { analyserBloc, construireCritere, ErreurBloc, type BlocHub } from './hub'
+import { analyserBloc, construireCritere, ErreurBloc, type BlocHub } from '../features/hub/domain/hub'
 
 export type Langage = 'typescript' | 'javascript'
 

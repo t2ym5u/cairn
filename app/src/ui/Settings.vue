@@ -17,7 +17,7 @@ import {
   type RolePolice,
 } from '../domain/settings'
 import type { JournalPort } from '../ports'
-import Journal from './Journal.vue'
+import Journal from '../features/journal/ui/Journal.vue'
 
 const props = defineProps<{ settings: Reglages; journal: JournalPort }>()
 const emit = defineEmits<{ update: [patch: Partial<Reglages>]; reset: [] }>()

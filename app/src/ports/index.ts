@@ -8,8 +8,8 @@
  * House rule: no `import` from `@tauri-apps/*` outside `src/adapters/tauri/`.
  */
 import type { EditeurCode } from '../domain/external-editor'
-import type { TourParole } from '../domain/diarization'
-import type { Entree, Operation } from '../domain/journal'
+import type { TourParole } from '../features/transcription/domain/diarization'
+import type { Entree, Operation } from '../features/journal/domain/journal'
 import type { Entity, EntityType } from '../domain/types'
 
 export interface EvenementCoffre {

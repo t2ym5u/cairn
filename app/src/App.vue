@@ -3,8 +3,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch 
 import { creerPlatform } from './adapters'
 import { inventaireTags, renommerTag } from './domain/fields'
 import { fusionner, reconcilierOnglets, without } from './domain/vault'
-import { analyserIcs, doitRafraichir, type EvenementCalendrier } from './domain/calendar'
-import { corpsAction, type Esquisse } from './domain/extraction-entities'
+import { analyserIcs, doitRafraichir, type EvenementCalendrier } from './features/calendar/domain/calendar'
+import { corpsAction, type Esquisse } from './features/extraction/domain/entities'
 import { cheminJoint, markdownJoint } from './domain/attachments'
 import { appliquerModele, templates as relever, modelesDeBloc } from './domain/templates'
 import { seedFiles, shapeOf } from './domain/onboarding'
@@ -16,7 +16,7 @@ import {
 } from './domain/creation'
 import { remplacerLiens } from './domain/rename'
 import type { Entity, Meeting, EntityType } from './domain/types'
-import { dossierDe } from './domain/journal'
+import { dossierDe } from './features/journal/domain/journal'
 import {
   apply,
   load,
@@ -26,7 +26,7 @@ import {
 } from './domain/settings'
 import type { EvenementCoffre, Platform } from './ports'
 import { fournirReglages } from './ui/settings-context'
-import Enregistreur from './ui/Recorder.vue'
+import Enregistreur from './features/audio/ui/Recorder.vue'
 import GestionTags from './ui/TagManager.vue'
 import ReglagesPanneau from './ui/Settings.vue'
 import NoteVue from './ui/NoteView.vue'
