@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decouperRendu, insererSortie } from './render'
+import { decouperRendu, insererSortie, resolveAsset } from './render'
 
 const cloture = (info: string, corps: string) => '```' + info + '\n' + corps + '\n```'
 
@@ -110,5 +110,26 @@ describe('clôtures mermaid', () => {
   it('n\'avale pas une clôture voisine', () => {
     const content = [cloture('mermaid', 'graph TD'), 'Texte.', cloture('js', 'x')].join('\n\n')
     expect(decouperRendu(content).map((s) => s.genre)).toEqual(['mermaid', 'markdown'])
+  })
+})
+
+describe('resolveAsset', () => {
+  it('préfixe un chemin relatif par la base du coffre', () => {
+    expect(resolveAsset('_fichiers/a.png', 'asset://x/coffre')).toBe(
+      'asset://x/coffre/_fichiers/a.png',
+    )
+    expect(resolveAsset('./_fichiers/a.png', 'asset://x/coffre/')).toBe(
+      'asset://x/coffre/_fichiers/a.png',
+    )
+  })
+
+  it('laisse intactes les URL absolues et les données embarquées', () => {
+    for (const src of ['https://x/a.png', '//x/a.png', 'data:image/png;base64,AA']) {
+      expect(resolveAsset(src, 'asset://x/coffre')).toBe(src)
+    }
+  })
+
+  it("sans base, ne touche à rien — l'adaptateur factice n'en a pas", () => {
+    expect(resolveAsset('_fichiers/a.png')).toBe('_fichiers/a.png')
   })
 })

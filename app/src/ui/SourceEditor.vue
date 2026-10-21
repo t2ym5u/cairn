@@ -6,7 +6,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { raccourcisVscode } from './shortcuts'
 import { useReglages } from './settings-context'
 
-const props = defineProps<{ content: string; key: string }>()
+const props = defineProps<{ content: string; noteId: string }>()
 const emit = defineEmits<{ update: [content: string] }>()
 
 const settings = useReglages()
@@ -50,7 +50,7 @@ onMounted(() => {
 // Resync only when the note changes: otherwise every save would rewrite the
 // document out from under the user's caret.
 watch(
-  () => props.key,
+  () => props.noteId,
   () => view?.setState(create(props.content)),
 )
 

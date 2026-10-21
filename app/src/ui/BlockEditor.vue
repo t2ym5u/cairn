@@ -9,6 +9,7 @@ import { gfm } from '@milkdown/preset-gfm'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { raccourcisBlocs } from './milkdown/block-commands'
 import { fidelite } from './milkdown/fidelity'
+import { images, vaultBaseCtx } from './milkdown/image-base'
 import { inserer } from './milkdown/insert'
 import { filter, insertionsDeModeles } from './milkdown/insertions'
 import { slash, type EtatSlash } from './milkdown/slash'
@@ -16,7 +17,10 @@ import { useReglages } from './settings-context'
 
 const props = defineProps<{
   content: string
-  key: string
+  /** Vault base URL, so relative images resolve. */
+  base?: string
+  /** Note identifier. Named `noteId`, not `key`: Vue reserves that one. */
+  noteId: string
   blocks?: { id: string; name: string; content: string }[]
 }>()
 const emit = defineEmits<{ update: [content: string]; choose: [cible: string] }>()
@@ -68,6 +72,7 @@ function create(content: string) {
     .config((ctx) => {
       ctx.set(rootCtx, hote.value!)
       ctx.set(defaultValueCtx, content)
+      ctx.set(vaultBaseCtx.key, props.base ?? '')
       ctx.update(editorViewOptionsCtx, (p) => ({
         ...p,
         attributes: { class: 'prose-note milkdown-contenu' },
@@ -82,6 +87,7 @@ function create(content: string) {
     .use(block)
     .use(listener)
     .use(fidelite)
+    .use(images)
     .use(slash((e) => (etatSlash.value = e)))
     .use(settings.value.raccourcisVscode ? raccourcisBlocs : [])
     .create()
@@ -139,7 +145,7 @@ onMounted(() => void monter(props.content))
 
 // Remount only when the note changes: remounting on every keystroke would
 // destroy the caret and the undo history.
-watch(() => props.key, () => void monter(props.content))
+watch(() => props.noteId, () => void monter(props.content))
 
 onBeforeUnmount(() => {
   fournisseur?.destroy()

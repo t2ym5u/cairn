@@ -41,13 +41,22 @@ const md = new MarkdownIt({ html: false, linkify: true, typographer: false })
  * An `<img src="images/a.png">` loads nothing inside a webview: it has to go
  * through the `asset:` protocol. Absolute URLs and `data:` URIs are left be.
  */
+/**
+ * Resolves an image path against the vault's base URL.
+ *
+ * Shared by the preview and the block editor: an image has to display the same
+ * way in both, and the rule — leave absolute URLs and `data:` URIs alone — is
+ * the kind that drifts if it is written twice.
+ */
+export function resolveAsset(src: string, base?: string): string {
+  if (!base || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(src)) return src
+  return `${base.replace(/\/$/, '')}/${src.replace(/^\.?\//, '')}`
+}
+
 md.renderer.rules.image = (jetons, i, options, env, self) => {
   const jeton = jetons[i]
   const src = String(jeton.attrGet('src') ?? '')
-  const base = (env as { base?: string })?.base
-  if (base && !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(src)) {
-    jeton.attrSet('src', `${base.replace(/\/$/, '')}/${src.replace(/^\.?\//, '')}`)
-  }
+  jeton.attrSet('src', resolveAsset(src, (env as { base?: string })?.base))
   return self.renderToken(jetons, i, options)
 }
 

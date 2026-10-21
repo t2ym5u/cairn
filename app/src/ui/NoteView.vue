@@ -420,7 +420,8 @@ const reunionAvecAudio = computed(() =>
     <EditeurBloc
       v-if="mode === 'edition'"
       :content="brouillon"
-      :key="entity.id"
+      :note-id="entity.id"
+      :base="base"
       :blocks="blocks"
       @update="surSaisie"
       @choose="emit('choose', $event)"
@@ -428,7 +429,7 @@ const reunionAvecAudio = computed(() =>
     <Editeur
       v-else-if="mode === 'source'"
       :content="brouillon"
-      :key="entity.id"
+      :note-id="entity.id"
       @update="surSaisie"
     />
     <Apercu
