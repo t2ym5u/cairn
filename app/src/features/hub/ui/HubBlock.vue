@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { estAgrege, type BlocHub } from '../domain/hub'
 import type { Entity } from '../../../domain/types'
 import type { Groupe, IndexPort } from '../../../ports'
+import GanttChart from '../../../ui/GanttChart.vue'
 import { useT } from '../../../ui/i18n-context'
 
 const t = useT()
@@ -36,6 +37,16 @@ watch(
   },
   { immediate: true, deep: true },
 )
+
+/**
+ * Scale of an in-note Gantt.
+ *
+ * Three months by default, like the standalone view. A block carries no
+ * toolbar: a chart dropped into a note is read, not driven — one switches to
+ * the Gantt view to explore.
+ */
+const ECHELLE_BLOC = { weeks: 14, width: 10 }
+const maintenant = new Date()
 
 const cell = (e: Entity, field: string): string => {
   const v = (e as unknown as Record<string, unknown>)[field]
@@ -91,6 +102,18 @@ const part = (v: number): number => {
         </span>
         <span class="text-right text-xs tabular-nums text-doux">{{ g.value }}</span>
       </div>
+    </div>
+
+    <!-- gantt -->
+    <div v-else-if="block.view === 'gantt'" class="p-2">
+      <p v-if="!entities.length" class="px-2 py-2 text-sm text-doux">{{ t('hub.aucunResultat') }}</p>
+      <GanttChart
+        v-else
+        :entities="entities"
+        :echelle="ECHELLE_BLOC"
+        :anchor="maintenant"
+        @choose="emit('choose', $event)"
+      />
     </div>
 
     <!-- liste -->

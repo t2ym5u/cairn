@@ -9,7 +9,12 @@ import { parse as parseYaml } from 'yaml'
 import { CHAMPS, type Champ, type Critere, type CritereAgrege } from '../../../ports'
 import { TYPES, type EntityType } from '../../../domain/types'
 
-export const VUES = ['table', 'liste', 'compteur', 'barres'] as const
+/**
+ * `gantt` renders the same chart as the standalone view, over the block's own
+ * query: a note can then hold the schedule of its own subject, rather than
+ * sending the reader to a global view and asking them to filter it again.
+ */
+export const VUES = ['table', 'liste', 'compteur', 'barres', 'gantt'] as const
 export type View = (typeof VUES)[number]
 
 export interface BlocHub {

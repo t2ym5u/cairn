@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { analyserBloc, ErreurBloc } from './hub'
+import { analyserBloc, ErreurBloc, estAgrege } from './hub'
 
 const parse = (y: string) => analyserBloc(y)
 
@@ -68,5 +68,17 @@ depuis: {champ: cree, valeur: 2026-01-01}
       agregat: 'compte',
       depuis: { field: 'cree', value: '2026-01-01' },
     })
+  })
+})
+
+describe('la vue gantt', () => {
+  it('est acceptée comme les autres', () => {
+    const b = analyserBloc('titre: Planning\nvue: gantt\ntypes: [projet]')
+    expect(b.view).toBe('gantt')
+  })
+
+  it("n'est pas une vue agrégée : elle travaille sur des entités", () => {
+    const b = analyserBloc('vue: gantt\ntypes: [projet]')
+    expect(estAgrege(b.critere)).toBe(false)
   })
 })
