@@ -12,6 +12,8 @@ const en: Messages = {
   'extraction.aucunMoteurDisponible': 'No engine available. Start Ollama (<code>ollama serve</code>), or add the API key to the Keychain: <code>security add-generic-password -s personal-hub -a anthropic -w &lt;key&gt;</code>',
   'extraction.action': 'action',
   'extraction.decision': 'decision',
+  'extraction.label': 'Extraction',
+  'extraction.description': 'Pulls actions and decisions out of a transcript, through Ollama locally or the Claude API, and creates them after review.',
 }
 
 export default en

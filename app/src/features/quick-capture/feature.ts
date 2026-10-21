@@ -4,10 +4,8 @@ import en from './i18n/en'
 
 export const quickCapture: Fonctionnalite = {
   id: 'quick-capture',
-  label: 'Capture rapide',
-  description:
-    'Une seconde fenêtre appelée par un raccourci global, pour noter sans ' +
-    'quitter ce qu’on fait.',
+  label: 'quickCapture.label',
+  description: 'quickCapture.description',
   reglage: 'captureRapide',
   permissions: [
     'global-shortcut:allow-register',

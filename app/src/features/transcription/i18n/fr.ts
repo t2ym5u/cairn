@@ -21,6 +21,8 @@ const fr: Messages = {
   'transcription.voixDistinguees': '{n} intervenant distingué. Les noms sont génériques : remplace-les dans la note, et ajoute les participants dans les propriétés de la réunion. | {n} intervenants distingués. Les noms sont génériques : remplace-les dans la note, et ajoute les participants dans les propriétés de la réunion.',
   'transcription.aucuneParoleDetectee': 'Aucune parole détectée dans l\'enregistrement.',
   'transcription.diarisationEchouee': 'Transcription réussie, diarisation échouée : {erreur}',
+  'transcription.label': 'Transcription',
+  'transcription.description': 'Transcrit l’enregistrement d’une réunion par whisper.cpp, en local. Peut aussi identifier les intervenants.',
 }
 
 export default fr

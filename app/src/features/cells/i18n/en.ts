@@ -9,6 +9,8 @@ import type { Messages } from '../../../domain/i18n'
 const en: Messages = {
   'cells.execution': 'Running…',
   'cells.executer': 'Run',
+  'cells.label': 'Code cells',
+  'cells.description': 'Runs ```ts run and ```js run blocks through Deno, permissions denied by default, and writes the output back into the note.',
 }
 
 export default en

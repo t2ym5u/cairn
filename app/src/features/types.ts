@@ -46,8 +46,9 @@ export interface ApportNote {
 export interface Fonctionnalite {
   /** Stable identifier; also the folder name under `features/`. */
   id: string
+  /** Translation key for the name shown in the settings panel. */
   label: string
-  /** One sentence, shown in the settings panel. */
+  /** Translation key for the one-sentence description. */
   description: string
   /**
    * The settings key that switches it off. A feature with no key is always on

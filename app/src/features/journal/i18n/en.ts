@@ -10,6 +10,8 @@ const en: Messages = {
   'journal.recharger': 'Reload',
   'journal.revelerLeFichier': 'Reveal the file',
   'journal.rienEncoreAucuneOperationDe': 'Nothing yet. No operation of this kind has been performed.',
+  'journal.label': 'Operation log',
+  'journal.description': 'Records what Cairn writes beyond the note being edited: renames, tag merges, bulk creations.',
 }
 
 export default en

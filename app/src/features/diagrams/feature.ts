@@ -4,10 +4,8 @@ import en from './i18n/en'
 
 export const diagrams: Fonctionnalite = {
   id: 'diagrams',
-  label: 'Diagrammes',
-  description:
-    'Rend les blocs ```mermaid aux couleurs du thème. Les schémas plus riches ' +
-    's’ouvrent dans leur application native.',
+  label: 'diagrams.label',
+  description: 'diagrams.description',
   reglage: 'diagrammes',
   messages: { fr, en },
   // Contributes a renderer for a fenced block, not a note section: the register

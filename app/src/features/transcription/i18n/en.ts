@@ -17,6 +17,8 @@ const en: Messages = {
   'transcription.voixDistinguees': '{n} speaker identified. The names are generic: replace them in the note, and add the participants in the meeting’s properties. | {n} speakers identified. The names are generic: replace them in the note, and add the participants in the meeting’s properties.',
   'transcription.aucuneParoleDetectee': 'No speech detected in the recording.',
   'transcription.diarisationEchouee': 'Transcription succeeded, diarisation failed: {erreur}',
+  'transcription.label': 'Transcription',
+  'transcription.description': 'Transcribes a meeting’s recording with whisper.cpp, locally. Can also identify the speakers.',
 }
 
 export default en

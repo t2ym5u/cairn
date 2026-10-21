@@ -4,10 +4,8 @@ import en from './i18n/en'
 
 export const hub: Fonctionnalite = {
   id: 'hub',
-  label: 'Blocs de requête',
-  description:
-    'Exécute les blocs ```hub d’une note : tables, listes, compteurs et barres ' +
-    'calculés sur le coffre.',
+  label: 'hub.label',
+  description: 'hub.description',
   reglage: 'blocsHub',
   messages: { fr, en },
   // Same shape as the diagrams: a fenced-block renderer.

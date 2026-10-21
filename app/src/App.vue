@@ -52,7 +52,6 @@ import { messageDe } from './domain/errors'
 const t = useT()
 
 const settings = ref<Reglages>(load())
-const reglagesOuverts = ref(false)
 fournirReglages(settings)
 
 /**
@@ -113,7 +112,7 @@ const entitesVisibles = computed(() => {
   return entities.value.filter((e) => e.area === contexteActif.value)
 })
 
-type VuePrincipale = 'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche'
+type VuePrincipale = 'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche' | 'reglages'
 const vuePrincipale = ref<VuePrincipale>('tableau')
 
 function navigate(v: VuePrincipale) {
@@ -435,7 +434,9 @@ async function creerCoffre() {
     if (!path) return
     const entries = await plat.vault.inspect(path)
     if (shapeOf(entries) === 'empty') {
-      for (const f of seedFiles()) await plat.vault.ecrireBinaire(f.path, encoder.encode(f.content))
+      for (const f of seedFiles(new Date(), i18n.value.locale)) {
+        await plat.vault.ecrireBinaire(f.path, encoder.encode(f.content))
+      }
     }
     await adopterCoffre(path)
   } catch (e) {
@@ -798,7 +799,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           <button
             class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
             :title="t('app.reglages')"
-            @click="reglagesOuverts = true"
+            @click="navigate('reglages')"
           >⚙</button>
         </div>
         <span
@@ -867,18 +868,19 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :entities="entitesVisibles"
           @choose="choose"
         />
+        <ReglagesPanneau
+          v-else-if="vuePrincipale === 'reglages'"
+          :journal="platform!.journal"
+          :settings="settings"
+          @update="majReglages"
+          @reset="settings = { ...DEFAUTS }"
+        />
+
         <TableauDeBord v-else :entities="entitesVisibles" @choose="choose">
           <Resume :entities="entitesVisibles" @agenda="navigate('agenda')" />
         </TableauDeBord>
       </main>
     </div>
 
-    <ReglagesPanneau
-      :journal="platform!.journal"
-      v-model:ouvert="reglagesOuverts"
-      :settings="settings"
-      @update="majReglages"
-      @reset="settings = { ...DEFAUTS }"
-    />
   </div>
 </template>

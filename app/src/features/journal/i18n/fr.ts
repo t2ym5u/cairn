@@ -14,6 +14,8 @@ const fr: Messages = {
   'journal.recharger': 'Recharger',
   'journal.revelerLeFichier': 'Révéler le fichier',
   'journal.rienEncoreAucuneOperationDe': 'Rien encore. Aucune opération de ce genre n\'a été faite.',
+  'journal.label': 'Journal des opérations',
+  'journal.description': 'Consigne ce que Cairn écrit au-delà de la note éditée : renommages, fusions de tags, créations en lot.',
 }
 
 export default fr

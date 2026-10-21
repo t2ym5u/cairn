@@ -68,10 +68,15 @@ describe('les catalogues', () => {
     // une clé passe aussi par un ternaire ou une variable. Trop large rend le
     // test indulgent, ce qui est le bon sens de l'erreur pour une clé morte.
     const appels = new Set<string>()
-    for (const texte of Object.values(SOURCES)) {
+    for (const [chemin, texte] of Object.entries(SOURCES)) {
+      // Les catalogues eux-mêmes ne comptent pas : une clé n'est pas vivante
+      // parce qu'elle est traduite, mais parce que quelqu'un la demande.
+      if (/\/i18n\/(fr|en)\.ts$/.test(chemin)) continue
       for (const m of texte.matchAll(/'([a-z][\w-]*(?:\.[\w-]+)+)'/g)) appels.add(m[1])
-      // Les clés construites, comme `settings.langue.${l}`.
-      for (const m of texte.matchAll(/`([^`$]*)\$\{/g)) appels.add(m[1])
+      // Les clés construites, comme `settings.langue.${l}`. Le motif est
+      // ancré sur le dos-d'accent : sans ancrage, un fragment quelconque de
+      // littéral gabarit — un « s » — devenait un préfixe qui validait tout.
+      for (const m of texte.matchAll(/`([a-z][\w-]*(?:\.[\w-]+)*\.)\$\{/g)) appels.add(m[1])
     }
     const vivante = (c: string) =>
       appels.has(c) || [...appels].some((a) => a && c.startsWith(a))

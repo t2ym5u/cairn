@@ -53,3 +53,34 @@ describe('seedFiles', () => {
     expect(files[1].content).toContain('bloc: true')
   })
 })
+
+describe('seedFiles, par langue', () => {
+  it('traduit la prose et laisse le format en place', () => {
+    const en = seedFiles(new Date('2026-10-21'), 'en')
+    const exemple = en.find((f) => f.path.endsWith('block-examples.md'))!
+
+    // La prose suit la langue…
+    expect(exemple.content).toContain('Query block')
+    // …mais les clés de frontmatter et la grammaire `hub` restent le format.
+    expect(exemple.content).toContain('titre: Block examples')
+    expect(exemple.content).toContain('vue: table')
+    expect(exemple.content).toContain('statuts: [a-faire, en-cours]')
+  })
+
+  it('garde le dossier `_modeles/`, que l’application cherche par son nom', () => {
+    for (const locale of ['fr', 'en'] as const) {
+      const modeles = seedFiles(new Date('2026-10-21'), locale).filter((f) =>
+        f.path.startsWith('_modeles/'),
+      )
+      expect(modeles).toHaveLength(2)
+    }
+  })
+
+  it('n’invente toujours aucun projet ni aucune action', () => {
+    for (const locale of ['fr', 'en'] as const) {
+      for (const f of seedFiles(new Date('2026-10-21'), locale)) {
+        expect(f.content).toContain('type: note')
+      }
+    }
+  })
+})

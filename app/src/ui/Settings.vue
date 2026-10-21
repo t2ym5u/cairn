@@ -20,8 +20,25 @@ import { LANGUES_UI, type LangueUI } from '../domain/i18n'
 import type { JournalPort } from '../ports'
 import Journal from '../features/journal/ui/Journal.vue'
 import { useT } from './i18n-context'
+import { ref } from 'vue'
+import { FONCTIONNALITES } from '../features'
 
 const t = useT()
+
+/**
+ * Which features are unfolded.
+ *
+ * Folded by default: the panel lists nine features, and showing every one's
+ * settings at once turned it into the catch-all it is meant to replace.
+ * Nothing is persisted — a fold is a reading posture, not a preference.
+ */
+const deplie = ref(new Set<string>())
+
+function basculer(id: string) {
+  const s = new Set(deplie.value)
+  s.has(id) ? s.delete(id) : s.add(id)
+  deplie.value = s
+}
 
 /**
  * Language names are written in their own language, never translated: someone
@@ -35,8 +52,6 @@ const LIBELLE_LANGUE_UI: Record<LangueUI, string> = {
 
 const props = defineProps<{ settings: Reglages; journal: JournalPort }>()
 const emit = defineEmits<{ update: [patch: Partial<Reglages>]; reset: [] }>()
-
-const ouvert = defineModel<boolean>('ouvert', { default: false })
 
 const LIBELLE_THEME: Record<(typeof THEMES)[number], string> = {
   systeme: 'theme.systeme',
@@ -123,23 +138,19 @@ const field =
 </script>
 
 <template>
-  <div
-    v-if="ouvert"
-    class="fixed inset-0 z-50 flex items-start justify-center bg-voile p-8"
-    @click.self="ouvert = false"
-  >
-    <div
-      class="max-h-full w-[36rem] overflow-y-auto rounded-xl border border-bordure bg-surface shadow-xl"
-    >
-      <header
-        class="sticky top-0 flex items-center justify-between border-b border-bordure bg-surface px-5 py-3"
-      >
-        <h2 class="font-semibold">{{ t('settings.reglages') }}</h2>
-        <button class="rounded px-2 py-1 text-sm hover:bg-survol" @click="ouvert = false">✕</button>
+  <!--
+    Une page, pas une popin : les réglages se lisent et se parcourent comme
+    une note. Une fenêtre modale impose de tout refermer pour vérifier l'effet
+    d'un réglage, et interdit de garder le panneau ouvert à côté.
+  -->
+  <div class="mx-auto max-w-3xl px-8 py-6">
+    <div>
+      <header class="mb-4">
+        <h1 class="text-xl font-semibold">{{ t('settings.reglages') }}</h1>
       </header>
 
       <!-- ====================================================== apparence -->
-      <section class="border-b border-bordure px-5 py-4">
+      <section class="mb-5 rounded-lg border border-bordure p-4">
         <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-doux">{{ t('settings.apparence') }}</h3>
 
         <div class="mb-3 flex items-center justify-between gap-4">
@@ -289,49 +300,58 @@ const field =
         </div>
       </section>
 
-      <!-- =================================================== fonctionnalités -->
+            <!-- =================================================== fonctionnalités -->
       <!--
-        Chaque fonctionnalité porte ses propres réglages, sous sa bascule.
-        Les regrouper ailleurs obligeait à chercher dans une liste commune ce
-        qui appartenait à quoi.
+        Une fonctionnalité par bloc, pliée par défaut : l'en-tête et la bascule
+        viennent du registre, seuls les réglages propres restent écrits ici.
+        Le manifeste ne porte pas encore de schéma de réglages — le jour où il
+        le portera, ce `v-if` par identifiant disparaîtra.
       -->
-      <section class="border-b border-bordure px-5 py-4">
+      <section class="mb-5 rounded-lg border border-bordure p-4">
         <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-doux">
           {{ t('settings.fonctionnalites') }}
         </h3>
 
-        <!-- Enregistrement -->
-        <div class="mb-2 rounded-lg border border-bordure p-3">
-          <label class="flex cursor-pointer items-start justify-between gap-4">
-            <span class="min-w-0">
-              <span class="block text-sm font-medium">{{ t('settings.enregistrementAudio') }}</span>
-              <span class="block text-xs text-doux">{{ t('settings.captureMicroEtSonSysteme') }}</span>
-            </span>
+        <div
+          v-for="f in FONCTIONNALITES"
+          :key="f.id"
+          class="mb-2 rounded-lg border border-bordure"
+        >
+          <div class="flex items-start gap-3 p-3">
+            <button
+              class="mt-0.5 shrink-0 rounded px-1 text-xs text-faible hover:bg-survol"
+              :title="t(deplie.has(f.id) ? 'settings.replier' : 'settings.deplier')"
+              :aria-expanded="deplie.has(f.id)"
+              @click="basculer(f.id)"
+            >{{ deplie.has(f.id) ? '▾' : '▸' }}</button>
+
+            <button class="min-w-0 flex-1 text-left" @click="basculer(f.id)">
+              <span class="block text-sm font-medium">{{ t(f.label) }}</span>
+              <span class="block text-xs text-doux">{{ t(f.description) }}</span>
+            </button>
+
             <input
+              v-if="f.reglage"
               type="checkbox"
               class="mt-1 shrink-0"
-              :checked="settings.audio"
-              @change="set('audio', ($event.target as HTMLInputElement).checked)"
+              :title="t('settings.activer')"
+              :checked="settings[f.reglage] !== false"
+              @change="set(f.reglage, ($event.target as HTMLInputElement).checked)"
             />
-          </label>
-        </div>
+            <span
+              v-else
+              class="mt-0.5 shrink-0 text-xs text-faible"
+              :title="t('settings.toujoursActive')"
+            >—</span>
+          </div>
 
-        <!-- Transcription -->
-        <div class="mb-2 rounded-lg border border-bordure p-3">
-          <label class="flex cursor-pointer items-start justify-between gap-4">
-            <span class="min-w-0">
-              <span class="block text-sm font-medium">{{ t('settings.transcription') }}</span>
-              <span class="block text-xs text-doux">{{ t('settings.whisperCppEnLocal') }}</span>
-            </span>
-            <input
-              type="checkbox"
-              class="mt-1 shrink-0"
-              :checked="settings.transcription"
-              @change="set('transcription', ($event.target as HTMLInputElement).checked)"
-            />
-          </label>
+          <div v-if="deplie.has(f.id)" class="border-t border-bordure px-3 pb-3">
+            <p v-if="f.permissions?.length" class="mt-3 text-xs text-faible">
+              {{ t('settings.permissions') }} <code>{{ f.permissions.join(', ') }}</code>
+            </p>
 
-          <div v-if="settings.transcription" class="mt-3 border-t border-bordure pt-3">
+          <template v-if="f.id === 'transcription'">
+          <div class="mt-3 border-t border-bordure pt-3">
             <div class="mb-2 flex items-center justify-between gap-4">
               <label class="text-sm">{{ t('settings.langue') }}</label>
               <select
@@ -355,7 +375,7 @@ const field =
             </p>
           </div>
 
-          <div v-if="settings.transcription" class="mt-3 border-t border-bordure pt-3">
+          <div class="mt-3 border-t border-bordure pt-3">
             <label class="flex cursor-pointer items-start justify-between gap-4">
               <span class="min-w-0">
                 <span class="block text-sm">{{ t('settings.identifierLesIntervenants') }}</span>
@@ -392,26 +412,11 @@ const field =
               </div>
             </div>
           </div>
-        </div>
+        
+          </template>
 
-        <!-- Extraction -->
-        <div class="mb-2 rounded-lg border border-bordure p-3">
-          <label class="flex cursor-pointer items-start justify-between gap-4">
-            <span class="min-w-0">
-              <span class="block text-sm font-medium">{{ t('settings.extraction') }}</span>
-              <span class="block text-xs text-doux">
-                {{ t('settings.actionsEtDecisionsDepuisUne') }}
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              class="mt-1 shrink-0"
-              :checked="settings.extraction"
-              @change="set('extraction', ($event.target as HTMLInputElement).checked)"
-            />
-          </label>
-
-          <div v-if="settings.extraction" class="mt-3 border-t border-bordure pt-3">
+          <template v-if="f.id === 'extraction'">
+          <div class="mt-3 border-t border-bordure pt-3">
             <div class="mb-2 flex items-center justify-between gap-4">
               <label class="text-sm">{{ t('settings.moteurParDefaut') }}</label>
               <select
@@ -433,113 +438,10 @@ const field =
             </div>
             <p class="mt-2 text-xs text-doux" v-html="t('settings.cleApiClaude')" />
           </div>
-        </div>
+        
+          </template>
 
-        <!-- Cellules -->
-        <div class="mb-2 rounded-lg border border-bordure p-3">
-          <label class="flex cursor-pointer items-start justify-between gap-4">
-            <span class="min-w-0">
-              <span class="block text-sm font-medium">{{ t('settings.cellulesDeCode') }}</span>
-              <span class="block text-xs text-doux">
-                {{ t('settings.executionTypescriptParDenoSans') }}
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              class="mt-1 shrink-0"
-              :checked="settings.cells"
-              @change="set('cells', ($event.target as HTMLInputElement).checked)"
-            />
-          </label>
-        </div>
-
-        <!-- Blocs de requête -->
-        <div class="mb-2 rounded-lg border border-bordure p-3">
-          <label class="flex cursor-pointer items-start justify-between gap-4">
-            <span class="min-w-0">
-              <span class="block text-sm font-medium">{{ t('settings.blocsDeRequete') }}</span>
-              <span class="block text-xs text-doux">{{ t('settings.cloturesHubRenduesEnTableaux') }}</span>
-            </span>
-            <input
-              type="checkbox"
-              class="mt-1 shrink-0"
-              :checked="settings.blocsHub"
-              @change="set('blocsHub', ($event.target as HTMLInputElement).checked)"
-            />
-          </label>
-        </div>
-
-        <!-- Diagrammes -->
-        <div class="mb-2 rounded-lg border border-bordure p-3">
-          <label class="flex cursor-pointer items-start justify-between gap-4">
-            <span class="min-w-0">
-              <span class="block text-sm font-medium">{{ t('settings.diagrammes') }}</span>
-              <span class="block text-xs text-doux">
-                {{ t('settings.cloturesMermaidRenduesDansL') }}
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              class="mt-1 shrink-0"
-              :checked="settings.diagrammes"
-              @change="set('diagrammes', ($event.target as HTMLInputElement).checked)"
-            />
-          </label>
-        </div>
-
-        <!-- Recherche sémantique -->
-        <div class="mb-2 rounded-lg border border-bordure p-3">
-          <label class="flex cursor-pointer items-start justify-between gap-4">
-            <span class="min-w-0">
-              <span class="block text-sm font-medium">{{ t('settings.rechercheSemantique') }}</span>
-              <span class="block text-xs text-alerte">
-                {{ t('settings.embeddingsOllamaPasEncoreCablee') }}
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              class="mt-1 shrink-0"
-              :checked="settings.rechercheSemantique"
-              @change="set('rechercheSemantique', ($event.target as HTMLInputElement).checked)"
-            />
-          </label>
-        </div>
-
-        <!-- Raccourcis -->
-        <div class="mb-2 rounded-lg border border-bordure p-3">
-          <label class="flex cursor-pointer items-start justify-between gap-4">
-            <span class="min-w-0">
-              <span class="block text-sm font-medium">{{ t('settings.raccourcisVsCode') }}</span>
-              <span class="block text-xs text-doux">
-                {{ t('settings.deplacerEtDupliquerDesLignes') }}
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              class="mt-1 shrink-0"
-              :checked="settings.raccourcisVscode"
-              @change="set('raccourcisVscode', ($event.target as HTMLInputElement).checked)"
-            />
-          </label>
-        </div>
-
-        <!-- Capture rapide -->
-        <div class="mb-2 rounded-lg border border-bordure p-3">
-          <label class="flex cursor-pointer items-start justify-between gap-4">
-            <span class="min-w-0">
-              <span class="block text-sm font-medium">{{ t('settings.captureRapide') }}</span>
-              <span class="block text-xs text-doux">
-                {{ t('settings.fenetreMinimaleOuverteParUn') }}
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              class="mt-1 shrink-0"
-              :checked="settings.captureRapide"
-              @change="set('captureRapide', ($event.target as HTMLInputElement).checked)"
-            />
-          </label>
-
+          <template v-if="f.id === 'quick-capture'">
           <div
             v-if="settings.captureRapide"
             class="mt-3 flex items-center justify-between gap-4 border-t border-bordure pt-3"
@@ -555,11 +457,10 @@ const field =
               @change="set('raccourciCapture', ($event.target as HTMLInputElement).value)"
             />
           </div>
-        </div>
+        
+          </template>
 
-        <!-- Calendriers -->
-        <div class="rounded-lg border border-bordure p-3">
-          <p class="text-sm font-medium">{{ t('settings.calendriers') }}</p>
+          <template v-if="f.id === 'calendar'">
           <p class="mb-3 text-xs text-doux">
             {{ t('settings.urlIcalSecreteDUn') }}
           </p>
@@ -616,11 +517,52 @@ const field =
           <p class="mt-1 text-xs text-doux">
             {{ t('settings.aussiAuRetourSurL') }}
           </p>
+        
+          </template>
+
+          </div>
         </div>
+
+        <!-- Recherche sémantique -->
+        <div class="mb-2 rounded-lg border border-bordure p-3">
+          <label class="flex cursor-pointer items-start justify-between gap-4">
+            <span class="min-w-0">
+              <span class="block text-sm font-medium">{{ t('settings.rechercheSemantique') }}</span>
+              <span class="block text-xs text-alerte">
+                {{ t('settings.embeddingsOllamaPasEncoreCablee') }}
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              class="mt-1 shrink-0"
+              :checked="settings.rechercheSemantique"
+              @change="set('rechercheSemantique', ($event.target as HTMLInputElement).checked)"
+            />
+          </label>
+        </div>
+
+        <!-- Raccourcis -->
+        <div class="mb-2 rounded-lg border border-bordure p-3">
+          <label class="flex cursor-pointer items-start justify-between gap-4">
+            <span class="min-w-0">
+              <span class="block text-sm font-medium">{{ t('settings.raccourcisVsCode') }}</span>
+              <span class="block text-xs text-doux">
+                {{ t('settings.deplacerEtDupliquerDesLignes') }}
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              class="mt-1 shrink-0"
+              :checked="settings.raccourcisVscode"
+              @change="set('raccourcisVscode', ($event.target as HTMLInputElement).checked)"
+            />
+          </label>
+        </div>
+
       </section>
 
       <!-- ======================================================== général -->
-      <section class="px-5 py-4">
+      <section class="mb-5 rounded-lg border border-bordure p-4">
         <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-doux">{{ t('settings.general') }}</h3>
 
         <div class="mb-3 flex items-center justify-between gap-4">
@@ -684,7 +626,7 @@ const field =
         </div>
       </section>
 
-      <footer class="border-t border-bordure px-5 py-3">
+      <footer class="mt-4 pt-3">
         <button
           class="text-sm text-doux underline-offset-2 hover:underline"
           @click="emit('reset')"

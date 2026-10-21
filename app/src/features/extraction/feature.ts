@@ -6,10 +6,8 @@ import Extraction from './ui/Extraction.vue'
 
 export const extraction: Fonctionnalite = {
   id: 'extraction',
-  label: 'Extraction',
-  description:
-    'Tire les actions et les décisions d’une transcription, par Ollama en ' +
-    'local ou par l’API Claude, et les crée après relecture.',
+  label: 'extraction.label',
+  description: 'extraction.description',
   reglage: 'extraction',
   permissions: ['http:default', 'shell:allow-execute'],
   note: {

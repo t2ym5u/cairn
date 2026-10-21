@@ -15,7 +15,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ choose: [id: string]; navigate: [view: View] }>()
 
-type View = 'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche'
+type View = 'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche' | 'reglages'
 
 const VUES: { key: View; label: string }[] = [
   { key: 'tableau', label: 'sidebar.tableauDeBord' },

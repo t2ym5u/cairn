@@ -5,9 +5,13 @@
  * never be shown as an error. The user is offered two paths: open an existing
  * Obsidian vault, or create one here.
  */
+import examplesEn from '../seed/en/examples.md?raw'
+import templateChecklistEn from '../seed/en/template-checklist.md?raw'
+import templateMeetingEn from '../seed/en/template-meeting.md?raw'
 import examples from '../seed/examples.md?raw'
 import templateChecklist from '../seed/template-checklist.md?raw'
 import templateMeeting from '../seed/template-meeting.md?raw'
+import type { Locale } from './i18n'
 
 export type VaultShape = 'empty' | 'obsidian' | 'markdown'
 
@@ -42,29 +46,48 @@ export interface SeedFile {
 const today = (now: Date) => now.toISOString().slice(0, 10)
 
 /**
+ * The seed, per language.
+ *
+ * **Prose follows the interface language; the format does not.** The
+ * frontmatter keys (`titre`, `cree`), the `_modeles/` folder — which the
+ * application scans by name — and the `hub` query grammar inside the example
+ * note stay French in both: they are the file format, and translating them
+ * per user would make the vault unportable (ADR-0001, ADR-0012). The English
+ * example note says so where a reader will wonder.
+ */
+const SEMENCES: Record<Locale, { chemin: string; titre: string; extra: string; corps: string }[]> = {
+  fr: [
+    { chemin: '_modeles/compte-rendu.md', titre: 'Compte rendu de réunion',
+      extra: 'pourType: reunion\n', corps: templateMeeting },
+    { chemin: '_modeles/checklist.md', titre: 'Checklist',
+      extra: 'bloc: true\n', corps: templateChecklist },
+    { chemin: 'notes/exemples-de-blocs.md', titre: 'Exemples de blocs',
+      extra: 'tags: [documentation]\n', corps: examples },
+  ],
+  en: [
+    { chemin: '_modeles/meeting-notes.md', titre: 'Meeting notes',
+      extra: 'pourType: reunion\n', corps: templateMeetingEn },
+    { chemin: '_modeles/checklist.md', titre: 'Checklist',
+      extra: 'bloc: true\n', corps: templateChecklistEn },
+    { chemin: 'notes/block-examples.md', titre: 'Block examples',
+      extra: 'tags: [documentation]\n', corps: examplesEn },
+  ],
+}
+
+/**
  * Files written into a brand-new vault.
  *
  * Templates and one example note — **no fake projects or actions**. Seeding
  * invented data into someone's vault would corrupt the very indicators the
  * application exists to make trustworthy.
  */
-export function seedFiles(now = new Date()): SeedFile[] {
+export function seedFiles(now = new Date(), locale: Locale = 'fr'): SeedFile[] {
   const d = today(now)
   const front = (title: string, extra = '') =>
     `---\ntype: note\ntitre: ${title}\n${extra}cree: ${d}\nmodifie: ${d}\n---\n`
 
-  return [
-    {
-      path: '_modeles/compte-rendu.md',
-      content: front('Compte rendu de réunion', 'pourType: reunion\n') + templateMeeting,
-    },
-    {
-      path: '_modeles/checklist.md',
-      content: front('Checklist', 'bloc: true\n') + templateChecklist,
-    },
-    {
-      path: 'notes/exemples-de-blocs.md',
-      content: front('Exemples de blocs', 'tags: [documentation]\n') + examples,
-    },
-  ]
+  return SEMENCES[locale].map((f) => ({
+    path: f.chemin,
+    content: front(f.titre, f.extra) + f.corps,
+  }))
 }

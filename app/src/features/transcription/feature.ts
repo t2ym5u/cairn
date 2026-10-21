@@ -6,10 +6,8 @@ import Transcription from './ui/Transcription.vue'
 
 export const transcription: Fonctionnalite = {
   id: 'transcription',
-  label: 'Transcription',
-  description:
-    'Transcrit l’enregistrement d’une réunion par whisper.cpp, en local. ' +
-    'Peut aussi identifier les intervenants.',
+  label: 'transcription.label',
+  description: 'transcription.description',
   reglage: 'transcription',
   permissions: ['shell:allow-execute', 'fs:allow-write-file'],
   note: {
