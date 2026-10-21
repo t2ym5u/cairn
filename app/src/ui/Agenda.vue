@@ -105,7 +105,9 @@ const days = computed(() => {
 const moisAncre = computed(() => anchor.value.getMonth())
 const horsMois = (date: string) => new Date(`${date}T12:00:00`).getMonth() !== moisAncre.value
 
-const JOURS_SEMAINE = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim']
+/** Les jours viennent du catalogue : l'agenda et les blocs les nomment pareil. */
+const JOURS_SEMAINE = [0, 1, 2, 3, 4, 5, 6]
+const nomJour = (i: number) => t(`jour.${i}`)
 
 const numeroJour = (date: string) => Number(date.slice(8, 10))
 
@@ -260,7 +262,7 @@ const heure = (e: EvenementCalendrier) =>
           class="mb-1.5 text-xs font-semibold uppercase"
           :class="j.date === aujourdhui ? 'text-lien' : 'text-doux'"
         >
-          {{ JOURS_SEMAINE[(new Date(`${j.date}T12:00:00`).getDay() + 6) % 7] }}
+          {{ nomJour((new Date(`${j.date}T12:00:00`).getDay() + 6) % 7) }}
           {{ numeroJour(j.date) }}
         </h2>
 
@@ -294,7 +296,7 @@ const heure = (e: EvenementCalendrier) =>
           v-for="n in JOURS_SEMAINE"
           :key="n"
           class="px-1 text-xs font-medium uppercase text-doux"
-        >{{ n }}</span>
+        >{{ nomJour(n) }}</span>
       </div>
 
       <div class="grid grid-cols-7 gap-1">

@@ -226,13 +226,43 @@ trier: [{champ: echeance, sens: asc}]
 ```
 ````
 
-`vue` vaut `table`, `liste`, `compteur`, `barres` ou **`gantt`**. Une clé
-inconnue affiche une erreur dans la note plutôt que de produire un résultat
-faux.
+Une clé inconnue affiche une erreur dans la note plutôt que de produire un
+résultat faux. `vue` vaut :
 
-`vue: gantt` dessine le même diagramme que la vue Gantt, mais sur la requête du
-bloc : la note d'un projet porte ainsi le planning de son propre sujet, au lieu
-d'envoyer le lecteur vers une vue globale qu'il devra refiltrer.
+| `vue` | Ce que ça dessine |
+|---|---|
+| `table` | Un tableau ; `colonnes` choisit les champs |
+| `liste` | Les titres, rien d'autre |
+| `compteur` | Un nombre |
+| `barres` | Une barre par groupe ; exige `grouperPar` |
+| `gantt` | Le diagramme de Gantt, sur la requête du bloc |
+| `calendrier` | Le mois en cours, chaque entité posée sur sa date |
+| `kanban` | Une colonne par valeur ; `colonnesPar` choisit le champ (statut par défaut) |
+| `chronologie` | Groupé par mois, du plus récent au plus ancien |
+
+Les quatre dernières travaillent sur la requête du bloc : la note d'un projet
+porte ainsi le planning, le calendrier ou le tableau de son **propre** sujet,
+au lieu d'envoyer le lecteur vers une vue globale qu'il devra refiltrer.
+
+```hub
+titre: Le mois du projet
+vue: calendrier
+types: [action, reunion]
+projet: projets/refonte
+```
+
+```hub
+titre: Où en sont les actions
+vue: kanban
+colonnesPar: statut
+types: [action]
+```
+
+Ce qu'une vue ne montre pas est volontaire : le calendrier et la chronologie
+écartent ce qui n'a pas de date — une entrée sans date n'a pas de place sur un
+axe de temps, et la mettre au bout suggérerait qu'elle en a une. Le kanban, lui,
+garde une colonne « sans valeur » : perdre une action parce qu'elle n'a pas de
+statut serait pire.
 
 ### Cellules de code
 

@@ -335,6 +335,13 @@ const en: Messages = {
   'settings.variables': 'Vault variables',
   'settings.variablesAide': 'Handed to every code cell in the `vars` constant. A note can override them from its frontmatter. Outside Git, but stored in clear: a real secret belongs in the Keychain.',
   'settings.ajouterUneVariable': '+ Add a variable',
+  'jour.0': 'Mon',
+  'jour.1': 'Tue',
+  'jour.2': 'Wed',
+  'jour.3': 'Thu',
+  'jour.4': 'Fri',
+  'jour.5': 'Sat',
+  'jour.6': 'Sun',
 }
 
 export default en

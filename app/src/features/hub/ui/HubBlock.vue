@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { estAgrege, type BlocHub } from '../domain/hub'
+import { computed, ref, watch } from 'vue'
+import { estAgrege, ORDRE_COLONNES, type BlocHub } from '../domain/hub'
+import { chronologie, colonnes, grille } from '../domain/views'
+import { CHAMP_VERS_CODE, lireChamp } from '../../../domain/fields'
+import { etiquetteBcp47 } from '../../../domain/i18n'
 import type { Entity } from '../../../domain/types'
-import type { Groupe, IndexPort } from '../../../ports'
+import type { Champ, Groupe, IndexPort } from '../../../ports'
 import GanttChart from '../../../ui/GanttChart.vue'
-import { useT } from '../../../ui/i18n-context'
+import { useLocale, useT } from '../../../ui/i18n-context'
 
 const t = useT()
+const locale = useLocale()
 
 const props = defineProps<{ block: BlocHub; index: IndexPort }>()
 const emit = defineEmits<{ choose: [id: string] }>()
@@ -48,8 +52,39 @@ watch(
 const ECHELLE_BLOC = { weeks: 14, width: 10 }
 const maintenant = new Date()
 
-const cell = (e: Entity, field: string): string => {
-  const v = (e as unknown as Record<string, unknown>)[field]
+/* ------------------------------------------------------- dispositions */
+
+const JOURS = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim']
+
+const jours = computed(() => grille(entities.value, maintenant))
+
+const planches = computed(() =>
+  colonnes(
+    entities.value,
+    CHAMP_VERS_CODE[props.block.colonnesPar ?? 'statut'],
+    ORDRE_COLONNES[props.block.colonnesPar ?? 'statut'] ?? [],
+  ),
+)
+
+const moments = computed(() => chronologie(entities.value))
+
+const numeroJour = (date: string) => Number(date.slice(8, 10))
+
+const moisLong = (mois: string) =>
+  new Date(`${mois}-01T12:00:00`).toLocaleDateString(etiquetteBcp47(locale.value), {
+    month: 'long',
+    year: 'numeric',
+  })
+
+/**
+ * Reads a cell through the query vocabulary.
+ *
+ * `columns` holds what the user typed — `titre`, `statut` — not the entity's
+ * own field names. Reading them directly yielded `undefined` on every column,
+ * silently, so the table showed a wall of « — ».
+ */
+const cell = (e: Entity, champ: Champ): string => {
+  const v = lireChamp(e, champ)
   return v === undefined || v === null || v === '' ? '—' : String(v)
 }
 
@@ -102,6 +137,79 @@ const part = (v: number): number => {
         </span>
         <span class="text-right text-xs tabular-nums text-doux">{{ g.value }}</span>
       </div>
+    </div>
+
+    <!-- calendrier -->
+    <div v-else-if="block.view === 'calendrier'" class="p-2">
+      <div class="mb-1 grid grid-cols-7 gap-1">
+        <span
+          v-for="(n, i) in JOURS"
+          :key="n"
+          class="px-1 text-xs font-medium uppercase text-doux"
+        >{{ t(`jour.${i}`) }}</span>
+      </div>
+      <div class="grid grid-cols-7 gap-1">
+        <section
+          v-for="j in jours"
+          :key="j.date"
+          class="min-h-16 rounded border border-bordure p-1"
+          :class="j.horsMois ? 'opacity-40' : ''"
+        >
+          <span class="mb-0.5 block text-xs tabular-nums text-doux">
+            {{ numeroJour(j.date) }}
+          </span>
+          <button
+            v-for="e in j.entities"
+            :key="e.id"
+            class="block w-full truncate rounded px-1 text-left text-xs hover:bg-survol"
+            :title="e.title"
+            @click="emit('choose', e.id)"
+          >{{ e.title }}</button>
+        </section>
+      </div>
+    </div>
+
+    <!-- kanban -->
+    <div v-else-if="block.view === 'kanban'" class="overflow-x-auto p-2">
+      <p v-if="!entities.length" class="px-2 py-2 text-sm text-doux">{{ t('hub.aucunResultat') }}</p>
+      <div v-else class="flex min-w-max gap-2">
+        <section
+          v-for="c in planches"
+          :key="c.valeur || '__sans__'"
+          class="w-48 shrink-0 rounded-lg border border-bordure p-2"
+        >
+          <h4 class="mb-1.5 flex items-baseline gap-1.5 text-xs font-semibold uppercase tracking-wide text-doux">
+            <span class="min-w-0 flex-1 truncate">{{ c.valeur || t('hub.sansValeur') }}</span>
+            <span class="font-normal tabular-nums text-faible">{{ c.entities.length }}</span>
+          </h4>
+          <button
+            v-for="e in c.entities"
+            :key="e.id"
+            class="mb-1 block w-full truncate rounded bg-survol px-1.5 py-1 text-left text-xs hover:bg-actif"
+            :title="e.title"
+            @click="emit('choose', e.id)"
+          >{{ e.title }}</button>
+        </section>
+      </div>
+    </div>
+
+    <!-- chronologie -->
+    <div v-else-if="block.view === 'chronologie'" class="p-2">
+      <p v-if="!moments.length" class="px-2 py-2 text-sm text-doux">{{ t('hub.aucunResultat') }}</p>
+      <section v-for="m in moments" :key="m.mois" class="mb-3 last:mb-0">
+        <h4 class="mb-1 text-xs font-semibold uppercase tracking-wide text-faible first-letter:uppercase">
+          {{ moisLong(m.mois) }}
+        </h4>
+        <ul class="border-l border-bordure pl-3">
+          <li v-for="e in m.entities" :key="e.id">
+            <button
+              class="block w-full truncate rounded px-1 py-0.5 text-left text-sm hover:bg-survol"
+              :title="e.title"
+              @click="emit('choose', e.id)"
+            >{{ e.title }}</button>
+          </li>
+        </ul>
+      </section>
     </div>
 
     <!-- gantt -->

@@ -1,7 +1,8 @@
+import { CHAMPS } from '../ports'
 import { versEntite, versFichier } from './frontmatter'
 import { TYPES, type Entity } from './types'
 import { describe, expect, it } from 'vitest'
-import { ajouterJalon, champsEditables, inventaireDomaines, inventaireTags, majJalon, nettoyerJalons, normaliserTag, renommerTag, retirerJalon, trierJalons } from './fields'
+import { CHAMP_VERS_CODE, ajouterJalon, champsEditables, inventaireDomaines, inventaireTags, lireChamp, majJalon, nettoyerJalons, normaliserTag, renommerTag, retirerJalon, trierJalons } from './fields'
 
 describe('champsEditables', () => {
   it('expose les champs propres au type puis les communs', () => {
@@ -133,5 +134,28 @@ describe('jalons', () => {
 
   it('écarte les jalons sans titre : une ligne abandonnée n’atteint pas le coffre', () => {
     expect(nettoyerJalons([...J, { title: '  ', reached: false }])).toEqual(J)
+  })
+})
+
+describe('CHAMP_VERS_CODE', () => {
+  /**
+   * Le piège exact qui a cassé les colonnes du bloc `hub` : `CHAMPS` est le
+   * vocabulaire que l'utilisateur tape — français, et stocké dans ses notes.
+   * Lire `e['titre']` rend `undefined`, sans que rien ne proteste.
+   */
+  it('couvre chaque champ du vocabulaire de requête', () => {
+    for (const c of CHAMPS) expect(CHAMP_VERS_CODE).toHaveProperty(c)
+  })
+
+  it('désigne des champs qui existent sur les entités', () => {
+    const projet = versEntite(
+      'p.md',
+      '---\ntype: projet\ntitre: Un\nstatut: actif\necheance: 2026-01-01\ndomaine: dev\n---\n',
+      '2026-01-01',
+    )
+    expect(lireChamp(projet, 'titre')).toBe('Un')
+    expect(lireChamp(projet, 'statut')).toBe('actif')
+    expect(lireChamp(projet, 'echeance')).toBe('2026-01-01')
+    expect(lireChamp(projet, 'contexte')).toBe('dev')
   })
 })

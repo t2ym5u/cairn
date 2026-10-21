@@ -41,6 +41,12 @@ export interface BlocHub {
   colonnesPar?: Champ
 }
 
+/** Column order per field, so a board does not sort « fait » before « à faire ». */
+export const ORDRE_COLONNES: Record<string, readonly string[]> = {
+  statut: ['a-faire', 'en-cours', 'fait', 'annule', 'actif', 'en-pause', 'termine', 'abandonne'],
+  origine: ['manuel', 'reunion', 'note'],
+}
+
 const CLES_CRITERE = new Set([
   'texte', 'types', 'projet', 'statuts', 'tags', 'depuis', 'jusqu', 'trier', 'limite',
 ])

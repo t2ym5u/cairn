@@ -9,6 +9,7 @@
  * controls emit is applied to the entity, and the translation to disk happens
  * once, in `frontmatter.ts`. `champsCouvrentLesEntites` guards the rule.
  */
+import type { Champ } from '../ports'
 import type { EntityType, Milestone } from './types'
 
 export type Controle =
@@ -98,6 +99,34 @@ export const champsEditables = (type: EntityType): ChampEditable[] => [
  * because it is prose, and prose belongs in the note body.
  */
 export const NON_EDITABLES = new Set(['summary'])
+
+/* ------------------------------------------------- vocabulaire de requête */
+
+/**
+ * Query vocabulary → entity field.
+ *
+ * `CHAMPS` is what the user types in a `hub` block or a search — French, and
+ * stable because it is stored inside their notes (ADR-0012). The entity's
+ * fields are English. Anything reading an entity from a `Champ` has to come
+ * through here; reading `e['titre']` directly yields `undefined`, silently.
+ */
+export const CHAMP_VERS_CODE: Record<Champ, string> = {
+  type: 'type',
+  titre: 'title',
+  statut: 'status',
+  projet: 'project',
+  origine: 'origin',
+  contexte: 'area',
+  debut: 'start',
+  echeance: 'due',
+  date: 'date',
+  cree: 'created',
+  modifie: 'modified',
+}
+
+/** Reads an entity field named in the query vocabulary. */
+export const lireChamp = (e: unknown, champ: Champ): unknown =>
+  (e as Record<string, unknown>)[CHAMP_VERS_CODE[champ]]
 
 /* ----------------------------------------------------------------- jalons */
 

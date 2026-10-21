@@ -335,6 +335,13 @@ const fr: Messages = {
   'settings.variables': 'Variables du coffre',
   'settings.variablesAide': 'Remises à chaque cellule de code dans la constante `vars`. Une note peut les surcharger par son frontmatter. Hors de Git, mais en clair : un vrai secret va au Trousseau.',
   'settings.ajouterUneVariable': '+ Ajouter une variable',
+  'jour.0': 'lun',
+  'jour.1': 'mar',
+  'jour.2': 'mer',
+  'jour.3': 'jeu',
+  'jour.4': 'ven',
+  'jour.5': 'sam',
+  'jour.6': 'dim',
 }
 
 export default fr

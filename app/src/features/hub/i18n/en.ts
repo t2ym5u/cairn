@@ -8,6 +8,7 @@ const en: Messages = {
   'hub.nonRenseigne': 'not set',
   'hub.label': 'Query blocks',
   'hub.description': 'Runs a note’s ```hub blocks: tables, lists, counters and bars computed over the vault.',
+  'hub.sansValeur': 'unset',
 }
 
 export default en

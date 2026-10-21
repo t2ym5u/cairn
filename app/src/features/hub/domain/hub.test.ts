@@ -92,12 +92,15 @@ describe('les vues de disposition', () => {
     })
   }
 
+  // `colonnesPar` reste dans le vocabulaire de requête, comme `colonnes` :
+  // c'est ce que l'utilisateur tape, et la traduction vers le champ d'entité
+  // se fait à la lecture, par `lireChamp`.
   it('donne au kanban le statut comme colonne par défaut', () => {
-    expect(analyserBloc('vue: kanban\ntypes: [action]').colonnesPar).toBe('status')
+    expect(analyserBloc('vue: kanban\ntypes: [action]').colonnesPar).toBe('statut')
   })
 
   it('accepte un autre champ de colonne, et refuse un champ inconnu', () => {
-    expect(analyserBloc('vue: kanban\ncolonnesPar: projet').colonnesPar).toBe('project')
+    expect(analyserBloc('vue: kanban\ncolonnesPar: projet').colonnesPar).toBe('projet')
     expect(() => analyserBloc('vue: kanban\ncolonnesPar: inconnu')).toThrow(ErreurBloc)
   })
 
