@@ -3,6 +3,9 @@ import { ref, watch } from 'vue'
 import { estAgrege, type BlocHub } from '../domain/hub'
 import type { Entity } from '../../../domain/types'
 import type { Groupe, IndexPort } from '../../../ports'
+import { useT } from '../../../ui/i18n-context'
+
+const t = useT()
 
 const props = defineProps<{ block: BlocHub; index: IndexPort }>()
 const emit = defineEmits<{ choose: [id: string] }>()
@@ -70,15 +73,15 @@ const part = (v: number): number => {
 
     <!-- barres : une seule série, donc pas de légende — le title la nomme -->
     <div v-else-if="block.view === 'barres'" class="space-y-[2px] p-4">
-      <p v-if="!groupes.length" class="text-sm text-doux">Aucun résultat.</p>
+      <p v-if="!groupes.length" class="text-sm text-doux">{{ t('hub.aucunResultat') }}</p>
       <div
         v-for="g in groupes"
         :key="String(g.key)"
         class="grid grid-cols-[8rem_1fr_3rem] items-center gap-2 rounded px-1 py-0.5 hover:bg-survol"
-        :title="`${g.key ?? 'non renseigné'} : ${g.value}`"
+        :title="`${g.key ?? t('hub.nonRenseigne')} : ${g.value}`"
       >
         <span class="truncate text-xs text-doux">
-          {{ g.key ?? 'non renseigné' }}
+          {{ g.key ?? t('hub.nonRenseigne') }}
         </span>
         <span class="h-2 rounded-sm" :style="{ background: 'var(--viz-piste)' }">
           <span
@@ -95,7 +98,7 @@ const part = (v: number): number => {
       v-else-if="block.view === 'liste'"
       class="divide-y divide-douce"
     >
-      <li v-if="!entities.length" class="px-4 py-3 text-sm text-doux">Aucun résultat.</li>
+      <li v-if="!entities.length" class="px-4 py-3 text-sm text-doux">{{ t('hub.aucunResultat') }}</li>
       <li v-for="e in entities" :key="e.id">
         <button
           class="block w-full px-4 py-1.5 text-left text-sm hover:bg-survol"
@@ -106,7 +109,7 @@ const part = (v: number): number => {
 
     <!-- table -->
     <div v-else class="overflow-x-auto">
-      <p v-if="!entities.length" class="px-4 py-3 text-sm text-doux">Aucun résultat.</p>
+      <p v-if="!entities.length" class="px-4 py-3 text-sm text-doux">{{ t('hub.aucunResultat') }}</p>
       <table v-else class="w-full text-left text-sm">
         <thead>
           <tr class="border-b border-bordure">

@@ -12,6 +12,9 @@ import type { Entity } from '../domain/types'
 import Liste from './List.vue'
 import { useReglages } from './settings-context'
 import Tuile from './Tile.vue'
+import { useT } from './i18n-context'
+
+const t = useT()
 
 const props = defineProps<{ entities: Entity[] }>()
 const emit = defineEmits<{ choose: [id: string] }>()
@@ -28,26 +31,26 @@ const dormants = computed(() =>
 
 <template>
   <div class="mx-auto max-w-4xl px-8 py-8">
-    <h1 class="mb-5 text-xl font-semibold">Tableau de bord</h1>
+    <h1 class="mb-5 text-xl font-semibold">{{ t('dashboard.tableauDeBord') }}</h1>
 
     <slot />
 
     <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <Tuile label="Projets actifs" :value="kpi.projetsActifs" />
-      <Tuile label="Actions ouvertes" :value="kpi.actionsOuvertes" />
-      <Tuile label="Âge moyen" :value="kpi.ageMoyenActionsOuvertes" unite="j" />
-      <Tuile label="Décisions" :value="kpi.decisions" />
+      <Tuile :label="t('dashboard.projetsActifs')" :value="kpi.projetsActifs" />
+      <Tuile :label="t('dashboard.actionsOuvertes')" :value="kpi.actionsOuvertes" />
+      <Tuile :label="t('dashboard.ageMoyen')" :value="kpi.ageMoyenActionsOuvertes" :unite="t('dashboard.j')" />
+      <Tuile :label="t('dashboard.decisions')" :value="kpi.decisions" />
       <Tuile
-        label="Sans échéance" :value="kpi.actionsSansEcheance"
+        :label="t('dashboard.sansEcheance')" :value="kpi.actionsSansEcheance"
         :warning="kpi.actionsSansEcheance > 0"
       />
-      <Tuile label="En retard" :value="kpi.actionsEnRetard" :warning="kpi.actionsEnRetard > 0" />
+      <Tuile :label="t('dashboard.enRetard')" :value="kpi.actionsEnRetard" :warning="kpi.actionsEnRetard > 0" />
       <Tuile
-        label="Projets dormants" :value="kpi.projetsDormants"
+        :label="t('dashboard.projetsDormants')" :value="kpi.projetsDormants"
         :warning="kpi.projetsDormants > 0"
       />
       <Tuile
-        label="Notes orphelines" :value="kpi.notesOrphelines"
+        :label="t('dashboard.notesOrphelines')" :value="kpi.notesOrphelines"
         :warning="kpi.notesOrphelines > 0"
       />
     </div>
@@ -56,9 +59,9 @@ const dormants = computed(() =>
       class="mb-6 rounded-lg border border-bordure bg-surface"
     >
       <h2 class="border-b border-bordure px-4 py-2 text-sm font-semibold">
-        Avancement des projects actifs
+        {{ t('dashboard.avancementDesProjectsActifs') }}
       </h2>
-      <p v-if="!avancements.length" class="px-4 py-3 text-sm text-doux">Aucun project actif.</p>
+      <p v-if="!avancements.length" class="px-4 py-3 text-sm text-doux">{{ t('dashboard.aucunProjectActif') }}</p>
       <ul v-else class="divide-y divide-douce">
         <li v-for="a in avancements" :key="a.project.id" class="px-4 py-3">
           <div class="flex items-baseline justify-between gap-4">
@@ -88,20 +91,20 @@ const dormants = computed(() =>
 
     <div class="grid gap-4 sm:grid-cols-2">
       <Liste
-        title="Actions sans échéance" :entities="actionsSansEcheance(entities)"
-        empty="Tout est daté." @choose="emit('choose', $event)"
+        :title="t('dashboard.actionsSansEcheance')" :entities="actionsSansEcheance(entities)"
+        :empty="t('dashboard.toutEstDate')" @choose="emit('choose', $event)"
       />
       <Liste
-        title="Actions en retard" :entities="actionsEnRetard(entities)"
-        empty="Rien en retard." @choose="emit('choose', $event)"
+        :title="t('dashboard.actionsEnRetard')" :entities="actionsEnRetard(entities)"
+        :empty="t('dashboard.rienEnRetard')" @choose="emit('choose', $event)"
       />
       <Liste
-        title="Projets dormants" :entities="dormants"
-        empty="Aucun projet en sommeil." @choose="emit('choose', $event)"
+        :title="t('dashboard.projetsDormants')" :entities="dormants"
+        :empty="t('dashboard.aucunProjetEnSommeil')" @choose="emit('choose', $event)"
       />
       <Liste
-        title="Notes orphelines" :entities="notesOrphelines(entities)"
-        empty="Toutes les notes sont rattachées." @choose="emit('choose', $event)"
+        :title="t('dashboard.notesOrphelines')" :entities="notesOrphelines(entities)"
+        :empty="t('dashboard.toutesLesNotesSontRattachees')" @choose="emit('choose', $event)"
       />
     </div>
   </div>

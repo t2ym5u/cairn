@@ -5,16 +5,19 @@
  * code. The host — `NoteView`, `Settings` — reads this list and never names a
  * feature itself.
  *
- * Features with no manifest yet (diagrams, hub blocks, quick capture) are
- * still wired by hand: they contribute inside the Markdown renderer or at the
- * window level, not as a note section, and forcing them into this shape would
- * be a worse fit than leaving them explicit.
+ * Every feature is listed, including the three that contribute nothing to a
+ * note — diagrams and hub blocks render a fenced Markdown block, quick capture
+ * owns a window and a global shortcut. They are here for what they *do*
+ * declare: a label, a toggle, their permissions and their own messages.
  */
 import { audio } from './audio/feature'
 import { calendar } from './calendar/feature'
 import { cells } from './cells/feature'
+import { diagrams } from './diagrams/feature'
 import { extraction } from './extraction/feature'
+import { hub } from './hub/feature'
 import { journal } from './journal/feature'
+import { quickCapture } from './quick-capture/feature'
 import { transcription } from './transcription/feature'
 import type { Fonctionnalite } from './types'
 
@@ -26,6 +29,9 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
   cells,
   calendar,
   journal,
+  diagrams,
+  hub,
+  quickCapture,
 ]
 
 export { activee, apportsNote } from './types'

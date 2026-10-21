@@ -4,6 +4,9 @@ import { inventaireTags } from '../domain/fields'
 import { TYPES, type Entity, type EntityType } from '../domain/types'
 import { decouperExtrait } from '../domain/search'
 import type { Critere, IndexPort, Resultat } from '../ports'
+import { useT } from './i18n-context'
+
+const t = useT()
 
 const props = defineProps<{ index: IndexPort; entities: Entity[]; context?: string }>()
 const emit = defineEmits<{ choose: [id: string] }>()
@@ -91,22 +94,21 @@ const field =
 
 <template>
   <div class="mx-auto max-w-3xl px-8 py-6">
-    <h1 class="mb-4 text-xl font-semibold">Recherche</h1>
+    <h1 class="mb-4 text-xl font-semibold">{{ t('search.recherche') }}</h1>
 
     <input
       v-model="text"
       type="search"
-      placeholder="Chercher dans toutes les notes…"
+      :placeholder="t('search.chercherDansToutesLesNotes')"
       class="w-full rounded-lg border border-forte bg-transparent px-3 py-2 outline-none placeholder:text-faible focus:border-focus"
     />
     <p class="mt-1 text-xs text-doux">
-      Plusieurs mots : tous requis. <code>"entre guillemets"</code> : expression
-      exacte. <code>-mot</code> : exclure. Titre, contenu et tags sont indexés.
+      <span v-html="t('search.grammaire')" />
     </p>
 
     <section class="mt-4 rounded-lg border border-bordure p-3">
       <div class="mb-2 flex flex-wrap items-center gap-1">
-        <span class="mr-1 text-xs text-doux">Type</span>
+        <span class="mr-1 text-xs text-doux">{{ t('search.type') }}</span>
         <button
           v-for="t in TYPES"
           :key="t"
@@ -117,7 +119,7 @@ const field =
       </div>
 
       <div v-if="tousTags.length" class="mb-2 flex flex-wrap items-center gap-1">
-        <span class="mr-1 text-xs text-doux">Tag</span>
+        <span class="mr-1 text-xs text-doux">{{ t('search.tag') }}</span>
         <button
           v-for="t in tousTags.slice(0, 20)"
           :key="t.tag"
@@ -129,18 +131,18 @@ const field =
 
       <div class="flex flex-wrap items-center gap-2">
         <select v-model="project" :class="field">
-          <option value="">Tous les projets</option>
+          <option value="">{{ t('search.tousLesProjets') }}</option>
           <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.title }}</option>
         </select>
-        <span class="text-xs text-doux">modifié entre</span>
+        <span class="text-xs text-doux">{{ t('search.modifieEntre') }}</span>
         <input v-model="depuis" type="date" :class="field" />
-        <span class="text-xs text-doux">et</span>
+        <span class="text-xs text-doux">{{ t('search.et') }}</span>
         <input v-model="jusqu" type="date" :class="field" />
         <button
           v-if="active"
           class="ml-auto text-xs text-doux underline-offset-2 hover:underline"
           @click="reset"
-        >Tout effacer</button>
+        >{{ t('search.toutEffacer') }}</button>
       </div>
     </section>
 
@@ -149,7 +151,7 @@ const field =
     </p>
 
     <p v-else-if="!active" class="mt-6 text-sm text-doux">
-      Saisis un terme ou choisis un filtre.
+      {{ t('search.saisisUnTermeOuChoisis') }}
     </p>
 
     <template v-else>
@@ -163,7 +165,7 @@ const field =
 
       <ul class="mt-2 divide-y divide-douce rounded-lg border border-bordure">
         <li v-if="!results.length && !cherche" class="px-4 py-3 text-sm text-doux">
-          Aucune note ne correspond.
+          {{ t('search.aucuneNoteNeCorrespond') }}
         </li>
         <li v-for="r in results" :key="r.entity.id">
           <button

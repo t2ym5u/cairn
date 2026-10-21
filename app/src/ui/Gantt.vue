@@ -1,17 +1,22 @@
 <script setup lang="ts">
+import { etiquetteBcp47 } from '../domain/i18n'
 import { computed, ref } from 'vue'
 import { decaler, jourIso } from '../domain/agenda'
 import { fenetreDepuis, gantt } from '../domain/gantt'
 import type { Entity } from '../domain/types'
+import { useT, useLocale } from './i18n-context'
+
+const t = useT()
+const locale = useLocale()
 
 const props = defineProps<{ entities: Entity[] }>()
 const emit = defineEmits<{ choose: [id: string] }>()
 
 /** Zoom: width of a day in pixels, and span of the window. */
 const ECHELLES = [
-  { key: 'serre', label: '1 mois', weeks: 6, width: 20 },
-  { key: 'moyen', label: '3 mois', weeks: 14, width: 10 },
-  { key: 'large', label: '6 mois', weeks: 28, width: 5 },
+  { key: 'serre', label: 'gantt.1Mois', weeks: 6, width: 20 },
+  { key: 'moyen', label: 'gantt.3Mois', weeks: 14, width: 10 },
+  { key: 'large', label: 'gantt.6Mois', weeks: 28, width: 5 },
 ] as const
 
 const echelle = ref<(typeof ECHELLES)[number]>(ECHELLES[1])
@@ -44,7 +49,7 @@ const months = computed(() => {
     else {
       blocks.push({
         key,
-        label: d.toLocaleDateString('fr-FR', { month: 'long', year: '2-digit' }),
+        label: d.toLocaleDateString(etiquetteBcp47(locale.value), { month: 'long', year: '2-digit' }),
         days: 1,
       })
     }
@@ -83,11 +88,11 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
 <template>
   <div class="px-6 py-6">
     <div class="mb-4 flex flex-wrap items-center gap-3">
-      <h1 class="text-xl font-semibold">Gantt</h1>
+      <h1 class="text-xl font-semibold">{{ t('gantt.gantt') }}</h1>
 
       <label class="flex items-center gap-1.5 text-xs text-doux">
         <input type="checkbox" v-model="tout" />
-        projets clos
+        {{ t('gantt.projetsClos') }}
       </label>
 
       <div class="ml-auto flex items-center gap-2">
@@ -96,7 +101,7 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
         <button
           class="rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
           @click="anchor = new Date()"
-        >Aujourd'hui</button>
+        >{{ t('gantt.aujourdHui') }}</button>
 
         <div class="flex rounded-md border border-forte">
           <button
@@ -105,15 +110,13 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
             class="px-2.5 py-1 text-sm first:rounded-l-md last:rounded-r-md"
             :class="echelle.key === e.key ? 'bg-actif' : 'hover:bg-survol'"
             @click="echelle = e"
-          >{{ e.label }}</button>
+          >{{ t(e.label) }}</button>
         </div>
       </div>
     </div>
 
     <p v-if="!diagramme.rows.length" class="text-sm text-doux">
-      Rien à afficher sur cette période. Un project n'apparaît ici qu'avec une date
-      de <strong>début</strong> ou d'échéance — les deux donnent une barre, l'une
-      seule donne un jalon.
+      <span v-html="t('gantt.rienAAfficher')" />
     </p>
 
     <div v-else class="overflow-x-auto rounded-lg border border-bordure">
@@ -241,25 +244,25 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
     <p v-if="diagramme.rows.length" class="mt-3 flex flex-wrap gap-4 text-xs text-doux">
       <span class="flex items-center gap-1.5">
         <span class="h-2.5 w-5 rounded-sm" :style="{ background: 'var(--viz-serie-1)' }" />
-        project
+        {{ t('gantt.project') }}
       </span>
       <span class="flex items-center gap-1.5">
         <span
           class="h-2 w-5 rounded-sm"
           :style="{ background: 'color-mix(in oklab, var(--viz-serie-1) 45%, var(--th-surface))' }"
         />
-        action
+        {{ t('gantt.action') }}
       </span>
       <span class="flex items-center gap-1.5">
         <span
           class="h-2 w-2 rotate-45 border"
           :style="{ background: 'var(--th-texte)', borderColor: 'var(--th-texte)' }"
         />
-        jalon reached
+        {{ t('gantt.jalonReached') }}
       </span>
       <span class="flex items-center gap-1.5">
         <span class="h-3 w-px" :style="{ background: 'var(--viz-serie-1)' }" />
-        aujourd'hui
+        {{ t('gantt.aujourdHui2') }}
       </span>
       <span class="flex items-center gap-1.5">
         <span class="font-mono">{{ dateDe(0) }} → {{ dateDe(diagramme.nbJours - 1) }}</span>

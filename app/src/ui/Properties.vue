@@ -13,6 +13,9 @@ import {
 } from '../domain/fields'
 import type { Entity, EntityType, Milestone } from '../domain/types'
 import Tags from './Tags.vue'
+import { useT } from './i18n-context'
+
+const t = useT()
 
 const props = defineProps<{ entity: Entity; entities: Entity[]; tagsConnus: string[] }>()
 const emit = defineEmits<{ update: [patch: Record<string, unknown>] }>()
@@ -94,7 +97,7 @@ function validerJalons() {
 const lectureSeule = computed(() =>
   [...NON_EDITABLES]
     .filter((key) => read(key) !== undefined && read(key) !== null)
-    .map((key) => ({ key, rows: formaterChamp(read(key)) }))
+    .map((key) => ({ key, rows: formaterChamp(read(key), t) }))
     .filter((c) => c.rows.length > 0),
 )
 
@@ -111,7 +114,7 @@ const classeChamp =
     class="mb-6 grid grid-cols-[8rem_1fr] items-baseline gap-x-3 gap-y-1 rounded-lg border border-bordure p-4"
   >
     <template v-for="c in fields" :key="c.key">
-      <dt class="py-0.5 text-sm text-doux">{{ c.label }}</dt>
+      <dt class="py-0.5 text-sm text-doux">{{ t(c.label) }}</dt>
       <dd class="min-w-0">
         <span v-if="c.controle === 'lecture'" class="px-1 text-sm text-doux">
           {{ text(c.key) || '—' }}
@@ -174,7 +177,7 @@ const classeChamp =
               ($event.target as HTMLSelectElement).value = ''
             "
           >
-            <option value="">+ ajouter</option>
+            <option value="">{{ t('properties.ajouter') }}</option>
             <option
               v-for="e in candidats(c.cible!).filter((x) => !list(c.key).includes(x.id))"
               :key="e.id"
@@ -190,7 +193,7 @@ const classeChamp =
                 type="checkbox"
                 class="shrink-0"
                 :checked="j.reached"
-                :title="j.reached ? 'Franchi' : 'À franchir'"
+                :title="t(j.reached ? 'properties.franchi' : 'properties.aFranchir')"
                 @change="
                   saisirJalon(i, { reached: ($event.target as HTMLInputElement).checked });
                   validerJalons()
@@ -199,7 +202,7 @@ const classeChamp =
               <input
                 type="text"
                 :value="j.title"
-                placeholder="Intitulé du jalon"
+                :placeholder="t('properties.intituleDuJalon')"
                 :class="`${classeChamp} min-w-0 flex-1`"
                 :style="j.reached ? 'text-decoration: line-through' : ''"
                 @input="saisirJalon(i, { title: ($event.target as HTMLInputElement).value })"
@@ -218,7 +221,7 @@ const classeChamp =
               />
               <button
                 class="shrink-0 rounded px-1 py-0.5 text-xs text-faible hover:bg-erreur-fond hover:text-erreur"
-                title="Retirer ce jalon"
+                :title="t('properties.retirerCeJalon')"
                 @click="brouillonJalons = null; ecrireJalons(retirerJalon(jalons, i))"
               >✕</button>
             </li>
@@ -226,7 +229,7 @@ const classeChamp =
           <button
             class="rounded px-1 py-0.5 text-xs text-doux hover:bg-survol"
             @click="brouillonJalons = ajouterJalon(lignesJalons)"
-          >+ jalon</button>
+          >{{ t('properties.jalon') }}</button>
         </div>
 
         <input
@@ -253,7 +256,7 @@ const classeChamp =
             <span :class="l.reached ? 'text-doux line-through' : ''">{{ l.text }}</span>
           </li>
         </ul>
-        <p class="px-1 text-xs text-faible">modifiable dans l'éditeur Markdown</p>
+        <p class="px-1 text-xs text-faible">{{ t('properties.modifiableDansLEditeurMarkdown') }}</p>
       </dd>
     </template>
   </dl>

@@ -27,6 +27,7 @@ export type Controle =
 
 export interface ChampEditable {
   key: string
+  /** Translation key — the domain names the field, the interface names it in words. */
   label: string
   controle: Controle
   /** Allowed values for a `select`. */
@@ -41,47 +42,47 @@ const ORIGINE = ['manuel', 'reunion', 'note'] as const
 
 /** Fields every entity carries. `modified` is stamped on write. */
 const COMMUNS: ChampEditable[] = [
-  { key: 'area', label: 'Domaine', controle: 'texte' },
+  { key: 'area', label: 'field.area', controle: 'texte' },
   // The frontmatter title, distinct from the file name: moving or renaming the
   // file goes through the dedicated action, which also rewrites the links.
-  { key: 'title', label: 'Titre', controle: 'texte' },
-  { key: 'tags', label: 'Tags', controle: 'tags' },
-  { key: 'created', label: 'Créé', controle: 'date' },
-  { key: 'modified', label: 'Modifié', controle: 'lecture' },
+  { key: 'title', label: 'field.title', controle: 'texte' },
+  { key: 'tags', label: 'field.tags', controle: 'tags' },
+  { key: 'created', label: 'field.created', controle: 'date' },
+  { key: 'modified', label: 'field.modified', controle: 'lecture' },
 ]
 
 const PROPRES: Record<EntityType, ChampEditable[]> = {
   projet: [
-    { key: 'status', label: 'Statut', controle: 'select', options: STATUT_PROJET },
-    { key: 'start', label: 'Début', controle: 'date' },
-    { key: 'due', label: 'Échéance', controle: 'date' },
-    { key: 'milestones', label: 'Jalons', controle: 'jalons' },
-    { key: 'repo', label: 'Dépôt de code', controle: 'texte' },
+    { key: 'status', label: 'field.status', controle: 'select', options: STATUT_PROJET },
+    { key: 'start', label: 'field.start', controle: 'date' },
+    { key: 'due', label: 'field.due', controle: 'date' },
+    { key: 'milestones', label: 'field.milestones', controle: 'jalons' },
+    { key: 'repo', label: 'field.repo', controle: 'texte' },
   ],
   action: [
-    { key: 'status', label: 'Statut', controle: 'select', options: STATUT_ACTION },
-    { key: 'project', label: 'Projet', controle: 'reference', cible: 'projet' },
-    { key: 'start', label: 'Début', controle: 'date' },
-    { key: 'due', label: 'Échéance', controle: 'date' },
-    { key: 'origin', label: 'Origine', controle: 'select', options: ORIGINE },
-    { key: 'meeting', label: 'Réunion', controle: 'reference', cible: 'reunion' },
+    { key: 'status', label: 'field.status', controle: 'select', options: STATUT_ACTION },
+    { key: 'project', label: 'field.project', controle: 'reference', cible: 'projet' },
+    { key: 'start', label: 'field.start', controle: 'date' },
+    { key: 'due', label: 'field.due', controle: 'date' },
+    { key: 'origin', label: 'field.origin', controle: 'select', options: ORIGINE },
+    { key: 'meeting', label: 'field.meeting', controle: 'reference', cible: 'reunion' },
   ],
   reunion: [
-    { key: 'date', label: 'Date', controle: 'date' },
-    { key: 'participants', label: 'Participants', controle: 'references', cible: 'personne' },
-    { key: 'projects', label: 'Projets', controle: 'references', cible: 'projet' },
-    { key: 'transcribedAt', label: 'Transcrit le', controle: 'lecture' },
-    { key: 'audio', label: 'Audio', controle: 'lecture' },
+    { key: 'date', label: 'field.date', controle: 'date' },
+    { key: 'participants', label: 'field.participants', controle: 'references', cible: 'personne' },
+    { key: 'projects', label: 'field.projects', controle: 'references', cible: 'projet' },
+    { key: 'transcribedAt', label: 'field.transcribedAt', controle: 'lecture' },
+    { key: 'audio', label: 'field.audio', controle: 'lecture' },
   ],
   decision: [
-    { key: 'date', label: 'Date', controle: 'date' },
-    { key: 'project', label: 'Projet', controle: 'reference', cible: 'projet' },
-    { key: 'meeting', label: 'Réunion', controle: 'reference', cible: 'reunion' },
-    { key: 'choice', label: 'Choix', controle: 'texte' },
-    { key: 'consequences', label: 'Conséquences', controle: 'texte' },
+    { key: 'date', label: 'field.date', controle: 'date' },
+    { key: 'project', label: 'field.project', controle: 'reference', cible: 'projet' },
+    { key: 'meeting', label: 'field.meeting', controle: 'reference', cible: 'reunion' },
+    { key: 'choice', label: 'field.choice', controle: 'texte' },
+    { key: 'consequences', label: 'field.consequences', controle: 'texte' },
   ],
-  note: [{ key: 'project', label: 'Projet', controle: 'reference', cible: 'projet' }],
-  personne: [{ key: 'email', label: 'Courriel', controle: 'texte' }],
+  note: [{ key: 'project', label: 'field.project', controle: 'reference', cible: 'projet' }],
+  personne: [{ key: 'email', label: 'field.email', controle: 'texte' }],
 }
 
 export const champsEditables = (type: EntityType): ChampEditable[] => [

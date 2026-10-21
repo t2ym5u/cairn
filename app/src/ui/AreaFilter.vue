@@ -2,6 +2,9 @@
 import { computed } from 'vue'
 import { inventaireDomaines } from '../domain/fields'
 import type { Entity } from '../domain/types'
+import { useT } from './i18n-context'
+
+const t = useT()
 
 const props = defineProps<{ entities: Entity[]; active: string }>()
 const emit = defineEmits<{ change: [context: string] }>()
@@ -16,7 +19,7 @@ const sansDomaine = computed(() => props.entities.filter((e) => !e.area).length)
     v-if="domaines.length"
     class="shrink-0 rounded-md border border-forte bg-transparent px-2 py-1 text-xs outline-none focus:border-focus"
     :value="active"
-    title="Filtrer sur un domaine de travail"
+    :title="t('areaFilter.filtrerSurUnDomaineDe')"
     @change="emit('change', ($event.target as HTMLSelectElement).value)"
   >
     <option value="">Tous domaines ({{ entities.length }})</option>

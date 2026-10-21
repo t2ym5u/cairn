@@ -1,5 +1,7 @@
 import { isMeeting } from '../../domain/types'
 import type { Fonctionnalite } from '../types'
+import fr from './i18n/fr'
+import en from './i18n/en'
 import Transcription from './ui/Transcription.vue'
 
 export const transcription: Fonctionnalite = {
@@ -22,4 +24,5 @@ export const transcription: Fonctionnalite = {
       shell: c.platform.shell,
     }),
   },
+  messages: { fr, en },
 }

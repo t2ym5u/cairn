@@ -1,0 +1,15 @@
+/**
+ * Messages de « journal », en anglais. Une clé absente retombe sur `fr.ts`.
+ */
+import type { Messages } from '../../../domain/i18n'
+
+const en: Messages = {
+  'journal.ceQueCairnAEcrit': 'What Cairn wrote into the vault beyond the note you were editing: renames, tag merges, bulk creations. Git makes these reversible, but does not say which one produced a diff — that is what this list is for. It lives outside the vault and is not versioned.',
+  'journal.journalDesOperations': 'Operation log',
+  'journal.ouvrirLeFichierDansLe': 'Open the file in Finder',
+  'journal.recharger': 'Reload',
+  'journal.revelerLeFichier': 'Reveal the file',
+  'journal.rienEncoreAucuneOperationDe': 'Nothing yet. No operation of this kind has been performed.',
+}
+
+export default en

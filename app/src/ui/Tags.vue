@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { normaliserTag } from '../domain/fields'
+import { useT } from './i18n-context'
+
+const t = useT()
 
 const props = defineProps<{ value: string[]; connus: string[] }>()
 const emit = defineEmits<{ update: [tags: string[]] }>()
@@ -33,15 +36,15 @@ function surRetour() {
 <template>
   <div class="flex flex-wrap items-center gap-1">
     <span
-      v-for="t in value"
-      :key="t"
+      v-for="tag in value"
+      :key="tag"
       class="group inline-flex items-center gap-1 rounded bg-survol px-1.5 py-0.5 text-xs"
     >
-      {{ t }}
+      {{ tag }}
       <button
         class="text-faible hover:text-texte"
-        title="Retirer"
-        @click="without(t)"
+        :title="t('tags.retirer')"
+        @click="without(tag)"
       >✕</button>
     </span>
 
@@ -49,7 +52,7 @@ function surRetour() {
       <input
         v-model="saisie"
         type="text"
-        placeholder="+ tag"
+        :placeholder="t('tags.tag')"
         class="w-full bg-transparent py-0.5 text-xs outline-none placeholder:text-faible"
         @keydown.enter.prevent="add(saisie)"
         @keydown.delete="surRetour"

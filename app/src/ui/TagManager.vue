@@ -2,6 +2,9 @@
 import { computed, ref } from 'vue'
 import { inventaireTags, normaliserTag } from '../domain/fields'
 import type { Entity } from '../domain/types'
+import { useT } from './i18n-context'
+
+const t = useT()
 
 const props = defineProps<{ entities: Entity[] }>()
 const emit = defineEmits<{ rename: [depuis: string, vers: string] }>()
@@ -43,23 +46,22 @@ function remove(tag: string) {
   <div class="relative">
     <button
       class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-      title="Unifier les tags du coffre"
+      :title="t('tagManager.unifierLesTagsDuCoffre')"
       @click="ouvert = !ouvert"
-    >Tags</button>
+    >{{ t('tagManager.tags') }}</button>
 
     <div
       v-if="ouvert"
       class="absolute right-0 z-20 mt-1 max-h-96 w-80 overflow-y-auto rounded-lg border border-bordure bg-surface p-3 shadow-lg"
     >
       <p class="mb-2 text-xs text-doux">
-        Renommer vers un tag existant les fusionne. Toutes les notes concernées
-        sont réécrites.
+        {{ t('tagManager.renommerVersUnTagExistant') }}
       </p>
 
-      <p v-if="!tags.length" class="text-sm text-doux">Aucun tag dans le coffre.</p>
+      <p v-if="!tags.length" class="text-sm text-doux">{{ t('tagManager.aucunTagDansLeCoffre') }}</p>
 
-      <div v-for="t in tags" :key="t.tag" class="border-b border-douce py-1 last:border-0">
-        <div v-if="edite === t.tag" class="flex items-center gap-1">
+      <div v-for="e in tags" :key="e.tag" class="border-b border-douce py-1 last:border-0">
+        <div v-if="edite === e.tag" class="flex items-center gap-1">
           <input
             v-model="saisie"
             type="text"
@@ -73,18 +75,18 @@ function remove(tag: string) {
           >{{ fusionne ? 'Fusionner' : 'Renommer' }}</button>
           <button
             class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
-            title="Retirer ce tag de toutes les notes"
-            @click="remove(t.tag)"
-          >Supprimer</button>
+            :title="t('tagManager.retirerCeTagDeToutes')"
+            @click="remove(e.tag)"
+          >{{ t('tagManager.supprimer') }}</button>
         </div>
 
         <button
           v-else
           class="flex w-full items-baseline gap-2 rounded px-1 py-1 text-left hover:bg-survol"
-          @click="commencer(t.tag)"
+          @click="commencer(e.tag)"
         >
-          <span class="min-w-0 flex-1 truncate text-sm">{{ t.tag }}</span>
-          <span class="shrink-0 text-xs tabular-nums text-faible">{{ t.nombre }}</span>
+          <span class="min-w-0 flex-1 truncate text-sm">{{ e.tag }}</span>
+          <span class="shrink-0 text-xs tabular-nums text-faible">{{ e.nombre }}</span>
         </button>
       </div>
     </div>

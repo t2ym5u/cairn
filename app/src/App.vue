@@ -25,6 +25,7 @@ import {
   type Reglages,
 } from './domain/settings'
 import type { EvenementCoffre, Platform } from './ports'
+import { fournirI18n } from './ui/i18n-context'
 import { fournirReglages } from './ui/settings-context'
 import Enregistreur from './features/audio/ui/Recorder.vue'
 import GestionTags from './ui/TagManager.vue'
@@ -42,10 +43,36 @@ import Recherche from './ui/Search.vue'
 import Onglets from './ui/Tabs.vue'
 import Sidebar from './ui/Sidebar.vue'
 import TableauDeBord from './ui/Dashboard.vue'
+import { useT } from './ui/i18n-context'
+import { etiquetteBcp47, resoudreLocale, traducteur } from './domain/i18n'
+import { catalogue } from './i18n'
+import fr from './i18n/fr'
+
+const t = useT()
 
 const settings = ref<Reglages>(load())
 const reglagesOuverts = ref(false)
 fournirReglages(settings)
+
+/**
+ * The interface's language.
+ *
+ * `systeme` follows the operating system through the webview. The vault's own
+ * vocabulary — frontmatter keys, field values, the `hub` grammar — never
+ * follows it: it is the file format (ADR-0012).
+ */
+const i18n = computed(() => {
+  const locale = resoudreLocale(settings.value.langueUI, navigator.language)
+  return { locale, t: traducteur(catalogue(locale), fr, locale) }
+})
+fournirI18n(i18n)
+
+// The document language, so the webview hyphenates and spell-checks correctly.
+watch(
+  i18n,
+  ({ locale }) => document.documentElement.setAttribute('lang', locale),
+  { immediate: true },
+)
 
 // Applied at once and on every change: the theme must never wait for a
 // reload.
@@ -278,7 +305,11 @@ async function create(type: EntityType, title: string, folder?: string, template
  */
 async function surEnregistrement(path: string) {
   try {
-    const title = `Réunion du ${new Date().toLocaleDateString('fr-FR')}`
+    // Un titre par défaut est de la prose, pas du format : il suit la langue
+    // de l'interface. Le `type: reunion` du frontmatter, lui, ne bouge jamais.
+    const title = i18n.value.t('app.reunionDu', {
+      date: new Date().toLocaleDateString(etiquetteBcp47(i18n.value.locale)),
+    })
     const base = nouvelleEntite('reunion', title, entities.value.map((e) => e.id))
     const entity: Entity = { ...base, type: 'reunion', audio: path } as Entity
     const ecrite = await platform.value!.vault.write(entity)
@@ -736,10 +767,10 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         <button
           v-if="active"
           class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
-          title="Afficher la note courante dans le panneau latéral"
+          :title="t('app.afficherLaNoteCouranteDans')"
           @click="revelerCourante"
         >◎</button>
-        <span class="shrink-0 text-doux" title="Cairn" v-html="logo" />
+        <span class="shrink-0 text-doux" :title="t('app.cairn')" v-html="logo" />
         <Coffres
           v-if="natif && settings.vaults.length"
           :vaults="settings.vaults"
@@ -765,7 +796,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           />
           <button
             class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-            title="Réglages"
+            :title="t('app.reglages')"
             @click="reglagesOuverts = true"
           >⚙</button>
         </div>

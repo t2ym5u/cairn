@@ -2,6 +2,9 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import type { Entity, EntityType } from '../domain/types'
 import type { IndexPort } from '../ports'
+import { useT } from './i18n-context'
+
+const t = useT()
 
 const props = defineProps<{
   entities: Entity[]
@@ -14,29 +17,29 @@ const emit = defineEmits<{ choose: [id: string]; navigate: [view: View] }>()
 type View = 'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche'
 
 const VUES: { key: View; label: string }[] = [
-  { key: 'tableau', label: 'Tableau de bord' },
-  { key: 'agenda', label: 'Agenda' },
-  { key: 'gantt', label: 'Gantt' },
-  { key: 'decisions', label: 'Décisions' },
-  { key: 'recherche', label: 'Recherche' },
+  { key: 'tableau', label: 'sidebar.tableauDeBord' },
+  { key: 'agenda', label: 'sidebar.agenda' },
+  { key: 'gantt', label: 'sidebar.gantt' },
+  { key: 'decisions', label: 'sidebar.decisions' },
+  { key: 'recherche', label: 'sidebar.recherche' },
 ]
 
 const SECTIONS: { type: EntityType; label: string }[] = [
-  { type: 'projet', label: 'Projets' },
-  { type: 'action', label: 'Actions' },
-  { type: 'reunion', label: 'Réunions' },
-  { type: 'decision', label: 'Décisions' },
-  { type: 'note', label: 'Notes' },
-  { type: 'personne', label: 'Personnes' },
+  { type: 'projet', label: 'sidebar.projets' },
+  { type: 'action', label: 'sidebar.actions' },
+  { type: 'reunion', label: 'sidebar.reunions' },
+  { type: 'decision', label: 'sidebar.decisions' },
+  { type: 'note', label: 'sidebar.notes' },
+  { type: 'personne', label: 'sidebar.personnes' },
 ]
 
 type Tri = 'titre' | 'cree' | 'modifie' | 'echeance'
 
 const TRIS: { key: Tri; label: string }[] = [
-  { key: 'modifie', label: 'Modifié' },
-  { key: 'cree', label: 'Créé' },
-  { key: 'echeance', label: 'Échéance' },
-  { key: 'titre', label: 'Titre' },
+  { key: 'modifie', label: 'sidebar.modifie' },
+  { key: 'cree', label: 'sidebar.cree' },
+  { key: 'echeance', label: 'sidebar.echeance' },
+  { key: 'titre', label: 'sidebar.titre' },
 ]
 
 const nav = ref<HTMLElement>()
@@ -93,10 +96,12 @@ interface Groupe {
   entities: Entity[]
 }
 
+// `label` porte un texte prêt à afficher : les sections sont traduites ici, les
+// dossiers portent leur chemin, qui ne se traduit pas.
 const parType = (): Groupe[] =>
   SECTIONS.map((s) => ({
     key: s.type,
-    label: s.label,
+    label: t(s.label),
     entities: sort(props.entities.filter((e) => e.type === s.type)),
   })).filter((g) => g.entities.length > 0)
 
@@ -153,12 +158,12 @@ const toggle = (key: string) => {
         class="mb-0.5 w-full rounded-md px-2 py-1 text-left text-sm hover:bg-survol"
         :class="!selected && vueActive === v.key ? 'bg-survol font-medium' : ''"
         @click="emit('navigate', v.key)"
-      >{{ v.label }}</button>
+      >{{ t(v.label) }}</button>
       <div class="mb-2" />
       <input
         v-model="search"
         type="search"
-        placeholder="Filtrer…"
+        :placeholder="t('sidebar.filtrer')"
         class="w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
       />
 
@@ -180,14 +185,14 @@ const toggle = (key: string) => {
         <select
           v-model="tri"
           class="min-w-0 flex-1 rounded-md border border-forte bg-transparent px-1.5 py-1 text-xs outline-none"
-          title="Trier par"
+          :title="t('sidebar.trierPar')"
         >
-          <option v-for="t in TRIS" :key="t.key" :value="t.key">{{ t.label }}</option>
+          <option v-for="o in TRIS" :key="o.key" :value="o.key">{{ t(o.label) }}</option>
         </select>
         <button
           class="rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol disabled:opacity-40"
           :disabled="tri === 'titre'"
-          :title="descendant ? 'Plus récent d\'abord' : 'Plus ancien d\'abord'"
+          :title="t(descendant ? 'sidebar.plusRecentDAbord' : 'sidebar.plusAncienDAbord')"
           @click="descendant = !descendant"
         >{{ descendant ? '↓' : '↑' }}</button>
       </div>
@@ -201,12 +206,12 @@ const toggle = (key: string) => {
       <template v-else-if="results">
         <div class="flex items-baseline justify-between px-2 py-1">
           <p class="text-xs text-doux">
-            {{ results.length }} résultat{{ results.length > 1 ? 's' : '' }}
+            {{ t('sidebar.resultats', { n: results.length }) }}
           </p>
           <button
             class="text-xs text-lien underline-offset-2 hover:underline"
             @click="emit('navigate', 'recherche')"
-          >tout voir</button>
+          >{{ t('sidebar.toutVoir') }}</button>
         </div>
         <button
           v-for="e in results"

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import type { Entity } from '../domain/types'
+import { useT } from './i18n-context'
+
+const t = useT()
 
 defineProps<{ tabs: Entity[]; active?: string }>()
 const emit = defineEmits<{ activate: [id: string]; close: [id: string] }>()
@@ -28,7 +31,7 @@ const emit = defineEmits<{ activate: [id: string]; close: [id: string] }>()
       <button
         class="mr-1.5 rounded px-1 text-xs text-faible opacity-0 hover:bg-actif hover:text-texte focus:opacity-100 group-hover:opacity-100"
         :class="o.id === active ? 'opacity-100' : ''"
-        title="Fermer"
+        :title="t('tabs.fermer')"
         @click.stop="emit('close', o.id)"
       >✕</button>
     </div>

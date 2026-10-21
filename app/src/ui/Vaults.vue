@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { Coffre } from '../domain/settings'
+import { useT } from './i18n-context'
+
+const t = useT()
 
 const props = defineProps<{ vaults: Coffre[]; active: string }>()
 const emit = defineEmits<{ open: [id: string]; add: [] }>()
@@ -14,7 +17,7 @@ const current = computed(() => props.vaults.find((c) => c.id === props.active))
   <div class="relative shrink-0">
     <button
       class="flex items-center gap-1.5 rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol"
-      title="Changer de coffre"
+      :title="t('vaults.changerDeCoffre')"
       @click="deplie = !deplie"
     >
       <span class="max-w-32 truncate">{{ current?.name ?? 'Coffre' }}</span>
@@ -40,14 +43,13 @@ const current = computed(() => props.vaults.find((c) => c.id === props.active))
         v-if="vaults.length > 1"
         class="mt-2 rounded-md bg-alerte-fond px-2 py-1.5 text-xs text-alerte"
       >
-        Les indicateurs portent sur le coffre ouvert. Ce qui vit dans un autre
-        coffre n'y est pas compté.
+        {{ t('vaults.lesIndicateursPortentSurLe') }}
       </p>
 
       <button
         class="mt-2 w-full rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol"
         @click="emit('add'); deplie = false"
-      >+ Ouvrir un autre coffre…</button>
+      >{{ t('vaults.ouvrirUnAutreCoffre') }}</button>
     </div>
   </div>
 </template>

@@ -18,8 +18,15 @@ describe('formaterChamp', () => {
   })
 
   it('expose les champs annexes d\'un jalon', () => {
-    const [l] = formaterChamp([{ title: 'Recette', due: '2026-12-01', reached: false }])
-    expect(l.text).toBe('Recette · échéance 2026-12-01')
+    const jalon = [{ title: 'Recette', due: '2026-12-01', reached: false }]
+
+    // Sans traducteur, la clé passe telle quelle : le domaine ne connaît
+    // aucune langue, et c'est ce qui le garde testable sans catalogue.
+    expect(formaterChamp(jalon)[0].text).toBe('Recette · field.due 2026-12-01')
+
+    // Avec traducteur, aucun nom de champ du code n'atteint l'interface.
+    const t = (c: string) => ({ 'field.due': 'échéance' })[c] ?? c
+    expect(formaterChamp(jalon, t)[0].text).toBe('Recette · échéance 2026-12-01')
   })
 
   it('joint les tableaux de valeurs simples sur une ligne', () => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { etiquetteBcp47 } from '../domain/i18n'
 import { computed, ref } from 'vue'
 import {
   agenda,
@@ -13,6 +14,10 @@ import {
 } from '../domain/agenda'
 import type { EvenementCalendrier } from '../features/calendar/domain/calendar'
 import { isMeeting, type Entity } from '../domain/types'
+import { useT, useLocale } from './i18n-context'
+
+const t = useT()
+const locale = useLocale()
 
 const props = defineProps<{
   entities: Entity[]
@@ -53,10 +58,10 @@ const periode = computed(() => {
     const dimanche = decaler(lundi, 6)
     const meme = lundi.getMonth() === dimanche.getMonth()
     const fmt = (d: Date, months: boolean) =>
-      d.toLocaleDateString('fr-FR', { day: 'numeric', ...(months ? { month: 'long' } : {}) })
+      d.toLocaleDateString(etiquetteBcp47(locale.value), { day: 'numeric', ...(months ? { month: 'long' } : {}) })
     return `${fmt(lundi, !meme)} – ${fmt(dimanche, true)} ${dimanche.getFullYear()}`
   }
-  return anchor.value.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+  return anchor.value.toLocaleDateString(etiquetteBcp47(locale.value), { month: 'long', year: 'numeric' })
 })
 
 /* ------------------------------------------------------------- vue liste */
@@ -111,7 +116,7 @@ const titreProjet = (id?: string) =>
 
 const jourCourt = (iso?: string) =>
   iso
-    ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('fr-FR', {
+    ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(etiquetteBcp47(locale.value), {
         weekday: 'short',
         day: 'numeric',
         month: 'short',
@@ -122,7 +127,7 @@ const jourCourt = (iso?: string) =>
 const majLe = computed(() =>
   props.chargeA === null
     ? ''
-    : new Date(props.chargeA).toLocaleTimeString('fr-FR', {
+    : new Date(props.chargeA).toLocaleTimeString(etiquetteBcp47(locale.value), {
         hour: '2-digit',
         minute: '2-digit',
       }),
@@ -130,21 +135,21 @@ const majLe = computed(() =>
 
 const heure = (e: EvenementCalendrier) =>
   e.journeeEntiere
-    ? 'journée'
-    : new Date(e.start).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    ? t('agenda.journee')
+    : new Date(e.start).toLocaleTimeString(etiquetteBcp47(locale.value), { hour: '2-digit', minute: '2-digit' })
 </script>
 
 <template>
   <div class="mx-auto max-w-4xl px-8 py-6">
     <div class="mb-4 flex flex-wrap items-center gap-3">
-      <h1 class="text-xl font-semibold">Agenda</h1>
+      <h1 class="text-xl font-semibold">{{ t('agenda.agenda') }}</h1>
 
       <button
         v-if="majLe"
         class="ml-auto text-xs text-faible hover:text-doux"
-        title="Rafraîchir les calendriers"
+        :title="t('agenda.rafraichirLesCalendriers')"
         @click="emit('refresh')"
-      >calendriers à {{ majLe }}</button>
+      >{{ t('agenda.calendriersA', { heure: majLe }) }}</button>
 
       <div class="flex rounded-md border border-forte" :class="majLe ? '' : 'ml-auto'">
         <button
@@ -160,19 +165,19 @@ const heure = (e: EvenementCalendrier) =>
     <div v-if="view !== 'liste'" class="mb-4 flex items-center gap-2">
       <button
         class="rounded px-2 py-1 text-sm hover:bg-survol"
-        title="Période précédente"
+        :title="t('agenda.periodePrecedente')"
         @click="move(-1)"
       >‹</button>
       <button
         class="rounded px-2 py-1 text-sm hover:bg-survol"
-        title="Période suivante"
+        :title="t('agenda.periodeSuivante')"
         @click="move(1)"
       >›</button>
       <span class="text-sm font-medium first-letter:uppercase">{{ periode }}</span>
       <button
         class="ml-2 rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
         @click="anchor = new Date()"
-      >Aujourd'hui</button>
+      >{{ t('agenda.aujourdHui') }}</button>
     </div>
 
     <div v-if="erreurs.length" class="mb-4 rounded-lg border border-alerte-bordure bg-alerte-fond p-3">
@@ -180,17 +185,17 @@ const heure = (e: EvenementCalendrier) =>
       <button
         class="mt-2 rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
         @click="emit('refresh')"
-      >Réessayer</button>
+      >{{ t('agenda.reessayer') }}</button>
     </div>
 
     <!-- ------------------------------------------------------ liste -->
     <template v-if="view === 'liste'">
       <p class="mb-5 text-sm text-doux">
-        Actions ouvertes et réunions à venir. Ce qui est fait n'y figure pas.
+        {{ t('agenda.actionsOuvertesEtReunionsA') }}
       </p>
 
       <p v-if="!tranchesVisibles.length" class="text-sm text-doux">
-        Rien à l'horizon — aucune action ouverte ni réunion à venir.
+        {{ t('agenda.rienALHorizonAucune') }}
       </p>
 
       <section v-for="g in tranchesVisibles" :key="g.key" class="mb-5">
@@ -198,7 +203,7 @@ const heure = (e: EvenementCalendrier) =>
           class="mb-1.5 text-xs font-semibold uppercase tracking-wide"
           :class="g.key === 'retard' ? 'text-alerte' : 'text-doux'"
         >
-          {{ g.label }}
+          {{ t(g.labelKey) }}
           <span class="ml-1 font-normal tabular-nums text-faible">
             {{ lignesDe(g.key).length + evenementsDe(g.key).length }}
           </span>
@@ -235,7 +240,7 @@ const heure = (e: EvenementCalendrier) =>
                 >{{ titreProjet(l.entity.project) }}</span>
               </span>
               <span class="shrink-0 text-xs text-faible">
-                {{ isMeeting(l.entity) ? 'réunion' : l.entity.status }}
+                {{ isMeeting(l.entity) ? t('type.reunion') : l.entity.status }}
               </span>
             </button>
           </li>

@@ -3,6 +3,9 @@ import { ref } from 'vue'
 import { estAgrege } from '../../hub/domain/hub'
 import type { Cellule } from '../../../domain/render'
 import type { IndexPort, RunnerPort, Sortie } from '../../../ports'
+import { useT } from '../../../ui/i18n-context'
+
+const t = useT()
 
 const props = defineProps<{ cell: Cellule; runner: RunnerPort; index: IndexPort }>()
 const emit = defineEmits<{ output: [end: number, text: string] }>()
@@ -65,7 +68,7 @@ async function executer() {
         class="ml-auto rounded border border-forte px-2 py-0.5 text-xs hover:bg-survol disabled:opacity-50"
         :disabled="busy"
         @click="executer"
-      >{{ busy ? 'Exécution…' : 'Exécuter' }}</button>
+      >{{ t(busy ? 'cells.execution' : 'cells.executer') }}</button>
     </figcaption>
 
     <pre

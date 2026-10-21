@@ -8,6 +8,9 @@ import Apercu from './Preview.vue'
 import Proprietes from './Properties.vue'
 import { useReglages } from './settings-context'
 import { apportsNote, FONCTIONNALITES } from '../features'
+import { useT } from './i18n-context'
+
+const t = useT()
 
 // Neither Milkdown nor CodeMirror is needed at startup: loaded on demand.
 // `errorComponent` keeps a failed load from leaving an empty area.
@@ -56,9 +59,9 @@ const emit = defineEmits<{
 
 type Mode = 'apercu' | 'edition' | 'source'
 const MODES: { key: Mode; label: string }[] = [
-  { key: 'apercu', label: 'Aperçu' },
-  { key: 'edition', label: 'Édition' },
-  { key: 'source', label: 'Source' },
+  { key: 'apercu', label: 'noteView.apercu' },
+  { key: 'edition', label: 'noteView.edition' },
+  { key: 'source', label: 'noteView.source' },
 ]
 const settings = useReglages()
 const mode = ref<Mode>(settings.value.modeNoteDefaut)
@@ -252,7 +255,7 @@ const apports = computed(() =>
           <h1 class="mt-0.5 truncate text-2xl font-semibold">{{ entity.title }}</h1>
           <button
             class="mt-1 font-mono text-xs text-faible underline-offset-2 hover:underline"
-            title="Ouvrir dans l'application par défaut"
+            :title="t('noteView.ouvrirDansLApplicationPar')"
             @click="platform.shell.ouvrirChemin(entity.id)"
           >{{ entity.id }}</button>
         </div>
@@ -261,11 +264,11 @@ const apports = computed(() =>
           <span
             class="text-xs"
             :class="enregistre ? 'text-faible' : 'text-alerte'"
-          >{{ enregistre ? 'enregistré' : 'modification en cours…' }}</span>
+          >{{ t(enregistre ? 'noteView.enregistre' : 'noteView.modificationEnCours') }}</span>
           <div class="relative">
             <button
               class="rounded px-2 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
-              title="Actions sur la note"
+              :title="t('noteView.actionsSurLaNote')"
               @click="menu = !menu"
             >⋯</button>
             <div
@@ -275,15 +278,15 @@ const apports = computed(() =>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
                 @click="ouvrirRenommage"
-              >Renommer ou déplacer…</button>
+              >{{ t('noteView.renommerOuDeplacer') }}</button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
                 @click="platform.shell.reveler(entity.id); menu = false"
-              >Révéler dans le Finder</button>
+              >{{ t('noteView.revelerDansLeFinder') }}</button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm text-erreur hover:bg-erreur-fond"
                 @click="confirmation = true; menu = false"
-              >Supprimer…</button>
+              >{{ t('noteView.supprimer') }}</button>
             </div>
           </div>
 
@@ -298,7 +301,7 @@ const apports = computed(() =>
                   : 'hover:bg-survol'
               "
               @click="mode = m.key"
-            >{{ m.label }}</button>
+            >{{ t(m.label) }}</button>
           </div>
         </div>
       </div>
@@ -308,8 +311,8 @@ const apports = computed(() =>
       v-if="renommage"
       class="mb-5 rounded-lg border border-bordure bg-surface p-4"
     >
-      <p class="mb-2 text-sm font-medium">Renommer ou déplacer</p>
-      <label class="mb-1 block text-xs text-doux">Titre</label>
+      <p class="mb-2 text-sm font-medium">{{ t('noteView.renommerOuDeplacer2') }}</p>
+      <label class="mb-1 block text-xs text-doux">{{ t('noteView.titre') }}</label>
       <input
         v-model="nouveauTitre"
         type="text"
@@ -317,7 +320,7 @@ const apports = computed(() =>
         @keydown.enter="validerRenommage"
         @keydown.esc="renommage = false"
       />
-      <label class="mb-1 block text-xs text-doux">Dossier</label>
+      <label class="mb-1 block text-xs text-doux">{{ t('noteView.dossier') }}</label>
       <input
         v-model="nouveauDossier"
         type="text"
@@ -326,18 +329,18 @@ const apports = computed(() =>
         @keydown.esc="renommage = false"
       />
       <p class="mt-1.5 text-xs text-doux">
-        Si le chemin change, les liens qui visent cette note sont réécrits.
+        {{ t('noteView.siLeCheminChangeLes') }}
       </p>
       <div class="mt-3 flex gap-2">
         <button
           class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
           :disabled="!nouveauTitre.trim()"
           @click="validerRenommage"
-        >Appliquer</button>
+        >{{ t('noteView.appliquer') }}</button>
         <button
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
           @click="renommage = false"
-        >Annuler</button>
+        >{{ t('noteView.annuler') }}</button>
       </div>
     </div>
 
@@ -346,20 +349,20 @@ const apports = computed(() =>
       class="mb-5 rounded-lg border border-erreur-bordure bg-erreur-fond p-4"
     >
       <p class="text-sm text-erreur">
-        Supprimer « {{ entity.title }} » ? Le fichier est retiré du coffre.
+        {{ t('noteView.supprimerNote', { titre: entity.title }) }}
       </p>
       <p class="mt-1 text-xs text-erreur">
-        Les liens qui la visent ne seront pas réécrits et pointeront dans le vide.
+        {{ t('noteView.lesLiensQuiLaVisent') }}
       </p>
       <div class="mt-3 flex gap-2">
         <button
           class="rounded-md bg-erreur-plein px-3 py-1.5 text-sm font-medium text-sur-plein hover:opacity-90"
           @click="emit('remove'); confirmation = false"
-        >Supprimer</button>
+        >{{ t('noteView.supprimer2') }}</button>
         <button
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
           @click="confirmation = false"
-        >Annuler</button>
+        >{{ t('noteView.annuler') }}</button>
       </div>
     </div>
 
@@ -373,11 +376,11 @@ const apports = computed(() =>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
         @click="platform.shell.ouvrirProjet(projetAvecDepot!.repo!, settings.editeurCode)"
-      >Ouvrir le dépôt</button>
+      >{{ t('noteView.ouvrirLeDepot') }}</button>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
         @click="platform.shell.reveler(projetAvecDepot!.repo!)"
-      >Finder</button>
+      >{{ t('noteView.finder') }}</button>
     </section>
 
     <!--
@@ -399,7 +402,7 @@ const apports = computed(() =>
       <button
         class="rounded-md border border-bordure bg-surface px-2.5 py-1 text-xs shadow-lg hover:bg-survol"
         @click="creerAction"
-      >→ Nouvelle action</button>
+      >{{ t('noteView.nouvelleAction') }}</button>
     </div>
 
     <Proprietes
@@ -424,7 +427,7 @@ const apports = computed(() =>
       <p
         v-if="survolDepot"
         class="pointer-events-none absolute inset-x-0 top-2 text-center text-xs text-lien"
-      >Déposer pour joindre au coffre</p>
+      >{{ t('noteView.deposerPourJoindreAuCoffre') }}</p>
     <EditeurBloc
       v-if="mode === 'edition'"
       :content="brouillon"
@@ -454,13 +457,13 @@ const apports = computed(() =>
 
     <section class="mt-8 border-t border-bordure pt-4">
       <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-doux">
-        Rétroliens
+        {{ t('noteView.retroliens') }}
       </h2>
       <p v-if="erreurRetroliens" class="text-sm text-alerte">
         {{ erreurRetroliens }}
       </p>
       <p v-else-if="!retroliens.length" class="text-sm text-doux">
-        Aucune note ne pointe vers celle-ci.
+        {{ t('noteView.aucuneNoteNePointeVers') }}
       </p>
       <ul v-else class="space-y-1">
         <li v-for="r in retroliens" :key="r.id">

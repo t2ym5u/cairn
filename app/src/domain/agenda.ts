@@ -47,12 +47,19 @@ const dateDe = (iso: string | undefined): number | null => {
 
 export type Echeance = 'retard' | 'aujourdhui' | 'semaine' | 'plus-tard' | 'sans-date'
 
-export const TRANCHES: { key: Echeance; label: string }[] = [
-  { key: 'retard', label: 'En retard' },
-  { key: 'aujourdhui', label: "Aujourd'hui" },
-  { key: 'semaine', label: 'Cette semaine' },
-  { key: 'plus-tard', label: 'Plus tard' },
-  { key: 'sans-date', label: 'Sans échéance' },
+/**
+ * The buckets, named by a translation key rather than by a label.
+ *
+ * The domain stays free of any display language: it says *which* bucket, the
+ * interface says how to call it. That is also what keeps these functions
+ * testable without a catalogue.
+ */
+export const TRANCHES: { key: Echeance; labelKey: string }[] = [
+  { key: 'retard', labelKey: 'tranche.retard' },
+  { key: 'aujourdhui', labelKey: 'tranche.aujourdhui' },
+  { key: 'semaine', labelKey: 'tranche.semaine' },
+  { key: 'plus-tard', labelKey: 'tranche.plus-tard' },
+  { key: 'sans-date', labelKey: 'tranche.sans-date' },
 ]
 
 /** Sorts a date into a bucket, relative to today. */
@@ -73,7 +80,7 @@ export interface LigneAgenda {
 
 export interface GroupeAgenda {
   key: Echeance
-  label: string
+  labelKey: string
   rows: LigneAgenda[]
 }
 
@@ -100,7 +107,7 @@ export function agenda(entities: Entity[], maintenant = Date.now()): GroupeAgend
 
   return TRANCHES.map((t) => ({
     key: t.key,
-    label: t.label,
+    labelKey: t.labelKey,
     rows: rows
       .filter((l) => l.tranche === t.key)
       .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') || a.entity.title.localeCompare(b.entity.title, 'fr')),
@@ -228,7 +235,8 @@ export type Gravite = 'alerte' | 'information'
 export interface Signal {
   key: string
   gravite: Gravite
-  text: string
+  /** Parameters for the `signal.<key>` message. */
+  params: Record<string, string | number>
   /** How many items are concerned, for display. */
   nombre: number
 }
@@ -258,17 +266,19 @@ export function resume(
     .filter((r) => tranche(r.date, maintenant) === 'aujourdhui')
   const sansProjet = entities.filter(isProject).length === 0
 
+  // Un signal porte sa clé et ses paramètres ; l'accord et la langue sont
+  // l'affaire de l'interface, qui seule sait laquelle est active.
   const signaux: Signal[] = [
     { key: 'retard', gravite: 'alerte', nombre: retard.length,
-      text: `${retard.length} action${retard.length > 1 ? 's' : ''} en retard` },
+      params: { n: retard.length } },
     { key: 'aujourdhui', gravite: 'information', nombre: aujourdhui.length,
-      text: `${aujourdhui.length} action${aujourdhui.length > 1 ? 's' : ''} à faire aujourd'hui` },
+      params: { n: aujourdhui.length } },
     { key: 'reunions', gravite: 'information', nombre: reunionsDuJour.length,
-      text: `${reunionsDuJour.length} réunion${reunionsDuJour.length > 1 ? 's' : ''} aujourd'hui` },
+      params: { n: reunionsDuJour.length } },
     { key: 'semaine', gravite: 'information', nombre: week.length,
-      text: `${week.length} action${week.length > 1 ? 's' : ''} cette semaine` },
+      params: { n: week.length } },
     { key: 'dormants', gravite: 'alerte', nombre: dormants.length,
-      text: `${dormants.length} projet${dormants.length > 1 ? 's' : ''} sans activité depuis ${seuilDormant} jours` },
+      params: { n: dormants.length, jours: seuilDormant } },
   ]
 
   return sansProjet ? [] : signaux.filter((s) => s.nombre > 0)

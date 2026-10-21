@@ -2,6 +2,9 @@
 import { nextTick, onMounted, ref } from 'vue'
 import { nouvelleEntite } from '../../../domain/creation'
 import type { Platform } from '../../../ports'
+import { useT } from '../../../ui/i18n-context'
+
+const t = useT()
 
 const props = defineProps<{ platform: Platform; close: () => void }>()
 
@@ -63,7 +66,7 @@ function surTouche(e: KeyboardEvent) {
       ref="champ"
       v-model="text"
       rows="3"
-      placeholder="Jeter une note… (Entrée pour capturer, Maj+Entrée pour une nouvelle ligne)"
+      :placeholder="t('quickCapture.jeterUneNoteEntreePour')"
       class="flex-1 resize-none rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
       @keydown="surTouche"
     />
@@ -77,7 +80,7 @@ function surTouche(e: KeyboardEvent) {
         class="ml-auto rounded-md bg-inverse px-3 py-1 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
         :disabled="!text.trim() || busy"
         @click="capturer"
-      >Capturer</button>
+      >{{ t('quickCapture.capturer') }}</button>
     </div>
   </div>
 </template>

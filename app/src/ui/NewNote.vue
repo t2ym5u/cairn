@@ -4,6 +4,9 @@ import { computed } from 'vue'
 import { LIBELLE } from '../domain/creation'
 import { modelesDeNote, type Modele } from '../domain/templates'
 import { TYPES, type EntityType } from '../domain/types'
+import { useT } from './i18n-context'
+
+const t = useT()
 
 const props = defineProps<{ folders: string[]; templates: Modele[] }>()
 const emit = defineEmits<{
@@ -40,9 +43,9 @@ function valider() {
   <div class="relative">
     <button
       class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-      title="Nouvelle note"
+      :title="t('newNote.nouvelleNote')"
       @click="ouvert ? (ouvert = false) : open()"
-    >+ Nouvelle</button>
+    >{{ t('newNote.nouvelle') }}</button>
 
     <div
       v-if="ouvert"
@@ -50,23 +53,23 @@ function valider() {
     >
       <div class="mb-2 flex flex-wrap gap-1">
         <button
-          v-for="t in TYPES"
-          :key="t"
+          v-for="ty in TYPES"
+          :key="ty"
           class="rounded px-2 py-0.5 text-xs"
           :class="
- type === t
- ? 'bg-inverse text-sur-inverse'
+            type === ty
+              ? 'bg-inverse text-sur-inverse'
               : 'bg-survol hover:bg-actif'
           "
-          @click="type = t"
-        >{{ LIBELLE[t] }}</button>
+          @click="type = ty"
+        >{{ t(LIBELLE[ty]) }}</button>
       </div>
 
       <input
         ref="champ"
         v-model="title"
         type="text"
-        placeholder="Titre…"
+        :placeholder="t('newNote.titre')"
         class="w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
         @keydown.enter="valider"
         @keydown.esc="ouvert = false"
@@ -90,19 +93,19 @@ function valider() {
         v-model="template"
         class="mt-2 w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none focus:border-focus"
       >
-        <option value="">Sans modèle</option>
+        <option value="">{{ t('newNote.sansModele') }}</option>
         <option v-for="m in disponibles" :key="m.id" :value="m.id">{{ m.name }}</option>
       </select>
 
       <p class="mt-1.5 text-xs text-doux">
-        Champs obligatoires pré-remplis. Un dossier inexistant est créé.
+        {{ t('newNote.champsObligatoiresPreRemplisUn') }}
       </p>
 
       <button
         class="mt-2 w-full rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
         :disabled="!title.trim()"
         @click="valider"
-      >Créer</button>
+      >{{ t('newNote.creer') }}</button>
     </div>
   </div>
 </template>

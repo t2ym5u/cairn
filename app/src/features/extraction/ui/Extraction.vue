@@ -5,6 +5,9 @@ import { propose, type Esquisse } from '../domain/entities'
 import type { Entity, Meeting } from '../../../domain/types'
 import type { Extraction, ExtractorPort, MoteurExtraction } from '../../../ports'
 import { useReglages } from '../../../ui/settings-context'
+import { useT } from '../../../ui/i18n-context'
+
+const t = useT()
 
 const props = defineProps<{
   extractor: ExtractorPort
@@ -79,7 +82,7 @@ function create() {
 <template>
   <section class="mb-6 rounded-lg border border-bordure p-4">
     <div class="flex flex-wrap items-center gap-3">
-      <span class="text-sm font-medium">Actions et décisions</span>
+      <span class="text-sm font-medium">{{ t('extraction.actionsEtDecisions') }}</span>
 
       <select
         v-model="moteur"
@@ -97,9 +100,8 @@ function create() {
     </div>
 
     <p v-if="!moteurs.length" class="mt-2 text-xs text-doux">
-      Aucun moteur disponible. Démarrer Ollama (<code>ollama serve</code>), ou ajouter
-      la clé d'API au Trousseau :
-      <code>security add-generic-password -s personal-hub -a anthropic -w &lt;clé&gt;</code>
+      <!-- Le balisage fait partie du message : une phrase ne se traduit pas en morceaux. -->
+      <span v-html="t('extraction.aucunMoteurDisponible')" />
     </p>
 
     <pre
@@ -109,8 +111,7 @@ function create() {
 
     <div v-if="drafts.length" class="mt-4 border-t border-bordure pt-3">
       <p class="mb-2 text-xs text-doux">
-        Relis avant de créer. Les entités créées entrent dans les indicateurs et
-        pointent vers cette réunion.
+        {{ t('extraction.relisAvantDeCreerLes') }}
       </p>
 
       <ul class="mb-3 space-y-1">
@@ -125,7 +126,7 @@ function create() {
             <span class="min-w-0 flex-1">
               <span class="block text-sm">{{ e.title }}</span>
               <span class="block text-xs text-faible">
-                {{ e.genre === 'action' ? 'action' : 'décision' }}
+                {{ t(e.genre === 'action' ? 'extraction.action' : 'extraction.decision') }}
                 <template v-if="e.genre === 'action' && e.assigneA">
                   · {{ e.assigneA }}
                 </template>
@@ -135,7 +136,7 @@ function create() {
                 <template v-if="e.genre === 'decision' && e.choice">
                   · {{ e.choice }}
                 </template>
-                <template v-if="e.deja"> · déjà créée</template>
+                <template v-if="e.deja"> {{ t('extraction.dejaCreee') }}</template>
               </span>
             </span>
           </label>
@@ -147,11 +148,11 @@ function create() {
           class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
           :disabled="!nbRetenues"
           @click="create"
-        >Créer {{ nbRetenues }} entité{{ nbRetenues > 1 ? 's' : '' }}</button>
+        >{{ t('extraction.creerEntites', { n: nbRetenues }) }}</button>
         <button
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
           @click="drafts = []"
-        >Ignorer</button>
+        >{{ t('extraction.ignorer') }}</button>
       </div>
     </div>
   </section>

@@ -10,6 +10,9 @@ import { versMarkdown } from '../domain/whisper'
 import type { Meeting } from '../../../domain/types'
 import type { DiarizerPort, ShellPort, TranscriberPort } from '../../../ports'
 import { useReglages } from '../../../ui/settings-context'
+import { useT } from '../../../ui/i18n-context'
+
+const t = useT()
 
 const props = defineProps<{
   meeting: Meeting
@@ -57,7 +60,7 @@ async function transcrire() {
       progression: (p) => (avancement.value = p),
     })
     if (!segments.length) {
-      error.value = 'Aucune parole détectée dans l\'enregistrement.'
+      error.value = t('transcription.aucuneParoleDetectee')
       return
     }
 
@@ -79,9 +82,9 @@ async function transcrire() {
       emit('transcribed', versMarkdownAttribue(attribues, noms))
     } catch (e) {
       voix.value = []
-      error.value =
-        'Transcription réussie, diarisation échouée : ' +
-        (e instanceof Error ? e.message : String(e))
+      error.value = t('transcription.diarisationEchouee', {
+        erreur: e instanceof Error ? e.message : String(e),
+      })
       emit('transcribed', versMarkdown(segments))
     }
   } catch (e) {
@@ -99,7 +102,7 @@ async function transcrire() {
     <div class="flex flex-wrap items-center gap-3">
       <button
         class="font-mono text-xs text-doux underline-offset-2 hover:underline"
-        title="Ouvrir l'enregistrement dans l'application par défaut"
+        :title="t('transcription.ouvrirLEnregistrementDansL')"
         @click="shell.ouvrirChemin(meeting.audio!)"
       >{{ meeting.audio }}</button>
 
@@ -108,33 +111,30 @@ async function transcrire() {
         class="ml-auto rounded-md border border-forte bg-transparent px-1.5 py-1 text-xs outline-none"
         :disabled="busy"
       >
-        <option value="fr">français</option>
-        <option value="en">anglais</option>
-        <option value="de">allemand</option>
-        <option value="es">espagnol</option>
+        <option value="fr">{{ t('transcription.francais') }}</option>
+        <option value="en">{{ t('transcription.anglais') }}</option>
+        <option value="de">{{ t('transcription.allemand') }}</option>
+        <option value="es">{{ t('transcription.espagnol') }}</option>
       </select>
 
       <label
         v-if="diarisable"
         class="flex items-center gap-1.5 text-xs text-doux"
-        title="Attribuer chaque passage à un intervenant"
+        :title="t('transcription.attribuerChaquePassageAUn')"
       >
         <input type="checkbox" v-model="separer" :disabled="busy" />
-        intervenants
+        {{ t('transcription.intervenants') }}
       </label>
 
       <button
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol disabled:opacity-50"
         :disabled="busy"
         @click="transcrire"
-      >{{ meeting.transcribedAt ? 'Retranscrire' : 'Transcrire' }}</button>
+      >{{ t(meeting.transcribedAt ? 'transcription.retranscrire' : 'transcription.transcrire') }}</button>
     </div>
 
     <p v-if="voix.length" class="mt-2 text-xs text-doux">
-      {{ voix.length }} intervenant{{ voix.length > 1 ? 's' : '' }} distingué{{
-        voix.length > 1 ? 's' : ''
-      }}. Les noms sont génériques : remplace-les dans la note, et ajoute les
-      participants dans les propriétés de la réunion.
+      {{ t('transcription.voixDistinguees', { n: voix.length }) }}
     </p>
 
     <div v-if="busy" class="mt-3">
@@ -151,7 +151,7 @@ async function transcrire() {
       </div>
       <p class="mt-1 text-xs text-doux">
         <template v-if="phase === 'diarisation'">
-          Identification des intervenants…
+          {{ t('transcription.identificationDesIntervenants') }}
         </template>
         <template v-else>
           Transcription en cours — {{ Math.round(avancement * 100) }} %

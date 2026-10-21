@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { useT } from '../../../ui/i18n-context'
+
+const t = useT()
 
 const props = defineProps<{ source: string }>()
 
@@ -62,7 +65,7 @@ watch(() => props.source, render, { immediate: true })
 
 <template>
   <figure class="my-4 overflow-x-auto rounded-lg border border-bordure bg-surface p-4">
-    <p v-if="busy" class="text-sm text-doux">Rendu du diagramme…</p>
+    <p v-if="busy" class="text-sm text-doux">{{ t('diagrams.renduDuDiagramme') }}</p>
 
     <div
       v-else-if="svg"

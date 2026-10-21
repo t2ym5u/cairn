@@ -1,7 +1,12 @@
 <script setup lang="ts">
+import { etiquetteBcp47 } from '../../../domain/i18n'
 import { computed, onMounted, ref } from 'vue'
 import { decrire, touchePlusieursNotes, type Entree } from '../domain/journal'
 import type { JournalPort } from '../../../ports'
+import { useT, useLocale } from '../../../ui/i18n-context'
+
+const t = useT()
+const locale = useLocale()
 
 const props = defineProps<{ journal: JournalPort }>()
 
@@ -31,7 +36,7 @@ const jours = computed(() => {
   }
   return [...seaux].map(([jour, lignes]) => ({
     jour,
-    label: new Date(`${jour}T12:00:00`).toLocaleDateString('fr-FR', {
+    label: new Date(`${jour}T12:00:00`).toLocaleDateString(etiquetteBcp47(locale.value), {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -41,33 +46,30 @@ const jours = computed(() => {
 })
 
 const heure = (at: string) =>
-  new Date(at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  new Date(at).toLocaleTimeString(etiquetteBcp47(locale.value), { hour: '2-digit', minute: '2-digit' })
 </script>
 
 <template>
   <div class="rounded-lg border border-bordure p-3">
     <div class="flex items-center gap-2">
-      <p class="text-sm font-medium">Journal des opérations</p>
+      <p class="text-sm font-medium">{{ t('journal.journalDesOperations') }}</p>
       <button
         class="ml-auto rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
         @click="recharger"
-      >Recharger</button>
+      >{{ t('journal.recharger') }}</button>
       <button
         class="rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
-        title="Ouvrir le fichier dans le Finder"
+        :title="t('journal.ouvrirLeFichierDansLe')"
         @click="journal.reveler()"
-      >Révéler le fichier</button>
+      >{{ t('journal.revelerLeFichier') }}</button>
     </div>
 
     <p class="mb-3 text-xs text-doux">
-      Ce que Cairn a écrit dans le coffre au-delà de la note que tu éditais :
-      renommages, fusions de tags, créations en lot. Git rend ces opérations
-      réversibles, mais ne dit pas laquelle a produit un diff — c'est à quoi
-      sert cette liste. Elle vit hors du coffre et n'est pas versionnée.
+      {{ t('journal.ceQueCairnAEcrit') }}
     </p>
 
     <p v-if="charge && !entrees.length" class="text-xs text-faible">
-      Rien encore. Aucune opération de ce genre n'a été faite.
+      {{ t('journal.rienEncoreAucuneOperationDe') }}
     </p>
 
     <div v-for="j in jours" :key="j.jour" class="mb-3">

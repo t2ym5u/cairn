@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
 import type { AudioPort, EtatCapture, Peripherique } from '../../../ports'
+import { useT } from '../../../ui/i18n-context'
+
+const t = useT()
 
 const props = defineProps<{ audio: AudioPort }>()
 const emit = defineEmits<{ finished: [path: string] }>()
@@ -81,13 +84,12 @@ onBeforeUnmount(() => clearInterval(pouls))
       class="absolute right-0 z-20 mt-1 w-80 rounded-lg border border-bordure bg-surface p-3 shadow-lg"
     >
       <p class="mb-2 text-xs text-doux">
-        Sélectionne le micro et, pour capter une visio, le périphérique qui porte
-        le son système (BlackHole).
+        {{ t('audio.selectionneLeMicroEtPour') }}
       </p>
 
       <p v-if="error" class="mb-2 text-xs text-alerte">{{ error }}</p>
       <p v-if="!peripheriques.length" class="text-xs text-doux">
-        Aucune entrée audio détectée.
+        {{ t('audio.aucuneEntreeAudioDetectee') }}
       </p>
 
       <label
@@ -104,14 +106,14 @@ onBeforeUnmount(() => clearInterval(pouls))
         <span
           v-if="p.sonSysteme"
           class="shrink-0 rounded bg-actif px-1.5 py-0.5 text-xs text-doux"
-        >son système</span>
+        >{{ t('audio.sonSysteme') }}</span>
       </label>
 
       <button
         class="mt-3 w-full rounded-md bg-erreur-plein px-3 py-1.5 text-sm font-medium text-sur-plein hover:opacity-90 disabled:opacity-50"
         :disabled="!chosen.length"
         @click="demarrer"
-      >Démarrer l'enregistrement</button>
+      >{{ t('audio.demarrerLEnregistrement') }}</button>
     </div>
 
     <div
@@ -124,7 +126,7 @@ onBeforeUnmount(() => clearInterval(pouls))
           :style="{ width: `${etat.level * 100}%`, background: 'var(--viz-serie-1)' }"
         />
       </div>
-      <p class="mt-1 text-center text-xs text-doux">niveau d'entrée</p>
+      <p class="mt-1 text-center text-xs text-doux">{{ t('audio.niveauDEntree') }}</p>
     </div>
   </div>
 </template>

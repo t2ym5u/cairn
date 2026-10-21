@@ -1,5 +1,7 @@
 import { isMeeting } from '../../domain/types'
 import type { Fonctionnalite } from '../types'
+import fr from './i18n/fr'
+import en from './i18n/en'
 import Extraction from './ui/Extraction.vue'
 
 export const extraction: Fonctionnalite = {
@@ -22,4 +24,5 @@ export const extraction: Fonctionnalite = {
       entities: c.entities,
     }),
   },
+  messages: { fr, en },
 }

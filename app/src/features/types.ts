@@ -11,6 +11,7 @@
  * never the list.
  */
 import type { Component } from 'vue'
+import type { Messages } from '../domain/i18n'
 import type { Reglages } from '../domain/settings'
 import type { Entity } from '../domain/types'
 import type { Platform } from '../ports'
@@ -55,6 +56,15 @@ export interface Fonctionnalite {
   reglage?: keyof Reglages
   /** Section contributed to a note view, if any. */
   note?: ApportNote
+  /**
+   * The feature's own messages, one catalogue per language.
+   *
+   * They live with the feature, never in the global catalogue: removing a
+   * feature must take its strings with it, and a third-party plugin has to be
+   * able to ship its own without touching the core. `architecture.test.ts`
+   * checks every key is namespaced under the feature's id.
+   */
+  messages?: Record<string, Messages>
   /**
    * Tauri permissions this feature needs.
    *

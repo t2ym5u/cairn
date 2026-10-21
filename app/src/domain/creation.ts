@@ -24,13 +24,14 @@ export const dossiersExistants = (ids: Iterable<string>): string[] => {
   return [...vus].sort((a, b) => a.localeCompare(b, 'fr'))
 }
 
+/** Translation key per entity type. The `type:` value on disk never moves. */
 export const LIBELLE: Record<EntityType, string> = {
-  'projet': 'Projet',
-  action: 'Action',
-  'reunion': 'Réunion',
-  decision: 'Décision',
-  note: 'Note',
-  personne: 'Personne',
+  projet: 'type.projet',
+  action: 'type.action',
+  reunion: 'type.reunion',
+  decision: 'type.decision',
+  note: 'type.note',
+  personne: 'type.personne',
 }
 
 /** Transliterates into a safe file identifier: accents stripped, spaces hyphenated. */

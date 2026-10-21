@@ -14,6 +14,9 @@ import { inserer } from './milkdown/insert'
 import { filter, insertionsDeModeles } from './milkdown/insertions'
 import { slash, type EtatSlash } from './milkdown/slash'
 import { useReglages } from './settings-context'
+import { useT } from './i18n-context'
+
+const t = useT()
 
 const props = defineProps<{
   content: string
@@ -158,11 +161,11 @@ onBeforeUnmount(() => {
     <pre
       v-if="error"
       class="mb-3 overflow-x-auto whitespace-pre-wrap rounded-md border border-erreur-bordure bg-erreur-fond p-3 text-xs text-erreur"
-    >L'éditeur par blocs n'a pas pu démarrer. Bascule sur « Source » en attendant.
+    >{{ t('blockEditor.echecDemarrage') }}
 
 {{ error }}</pre>
 
-    <p v-else-if="!pret" class="py-4 text-sm text-doux">Chargement de l'éditeur…</p>
+    <p v-else-if="!pret" class="py-4 text-sm text-doux">{{ t('blockEditor.chargementDeLEditeur') }}</p>
 
     <div v-show="pret && !error" ref="hote" class="min-h-[50vh]" />
 
@@ -177,13 +180,13 @@ onBeforeUnmount(() => {
     >
       <button
         class="rounded px-1 text-sm leading-none hover:bg-survol hover:text-texte"
-        title="Insérer un bloc en dessous"
+        :title="t('blockEditor.insererUnBlocEnDessous')"
         @click="ajouterApres"
       >+</button>
       <span
         draggable="true"
         class="cursor-grab rounded px-1 text-sm leading-none hover:bg-survol hover:text-texte active:cursor-grabbing"
-        title="Déplacer le bloc"
+        :title="t('blockEditor.deplacerLeBloc')"
       >⠿</span>
     </div>
 

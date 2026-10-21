@@ -11,9 +11,9 @@ export const EDITEURS = ['vscode', 'cursor', 'systeme'] as const
 export type EditeurCode = (typeof EDITEURS)[number]
 
 export const LIBELLE_EDITEUR: Record<EditeurCode, string> = {
-  vscode: 'Visual Studio Code',
-  cursor: 'Cursor',
-  systeme: 'Application par défaut',
+  vscode: 'editeur.vscode',
+  cursor: 'editeur.cursor',
+  systeme: 'editeur.systeme',
 }
 
 /** The editor's URL scheme, or `null` to let the system decide. */

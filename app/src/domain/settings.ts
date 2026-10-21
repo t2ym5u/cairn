@@ -8,6 +8,7 @@
 
 import { EDITEURS as EDITEURS_INTERNE, type EditeurCode as EditeurCodeInterne } from './external-editor'
 import { CHOIX, PERSONNALISE, pileDe, type RolePolice } from './fonts'
+import { LANGUES_UI, type LangueUI } from './i18n'
 
 export { CHOIX as POLICES, PERSONNALISE, type RolePolice } from './fonts'
 
@@ -23,13 +24,13 @@ export const JETONS = ['fond', 'surface', 'survol', 'texte', 'doux', 'bordure', 
 export type Jeton = (typeof JETONS)[number]
 
 export const LIBELLE_JETON: Record<Jeton, string> = {
-  fond: 'Arrière-plan',
-  surface: 'Panneaux',
-  survol: 'Survol',
-  texte: 'Texte',
-  doux: 'Texte secondaire',
-  bordure: 'Bordures',
-  lien: 'Liens',
+  fond: 'jeton.fond',
+  surface: 'jeton.surface',
+  survol: 'jeton.survol',
+  texte: 'jeton.texte',
+  doux: 'jeton.doux',
+  bordure: 'jeton.bordure',
+  lien: 'jeton.lien',
 }
 
 export const MODES_NOTE = ['apercu', 'edition', 'source'] as const
@@ -114,6 +115,8 @@ export interface Reglages {
   rechercheSemantique: boolean
 
   // Preferences
+  /** Interface language. The vault's own vocabulary never follows it. */
+  langueUI: LangueUI
   modeNoteDefaut: ModeNote
   langueTranscription: Langue
   moteurExtraction: Moteur
@@ -157,6 +160,7 @@ export const DEFAUTS: Reglages = {
   diagrammes: true,
   rechercheSemantique: false,
 
+  langueUI: 'systeme',
   modeNoteDefaut: 'apercu',
   langueTranscription: 'fr',
   moteurExtraction: 'ollama',
@@ -232,6 +236,7 @@ export function normalise(raw: unknown): Reglages {
     diagrammes: booleen(o.diagrammes, DEFAUTS.diagrammes),
     rechercheSemantique: booleen(o.rechercheSemantique, DEFAUTS.rechercheSemantique),
 
+    langueUI: dans(LANGUES_UI, o.langueUI, DEFAUTS.langueUI),
     modeNoteDefaut: dans(MODES_NOTE, o.modeNoteDefaut, DEFAUTS.modeNoteDefaut),
     langueTranscription: dans(LANGUES, o.langueTranscription, DEFAUTS.langueTranscription),
     moteurExtraction: dans(MOTEURS, o.moteurExtraction, DEFAUTS.moteurExtraction),
