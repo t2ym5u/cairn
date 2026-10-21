@@ -130,6 +130,13 @@ export interface Reglages {
   modeleOllama: string
   /** Days of inactivity after which a project counts as dormant. */
   seuilDormant: number
+  /**
+   * Values handed to every code cell of the vault, as `vars`.
+   *
+   * In the settings rather than in a note, so they stay out of Git — but
+   * stored in clear all the same. A real secret belongs in the Keychain.
+   */
+  variables: Record<string, string>
 }
 
 export const DEFAUTS: Reglages = {
@@ -170,6 +177,7 @@ export const DEFAUTS: Reglages = {
   modeleEmpreinte: '',
   modeleOllama: 'llama3.1',
   seuilDormant: 30,
+  variables: {},
 }
 
 const CLE = 'personal-hub.reglages'
@@ -249,6 +257,7 @@ export function normalise(raw: unknown): Reglages {
       ? o.modeleOllama
       : DEFAUTS.modeleOllama,
     seuilDormant: entier(o.seuilDormant, DEFAUTS.seuilDormant, 1, 365),
+    variables: variables(o.variables),
   }
 }
 
@@ -280,6 +289,16 @@ function roles(
       typeof o[role] === 'string' ? valider(role, o[role] as string) : defaut(role),
     ]),
   ) as Record<RolePolice, string>
+}
+
+/** Only string values: what reaches a cell must survive a JSON round trip. */
+function variables(raw: unknown): Record<string, string> {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {}
+  return Object.fromEntries(
+    Object.entries(raw as Record<string, unknown>)
+      .filter(([nom]) => /^[A-Za-z_$][\w$]*$/.test(nom))
+      .map(([nom, v]) => [nom, String(v)]),
+  )
 }
 
 /** A calendar with no usable URL is dropped rather than kept around inert. */
@@ -345,5 +364,13 @@ export function apply(r: Reglages, root: HTMLElement): void {
     '--largeur-texte',
     r.largeurTexte ? `${r.largeurTexte}px` : '100%',
   )
-  root.style.fontSize = `${r.tailleTexte}px`
+  /**
+   * **Scoped to note content, never to the whole document.**
+   *
+   * Setting `root.style.fontSize` rescaled every `rem` in the application,
+   * so the settings panel itself grew while the slider was being dragged —
+   * the control moved out from under the pointer. A note's text size is a
+   * reading preference; it has no business resizing the menus.
+   */
+  root.style.setProperty('--taille-note', `${r.tailleTexte}px`)
 }

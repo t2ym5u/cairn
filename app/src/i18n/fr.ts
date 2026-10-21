@@ -133,7 +133,7 @@ const fr: Messages = {
   'settings.reglages': 'Réglages',
   'settings.retirer': 'Retirer',
   'settings.seuilDeLIndicateur': 'Seuil de l\'indicateur.',
-  'settings.tailleDuTexte': 'Taille du texte',
+  'settings.tailleDuTexte': 'Taille du texte des notes',
   'settings.theme': 'Thème',
   'settings.toutReinitialiser': 'Tout réinitialiser',
   'settings.uniquementCeQueLeSysteme': 'Uniquement ce que le système fournit : rien n\'est chargé depuis le réseau. « Personnalisée » accepte le nom exact d\'une police installée sur la machine.',
@@ -332,6 +332,9 @@ const fr: Messages = {
   'preview.toutDeplier': 'tout déplier',
   'preview.toutReplier': 'tout replier',
   'preview.blocHubInvalide': 'Bloc hub invalide —',
+  'settings.variables': 'Variables du coffre',
+  'settings.variablesAide': 'Remises à chaque cellule de code dans la constante `vars`. Une note peut les surcharger par son frontmatter. Hors de Git, mais en clair : un vrai secret va au Trousseau.',
+  'settings.ajouterUneVariable': '+ Ajouter une variable',
 }
 
 export default fr

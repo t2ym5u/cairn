@@ -34,6 +34,46 @@ const t = useT()
  */
 const deplie = ref(new Set<string>())
 
+/* ------------------------------------------------------------- variables */
+
+/**
+ * Vault-wide values handed to the code cells.
+ *
+ * A name that is not a valid identifier is dropped on load, so it is also
+ * refused here: a variable one cannot name in the code is a trap.
+ */
+const NOM_VALIDE = /^[A-Za-z_$][\w$]*$/
+
+function ecrireVariables(v: Record<string, string>) {
+  emit('update', { variables: v })
+}
+
+function ajouterVariable() {
+  let nom = 'nouvelle'
+  let n = 2
+  while (nom in props.settings.variables) nom = `nouvelle${n++}`
+  ecrireVariables({ ...props.settings.variables, [nom]: '' })
+}
+
+const majVariable = (nom: string, value: string) =>
+  ecrireVariables({ ...props.settings.variables, [nom]: value })
+
+function renommerVariable(depuis: string, vers: string) {
+  const propre = vers.trim()
+  if (!NOM_VALIDE.test(propre) || propre === depuis) return
+  const v: Record<string, string> = {}
+  // On reconstruit dans l'ordre : renommer ne doit pas déplacer la ligne.
+  for (const [k, val] of Object.entries(props.settings.variables)) {
+    v[k === depuis ? propre : k] = val
+  }
+  ecrireVariables(v)
+}
+
+function retirerVariable(nom: string) {
+  const { [nom]: _retire, ...reste } = props.settings.variables
+  ecrireVariables(reste)
+}
+
 function basculer(id: string) {
   const s = new Set(deplie.value)
   s.has(id) ? s.delete(id) : s.add(id)
@@ -349,6 +389,38 @@ const field =
             <p v-if="f.permissions?.length" class="mt-3 text-xs text-faible">
               {{ t('settings.permissions') }} <code>{{ f.permissions.join(', ') }}</code>
             </p>
+
+          <template v-if="f.id === 'cells'">
+            <div class="mt-3 border-t border-bordure pt-3">
+              <label class="block text-sm">{{ t('settings.variables') }}</label>
+              <p class="mb-2 text-xs text-doux">{{ t('settings.variablesAide') }}</p>
+
+              <div v-for="(v, nom) in settings.variables" :key="nom" class="mb-1 flex gap-2">
+                <input
+                  type="text"
+                  :value="nom"
+                  :class="`${field} w-40 font-mono text-xs`"
+                  @change="renommerVariable(String(nom), ($event.target as HTMLInputElement).value)"
+                />
+                <input
+                  type="text"
+                  :value="v"
+                  :class="`${field} min-w-0 flex-1 font-mono text-xs`"
+                  @change="majVariable(String(nom), ($event.target as HTMLInputElement).value)"
+                />
+                <button
+                  class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
+                  :title="t('settings.retirer')"
+                  @click="retirerVariable(String(nom))"
+                >✕</button>
+              </div>
+
+              <button
+                class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
+                @click="ajouterVariable"
+              >{{ t('settings.ajouterUneVariable') }}</button>
+            </div>
+          </template>
 
           <template v-if="f.id === 'transcription'">
           <div class="mt-3 border-t border-bordure pt-3">

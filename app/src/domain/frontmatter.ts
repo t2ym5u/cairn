@@ -123,6 +123,12 @@ export function versEntite(id: string, raw: string, horodatage: string): Entity 
     links: extraireLiens(content),
     tags: tableau(d.tags),
     area: text(d.area)?.trim() || undefined,
+    // `variables` keeps its name on disk: it is already the word one would
+    // write, in either language.
+    variables:
+      typeof d.variables === 'object' && d.variables !== null && !Array.isArray(d.variables)
+        ? (d.variables as Record<string, unknown>)
+        : undefined,
   }
 
   switch (type) {

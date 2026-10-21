@@ -133,7 +133,7 @@ const en: Messages = {
   'settings.reglages': 'Settings',
   'settings.retirer': 'Remove',
   'settings.seuilDeLIndicateur': 'Threshold for the indicator.',
-  'settings.tailleDuTexte': 'Text size',
+  'settings.tailleDuTexte': 'Note text size',
   'settings.theme': 'Theme',
   'settings.toutReinitialiser': 'Reset everything',
   'settings.uniquementCeQueLeSysteme': 'Only what the system provides: nothing is loaded from the network. « Custom » takes the exact name of a font installed on the machine.',
@@ -332,6 +332,9 @@ const en: Messages = {
   'preview.toutDeplier': 'expand all',
   'preview.toutReplier': 'collapse all',
   'preview.blocHubInvalide': 'Invalid hub block —',
+  'settings.variables': 'Vault variables',
+  'settings.variablesAide': 'Handed to every code cell in the `vars` constant. A note can override them from its frontmatter. Outside Git, but stored in clear: a real secret belongs in the Keychain.',
+  'settings.ajouterUneVariable': '+ Add a variable',
 }
 
 export default en

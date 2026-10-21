@@ -149,3 +149,18 @@ describe('coffres', () => {
     expect(normalise({ vaults: [{ id: 'a', path: '/x' }] }).vaults[0].name).toBe('Coffre')
   })
 })
+
+describe('apply, la taille du texte', () => {
+  /**
+   * La régression à ne pas refaire : `root.style.fontSize` redimensionnait
+   * chaque `rem` de l'application, donc le panneau de réglages grandissait
+   * pendant qu'on tirait le curseur — le contrôle fuyait sous le pointeur.
+   */
+  it('ne touche pas à la taille du document', () => {
+    const root = document.createElement('div')
+    apply({ ...DEFAUTS, tailleTexte: 22 }, root)
+
+    expect(root.style.fontSize).toBe('')
+    expect(root.style.getPropertyValue('--taille-note')).toBe('22px')
+  })
+})

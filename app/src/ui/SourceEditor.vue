@@ -18,7 +18,12 @@ let view: EditorView | undefined
  * dark mode follows `prefers-color-scheme` with no JavaScript toggle.
  */
 const theme = EditorView.theme({
-  '&': { backgroundColor: 'transparent', color: 'inherit', fontSize: '13px' },
+  // Même réglage que l'aperçu : les trois modes rendent le même texte.
+  '&': {
+    backgroundColor: 'transparent',
+    color: 'inherit',
+    fontSize: 'var(--taille-note, 0.875rem)',
+  },
   '&.cm-focused': { outline: 'none' },
   '.cm-content': { fontFamily: 'var(--police-code)', padding: '0', caretColor: 'currentColor' },
   '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'currentColor' },

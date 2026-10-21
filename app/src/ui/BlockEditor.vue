@@ -9,7 +9,7 @@ import { gfm } from '@milkdown/preset-gfm'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { raccourcisBlocs } from './milkdown/block-commands'
 import { fidelite } from './milkdown/fidelity'
-import { images, vaultBaseCtx } from './milkdown/image-base'
+import { definirBaseImages, images } from './milkdown/image-base'
 import { inserer } from './milkdown/insert'
 import { filter, insertionsDeModeles } from './milkdown/insertions'
 import { slash, type EtatSlash } from './milkdown/slash'
@@ -56,6 +56,8 @@ async function monter(content: string) {
     // A failed teardown must not prevent remounting.
   }
   etatSlash.value = null
+  // Posée avant la création : le schéma la lit au rendu de chaque image.
+  definirBaseImages(props.base ?? '')
   try {
     editeur.value = await create(content)
     // Block handles position themselves against the hovered block, so they need
@@ -75,7 +77,6 @@ function create(content: string) {
     .config((ctx) => {
       ctx.set(rootCtx, hote.value!)
       ctx.set(defaultValueCtx, content)
-      ctx.set(vaultBaseCtx.key, props.base ?? '')
       ctx.update(editorViewOptionsCtx, (p) => ({
         ...p,
         attributes: { class: 'prose-note milkdown-contenu' },

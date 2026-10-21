@@ -449,6 +449,8 @@ const apports = computed(() =>
       :content="brouillon"
       :index="platform.index"
       :runner="platform.runner"
+      :variables-coffre="settings.variables"
+      :variables-note="entity.variables"
       :base="base"
       @choose="emit('choose', $event)"
       @output="surSortie"

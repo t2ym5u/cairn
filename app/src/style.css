@@ -228,8 +228,10 @@ body {
 
 /* Rendu Markdown : volontairement sobre, le contenu prime sur la typographie. */
 .prose-note {
-  @apply text-sm leading-relaxed;
+  @apply leading-relaxed;
   font-family: var(--police-notes);
+  /* Le réglage ne porte que sur le texte des notes — voir `apply()`. */
+  font-size: var(--taille-note, 0.875rem);
 }
 .prose-note h1 { @apply mb-2 mt-6 text-xl font-semibold first:mt-0; }
 .prose-note h2 { @apply mb-2 mt-5 text-lg font-semibold first:mt-0; }

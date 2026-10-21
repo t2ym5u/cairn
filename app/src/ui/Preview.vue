@@ -20,6 +20,9 @@ const props = defineProps<{
   index: IndexPort
   runner: RunnerPort
   base?: string
+  /** Values handed to the code cells, as `vars`. */
+  variablesCoffre?: Record<string, unknown>
+  variablesNote?: Record<string, unknown>
 }>()
 const emit = defineEmits<{
   choose: [cible: string]
@@ -143,6 +146,8 @@ function surClic(e: MouseEvent) {
         :cell="s.cell"
         :runner="runner"
         :index="index"
+        :variables-coffre="variablesCoffre"
+        :variables-note="variablesNote"
         @output="(end, text) => emit('output', end + r.section.decalage, text)"
       />
       <div

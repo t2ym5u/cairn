@@ -39,6 +39,13 @@ export interface Base {
    * `context` in the ADR sense, and conflating them would read one for the other.
    */
   area?: string
+  /**
+   * Values handed to this note's code cells, as `vars`.
+   *
+   * Configuration, not a hiding place: the note is a Markdown file, usually
+   * under Git. A real secret belongs in the Keychain.
+   */
+  variables?: Record<string, unknown>
 }
 
 /** A dated step inside a project. `reached` is the only state it carries. */

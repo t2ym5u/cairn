@@ -11,6 +11,7 @@ const en: Messages = {
   'cells.executer': 'Run',
   'cells.label': 'Code cells',
   'cells.description': 'Runs ```ts run and ```js run blocks through Deno, permissions denied by default, and writes the output back into the note.',
+  'cells.variablesDisponibles': 'Values available in `vars`',
 }
 
 export default en

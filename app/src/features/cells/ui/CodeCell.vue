@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { estAgrege } from '../../hub/domain/hub'
+import { fusionnerVariables, preambule, type Variables } from '../domain/preamble'
 import type { Cellule } from '../../../domain/render'
 import type { IndexPort, RunnerPort, Sortie } from '../../../ports'
 import { useT } from '../../../ui/i18n-context'
@@ -8,10 +9,23 @@ import { messageDe } from '../../../domain/errors'
 
 const t = useT()
 
-const props = defineProps<{ cell: Cellule; runner: RunnerPort; index: IndexPort }>()
+const props = defineProps<{
+  cell: Cellule
+  runner: RunnerPort
+  index: IndexPort
+  /** Vault-wide values, from the settings. */
+  variablesCoffre?: Variables
+  /** The note's own values, from its frontmatter. They win. */
+  variablesNote?: Variables
+}>()
 const emit = defineEmits<{ output: [end: number, text: string] }>()
 
 const result = ref<Sortie>()
+/** What the cell will actually see, for the badge above it. */
+const variables = computed(() =>
+  fusionnerVariables(props.variablesCoffre, props.variablesNote),
+)
+
 const error = ref<string>()
 const busy = ref(false)
 
@@ -32,13 +46,11 @@ async function executer() {
         : (await props.index.chercher(critere)).map((r) => r.entity)
     }
 
-    const preambule = Object.keys(data).length
-      ? `const hub = ${JSON.stringify(data)} as Record<string, any>;\n`
-      : ''
-    const r = await props.runner.executer(
-      preambule + props.cell.code,
-      props.cell.langage,
+    const prelude = preambule(
+      data,
+      fusionnerVariables(props.variablesCoffre, props.variablesNote),
     )
+    const r = await props.runner.executer(prelude + props.cell.code, props.cell.langage)
     result.value = r
 
     const text = [r.stdout, r.stderr].filter((x) => x.trim()).join('\n').trim()
@@ -65,6 +77,11 @@ async function executer() {
         v-if="Object.keys(cell.requetes).length"
         class="font-mono text-xs text-faible"
       >hub: {{ Object.keys(cell.requetes).join(', ') }}</span>
+      <span
+        v-if="Object.keys(variables).length"
+        class="font-mono text-xs text-faible"
+        :title="t('cells.variablesDisponibles')"
+      >vars: {{ Object.keys(variables).join(', ') }}</span>
       <button
         class="ml-auto rounded border border-forte px-2 py-0.5 text-xs hover:bg-survol disabled:opacity-50"
         :disabled="busy"

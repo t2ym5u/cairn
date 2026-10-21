@@ -6,28 +6,29 @@
  * already resolves them; without this the same note showed broken images the
  * moment one switched to editing.
  *
- * The base URL travels through a context slice rather than a prop, because the
- * schema is built once when the editor is created.
+ * The base URL is a module-level value rather than a Milkdown context slice.
+ * A slice has to be set from `.config()`, which runs before the plugin that
+ * declares it is registered — and a throw there takes the **whole editor**
+ * down, block handles included. A single editor is mounted at a time, so a
+ * module value costs nothing and cannot fail.
  */
 import { imageSchema } from '@milkdown/preset-commonmark'
-import { $ctx } from '@milkdown/utils'
 import { resolveAsset } from '../../domain/render'
 
-export const vaultBaseCtx = $ctx('', 'vaultBase')
+let base = ''
 
-export const imageWithBase = imageSchema.extendSchema((prev) => (ctx) => {
-  const base = prev(ctx)
+/** Called before mounting the editor. */
+export const definirBaseImages = (url: string): void => {
+  base = url
+}
+
+export const images = imageSchema.extendSchema((prev) => (ctx) => {
+  const schema = prev(ctx)
   return {
-    ...base,
+    ...schema,
     toDOM: (node) => [
       'img',
-      {
-        ...node.attrs,
-        src: resolveAsset(String(node.attrs.src ?? ''), ctx.get(vaultBaseCtx.key)),
-      },
+      { ...node.attrs, src: resolveAsset(String(node.attrs.src ?? ''), base) },
     ],
   }
 })
-
-/** Everything the editor needs for images to resolve. */
-export const images = [vaultBaseCtx, imageWithBase].flat()
