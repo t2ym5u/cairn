@@ -1,0 +1,37 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { resume } from '../domain/agenda'
+import type { Entity } from '../domain/types'
+import { useReglages } from './reglages-contexte'
+
+const props = defineProps<{ entites: Entity[] }>()
+const emit = defineEmits<{ agenda: [] }>()
+
+const reglages = useReglages()
+const signaux = computed(() => resume(props.entites, Date.now(), reglages.value.seuilDormant))
+</script>
+
+<template>
+  <section
+    v-if="signaux.length"
+    class="mb-6 rounded-lg border border-bordure bg-surface p-4"
+  >
+    <div class="mb-2 flex items-baseline justify-between gap-4">
+      <h2 class="text-sm font-semibold">Aujourd'hui</h2>
+      <button
+        class="text-xs text-lien underline-offset-2 hover:underline"
+        @click="emit('agenda')"
+      >voir l'agenda</button>
+    </div>
+
+    <ul class="space-y-1">
+      <li v-for="s in signaux" :key="s.cle" class="flex items-baseline gap-2 text-sm">
+        <span
+          class="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+          :class="s.gravite === 'alerte' ? 'bg-alerte' : 'bg-faible'"
+        />
+        <span :class="s.gravite === 'alerte' ? 'text-alerte' : ''">{{ s.texte }}</span>
+      </li>
+    </ul>
+  </section>
+</template>

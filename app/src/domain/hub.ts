@@ -1,0 +1,164 @@
+/**
+ * Blocs de requête ` ```hub ` (ADR-0006).
+ *
+ * Le contenu du bloc est du YAML écrit à la main par l'utilisateur. Il est
+ * validé contre une liste fermée de clés et de champs : rien d'inconnu ne
+ * descend vers la couche SQL, et une erreur de saisie doit produire un message
+ * lisible dans la note plutôt qu'un plantage.
+ */
+import { parse as parseYaml } from 'yaml'
+import { CHAMPS, type Champ, type Critere, type CritereAgrege } from '../ports'
+import { TYPES, type TypeEntite } from './types'
+
+export const VUES = ['table', 'liste', 'compteur', 'barres'] as const
+export type Vue = (typeof VUES)[number]
+
+export interface BlocHub {
+  titre?: string
+  vue: Vue
+  critere: Critere | CritereAgrege
+  /** Colonnes affichées en vue `table`. Par défaut : titre, statut, échéance. */
+  colonnes: Champ[]
+}
+
+const CLES_CRITERE = new Set([
+  'texte', 'types', 'projet', 'statuts', 'tags', 'depuis', 'jusqu', 'trier', 'limite',
+])
+const CLES_AGREGE = new Set(['grouperPar', 'agregat', 'sur'])
+const CLES_BLOC = new Set(['titre', 'vue', 'colonnes'])
+const AGREGATS = new Set(['compte', 'somme', 'moyenne', 'min', 'max'])
+
+export class ErreurBloc extends Error {}
+
+const estChamp = (v: unknown): v is Champ => (CHAMPS as readonly string[]).includes(String(v))
+
+const champ = (v: unknown, ou: string): Champ => {
+  if (!estChamp(v)) {
+    throw new ErreurBloc(`${ou} : champ inconnu « ${String(v)} ». Attendus : ${CHAMPS.join(', ')}.`)
+  }
+  return v
+}
+
+const listeDeTextes = (v: unknown, cle: string): string[] => {
+  if (typeof v === 'string') return [v]
+  if (Array.isArray(v)) return v.map(String)
+  throw new ErreurBloc(`« ${cle} » attend une liste ou une chaîne.`)
+}
+
+const borne = (v: unknown, cle: string): { champ: Champ; valeur: string } => {
+  if (typeof v !== 'object' || v === null) {
+    throw new ErreurBloc(`« ${cle} » attend { champ, valeur }.`)
+  }
+  const o = v as Record<string, unknown>
+  return { champ: champ(o.champ, cle), valeur: String(o.valeur ?? '') }
+}
+
+/**
+ * Valide un objet de critère déjà décodé. Partagé par les blocs ` ```hub ` et
+ * par les requêtes déclarées en tête d'une cellule de code (ADR-0006).
+ */
+export function construireCritere(o: Record<string, unknown>): Critere | CritereAgrege {
+  for (const cle of Object.keys(o)) {
+    if (!CLES_CRITERE.has(cle) && !CLES_AGREGE.has(cle)) {
+      throw new ErreurBloc(`Clé inconnue « ${cle} ».`)
+    }
+  }
+  return batirCritere(o)
+}
+
+/** Analyse le corps YAML d'un bloc. Lève `ErreurBloc` avec un message affichable. */
+export function analyserBloc(yaml: string): BlocHub {
+  let brut: unknown
+  try {
+    brut = parseYaml(yaml) ?? {}
+  } catch (e) {
+    throw new ErreurBloc(`YAML invalide : ${e instanceof Error ? e.message : String(e)}`)
+  }
+  if (typeof brut !== 'object' || brut === null || Array.isArray(brut)) {
+    throw new ErreurBloc('Le bloc attend un objet YAML (clé: valeur).')
+  }
+  const o = brut as Record<string, unknown>
+
+  for (const cle of Object.keys(o)) {
+    if (!CLES_BLOC.has(cle) && !CLES_CRITERE.has(cle) && !CLES_AGREGE.has(cle)) {
+      throw new ErreurBloc(`Clé inconnue « ${cle} ».`)
+    }
+  }
+
+  const vue = (o.vue ?? 'table') as Vue
+  if (!VUES.includes(vue)) {
+    throw new ErreurBloc(`Vue inconnue « ${String(o.vue)} ». Attendues : ${VUES.join(', ')}.`)
+  }
+
+  const critere = batirCritere(o) as Record<string, unknown>
+
+  if (vue === 'barres' && critere.grouperPar === undefined) {
+    throw new ErreurBloc('La vue « barres » exige « grouperPar ».')
+  }
+
+  const colonnes = o.colonnes
+    ? listeDeTextes(o.colonnes, 'colonnes').map((c) => champ(c, 'colonnes'))
+    : (['titre', 'statut', 'echeance'] as Champ[])
+
+  return {
+    title: o.title === undefined ? undefined : String(o.title),
+    vue,
+    colonnes,
+    critere: critere as Critere | CritereAgrege,
+  }
+}
+
+function batirCritere(o: Record<string, unknown>): Critere | CritereAgrege {
+  const critere: Record<string, unknown> = {}
+  if (o.texte !== undefined) critere.texte = String(o.texte)
+  if (o.project !== undefined) critere.project = String(o.project)
+  if (o.statuts !== undefined) critere.statuts = listeDeTextes(o.statuts, 'statuts')
+  if (o.tags !== undefined) critere.tags = listeDeTextes(o.tags, 'tags')
+  if (o.depuis !== undefined) critere.depuis = borne(o.depuis, 'depuis')
+  if (o.jusqu !== undefined) critere.jusqu = borne(o.jusqu, 'jusqu')
+  if (o.limite !== undefined) {
+    const n = Number(o.limite)
+    if (!Number.isInteger(n) || n < 1) throw new ErreurBloc('« limite » attend un entier positif.')
+    critere.limite = n
+  }
+
+  if (o.types !== undefined) {
+    const types = listeDeTextes(o.types, 'types')
+    for (const t of types) {
+      if (!(TYPES as readonly string[]).includes(t)) {
+        throw new ErreurBloc(`Type inconnu « ${t} ». Attendus : ${TYPES.join(', ')}.`)
+      }
+    }
+    critere.types = types as EntityType[]
+  }
+
+  if (o.trier !== undefined) {
+    const brutTris = Array.isArray(o.trier) ? o.trier : [o.trier]
+    critere.trier = brutTris.map((t) => {
+      const x = (typeof t === 'object' && t !== null ? t : {}) as Record<string, unknown>
+      const sens = String(x.sens ?? 'asc')
+      if (sens !== 'asc' && sens !== 'desc') {
+        throw new ErreurBloc(`« sens » attend asc ou desc, reçu « ${sens} ».`)
+      }
+      return { champ: champ(x.champ, 'trier'), sens }
+    })
+  }
+
+  if (o.grouperPar !== undefined) {
+    const agregat = String(o.agregat ?? 'compte')
+    if (!AGREGATS.has(agregat)) {
+      throw new ErreurBloc(`Agrégat inconnu « ${agregat} ». Attendus : ${[...AGREGATS].join(', ')}.`)
+    }
+    if (agregat !== 'compte' && o.sur === undefined) {
+      throw new ErreurBloc(`L'agrégat « ${agregat} » exige un champ « sur ».`)
+    }
+    critere.grouperPar = champ(o.grouperPar, 'grouperPar')
+    critere.agregat = agregat
+    if (o.sur !== undefined) critere.sur = champ(o.sur, 'sur')
+  }
+
+  return critere as Critere | CritereAgrege
+}
+
+export const estAgrege = (c: Critere | CritereAgrege): c is CritereAgrege =>
+  'grouperPar' in c && c.grouperPar !== undefined

@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+/*
+ * Mode sombre à trois états : « système » ne pose aucun attribut et laisse
+ * `prefers-color-scheme` décider ; un choix explicite pose `data-theme` sur la
+ * racine et doit l'emporter dans les deux sens.
+ */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) & {
+      @slot;
+    }
+  }
+  :root[data-theme="dark"] & {
+    @slot;
+  }
+}
+
+/*
+ * Jetons sémantiques.
+ *
+ * Aucune couleur n'est écrite en dur dans un composant : ils ne nomment que des
+ * rôles (`bg-surface`, `text-doux`, `border-bordure`). C'est ce qui permet de
+ * rethémer l'application entière — y compris par une palette définie par
+ * l'utilisateur — sans toucher à une seule ligne de composant.
+ *
+ * Chaque jeton pointe vers une variable `--th-*`, que les réglages peuvent
+ * écraser au niveau de la racine.
+ */
+@theme {
+  /* Polices : choisies dans les réglages, jamais chargées depuis le réseau. */
+  --font-sans: var(--police-interface);
+  --font-mono: var(--police-code);
+
+  --color-fond: var(--th-fond);
+  --color-surface: var(--th-surface);
+  --color-survol: var(--th-survol);
+  --color-actif: var(--th-actif);
+
+  --color-texte: var(--th-texte);
+  --color-doux: var(--th-doux);
+  --color-faible: var(--th-faible);
+
+  --color-bordure: var(--th-bordure);
+  --color-forte: var(--th-forte);
+  --color-douce: var(--th-douce);
+  --color-focus: var(--th-focus);
+
+  --color-accent: var(--th-accent);
+  --color-lien: var(--th-lien);
+  --color-lien-fond: var(--th-lien-fond);
+
+  /* Pleins : boutons à fond opaque et le texte qui s'y pose. */
+  --color-inverse: var(--th-inverse);
+  --color-sur-inverse: var(--th-sur-inverse);
+  --color-sur-plein: var(--th-sur-plein);
+
+  /* États. Réservés : jamais réemployés comme couleur décorative. */
+  --color-alerte: var(--th-alerte);
+  --color-alerte-fond: var(--th-alerte-fond);
+  --color-alerte-bordure: var(--th-alerte-bordure);
+  --color-erreur: var(--th-erreur);
+  --color-erreur-fond: var(--th-erreur-fond);
+  --color-erreur-bordure: var(--th-erreur-bordure);
+  --color-erreur-plein: var(--th-erreur-plein);
+  --color-succes: var(--th-succes);
+  --color-succes-fond: var(--th-succes-fond);
+
+  --color-voile: var(--th-voile);
+}
+
+/* Palette claire — valeurs de référence. */
+:root {
+  --police-interface: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --police-notes: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --police-code: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --th-fond: #fafaf9;
+  --th-surface: #ffffff;
+  --th-survol: #f5f5f4;
+  --th-actif: #e7e5e4;
+
+  --th-texte: #1c1917;
+  --th-doux: #78716c;
+  --th-faible: #a8a29e;
+
+  --th-bordure: #e7e5e4;
+  --th-forte: #d6d3d1;
+  --th-douce: #f5f5f4;
+  --th-focus: #78716c;
+
+  --th-accent: #2a78d6;
+  --th-lien: #0369a1;
+  --th-lien-fond: #f0f9ff;
+
+  --th-inverse: #292524;
+  --th-sur-inverse: #fafaf9;
+  --th-sur-plein: #ffffff;
+
+  --th-alerte: #b45309;
+  --th-alerte-fond: #fffbeb;
+  --th-alerte-bordure: #fcd34d;
+  --th-erreur: #b91c1c;
+  --th-erreur-fond: #fef2f2;
+  --th-erreur-bordure: #fca5a5;
+  --th-erreur-plein: #dc2626;
+  --th-succes: #047857;
+  --th-succes-fond: #d1fae5;
+
+  --th-voile: rgb(0 0 0 / 0.3);
+
+  /* Visualisation : une seule série, donc un seul créneau. L'accent la pilote. */
+  --viz-serie-1: var(--th-accent);
+  --viz-piste: var(--th-actif);
+}
+
+/*
+ * Palette sombre. Ce sont des valeurs **choisies** pour la surface sombre, pas
+ * une inversion automatique de la palette claire.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --th-fond: #0c0a09;
+    --th-surface: #1c1917;
+    --th-survol: #292524;
+    --th-actif: #44403c;
+
+    --th-texte: #f5f5f4;
+    --th-doux: #a8a29e;
+    --th-faible: #78716c;
+
+    --th-bordure: #292524;
+    --th-forte: #44403c;
+    --th-douce: #292524;
+    --th-focus: #a8a29e;
+
+    --th-accent: #3987e5;
+    --th-lien: #38bdf8;
+    --th-lien-fond: #082f49;
+
+    --th-inverse: #e7e5e4;
+    --th-sur-inverse: #1c1917;
+    --th-sur-plein: #ffffff;
+
+    --th-alerte: #fbbf24;
+    --th-alerte-fond: #451a03;
+    --th-alerte-bordure: #78350f;
+    --th-erreur: #fca5a5;
+    --th-erreur-fond: #450a0a;
+    --th-erreur-bordure: #7f1d1d;
+    --th-erreur-plein: #dc2626;
+    --th-succes: #34d399;
+    --th-succes-fond: #022c22;
+
+    --th-voile: rgb(0 0 0 / 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  --th-fond: #0c0a09;
+  --th-surface: #1c1917;
+  --th-survol: #292524;
+  --th-actif: #44403c;
+
+  --th-texte: #f5f5f4;
+  --th-doux: #a8a29e;
+  --th-faible: #78716c;
+
+  --th-bordure: #292524;
+  --th-forte: #44403c;
+  --th-douce: #292524;
+  --th-focus: #a8a29e;
+
+  --th-accent: #3987e5;
+  --th-lien: #38bdf8;
+  --th-lien-fond: #082f49;
+
+  --th-inverse: #e7e5e4;
+  --th-sur-inverse: #1c1917;
+  --th-sur-plein: #ffffff;
+
+  --th-alerte: #fbbf24;
+  --th-alerte-fond: #451a03;
+  --th-alerte-bordure: #78350f;
+  --th-erreur: #fca5a5;
+  --th-erreur-fond: #450a0a;
+  --th-erreur-bordure: #7f1d1d;
+  --th-erreur-plein: #dc2626;
+  --th-succes: #34d399;
+  --th-succes-fond: #022c22;
+
+  --th-voile: rgb(0 0 0 / 0.5);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  @apply bg-fond text-texte antialiased;
+}
+
+/*
+ * Éditeur par blocs. Il réutilise les styles de `.prose-note`, de sorte que
+ * l'aperçu et l'édition rendent le même document de la même façon.
+ */
+.milkdown-contenu {
+  @apply min-h-[50vh] outline-none;
+  font-family: var(--police-notes);
+}
+.milkdown-contenu > *:first-child {
+  @apply mt-0;
+}
+.milkdown-contenu .ProseMirror-selectednode {
+  @apply rounded outline outline-2 outline-lien;
+}
+.milkdown-contenu li[data-checked] {
+  @apply list-none;
+}
+.milkdown-contenu .wikilink {
+  @apply cursor-pointer rounded px-0.5;
+}
+.milkdown-contenu .wikilink:hover {
+  @apply bg-lien-fond;
+}
+
+/* Rendu Markdown : volontairement sobre, le contenu prime sur la typographie. */
+.prose-note {
+  @apply text-sm leading-relaxed;
+  font-family: var(--police-notes);
+}
+.prose-note h1 { @apply mb-2 mt-6 text-xl font-semibold first:mt-0; }
+.prose-note h2 { @apply mb-2 mt-5 text-lg font-semibold first:mt-0; }
+.prose-note h3 { @apply mb-1 mt-4 font-semibold first:mt-0; }
+.prose-note p { @apply my-2; }
+.prose-note ul { @apply my-2 list-disc pl-5; }
+.prose-note ol { @apply my-2 list-decimal pl-5; }
+.prose-note li { @apply my-0.5; }
+.prose-note blockquote { @apply my-2 border-l-2 border-forte pl-3 text-doux; }
+.prose-note code { @apply rounded bg-survol px-1 py-0.5 font-mono text-xs; }
+.prose-note pre { @apply my-3 overflow-x-auto rounded-lg bg-survol p-3; }
+.prose-note pre code { @apply bg-transparent p-0; }
+.prose-note table { @apply my-3 w-full border-collapse text-left; }
+.prose-note th,
+.prose-note td { @apply border-b border-bordure px-2 py-1; }
+.prose-note hr { @apply my-5 border-bordure; }
+.prose-note a { @apply text-lien underline underline-offset-2; }
+.prose-note .wikilink { @apply cursor-pointer; }
+
+/* Logo Cairn dans la barre : prend la couleur du texte environnant. */
+[title="Cairn"] svg {
+  @apply h-4 w-4;
+}

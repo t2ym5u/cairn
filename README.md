@@ -1,0 +1,239 @@
+<img src="marque/cairn.svg" width="48" alt="">
+
+# Cairn
+
+Application de bureau **locale et mono-utilisateur** pour suivre ses projets,
+ses actions, ses réunions et ses notes — et en sortir des indicateurs.
+
+> Un cairn est un empilement de pierres qu'on dresse pour baliser un chemin.
+> Chaque passant en ajoute une, et l'ensemble sert surtout à ceux qui viendront
+> après. C'est ce qu'est une base de connaissances personnelle : on l'empile
+> note par note, et elle sert plus tard.
+
+## Le problème
+
+Obsidian devient un fourre-tout. Ce n'est pas une mauvaise utilisation : il est
+délibérément non-opinionné, il fournit des fichiers Markdown et des liens, et
+attend que l'utilisateur apporte la structure. Les méthodes qu'on empile
+par-dessus — PARA, Zettelkasten, LYT — s'effondrent avec le temps parce que
+rien ne les fait respecter.
+
+La demande d'indicateurs le prouve : **on ne calcule pas un avancement à partir
+de texte libre.** Il faut des entités typées avec des champs obligatoires.
+
+> Le parti pris du produit : la structure est portée par le modèle de données,
+> pas par la discipline de l'utilisateur.
+
+## Le coffre reste à toi
+
+La vérité est un dossier de fichiers **Markdown avec frontmatter YAML**.
+SQLite ne sert que d'index, reconstructible à tout moment.
+
+- Obsidian continue d'ouvrir le coffre. Pas de migration, pas de verrouillage.
+- Si l'application est abandonnée, les notes survivent intactes.
+- Tout est versionnable en Git.
+
+---
+
+## Démarrer
+
+```bash
+cd app
+pnpm install
+pnpm dev          # interface seule, navigateur, jeu de notes d'exemple
+pnpm tauri dev    # application native
+pnpm test         # 192 tests
+```
+
+`pnpm dev` ne demande **ni Rust ni compilation** : hors contexte Tauri,
+l'application retombe sur un adaptateur factice amorcé avec des notes
+d'exemple. C'est le bénéfice de la couche de ports.
+
+### Prérequis
+
+| Pour | Outil | Sans lui |
+|---|---|---|
+| Compiler | Rust (`rustup`) | — (aucun Rust à écrire, voir ADR-0005) |
+| Cellules de code | **Deno** sur le PATH | message explicite |
+| Transcription | **whisper.cpp** (`brew install whisper.cpp`) + un modèle ggml | message explicite |
+| Son d'une visio | **BlackHole** + périphérique agrégé | le micro seul fonctionne |
+| Extraction | **Ollama** lancé, ou une clé d'API dans le Trousseau | le panneau le dit |
+
+Clé d'API, à créer une fois :
+
+```bash
+security add-generic-password -s personal-hub -a anthropic -w <clé>
+```
+
+Modèle de transcription : `~/.cache/whisper/ggml-tiny.bin` par défaut. Pour du
+français réel, préférer `ggml-large-v3-turbo` (~1,6 Go) et indiquer son chemin
+dans les réglages.
+
+---
+
+## Fonctionnalités
+
+### Notes et édition
+
+- **Trois modes** : *Aperçu* (rendu, blocs de requête exécutés), *Édition*
+  (éditeur par blocs façon Notion, menu `/`), *Source* (Markdown brut).
+- **Menu `/`** : titres, listes, cases à cocher, citation, séparateur, blocs de
+  requête, cellules exécutables, et **tes propres modèles de blocs**.
+- **Poignées de bloc** : déplacer, dupliquer, insérer.
+- **Wikilinks** `[[…]]` cliquables, avec **rétroliens** sous chaque note.
+- **Onglets multiples**, panneau latéral pliable (`⌘\`), bouton ◎ pour révéler
+  la note courante dans l'arborescence.
+- **Renommer, déplacer, supprimer** — un déplacement **réécrit tous les liens
+  qui visent la note**.
+- **Images et pièces jointes** par glisser-déposer ou collage : le fichier
+  entre dans le coffre, le lien reste relatif.
+
+### Structure
+
+Six entités typées, chacune un fichier Markdown à frontmatter contraint :
+
+| Entité | Champs structurants |
+|---|---|
+| `Projet` | statut, **début**, échéance, jalons, dépôt de code |
+| `Action` | projet, statut, **début**, échéance, origine, réunion |
+| `Réunion` | date, participants, projets, audio, transcription |
+| `Décision` | date, projet, contexte, choix, conséquences |
+| `Note` | libre, rattachable à un projet |
+| `Personne` | courriel |
+
+- **Propriétés éditables** par contrôles typés : statut en liste fermée, dates
+  en sélecteur, projet et participants en références vers de vraies entités.
+- **Nouvelle note typée** : le type choisi détermine le dossier et pré-remplit
+  les champs obligatoires.
+- **Dossiers libres**, créés à la volée.
+- **Modèles** rangés dans `_modeles/`, avec variables `{{date}}`, `{{heure}}`,
+  `{{titre}}`.
+- **Contexte** : une dimension transversale (`interne`, `client-acme`, `dev`)
+  avec un filtre global. Elle sépare sans cloisonner — « tous contextes » reste
+  disponible, ce que des coffres séparés ne permettent jamais.
+- **Coffres multiples** pour les frontières réelles uniquement, chacun avec son
+  index. L'application rappelle au changement que **les indicateurs portent sur
+  le coffre ouvert**.
+
+### Vues
+
+- **Tableau de bord** — indicateurs, précédés du **résumé du jour**.
+- **Agenda** — actions ouvertes et réunions par tranche (en retard,
+  aujourd'hui, cette semaine, plus tard), **calendriers Google et Outlook
+  fondus dedans**.
+- **Gantt** — projets en barres, actions en sous-lignes, jalons en losanges.
+  Trois échelles (1, 3 ou 6 mois), avancement en surimpression, repère du jour.
+  Une entité sans date de début s'affiche en jalon à son échéance plutôt que
+  d'être masquée.
+- **Décisions** — journal chronologique, filtrable par projet.
+- **Diagrammes** — clôtures ` ```mermaid ` rendues dans l'aperçu, aux couleurs
+  du thème. Obsidian les rend aussi.
+- **Recherche** — plein texte sur titre, contenu **et tags**, extraits
+  surlignés, filtres par type, tag, projet et dates.
+
+Trois indicateurs visent directement l'éparpillement : **actions sans
+échéance**, **projets sans activité depuis N jours**, **notes rattachées à
+rien**.
+
+### Réunions
+
+- **Enregistrement** micro et son système, mixés en un seul flux.
+- **Transcription** locale par whisper.cpp, avancement en direct.
+- **Extraction** des actions et décisions, au choix par Ollama (local) ou
+  l'API Claude. Les propositions sont **relues avant création**, puis
+  deviennent de vraies entités : elles pointent vers la réunion, héritent de
+  son projet et **entrent dans les indicateurs**. Rejouer une extraction marque
+  ce qui existe déjà au lieu de le dupliquer.
+
+### Blocs de requête
+
+Dans n'importe quelle note :
+
+````markdown
+```hub
+titre: Actions encore ouvertes
+vue: table
+types: [action]
+statuts: [a-faire, en-cours]
+trier: [{champ: echeance, sens: asc}]
+```
+````
+
+`vue` vaut `table`, `liste`, `compteur` ou `barres`. Une clé inconnue affiche
+une erreur dans la note plutôt que de produire un résultat faux.
+
+### Cellules de code
+
+````markdown
+```ts run
+/* hub
+ouvertes: { types: [action], statuts: [a-faire] }
+*/
+console.log(`${hub.ouvertes.length} actions ouvertes`)
+```
+````
+
+Exécutées par Deno, **sans accès au réseau ni au disque**. La sortie est
+réécrite dans la note sous ` ```sortie `.
+
+### Capture rapide
+
+`⌘⇧Espace` ouvre une fenêtre minimale depuis n'importe où. Entrée capture,
+Échap annule. La note atterrit dans `inbox/` avec le tag `capture` — donc dans
+l'indicateur « notes orphelines », ce qui est voulu : une capture est une chose
+à trier.
+
+### Calendriers
+
+Abonnement à l'**URL iCal secrète** d'un calendrier Google ou Outlook, en
+lecture seule. Aucun OAuth, aucune inscription d'application, **aucun
+consentement d'administrateur** — c'est le mur sur lequel butait l'accès à
+Teams. Plusieurs calendriers, activables séparément, dans les réglages.
+
+### Réglages
+
+Thème clair / sombre / système / **personnalisé** (palette jeton par jeton sur
+une base claire ou sombre), couleur d'accent, taille du texte, largeur des
+notes (`full` disponible), activation de chaque fonctionnalité, préférences
+(modèles, langue, moteur d'extraction, éditeur de code, seuils).
+
+---
+
+## Raccourcis
+
+| Raccourci | Effet |
+|---|---|
+| `⌘⇧Espace` | capture rapide (global) |
+| `⌘\` | plier / déplier le panneau latéral |
+| `/` | menu d'insertion, dans l'éditeur par blocs |
+| `⌥↑` `⌥↓` | déplacer la ligne (Source) ou le bloc (Édition) |
+| `⇧⌥↑` `⇧⌥↓` | dupliquer |
+| `⌘⇧K` | supprimer la ligne ou le bloc |
+| `⌘D` `⌘L` `⌘/` `⌘F` | occurrence suivante, ligne, commenter, rechercher (Source) |
+
+---
+
+## Structure du coffre
+
+```
+coffre/
+├── .gitignore        complété automatiquement (_audio/, .DS_Store)
+├── projets/  actions/  reunions/  decisions/  notes/  personnes/
+├── _modeles/         modèles de notes et blocs
+├── _fichiers/        images et pièces jointes
+├── _audio/           enregistrements — hors Git
+└── inbox/            captures rapides, à trier
+```
+
+Les dossiers par défaut sont une convention, pas une contrainte : une note peut
+vivre où tu veux.
+
+---
+
+## Pour aller plus loin
+
+- `app/README.md` — organisation du code, règles de contribution, sécurité.
+- `ADR/` — onze décisions d'architecture, avec leurs raisons et ce qu'elles
+  ferment.
+- `ROADMAP.md` — ce qui vient, ce qui est écarté et pourquoi.
+- `../context.md` — la conversation d'architecture fondatrice.

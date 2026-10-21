@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Cairn">
+  <title>Cairn</title>
+  <!--
+    Un empilement de pierres, dessiné pour rester lisible à 16 px : trois
+    assises et une pierre de faîte, les décalages horizontaux évitent l'effet
+    « pile parfaite » qui ne ressemblerait à rien de posé à la main.
+  -->
+  <g fill="currentColor">
+    <rect x="8"  y="46" width="48" height="13" rx="6.5"/>
+    <rect x="14" y="31" width="37" height="12" rx="6"/>
+    <rect x="21" y="18" width="25" height="10" rx="5"/>
+    <circle cx="31" cy="9" r="5"/>
+  </g>
+</svg>

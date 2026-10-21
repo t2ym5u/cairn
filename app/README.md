@@ -1,0 +1,269 @@
+# personal-hub — application
+
+Tauri v2 + Vue 3 + TypeScript + Tailwind v4.
+
+## Lancer
+
+```bash
+pnpm dev          # interface seule, dans le navigateur, sur l'adaptateur factice
+pnpm tauri dev    # application native, adaptateur Tauri
+pnpm test         # vitest
+pnpm typecheck    # vue-tsc
+```
+
+`pnpm dev` ne demande **ni Rust ni compilation** : hors contexte Tauri,
+`src/adapters/index.ts` retombe sur l'adaptateur factice, amorcé avec un jeu de
+notes d'exemple. C'est le gain immédiat de la couche de ports (ADR-0002).
+
+## Organisation
+
+```
+src/
+├── domain/      modèle et indicateurs — TypeScript pur, aucune dépendance plateforme
+│   ├── types.ts        les six entités
+│   ├── frontmatter.ts  découpage et recomposition Markdown + YAML
+│   └── kpi.ts          indicateurs, fonctions pures
+├── ports/       les interfaces que l'interface consomme
+├── adapters/
+│   ├── mock/    en mémoire, pour développer sans Tauri
+│   └── tauri/   SEUL répertoire autorisé à importer @tauri-apps/*
+└── ui/          composants Vue
+```
+
+## Vues
+
+- **Tableau de bord** — indicateurs, précédés du **résumé du jour**.
+- **Agenda** — actions ouvertes et réunions par tranche temporelle.
+- **Décisions** — journal chronologique, filtrable par projet.
+- **Recherche** — plein texte, filtres, extraits surlignés.
+
+## Dates : jamais d'arithmétique en millisecondes
+
+Les décalages de jours passent par `Date.setDate()`. Une semaine ne fait pas
+toujours 7 × 86 400 000 ms : à un changement d'heure, l'addition décale d'un
+jour entier et fait basculer des échéances dans la mauvaise tranche. Les durées
+approximatives (un âge en jours) restent acceptables ; les bornes de jour ou de
+semaine, non.
+
+## Rechargement incrémental
+
+Le surveillant de fichiers rend **ce qui a changé**, pas seulement qu'il y a eu
+changement, et l'adaptateur **filtre ses propres écritures**. Chaque événement
+relit un seul fichier et met à jour une seule entrée d'index.
+
+La version précédente relisait tout le coffre et reconstruisait tout l'index à
+chaque enregistrement : invisible sur douze notes, rédhibitoire sur quelques
+milliers. `recharger()` complet est désormais réservé à l'ouverture d'un coffre.
+
+L'adaptateur complète aussi le `.gitignore` du coffre à l'ouverture : les
+enregistrements audio n'ont rien à faire dans l'historique Git, et c'est
+irréversible une fois commité.
+
+## Réglages
+
+`domain/reglages.ts` porte le schéma, les défauts et la validation champ par
+champ : une configuration partielle est complétée, une valeur hors liste
+retombe sur son défaut, une configuration corrompue ne bloque jamais le
+démarrage. Les composants les reçoivent par injection
+(`ui/reglages-contexte.ts`), et les adaptateurs y lisent les chemins de modèles
+plutôt que d'entretenir leurs propres clés.
+
+Le thème a **quatre états** : « système » ne pose aucun attribut et laisse
+`prefers-color-scheme` décider ; clair et sombre posent `data-theme` sur la
+racine ; « perso » pose une base puis écrase les jetons redéfinis. La variante
+`dark` de Tailwind est redéfinie en conséquence dans `style.css`.
+
+## Couleurs : jetons sémantiques uniquement
+
+**Aucune couleur n'est écrite dans un composant** (ADR-0010). Les composants ne
+nomment que des rôles — `bg-surface`, `text-doux`, `border-bordure`,
+`text-alerte` — définis dans `style.css` et redéfinissables à l'exécution.
+Les variantes `dark:` n'existent plus : le mode sombre est l'affaire du jeton.
+
+Vérification mécanique — cette commande doit ne **rien** rendre :
+
+```bash
+grep -rhoE '\b(bg|text|border|outline|divide)-(stone|sky|amber|red|emerald|white|black)[a-z0-9/-]*' src --include='*.vue'
+```
+
+## Raccourcis clavier
+
+Calqués sur Visual Studio Code, désactivables dans les réglages.
+
+| Raccourci | Mode Source (lignes) | Mode Édition (blocs) |
+|---|---|---|
+| `⌥↑` / `⌥↓` | déplacer la ligne | déplacer le bloc |
+| `⇧⌥↑` / `⇧⌥↓` | dupliquer la ligne | dupliquer le bloc |
+| `⌘⇧K` | supprimer la ligne | supprimer le bloc |
+| `⌘D` | occurrence suivante | — |
+| `⌘L` | sélectionner la ligne | — |
+| `⌘/` | commenter | — |
+| `⌘]` / `⌘[` | indenter | — |
+| `⌘F` | rechercher | — |
+
+La transposition est volontaire : VS Code déplace des **lignes**, l'éditeur par
+blocs manipule des **blocs** (`ui/milkdown/commandes-blocs.ts`). Déplacer une
+ligne au milieu d'une liste n'aurait pas de sens dans un document structuré.
+Les commandes sont inertes aux extrémités du document plutôt que d'avaler la
+touche — c'est testé.
+
+## Fidélité de l'éditeur par blocs
+
+Un éditeur WYSIWYG **réécrit** le fichier Markdown à chaque enregistrement.
+`src/ui/milkdown.test.ts` est la garantie que nos constructions y survivent :
+clôtures ` ```hub ` et ` ```ts run `, wikilinks, cases à cocher, et surtout la
+**stabilité** — un second aller-retour ne doit plus rien modifier.
+
+Deux correctifs, séparés selon leur espérance de vie (ADR-0009) :
+`milkdown/cloture-meta.ts` est une rustine appelée à disparaître,
+`milkdown/wikilink.ts` est une fonctionnalité durable.
+
+**Toute construction nouvelle doit entrer dans le document du test avant
+d'entrer dans le produit.**
+
+## Règles
+
+- Aucun `import` de `@tauri-apps/*` hors de `src/adapters/tauri/` (ADR-0002).
+- Aucun Rust applicatif : `src-tauri/src/lib.rs` ne fait qu'enregistrer les
+  plugins officiels (ADR-0005).
+- `domain/` reste testable sans navigateur ni Tauri.
+- Ne jamais toucher aux correctifs Milkdown sans relancer `milkdown.test.ts`.
+- Tout nouveau composant utilise des jetons, jamais une couleur en dur.
+
+## Interface
+
+- **Sidebar** : filtre rapide via l'index, arborescence repliable par type ou
+  par dossier, tri. Se plie et se déplie par le bouton de l'en-tête ou `⌘\`,
+  et l'état survit au redémarrage. Le bouton ◎ y révèle la note courante.
+- **Recherche avancée** : vue dédiée avec extraits surlignés (`snippet()` de
+  FTS5), filtres par type, tag, projet et plage de dates. Petite grammaire :
+  plusieurs mots sont tous requis, `"entre guillemets"` cherche l'expression
+  exacte, `-mot` exclut. **Titre, contenu et tags sont indexés.**
+- **Onglets** : plusieurs notes ouvertes simultanément, fermeture, nettoyage
+  automatique des onglets dont le fichier a disparu du coffre.
+- **Note** : trois modes. *Aperçu* rend le Markdown et exécute les blocs
+  ` ```hub `. *Édition* est l'éditeur par blocs Milkdown, avec menu « / »
+  d'insertion (titres, listes, cases à cocher, citation, séparateur, blocs de
+  requête, cellules exécutables). *Source* est CodeMirror sur le Markdown brut.
+  Les deux éditeurs sont chargés à la demande, enregistrement différé de 600 ms.
+- **Propriétés éditables** : le frontmatter s'édite avec des contrôles typés —
+  statut en liste fermée, dates en sélecteur, projet et participants en
+  références vers de vraies entités, tags en pastilles avec complétion.
+  `jalons` reste en lecture et se modifie dans l'éditeur Markdown.
+- **Gestion des tags** : inventaire avec comptage, renommage, fusion (renommer
+  vers un tag existant) et suppression, appliqués à tout le coffre.
+- **Renommer, déplacer, supprimer** une note depuis le menu ⋯. Un déplacement
+  **réécrit tous les wikilinks qui visent la note** ; la suppression demande
+  confirmation et prévient que les liens entrants resteront orphelins.
+- **Ouvrir le dépôt** : un projet portant un champ `depot` affiche un bouton
+  qui l'ouvre dans VS Code, Cursor ou l'application par défaut — par le schéma
+  d'URL de l'éditeur, donc sans dépendre du binaire `code` dans le PATH.
+- **Rétroliens** sous chaque note.
+- **Réglages** (⚙) : thème clair / sombre / système, couleur d'accent, taille du
+  texte, largeur de la colonne des notes (`full` pour la pleine largeur) ; activation de chaque fonctionnalité (audio, transcription, extraction,
+  cellules, blocs de requête) ; mode d'ouverture d'une note, langue de
+  transcription, moteur d'extraction, chemins des modèles, seuil de projet
+  dormant.
+- **Nouvelle note typée** : le type choisi détermine le dossier et pré-remplit
+  les champs obligatoires.
+- **Tri** par modification, création, échéance ou titre, dans les deux sens. Les
+  entités sans valeur pour le critère partent en fin de liste quel que soit le
+  sens.
+- **Enregistrement audio** : sélection des entrées, mixage micro + son système,
+  minuteur et niveau. L'arrêt crée une réunion qui porte le fichier.
+- **Cellules de code** ` ```ts run ` : exécutées par Deno, sortie réécrite dans
+  la note comme clôture ` ```sortie `.
+- **Dossiers** : à la création, un dossier libre peut être saisi (les dossiers
+  existants sont proposés) ; un dossier inexistant est créé. La sidebar bascule
+  entre « par type » et « par dossier ».
+- **Transcription** : sur une réunion portant un enregistrement, bouton dédié,
+  choix de la langue, avancement en direct. Le texte est inséré dans le corps
+  sous `## Transcription` ; une transcription précédente est remplacée.
+- **Extraction** : une fois la transcription présente, choix du moteur (Ollama
+  local ou Claude) et extraction des actions et décisions, insérées sous
+  `## Compte rendu`.
+
+## Requêtes
+
+`Critere` est la seule porte d'entrée aux données (ADR-0006) : déclaratif,
+sérialisable, aucun SQL exposé. C'est ce qui permettra aux pages custom —
+blocs ` ```hub ` et cellules TypeScript — d'interroger le coffre sans sortir du
+bac à sable.
+
+Dans une note, un bloc s'écrit ainsi :
+
+    ```hub
+    titre: Actions ouvertes
+    vue: table
+    types: [action]
+    statuts: [a-faire, en-cours]
+    trier: [{champ: echeance, sens: asc}]
+    ```
+
+`vue` vaut `table`, `liste`, `compteur` ou `barres`. La vue `barres` exige
+`grouperPar` et produit une agrégation calculée en SQL. Une clé inconnue, un
+type inexistant ou un champ hors liste **lèvent une erreur affichée dans la
+note** plutôt que de produire un résultat silencieusement faux.
+
+Une cellule peut déclarer ses requêtes en tête ; leurs résultats sont injectés
+comme constante `hub`, la cellule n'ayant elle-même aucun accès au disque ni au
+réseau :
+
+    ```ts run
+    /* hub
+    ouvertes: { types: [action], statuts: [a-faire] }
+    */
+    console.log(`${hub.ouvertes.length} actions ouvertes`)
+    ```
+
+`src/adapters/tauri/sql.ts` construit le SQL et traduit la saisie vers FTS5.
+Tout est cité avant d'atteindre SQLite : `OR`, `NEAR` ou `*` tapés par
+l'utilisateur sont du texte, jamais des opérateurs.
+
+L'index porte une **version de schéma** : l'index étant intégralement
+reconstructible depuis le coffre (ADR-0001), un changement se règle en
+supprimant les tables et en les recréant, sans migration de données à écrire. Deux règles y sont tenues par les
+tests : les noms de champs passent par une table de correspondance fermée, les
+valeurs par des paramètres liés. Une saisie libre est échappée vers FTS5 terme
+par terme, ce qui neutralise `OR`, `NEAR` et `*`.
+
+## Prérequis
+
+- **Deno** sur le PATH, pour les cellules de code (ADR-0003).
+- **Ollama** lancé (`ollama serve`) et/ou une clé d'API Anthropic dans le
+  Trousseau, pour l'extraction :
+  `security add-generic-password -s personal-hub -a anthropic -w <clé>`
+- **whisper.cpp** sur le PATH (`brew install whisper.cpp`) et un modèle ggml,
+  pour la transcription (ADR-0008). Chemin par défaut :
+  `~/.cache/whisper/ggml-tiny.bin`. Pour le français, préférer
+  `ggml-large-v3-turbo` (~1,6 Go).
+- **BlackHole** et un périphérique agrégé, pour capter le son d'une visio.
+  Le micro seul fonctionne sans rien installer.
+
+## Sécurité
+
+- CSP verrouillée dans `tauri.conf.json`.
+- `shell:allow-execute` n'autorise que `deno run --no-prompt --quiet` et
+  `whisper-cli -m … -f … -l …` et la lecture d'une seule entrée du Trousseau,
+  tous chemins et arguments figés.
+- `src-tauri/Info.plist` porte `NSMicrophoneUsageDescription` : sans cette clé,
+  macOS refuse l'accès au micro.
+- `capabilities/default.json` restreint le plugin HTTP à `api.anthropic.com` et
+  `localhost:11434`, et la portée du système de fichiers à `$HOME`. Ces
+  restrictions sont appliquées par le cœur Rust, hors du webview (ADR-0004).
+
+## État
+
+| Port | Factice | Tauri |
+|---|---|---|
+| `VaultPort` | en mémoire, jeu d'exemple | **câblé** (`plugin-fs`, `plugin-dialog`) — lecture et écriture |
+| `ShellPort` | partiel | **câblé** (`plugin-opener`) |
+| `IndexPort` | sous-chaîne en mémoire | **câblé** (`plugin-sql`, FTS5, agrégation) |
+| `AudioPort` | capture réelle, écriture en échec | **câblé** (`getUserMedia`, mixage, BlackHole) |
+| `RunnerPort` | échoue explicitement | **câblé** (Deno via `plugin-shell`) |
+| `CapturePort` | sans effet | **câblé** (raccourci global, seconde fenêtre) |
+| `TranscriberPort` | échoue explicitement | **câblé** (whisper.cpp, conversion Web Audio) |
+| `ExtractorPort` | échoue explicitement | **câblé** (Ollama et Claude, ADR-0004) |
+
+Un port non câblé **échoue explicitement** plutôt que de renvoyer du faux : une
+fonctionnalité absente doit se voir.

@@ -1,0 +1,271 @@
+# Cairn (dossier `personal-hub/`)
+
+Application de bureau **locale et mono-utilisateur** pour suivre mes projets, mes
+actions, mes réunions et mes notes — et en sortir des indicateurs.
+
+Le produit s'appelle **Cairn**. Le dossier garde son nom `personal-hub/` : le
+renommer toucherait tous les chemins du dépôt pour un gain cosmétique.
+
+La clé du Trousseau reste `personal-hub` : la renommer obligerait à recréer
+l'entrée existante.
+
+## Problème à résoudre
+
+Obsidian est devenu un fourre-tout. Le diagnostic n'est pas une mauvaise
+utilisation : Obsidian est délibérément non-opinionné, il fournit des fichiers
+Markdown et des liens, et attend que l'utilisateur apporte la structure. Les
+méthodes qu'on empile par-dessus (PARA, Zettelkasten, LYT) s'effondrent avec le
+temps parce que rien ne les fait respecter.
+
+La demande d'indicateurs le prouve : on ne calcule pas un avancement à partir de
+texte libre. Il faut des **entités typées avec des champs obligatoires**.
+
+**Le parti pris du produit : la structure est portée par le modèle de données,
+pas par la discipline de l'utilisateur.**
+
+## Périmètre
+
+Dans le périmètre :
+- Lister et suivre mes actions
+- Comptes rendus de réunion, avec enregistrement et transcription
+- Organiser mes notes, les lier et naviguer entre elles
+- Indicateurs : avancement des sujets, listes, tris
+- Exécuter du TypeScript et du JavaScript depuis une note
+- Ouvrir un document externe dans son application native (Preview, Excel, ...)
+
+Les deux derniers viennent d'un essai antérieur sous Jupyter Notebook. Jupyter
+frottait parce qu'il est *code-first*, les notes y étant un sous-produit, alors
+que le besoin est *notes-first*. Et Jupyter n'a aucune notion de projet, d'action
+ou de décision, donc aucun indicateur possible.
+
+Hors périmètre, définitivement :
+- Tout ce qui est multi-utilisateur, collaboratif, partagé
+- SSO, droits fins, multi-tenance, haute disponibilité
+- Toute infrastructure serveur
+
+## Contraintes
+
+- **100 % local.** Pas de serveur, pas de compte, pas de synchronisation cloud.
+- **Application lourde, en Tauri**, plutôt qu'une application navigateur.
+- macOS sur Apple Silicon comme cible principale.
+- Un seul utilisateur, aucune authentification.
+
+Exception admise par l'utilisateur : un service externe de transcription *si
+nécessaire*. Voir « Transcription » — en pratique, ça ne devrait pas l'être.
+
+## Décision structurante : le coffre reste du Markdown
+
+La vérité est un dossier de fichiers **Markdown avec frontmatter YAML**, versionné
+en Git. SQLite ne sert que d'index reconstructible.
+
+Pourquoi c'est la bonne base :
+- Obsidian continue d'ouvrir le coffre. Pas de migration, pas de verrouillage.
+- Si l'application est abandonnée, les notes survivent intactes.
+- Le frontmatter suffit à porter des entités typées.
+- L'index peut être reconstruit à tout moment depuis les fichiers.
+
+Ce que l'application apporte par-dessus, et qu'Obsidian ne fait pas : le **schéma
+imposé** à la saisie, la capture audio, et les vues calculées.
+
+## Modèle de données
+
+Entités typées, chacune un fichier Markdown avec un frontmatter contraint.
+
+| Entité | Champs structurants |
+|---|---|
+| `Projet` | statut (actif, en pause, terminé, abandonné), échéance, jalons |
+| `Action` | projet, statut, échéance, origine (réunion, note, manuel) |
+| `Réunion` | date, participants, projets, audio, transcription, compte rendu |
+| `Décision` | date, projet, contexte, choix retenu, conséquences |
+| `Note` | libre, rattachable à un projet |
+| `Personne` | participants des réunions |
+
+`Décision` reprend volontairement la structure des ADR utilisés ailleurs dans ce
+dépôt : contexte, options, choix, conséquences.
+
+## Stack envisagée
+
+| Couche | Choix | Licence |
+|---|---|---|
+| Application | Tauri v2 (backend Rust, front webview) | MIT / Apache 2.0 |
+| Front | Vue 3 + TypeScript + Vite, Tailwind v4 | MIT |
+| Éditeur Markdown | CodeMirror 6 — c'est ce qu'utilise Obsidian | MIT |
+| Index et requêtes | SQLite, reconstructible depuis le coffre | domaine public |
+| Recherche plein texte | SQLite FTS5 | domaine public |
+| Recherche sémantique | embeddings Ollama + cosinus en TS — voir ci-dessous | — |
+| Audio micro | `getUserMedia` + `MediaRecorder`, API web standard | — |
+| Audio système | BlackHole, capté via `getUserMedia` comme un micro | MIT |
+| Transcription | whisper.cpp en **sidecar**, accéléré Metal | MIT |
+| Diarisation | sherpa-onnx — optionnel, pas en v1 | Apache 2.0 |
+| Exécution de code | Deno en sidecar Tauri, permissions refusées par défaut | MIT |
+| Ouverture de documents | plugin `opener` de Tauri v2, `openPath()` | MIT / Apache 2.0 |
+| Extraction actions/décisions | Ollama **et** API Claude, derrière un port | MIT / service |
+
+Note : `context.md` conclut à la JVM et déconseille Rust. Cette conclusion portait
+sur les plateformes d'entreprise et leurs plugins, pas sur une application de
+bureau. Tauri est le bon choix ici.
+
+## Recherche sémantique sans extension SQLite
+
+`sqlite-vec` est une extension SQLite, et `plugin-sql` n'expose pas le chargement
+d'extensions : l'utiliser imposerait de modifier le plugin en Rust, ce qu'ADR-0005
+exclut.
+
+Solution retenue, à l'échelle d'un coffre personnel : les embeddings sont calculés
+par Ollama, stockés en BLOB dans SQLite, et la similarité cosinus est calculée en
+TypeScript par force brute. Sur quelques milliers de notes cela se compte en
+millisecondes. `sqlite-vec` ne redeviendrait pertinent qu'au-delà de plusieurs
+centaines de milliers de documents — hors de portée de cet usage.
+
+La recherche plein texte, elle, passe par FTS5, compilé par défaut dans SQLite et
+donc disponible via `plugin-sql` sans rien ajouter.
+
+## Couche de ports
+
+Le front ne consomme **jamais** les API Tauri directement. Il parle à des
+interfaces TypeScript dont l'adaptateur Tauri est une implémentation parmi
+d'autres : `VaultPort`, `IndexPort`, `AudioPort`, `TranscriberPort`,
+`ExtractorPort`, `ShellPort`, `RunnerPort`.
+
+Règle d'hygiène : aucun `import` de `@tauri-apps/*` hors du répertoire des
+adaptateurs.
+
+Le gain est immédiat et indépendant de toute bascule web — l'interface se teste
+sur un adaptateur factice, sans Rust ni webview. Voir ADR-0002 pour ce qu'un
+mode web ne pourra jamais faire : ouvrir un document natif, capter le son
+système, lire le coffre directement.
+
+## État de l'outillage sur la machine cible
+
+Vérifié le 21/10/2026, macOS arm64 :
+
+| Outil | État |
+|---|---|
+| Node 26.8.1, npm 11.19, pnpm 11.8 | présent |
+| Deno 2.9.7 | présent — valide le choix du sidecar |
+| Xcode | présent |
+| Ollama 0.34.0 | installé, **instance non démarrée** |
+| Rust / cargo | **absent — requis pour compiler, mais aucun Rust à écrire (ADR-0005)** |
+
+## Transcription
+
+whisper.cpp tourne en local sur Apple Silicon avec accélération Metal, gratuitement
+et avec une bonne qualité en français. **Le service externe de transcription ne
+devrait donc pas être nécessaire**, ce qui préserve la contrainte « 100 % local ».
+
+Pour capter l'autre partie d'une visio (Meet, Teams, GChat), il faut capturer le
+son système en plus du micro. **BlackHole** le présente comme un périphérique
+d'entrée ordinaire, donc `getUserMedia` le capte avec l'API web standard, sans
+code natif (voir ADR-0005). Coût : un pilote à installer et un périphérique
+agrégé à configurer. Aucune API de visio n'est sollicitée, donc aucune
+autorisation d'administrateur de tenant n'est requise.
+
+À cadrer selon le contexte : enregistrer une réunion suppose l'accord des participants.
+
+## Indicateurs
+
+Ce qui est réellement calculable, et utile :
+
+- Actions ouvertes et fermées par semaine, âge des actions ouvertes
+- **Actions sans échéance** — signal direct d'éparpillement
+- **Projets sans activité depuis N jours** — les sujets qui dorment
+- **Notes non rattachées à un projet** — mesure directe du fourre-tout
+- Décisions par projet, délai entre évocation et décision
+- Réunions par semaine, temps passé, actions générées par réunion
+- Avancement par projet : actions terminées sur total, ou jalons franchis
+
+## Points ouverts
+
+- Ollama ou API Claude **par défaut** : les deux implémentations coexistent
+  (ADR-0004), reste à mesurer l'écart de qualité sur de vraies transcriptions.
+- Diarisation en v1 ou plus tard.
+- Faut-il garder Obsidian ouvert en parallèle sur le même coffre, ou l'application
+  devient-elle l'unique point d'entrée ?
+
+## Où en est le code
+
+L'application vit dans `app/`. Voir `app/README.md` pour l'organisation et l'état
+de chaque port.
+
+Fait :
+- squelette Tauri v2 + Vue 3 + TypeScript + Tailwind v4 ;
+- modèle de domaine (six entités) et découpage frontmatter ;
+- indicateurs en fonctions pures ;
+- couche de ports complète, adaptateur factice amorcé ;
+- adaptateur Tauri : coffre réel, ouverture native et index SQLite câblés ;
+- index SQLite : FTS5 avec `remove_diacritics`, rétroliens, agrégation en SQL ;
+- `Critere` déclaratif comme seule porte d'entrée aux données (ADR-0006) ;
+- sidebar : recherche via l'index, arborescence par type, navigation par
+  wikilinks avec rétroliens et retour arrière ;
+- CSP et capacités verrouillées ;
+- 21 tests (constructeur SQL et indicateurs).
+
+- éditeur CodeMirror 6 chargé à la demande, enregistrement différé ;
+- aperçu Markdown avec wikilinks cliquables et blocs de requête ` ```hub `
+  (table, liste, compteur, barres) ;
+- onglets multiples, nouvelle note typée, tri par date ;
+- capture audio (micro + son système via BlackHole, mixés) ;
+- exécution de cellules TypeScript par Deno, sortie réécrite dans la note ;
+- transcription whisper.cpp, conversion audio par l'API Web Audio sans ffmpeg,
+  avancement en direct (ADR-0008) ;
+- extraction des actions et décisions, deux moteurs derrière un port — Ollama
+  en local et Claude via le SDK officiel, même schéma Zod des deux côtés
+  (ADR-0004) ;
+- dossiers personnalisés à la création, vue par dossier dans la sidebar ;
+- propriétés éditables par contrôles typés, tags en pastilles, gestion des tags
+  du coffre (renommer, fusionner, supprimer) ;
+- note d'exemple montrant blocs de requête et cellules exécutables ;
+- éditeur par blocs Milkdown avec menu « / », sous test d'aller-retour et de
+  stabilité (ADR-0009) ; CodeMirror conservé en mode Source ;
+- menu de réglages : thème à trois états et couleur d'accent, activation par
+  fonctionnalité, préférences (modèles, langue, moteur, seuils) ;
+- poignées de bloc Milkdown (déplacer, insérer) ;
+- thème entièrement en jetons sémantiques, palette personnalisable
+  jeton par jeton sur une base claire ou sombre (ADR-0010) ;
+- recherche avancée : extraits surlignés, filtres type/tag/projet/dates,
+  grammaire (phrases exactes, exclusions), **tags indexés** ;
+- panneau latéral pliable (`⌘\`, état persisté) et largeur des notes réglable ;
+- raccourcis VS Code : lignes en mode Source, blocs en mode Édition ;
+- bouton révélant la note courante dans le panneau latéral ;
+- `.gitignore` du coffre complété à l'ouverture (l'audio hors de Git) ;
+- rechargement et réindexation incrémentaux, écritures propres filtrées ;
+- renommer, déplacer et supprimer une note, avec réécriture des wikilinks ;
+- largeur des notes réglable, option pleine largeur ;
+- vues Agenda et Décisions, résumé du jour en tête du tableau de bord ;
+- sélection d'un passage transformée en action rattachée à sa source ;
+- capture rapide : seconde fenêtre et raccourci global (ADR-0011) ;
+- correction d'un bug de changement d'heure dans l'arithmétique de dates ;
+- ouverture du dépôt d'un projet dans VS Code ou Cursor, par schéma d'URL ;
+- modèles de notes et blocs réutilisables, rangés dans `_modeles/` ;
+- calendriers iCal Google et Outlook fondus dans l'agenda, plusieurs possibles ;
+- images et pièces jointes par glisser-déposer et collage, protocole `asset:` ;
+- extraction créant de vraies entités `action` et `decision`, après relecture,
+  rattachées à la réunion — la boucle « réunion → tableau de bord » est fermée ;
+- vues Semaine et Mois dans l'agenda, en plus de la liste ;
+- réglages regroupés sous chaque fonctionnalité ;
+- nom, logo et icônes d'application (`marque/`) ;
+- champ `debut` sur projets et actions, et vue Gantt (barres, jalons,
+  avancement, trois échelles) ;
+- polices réglables par rôle, polices système uniquement ;
+- diagrammes Mermaid rendus aux couleurs du thème ;
+- dimension `contexte` avec filtre global, et coffres multiples avec un index
+  par coffre ;
+- 242 tests.
+
+Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
+pour ce qui reste ouvert.
+
+Excalidraw écarté (ADR-0007 rejetée) : pas de React, les schémas restent ouverts
+dans leur application native.
+
+Reste ouvert : créer de vraies entités `action` et `decision` à partir de
+l'extraction, plutôt que du seul Markdown — c'est ce qui les ferait entrer dans
+les indicateurs.
+
+## Préalable recommandé avant de développer
+
+Tester Obsidian avec Dataview, Tasks et Templater sur une soirée. Cette
+combinaison couvre probablement 60 à 70 % du besoin — notes typées par modèle,
+requêtes, tableaux de bord. Ce qu'elle ne couvrira pas : l'enregistrement et la
+transcription intégrés, de vrais indicateurs calculés, et la contrainte de saisie.
+Ce test délimite précisément ce que l'application doit apporter.
