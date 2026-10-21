@@ -27,6 +27,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   choose: [cible: string]
   output: [end: number, text: string]
+  /** A checkbox was clicked, at this **absolute** line in the note. */
+  tache: [ligne: number]
 }>()
 
 const settings = useReglages()
@@ -77,9 +79,25 @@ const libelle = (s: SectionNote) => titreDe(s)
 /** A disabled feature renders the block as it stands, rather than hiding it. */
 const raw = (text: string) => text
 
-/** Wikilinks are rendered as HTML: clicks are caught by delegation. */
+/**
+ * Wikilinks and checkboxes are rendered as HTML: clicks are caught by
+ * delegation, which is also what lets a section carry its own line offset.
+ */
 function surClic(e: MouseEvent) {
-  const cible = (e.target as HTMLElement).closest<HTMLElement>('[data-lien]')
+  const html = e.target as HTMLElement
+
+  const tache = html.closest<HTMLInputElement>('input.tache[data-ligne]')
+  if (tache) {
+    // The source is the truth: the box is redrawn from the saved note, never
+    // from the click. A rejected toggle must not leave a ticked box behind.
+    e.preventDefault()
+    const section = tache.closest<HTMLElement>('[data-ligne-section]')
+    const base = Number(section?.dataset.ligneSection ?? 0)
+    emit('tache', base + Number(tache.dataset.ligne))
+    return
+  }
+
+  const cible = html.closest<HTMLElement>('[data-lien]')
   if (!cible) return
   e.preventDefault()
   emit('choose', cible.dataset.lien!)
@@ -96,7 +114,7 @@ function surClic(e: MouseEvent) {
     </div>
 
     <template v-for="(r, k) in rendus" :key="r.section.id">
-      <div v-if="visibles[k]">
+      <div v-if="visibles[k]" :data-ligne-section="r.section.ligneDebut">
         <!-- Le titre, cliquable sur toute sa largeur. -->
         <div v-if="r.section.level" class="group flex items-baseline gap-1">
           <button

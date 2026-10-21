@@ -10,6 +10,7 @@ import { useReglages } from './settings-context'
 import { apportsNote, FONCTIONNALITES } from '../features'
 import { useT } from './i18n-context'
 import { messageDe } from '../domain/errors'
+import { basculerTache } from '../domain/tasks'
 
 const t = useT()
 
@@ -202,6 +203,20 @@ function remplacerSection(corps: string, title: string, content: string): string
   return pattern.test(corps)
     ? corps.replace(pattern, block)
     : `${corps.replace(/\s*$/, '')}\n\n${block}`
+}
+
+/**
+ * Ticks or unticks a task straight from the preview.
+ *
+ * The note is saved immediately: a checkbox is a one-click act, and leaving it
+ * pending behind the deferred save would make the state on screen disagree
+ * with the state on disk for as long as one keeps reading.
+ */
+function basculerUneTache(ligne: number) {
+  const corps = basculerTache(brouillon.value, ligne)
+  if (corps === brouillon.value) return
+  brouillon.value = corps
+  emit('save', { ...props.entity, content: corps } as Entity)
 }
 
 function surExtraction(markdown: string) {
@@ -449,6 +464,7 @@ const apports = computed(() =>
       :content="brouillon"
       :index="platform.index"
       :runner="platform.runner"
+      @tache="basculerUneTache"
       :variables-coffre="settings.variables"
       :variables-note="entity.variables"
       :base="base"

@@ -53,6 +53,49 @@ export function resolveAsset(src: string, base?: string): string {
   return `${base.replace(/\/$/, '')}/${src.replace(/^\.?\//, '')}`
 }
 
+/**
+ * Turns `- [ ] …` into a real, clickable checkbox.
+ *
+ * markdown-it leaves the brackets as text. We replace them by an `<input>`
+ * carrying **the source line** of its list item: that is what lets a click be
+ * applied back to the Markdown without matching text, which breaks as soon as
+ * two tasks say the same thing — the normal case in a checklist.
+ *
+ * `data-ligne` is relative to the string being rendered. The preview renders
+ * section by section, so it adds the section's own line offset back.
+ */
+const TACHE_INLINE = /^\[( |x|X)\]\s/
+
+md.core.ruler.push('taches', (state) => {
+  const jetons = state.tokens
+  for (let i = 0; i < jetons.length; i++) {
+    if (jetons[i].type !== 'list_item_open') continue
+    const ligne = jetons[i].map?.[0]
+    if (ligne === undefined) continue
+
+    // Le contenu du premier paragraphe de l'élément.
+    const inline = jetons.slice(i + 1, i + 4).find((j) => j.type === 'inline')
+    if (!inline) continue
+    const m = inline.content.match(TACHE_INLINE)
+    if (!m) continue
+
+    const fait = m[1].toLowerCase() === 'x'
+    inline.content = inline.content.slice(m[0].length)
+    const premier = inline.children?.[0]
+    if (premier && premier.type === 'text') {
+      premier.content = premier.content.replace(TACHE_INLINE, '')
+    }
+
+    const checkbox = new state.Token('html_inline', '', 0)
+    checkbox.content =
+      `<input type="checkbox" class="tache" data-ligne="${ligne}"` +
+      `${fait ? ' checked' : ''}> `
+    inline.children = [checkbox, ...(inline.children ?? [])]
+    jetons[i].attrJoin('class', 'tache-item')
+  }
+  return true
+})
+
 md.renderer.rules.image = (jetons, i, options, env, self) => {
   const jeton = jetons[i]
   const src = String(jeton.attrGet('src') ?? '')

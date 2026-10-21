@@ -133,3 +133,37 @@ describe('resolveAsset', () => {
     expect(resolveAsset('_fichiers/a.png')).toBe('_fichiers/a.png')
   })
 })
+
+describe('les cases à cocher', () => {
+  const html = (md: string) =>
+    decouperRendu(md)
+      .filter((s): s is { genre: 'markdown'; html: string } => s.genre === 'markdown')
+      .map((s) => s.html)
+      .join('')
+
+  it('rend une vraie case, pas des crochets', () => {
+    const out = html('- [ ] écrire\n- [x] relire')
+    expect(out).toContain('type="checkbox"')
+    expect(out).not.toContain('[ ]')
+    expect(out).not.toContain('[x]')
+  })
+
+  it('porte la ligne source de chaque tâche', () => {
+    const out = html('du texte\n\n- [ ] une\n- [ ] deux')
+    expect(out).toContain('data-ligne="2"')
+    expect(out).toContain('data-ligne="3"')
+  })
+
+  it('reporte l’état coché', () => {
+    expect(html('- [x] fait')).toContain('checked')
+    expect(html('- [ ] à faire')).not.toContain('checked')
+  })
+
+  it('laisse le texte de la tâche intact', () => {
+    expect(html('- [ ] relire le **contrat**')).toContain('<strong>contrat</strong>')
+  })
+
+  it('ne touche pas à une liste ordinaire', () => {
+    expect(html('- une liste')).not.toContain('type="checkbox"')
+  })
+})

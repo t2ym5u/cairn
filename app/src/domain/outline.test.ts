@@ -105,3 +105,13 @@ describe('le décalage', () => {
     }
   })
 })
+
+describe('la ligne de départ', () => {
+  it('pointe la première ligne du corps dans la source', () => {
+    const lignes = NOTE.split('\n')
+    for (const s of decouperSections(NOTE)) {
+      const premiere = s.corps.split('\n')[0]
+      expect(lignes[s.ligneDebut]).toBe(premiere)
+    }
+  })
+})

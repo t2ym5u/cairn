@@ -35,6 +35,14 @@ export interface SectionNote {
    * carrying this shift would make every cell rewrite the wrong place.
    */
   decalage: number
+  /**
+   * 0-based line at which `corps` begins.
+   *
+   * The renderer tags a checkbox with the line **within the string it was
+   * given**; the preview renders section by section, so it adds this back to
+   * get the line in the note.
+   */
+  ligneDebut: number
 }
 
 /**
@@ -47,17 +55,19 @@ export function decouperSections(markdown: string): SectionNote[] {
   const lignes = markdown.split('\n')
   const sections: SectionNote[] = []
   let courante: SectionNote = {
-    id: 'preambule', level: 0, entete: '', corps: '', decalage: 0,
+    id: 'preambule', level: 0, entete: '', corps: '', decalage: 0, ligneDebut: 0,
   }
   const corps: string[] = []
   let cloture: string | null = null
   /** Offset of the line being read; `+ 1` for the newline `split` removed. */
   let offset = 0
   let debutCorps = 0
+  let ligneCorps = 0
 
   const fermer = () => {
     courante.corps = corps.join('\n')
     courante.decalage = debutCorps
+    courante.ligneDebut = ligneCorps
     corps.length = 0
     // Un préambule vide n'existe pas : une note qui commence par un titre
     // n'a pas à gagner une section fantôme.
@@ -67,7 +77,10 @@ export function decouperSections(markdown: string): SectionNote[] {
   lignes.forEach((ligne, i) => {
     const debutLigne = offset
     offset += ligne.length + 1
-    if (!corps.length) debutCorps = debutLigne
+    if (!corps.length) {
+      debutCorps = debutLigne
+      ligneCorps = i
+    }
     const f = ligne.match(CLOTURE)
     if (f) {
       if (cloture === null) cloture = f[1][0]
@@ -89,8 +102,10 @@ export function decouperSections(markdown: string): SectionNote[] {
     courante = {
       id: `l${i}`, level: m[1].length, entete: ligne, corps: '',
       decalage: debutLigne + ligne.length + 1,
+      ligneDebut: i + 1,
     }
     debutCorps = courante.decalage
+    ligneCorps = i + 1
   })
   fermer()
 

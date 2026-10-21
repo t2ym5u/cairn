@@ -226,6 +226,22 @@ body {
   @apply bg-lien-fond;
 }
 
+/*
+ * Poignées de bloc Milkdown.
+ *
+ * `BlockProvider` ne fait que poser `data-show` et des coordonnées ; c'est à
+ * la feuille de style de masquer la poignée. Sans cette règle elle restait
+ * visible en permanence, figée à sa dernière position — donc inutilisable.
+ */
+[data-poignee-bloc] {
+  @apply opacity-0 transition-opacity;
+  pointer-events: none;
+}
+[data-poignee-bloc][data-show='true'] {
+  @apply opacity-100;
+  pointer-events: auto;
+}
+
 /* Rendu Markdown : volontairement sobre, le contenu prime sur la typographie. */
 .prose-note {
   @apply leading-relaxed;
@@ -240,6 +256,9 @@ body {
 .prose-note ul { @apply my-2 list-disc pl-5; }
 .prose-note ol { @apply my-2 list-decimal pl-5; }
 .prose-note li { @apply my-0.5; }
+/* Tâches : la puce disparaît, la case la remplace. */
+.prose-note li.tache-item { @apply list-none -ml-5 flex items-baseline gap-2; }
+.prose-note input.tache { @apply mt-0.5 shrink-0 cursor-pointer; }
 .prose-note blockquote { @apply my-2 border-l-2 border-forte pl-3 text-doux; }
 .prose-note code { @apply rounded bg-survol px-1 py-0.5 font-mono text-xs; }
 .prose-note pre { @apply my-3 overflow-x-auto rounded-lg bg-survol p-3; }
