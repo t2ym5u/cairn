@@ -65,6 +65,22 @@
           ]
         },
         {
+          "name": "sherpa-diarize",
+          "cmd": "sherpa-onnx-offline-speaker-diarization",
+          "args": [
+            "--clustering.num-clusters=-1",
+            {
+              "validator": "^--segmentation\\.pyannote-model=/.+\\.onnx$"
+            },
+            {
+              "validator": "^--embedding\\.model=/.+\\.onnx$"
+            },
+            {
+              "validator": "^/.+/diarisation/entree\\.wav$"
+            }
+          ]
+        },
+        {
           "name": "security",
           "cmd": "security",
           "args": [

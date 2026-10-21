@@ -350,6 +350,49 @@ const field =
               Vide : <code>~/.cache/whisper/ggml-tiny.bin</code>
             </p>
           </div>
+
+          <div v-if="settings.transcription" class="mt-3 border-t border-bordure pt-3">
+            <label class="flex cursor-pointer items-start justify-between gap-4">
+              <span class="min-w-0">
+                <span class="block text-sm">Identifier les intervenants</span>
+                <span class="block text-xs text-doux">
+                  Attribue chaque passage à une voix, par
+                  <code>sherpa-onnx</code>. Exige deux modèles ONNX à
+                  télécharger : la segmentation (pyannote) et l'empreinte
+                  vocale. Sans eux, la case reste masquée dans la réunion.
+                </span>
+              </span>
+              <input
+                type="checkbox"
+                class="mt-1 shrink-0"
+                :checked="settings.diarisation"
+                @change="set('diarisation', ($event.target as HTMLInputElement).checked)"
+              />
+            </label>
+
+            <div v-if="settings.diarisation" class="mt-2 space-y-2">
+              <div>
+                <label class="block text-xs text-doux">Modèle de segmentation</label>
+                <input
+                  type="text"
+                  :class="`${field} w-full font-mono text-xs`"
+                  :value="settings.modeleSegmentation"
+                  placeholder="~/.cache/sherpa/segmentation.onnx"
+                  @change="set('modeleSegmentation', ($event.target as HTMLInputElement).value)"
+                />
+              </div>
+              <div>
+                <label class="block text-xs text-doux">Modèle d'empreinte vocale</label>
+                <input
+                  type="text"
+                  :class="`${field} w-full font-mono text-xs`"
+                  :value="settings.modeleEmpreinte"
+                  placeholder="~/.cache/sherpa/embedding.onnx"
+                  @change="set('modeleEmpreinte', ($event.target as HTMLInputElement).value)"
+                />
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Extraction -->

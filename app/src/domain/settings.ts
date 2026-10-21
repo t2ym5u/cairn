@@ -118,6 +118,12 @@ export interface Reglages {
   langueTranscription: Langue
   moteurExtraction: Moteur
   modeleWhisper: string
+  /** Speaker diarisation. Off by default: it needs two models to be fetched. */
+  diarisation: boolean
+  /** Path to the pyannote segmentation ONNX model. */
+  modeleSegmentation: string
+  /** Path to the speaker-embedding ONNX model. */
+  modeleEmpreinte: string
   modeleOllama: string
   /** Days of inactivity after which a project counts as dormant. */
   seuilDormant: number
@@ -155,6 +161,9 @@ export const DEFAUTS: Reglages = {
   langueTranscription: 'fr',
   moteurExtraction: 'ollama',
   modeleWhisper: '',
+  diarisation: false,
+  modeleSegmentation: '',
+  modeleEmpreinte: '',
   modeleOllama: 'llama3.1',
   seuilDormant: 30,
 }
@@ -227,6 +236,10 @@ export function normalise(raw: unknown): Reglages {
     langueTranscription: dans(LANGUES, o.langueTranscription, DEFAUTS.langueTranscription),
     moteurExtraction: dans(MOTEURS, o.moteurExtraction, DEFAUTS.moteurExtraction),
     modeleWhisper: typeof o.modeleWhisper === 'string' ? o.modeleWhisper : DEFAUTS.modeleWhisper,
+    diarisation: booleen(o.diarisation, DEFAUTS.diarisation),
+    modeleSegmentation:
+      typeof o.modeleSegmentation === 'string' ? o.modeleSegmentation : '',
+    modeleEmpreinte: typeof o.modeleEmpreinte === 'string' ? o.modeleEmpreinte : '',
     modeleOllama: typeof o.modeleOllama === 'string' && o.modeleOllama.trim()
       ? o.modeleOllama
       : DEFAUTS.modeleOllama,

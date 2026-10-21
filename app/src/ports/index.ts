@@ -8,6 +8,7 @@
  * House rule: no `import` from `@tauri-apps/*` outside `src/adapters/tauri/`.
  */
 import type { EditeurCode } from '../domain/external-editor'
+import type { TourParole } from '../domain/diarization'
 import type { Entree, Operation } from '../domain/journal'
 import type { Entity, EntityType } from '../domain/types'
 
@@ -264,6 +265,21 @@ export interface CalendrierPort {
 }
 
 /**
+ * Speaker diarisation — « qui a dit quoi » (ADR-0003, optional).
+ *
+ * A separate port from `TranscriberPort` because it is a separate tool with a
+ * separate failure mode: the models may be missing while transcription works
+ * perfectly. `disponible()` is what lets the interface offer the feature only
+ * when it can actually deliver it.
+ */
+export interface DiarizerPort {
+  /** Whether the binary and both models are present. Never throws. */
+  disponible(): Promise<boolean>
+  /** Speaker turns over the whole recording. */
+  segmenter(cheminAudio: string): Promise<TourParole[]>
+}
+
+/**
  * The log of operations that changed the vault.
  *
  * Deliberately separate from `VaultPort`: this file lives in the application's
@@ -290,4 +306,5 @@ export interface Platform {
   capture: CapturePort
   calendrier: CalendrierPort
   journal: JournalPort
+  diarizer: DiarizerPort
 }

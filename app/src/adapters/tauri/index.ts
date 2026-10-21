@@ -9,6 +9,7 @@ import type { Platform } from '../../ports'
 import { CaptureAudio } from '../web/audio'
 import { CalendrierIcs } from './calendar'
 import { RaccourciCapture } from './capture'
+import { SherpaDiarizer } from './diarizer'
 import { Extracteur } from './extractor'
 import { SqliteIndex } from './index-sqlite'
 import { JournalFichier } from './journal'
@@ -30,5 +31,6 @@ export function creerTauriPlatform(): Platform {
     capture: new RaccourciCapture(),
     calendrier: new CalendrierIcs(),
     journal: new JournalFichier(),
+    diarizer: new SherpaDiarizer((path) => vault.lireBinaire(path)),
   }
 }

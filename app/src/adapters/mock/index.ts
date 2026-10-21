@@ -22,6 +22,7 @@ import type {
 import { CaptureAudio } from '../web/audio'
 import { MockVault } from './vault'
 import { MockJournal } from './journal'
+import { mockDiarizer } from './diarizer'
 
 const absent = (quoi: string) => (): never => {
   throw new Error(`${quoi} : non disponible dans l'adaptateur factice. Lancer l'application Tauri.`)
@@ -137,5 +138,6 @@ export function creerMockPlatform(): Platform {
     capture: mockCapture,
     calendrier: mockCalendrier,
     journal: new MockJournal(),
+    diarizer: mockDiarizer,
   }
 }

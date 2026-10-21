@@ -4,6 +4,7 @@ import { isProject, isMeeting, type Entity, type Project, type Meeting } from '.
 import type { Esquisse } from '../domain/extraction-entities'
 import { insererSortie } from '../domain/render'
 import type {
+  DiarizerPort,
   ExtractorPort,
   IndexPort,
   RunnerPort,
@@ -43,6 +44,7 @@ const props = defineProps<{
   shell: ShellPort
   runner: RunnerPort
   transcriber: TranscriberPort
+  diarizer: DiarizerPort
   extractor: ExtractorPort
   blocks: { id: string; name: string; content: string }[]
   /** Base URL of the vault, used to resolve relative images. */
@@ -369,6 +371,7 @@ const reunionAvecAudio = computed(() =>
       v-if="settings.transcription && reunionAvecAudio && mode === 'apercu'"
       :meeting="reunionAvecAudio"
       :transcriber="transcriber"
+      :diarizer="diarizer"
       :shell="shell"
       @transcribed="surTranscription"
     />

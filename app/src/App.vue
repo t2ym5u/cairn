@@ -802,6 +802,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :shell="platform.shell"
           :runner="platform.runner"
           :transcriber="platform.transcriber"
+          :diarizer="platform.diarizer"
           :extractor="platform.extractor"
           :blocks="templateBlocks"
           :base="baseCoffre"
