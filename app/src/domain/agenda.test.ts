@@ -12,7 +12,7 @@ import {
 import type { Action, Decision, Entity, Project, Meeting } from './types'
 
 const MAINTENANT = Date.parse('2026-10-21T14:00:00')
-/** Jour calendaire décalé de `n`, en local — pas une addition de millisecondes. */
+/** Calendar day shifted by `n`, in local time — not an addition of milliseconds. */
 const jour = (n: number): string => {
   const d = new Date(MAINTENANT)
   d.setDate(d.getDate() + n)
@@ -39,7 +39,7 @@ const decision = (id: string, p: Partial<Decision> = {}): Decision => ({
 
 describe('tranche', () => {
   it('classe par rapport au jour, pas à l\'heure', () => {
-    // Une échéance « aujourd'hui » ne bascule pas en retard parce qu'il est 14 h.
+    // A due date of « today » does not turn overdue just because it is 2 p.m.
     expect(tranche(jour(0), MAINTENANT)).toBe('aujourdhui')
     expect(tranche(jour(-1), MAINTENANT)).toBe('retard')
     expect(tranche(jour(3), MAINTENANT)).toBe('semaine')
@@ -53,8 +53,8 @@ describe('tranche', () => {
   })
 
   it('reste juste à travers un changement d\'heure', () => {
-    // Le 25 octobre 2026 est le passage à l'heure d'hiver en Europe. Avec une
-    // addition de millisecondes, « dans 7 jours » tombait un jour trop tôt.
+    // 25 October 2026 is the European daylight-saving change. With an addition
+    // of milliseconds, « in 7 days » landed a day too early.
     const veille = Date.parse('2026-10-21T14:00:00')
     expect(tranche('2026-10-28', veille)).toBe('semaine')
     expect(tranche('2026-10-29', veille)).toBe('plus-tard')
@@ -68,7 +68,7 @@ describe('agenda', () => {
   })
 
   it('n\'affiche pas une réunion passée comme en retard', () => {
-    // Une réunion a eu lieu ou n'a pas eu lieu ; elle n'est jamais « en retard ».
+    // A meeting happened or it did not; it is never « overdue ».
     const e: Entity[] = [meeting('hier', { date: jour(-2) })]
     expect(agenda(e, MAINTENANT)).toEqual([])
   })
@@ -113,7 +113,7 @@ describe('journalDecisions', () => {
 
 describe('resume', () => {
   it('ne rend que les signaux non nuls', () => {
-    // Un résumé vide vaut mieux qu'une liste de zéros.
+    // An empty digest beats a list of zeroes.
     const e: Entity[] = [project('p'), action('a', { due: jour(-1) })]
     const s = resume(e, MAINTENANT)
     expect(s.map((x) => x.cle)).toEqual(['retard'])
@@ -121,7 +121,7 @@ describe('resume', () => {
   })
 
   it('se tait sur un coffre sans project', () => {
-    // Rien à dire tant que rien n'est structuré : le bruit découragerait.
+    // Nothing to say while nothing is structured: the noise would put one off.
     expect(resume([action('a', { due: jour(-1) })], MAINTENANT)).toEqual([])
   })
 
@@ -172,7 +172,7 @@ describe('parJour', () => {
 
 describe('lundiDe', () => {
   it('recule jusqu\'au lundi, et ne bouge pas un lundi', () => {
-    // 2026-10-21 est un mercredi.
+    // 2026-10-21 is a Wednesday.
     expect(jourIso(lundiDe(new Date('2026-10-21T14:00:00')))).toBe('2026-10-19')
     expect(jourIso(lundiDe(new Date('2026-10-19T00:00:00')))).toBe('2026-10-19')
   })
@@ -185,7 +185,7 @@ describe('lundiDe', () => {
 describe('grilleMois', () => {
   it('commence au lundi précédant le 1er et fait toujours six semaines', () => {
     const g = grilleMois(new Date('2026-10-15T12:00:00'))
-    // Le 1er octobre 2026 est un jeudi : la grille démarre le lundi 28 septembre.
+    // 1 October 2026 is a Thursday: the grid starts on Monday 28 September.
     expect(jourIso(g.start)).toBe('2026-09-28')
     expect(g.nbJours).toBe(42)
   })

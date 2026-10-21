@@ -1,10 +1,10 @@
 /**
- * Index SQLite (ADR-0001) : reconstructible intégralement depuis le coffre,
- * ne détient aucun état critique.
+ * SQLite index (ADR-0001): entirely rebuildable from the vault, holding no
+ * critical state of its own.
  *
- * Le schéma est créé depuis TypeScript et non par les migrations de
- * `plugin-sql`, celles-ci se déclarant côté Rust (ADR-0005). Toutes les
- * instructions sont idempotentes.
+ * The schema is created from TypeScript rather than through `plugin-sql`'s
+ * migrations, which are declared on the Rust side (ADR-0005). Every statement
+ * is idempotent.
  */
 import Database from '@tauri-apps/plugin-sql'
 import type { Entity } from '../../domain/types'
@@ -19,18 +19,18 @@ import { requeteAgregation, requeteRecherche } from './sql'
 
 const PREFIXE = 'sqlite:cairn-index'
 
-/** Nom de fichier dérivé de la clé du coffre, sans caractère surprenant. */
+/** File name derived from the vault key, stripped of anything surprising. */
 const fichierDe = (cle: string): string =>
   cle ? `${PREFIXE}-${cle.replace(/[^a-z0-9_-]/gi, '')}.db` : `${PREFIXE}.db`
 const LOT = 100
 
 /**
- * Version du schéma. L'index étant intégralement reconstructible depuis le
- * coffre (ADR-0001), un changement de version se règle en supprimant les tables
- * et en les recréant : aucune migration de données à écrire.
+ * Schema version. Since the index is entirely rebuildable from the vault
+ * (ADR-0001), a version bump is settled by dropping the tables and recreating
+ * them: there is no data migration to write.
  *
- * 2 — les tags entrent dans l'index plein texte.
- * 3 — colonnes `contexte` et `debut`.
+ * 2 — tags enter the full-text index.
+ * 3 — `contexte` and `debut` columns.
  */
 const VERSION_SCHEMA = 3
 
@@ -51,9 +51,9 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS idx_entites_statut ON entites(statut)`,
   `CREATE INDEX IF NOT EXISTS idx_entites_contexte ON entites(contexte)`,
   `CREATE INDEX IF NOT EXISTS idx_entites_modifie ON entites(modifie)`,
-  // remove_diacritics 2 : « meeting » retrouve « réunion ».
-  // Les tags sont indexés avec le reste : chercher « documentation » doit
-  // remonter les notes qui portent ce tag, pas seulement celles qui le citent.
+  // remove_diacritics 2: searching « reunion » finds « réunion ».
+  // Tags are indexed with the rest: searching « documentation » must surface
+  // the notes carrying that tag, not only those that mention the word.
   `CREATE VIRTUAL TABLE IF NOT EXISTS entites_fts USING fts5(
      id UNINDEXED, titre, contenu, tags,
      tokenize = "unicode61 remove_diacritics 2"
@@ -63,7 +63,7 @@ const SCHEMA = [
      PRIMARY KEY (source, cible)
    )`,
   `CREATE INDEX IF NOT EXISTS idx_liens_cible ON liens(cible)`,
-  // Pas de sqlite-vec (ADR-0005) : vecteurs en BLOB, cosinus calculé en TS.
+  // No sqlite-vec (ADR-0005): vectors as BLOBs, cosine computed in TypeScript.
   `CREATE TABLE IF NOT EXISTS embeddings (
      id TEXT PRIMARY KEY, modele TEXT NOT NULL,
      vecteur BLOB NOT NULL, maj TEXT NOT NULL
@@ -75,7 +75,7 @@ const champ = (e: Entity, nom: string): string | null => {
   return v === undefined || v === null ? null : String(v)
 }
 
-/** Un lien peut viser `notes/x.md` ou `notes/x` : on indexe les deux formes. */
+/** A link may target `notes/x.md` or `notes/x`: both forms are indexed. */
 const ciblesLien = (lien: string): string[] =>
   lien.endsWith('.md') ? [lien, lien.slice(0, -3)] : [lien, `${lien}.md`]
 
@@ -84,17 +84,17 @@ export class SqliteIndex implements IndexPort {
   #cle = ''
 
   /**
-   * Bascule vers l'index d'un autre coffre.
+   * Switches to another vault's index.
    *
-   * La base courante est fermée : laisser deux index ouverts ferait diverger
-   * les écritures du coffre réellement affiché.
+   * The current database is closed: leaving two indexes open would let writes
+   * drift away from the vault actually on screen.
    */
   async utiliser(cle: string) {
     if (cle === this.#cle) return
     try {
       await this.#db?.close()
     } catch {
-      // Base déjà fermée : rien à faire.
+      // Already closed: nothing to do.
     }
     this.#db = undefined
     this.#cle = cle
@@ -135,8 +135,8 @@ export class SqliteIndex implements IndexPort {
       await db.execute('ROLLBACK')
       throw e
     }
-    // Les embeddings survivent à une reconstruction : on ne purge que les
-    // orphelins, recalculer une transcription entière coûte cher.
+    // Embeddings survive a rebuild: only orphans are purged, since recomputing
+    // a whole transcript is expensive.
     await db.execute(
       'DELETE FROM embeddings WHERE id NOT IN (SELECT id FROM entites)',
     )
@@ -254,7 +254,7 @@ export class SqliteIndex implements IndexPort {
   }
 }
 
-/** Reconstruit un vecteur depuis un BLOB SQLite, rendu en tableau d'octets. */
+/** Rebuilds a vector from a SQLite BLOB, returned as a byte array. */
 export const versVecteur = (octets: number[]): Float32Array =>
   new Float32Array(new Uint8Array(octets).buffer)
 

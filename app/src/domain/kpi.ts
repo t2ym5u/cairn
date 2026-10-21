@@ -1,9 +1,9 @@
 /**
- * Indicateurs. Fonctions pures sur un instantané du coffre : aucune dépendance
- * à Tauri, au système de fichiers ni à SQLite — donc testables isolément.
+ * Indicators. Pure functions over a snapshot of the vault: no dependency on
+ * Tauri, the file system or SQLite — so testable in isolation.
  *
- * Trois d'entre eux mesurent directement le problème d'origin (l'éparpillement) :
- * `actionsSansEcheance`, `projetsDormants` et `notesOrphelines`.
+ * Three of them measure the original problem head-on (scatter):
+ * `actionsSansEcheance`, `projetsDormants` and `notesOrphelines`.
  */
 import {
   isActionOpen,
@@ -26,7 +26,7 @@ export interface Avancement {
   project: Project
   total: number
   terminees: number
-  /** Entre 0 et 1. `null` si le projet n'a aucune action : non mesurable. */
+  /** Between 0 and 1. `null` when the project has no actions: not measurable. */
   ratio: number | null
   jalonsAtteints: number
   jalonsTotal: number
@@ -48,17 +48,17 @@ export function avancementParProjet(entites: Entity[]): Avancement[] {
   })
 }
 
-/** Actions ouvertes sans échéance : le signal le plus direct d'éparpillement. */
+/** Open actions with no due date: the most direct signal of scatter. */
 export const actionsSansEcheance = (entites: Entity[]): Action[] =>
   entites.filter(isAction).filter((a) => isActionOpen(a) && !a.due)
 
-/** Actions ouvertes dont l'échéance est dépassée. */
+/** Open actions whose due date has passed. */
 export const actionsEnRetard = (entites: Entity[], maintenant = Date.now()): Action[] =>
   entites
     .filter(isAction)
     .filter((a) => isActionOpen(a) && !!a.due && Date.parse(a.due) < maintenant)
 
-/** Âge moyen, en jours, des actions ouvertes. `null` s'il n'y en a aucune. */
+/** Mean age of open actions, in days. `null` when there are none. */
 export function ageMoyenActionsOuvertes(entites: Entity[], maintenant = Date.now()): number | null {
   const ouvertes = entites.filter(isAction).filter(isActionOpen)
   if (!ouvertes.length) return null
@@ -67,9 +67,9 @@ export function ageMoyenActionsOuvertes(entites: Entity[], maintenant = Date.now
 }
 
 /**
- * Projets actifs sans aucune activité depuis `seuilJours` — les sujets qui dorment.
- * L'activité d'un project, c'est sa propre modification ou celle de tout ce qui
- * s'y rattache.
+ * Active projects with no activity for `seuilJours` — the sleeping subjects.
+ * A project's activity means its own modification or that of anything attached
+ * to it.
  */
 export function projetsDormants(
   entites: Entity[],
@@ -98,12 +98,12 @@ export function projetsDormants(
     .sort((a, b) => b.jours - a.jours)
 }
 
-/** Notes rattachées à aucun project : mesure directe du fourre-tout. */
+/** Notes attached to no project: a direct measure of the catch-all. */
 export const notesOrphelines = (entites: Entity[]): Entity[] =>
   entites.filter(isNote).filter((n) => !n.project && n.links.length === 0)
 
 export interface Hebdo {
-  /** Lundi de la semaine, `YYYY-MM-DD`. */
+  /** Monday of the week, `YYYY-MM-DD`. */
   semaine: string
   ouvertes: number
   fermees: number
@@ -120,10 +120,10 @@ const lundi = (ms: number): string => {
 }
 
 /**
- * Recule de `n` semaines **calendaires**.
+ * Steps back `n` **calendar** weeks.
  *
- * Une soustraction de `n * 7 * 86_400_000` dérape au changement d'heure et fait
- * sauter ou doubler une semaine dans le flux.
+ * Subtracting `n * 7 * 86_400_000` drifts across a daylight-saving change and
+ * makes the weekly flow skip or double a week.
  */
 const semainesAvant = (ms: number, n: number): number => {
   const d = new Date(ms)
@@ -131,7 +131,7 @@ const semainesAvant = (ms: number, n: number): number => {
   return d.getTime()
 }
 
-/** Flux hebdomadaire sur les `semaines` dernières semaines, de la plus ancienne à la plus récente. */
+/** Weekly flow over the last `semaines` weeks, oldest first. */
 export function flux(entites: Entity[], semaines = 12, maintenant = Date.now()): Hebdo[] {
   const seaux = new Map<string, Hebdo>()
   for (let i = semaines - 1; i >= 0; i--) {

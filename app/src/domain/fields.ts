@@ -1,9 +1,9 @@
 /**
- * Description des champs éditables, par type d'entité.
+ * Describes the editable fields, per entity type.
  *
- * C'est ce qui permet d'éditer le frontmatter avec des contrôles typés plutôt
- * qu'en tapant du YAML : un status devient une liste fermée, une échéance un
- * sélecteur de date, un project une référence vers une entité existante.
+ * This is what allows editing the frontmatter through typed controls instead
+ * of hand-written YAML: a status becomes a closed list, a due date a date
+ * picker, a project a reference to an entity that actually exists.
  */
 import type { EntityType } from './types'
 
@@ -12,20 +12,20 @@ export type Controle =
   | 'date'
   | 'select'
   | 'tags'
-  /** Référence vers une entité d'un type donné. */
+  /** Reference to an entity of a given type. */
   | 'reference'
-  /** Référence multiple. */
+  /** Multiple references. */
   | 'references'
-  /** Affiché, non modifiable. */
+  /** Displayed, not editable. */
   | 'lecture'
 
 export interface ChampEditable {
   cle: string
   libelle: string
   controle: Controle
-  /** Valeurs admises pour un `select`. */
+  /** Allowed values for a `select`. */
   options?: readonly string[]
-  /** Type visé par une `reference` ou des `references`. */
+  /** Entity type targeted by a `reference` or `references`. */
   cible?: EntityType
 }
 
@@ -33,11 +33,11 @@ const STATUT_PROJET = ['actif', 'en-pause', 'termine', 'abandonne'] as const
 const STATUT_ACTION = ['a-faire', 'en-cours', 'fait', 'annule'] as const
 const ORIGINE = ['manuel', 'reunion', 'note'] as const
 
-/** Champs présents sur toutes les entités. `modifie` est posé à l'écriture. */
+/** Fields every entity carries. `modified` is stamped on write. */
 const COMMUNS: ChampEditable[] = [
   { cle: 'area', libelle: 'Domaine', controle: 'texte' },
-  // Le title du frontmatter, distinct du nom de fichier : déplacer ou renommer
-  // le fichier passe par l'action dédiée, qui réécrit aussi les liens.
+  // The frontmatter title, distinct from the file name: moving or renaming the
+  // file goes through the dedicated action, which also rewrites the links.
   { cle: 'titre', libelle: 'Titre', controle: 'texte' },
   { cle: 'tags', libelle: 'Tags', controle: 'tags' },
   { cle: 'cree', libelle: 'Créé', controle: 'date' },
@@ -84,12 +84,12 @@ export const champsEditables = (type: EntityType): ChampEditable[] => [
 ]
 
 /**
- * Champs qu'aucun contrôle ne sait éditer — `jalons`, structure imbriquée.
- * Ils restent affichés en lecture et se modifient dans l'éditeur Markdown.
+ * Fields no control knows how to edit — `milestones`, a nested structure.
+ * They stay visible read-only and are changed in the Markdown editor.
  */
 export const NON_EDITABLES = new Set(['jalons', 'compteRendu'])
 
-/** Domaines de travail présents dans le coffre, par fréquence décroissante. */
+/** Areas of work present in the vault, most frequent first. */
 export function inventaireDomaines(
   entites: { area?: string }[],
 ): { area: string; nombre: number }[] {
@@ -103,13 +103,13 @@ export function inventaireDomaines(
     .sort((a, b) => b.nombre - a.nombre || a.area.localeCompare(b.area, 'fr'))
 }
 
-/** Tous les tags du coffre, avec leur nombre d'emplois, du plus fréquent au moins. */
+/** Every tag in the vault with its usage count, most frequent first. */
 export function inventaireTags(
   entites: { tags: string[] }[],
 ): { tag: string; nombre: number }[] {
   const comptes = new Map<string, number>()
   for (const e of entites) {
-    // Un même tag répété dans une note ne compte qu'une fois.
+    // A tag repeated within one note counts once.
     for (const t of new Set(e.tags)) comptes.set(t, (comptes.get(t) ?? 0) + 1)
   }
   return [...comptes]
@@ -117,13 +117,13 @@ export function inventaireTags(
     .sort((a, b) => b.nombre - a.nombre || a.tag.localeCompare(b.tag, 'fr'))
 }
 
-/** Normalise un tag saisi : minuscules, espaces en tirets, accents conservés. */
+/** Normalises a typed tag: lower case, spaces to hyphens, accents kept. */
 export const normaliserTag = (brut: string): string =>
   brut.trim().toLowerCase().replace(/\s+/g, '-').replace(/^#+/, '')
 
 /**
- * Applique un renommage ou une fusion de tag à une liste.
- * Une cible vide supprime le tag. Les doublons créés par une fusion sont fondus.
+ * Applies a tag rename or merge to a list.
+ * An empty target removes the tag. Duplicates created by a merge are folded.
  */
 export function renommerTag(tags: string[], depuis: string, vers: string): string[] {
   const cible = normaliserTag(vers)

@@ -1,9 +1,10 @@
 /**
- * Entités du coffre. Chaque entité est un fichier Markdown dont le frontmatter
- * YAML porte les champs structurés (ADR-0001).
+ * Vault entities. Each one is a Markdown file whose YAML frontmatter carries
+ * the structured fields (ADR-0001).
  *
- * Les noms de champs sont en français : ils sont visibles dans le frontmatter,
- * donc lus et édités directement depuis Obsidian.
+ * Field names here are English, but the frontmatter keys on disk stay French:
+ * they are what the user types and what Obsidian shows. The translation lives
+ * in `frontmatter.ts` (ADR-0012).
  */
 
 export const TYPES = ['projet', 'action', 'reunion', 'decision', 'note', 'personne'] as const
@@ -17,7 +18,7 @@ export type ActionOrigin = 'reunion' | 'note' | 'manuel'
 export type IsoDate = string
 
 export interface Base {
-  /** Chemin relatif dans le coffre. Sert d'identifiant stable. */
+  /** Path relative to the vault root. Doubles as the stable identifier. */
   id: string
   type: EntityType
   title: string
@@ -25,17 +26,17 @@ export interface Base {
   modified: IsoDate
   /** Corps Markdown, frontmatter exclu. */
   content: string
-  /** Cibles des wikilinks `[[...]]` présents dans le contenu. */
+  /** Targets of the `[[...]]` wikilinks found in the body. */
   links: string[]
   tags: string[]
   /**
-   * Domaine de travail : `interne`, `client-acme`, `dev`…
+   * Area of work: `interne`, `client-acme`, `dev`…
    *
-   * Une dimension, pas une frontière : elle filtre sans perdre la lecture
-   * transversale. Ce qui exige une frontière réelle relève d'un coffre séparé.
+   * A dimension, not a boundary: it filters without losing the across-the-board
+   * reading. Anything that needs a real boundary belongs in its own vault.
    *
-   * Nommé `area` et non `context` : une décision porte déjà un `context`, au
-   * sens ADR du terme, et les confondre ferait lire l'un pour l'autre.
+   * Named `area` rather than `context` because a decision already carries a
+   * `context` in the ADR sense, and conflating them would read one for the other.
    */
   area?: string
 }
@@ -43,23 +44,23 @@ export interface Base {
 export interface Project extends Base {
   type: 'projet'
   status: ProjectStatus
-  /** Début des travaux. Sans lui, le projet n'est qu'un jalon à son échéance. */
+  /** When work starts. Without it a project is just a milestone at its due date. */
   start?: IsoDate
   due?: IsoDate
   milestones: { title: string; due?: IsoDate; reached: boolean }[]
-  /** Chemin du dépôt de code associé, absolu ou commençant par `~/`. */
+  /** Path to the related code repository, absolute or starting with `~/`. */
   repo?: string
 }
 
 export interface Action extends Base {
   type: 'action'
   status: ActionStatus
-  /** Identifiant du projet de rattachement. */
+  /** Identifier of the owning project. */
   project?: string
   start?: IsoDate
   due?: IsoDate
   origin: ActionOrigin
-  /** Réunion d'où l'action est issue, si `origine === 'reunion'`. */
+  /** Meeting the action came out of, when `origin === 'reunion'`. */
   meeting?: string
 }
 
@@ -69,19 +70,19 @@ export interface Meeting extends Base {
   /** Identifiants de personnes. */
   participants: string[]
   projects: string[]
-  /** Chemin de l'enregistrement dans le coffre, si capturé. */
+  /** Path of the recording inside the vault, if one was captured. */
   audio?: string
-  /** Date à laquelle la transcription a été produite. Le texte vit dans le corps. */
+  /** When the transcript was produced. The text itself lives in the body. */
   transcribedAt?: IsoDate
   summary?: string
 }
 
-/** Même structure que les ADR du dépôt : context, choice, conséquences. */
+/** Same shape as this repository's ADRs: context, choice, consequences. */
 export interface Decision extends Base {
   type: 'decision'
   date: IsoDate
   project?: string
-  /** Réunion où la décision a été prise, le cas échéant. */
+  /** Meeting where the decision was taken, when there was one. */
   meeting?: string
   context: string
   choice: string
@@ -106,6 +107,6 @@ export const isMeeting = (e: Entity): e is Meeting => e.type === 'reunion'
 export const isDecision = (e: Entity): e is Decision => e.type === 'decision'
 export const isNote = (e: Entity): e is Note => e.type === 'note'
 
-/** Une action est ouverte tant qu'elle n'est ni faite ni annulée. */
+/** An action stays open until it is either done or cancelled. */
 export const isActionOpen = (a: Action): boolean =>
   a.status === 'a-faire' || a.status === 'en-cours'

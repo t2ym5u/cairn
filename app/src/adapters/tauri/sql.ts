@@ -1,15 +1,14 @@
 /**
- * Construction du SQL à partir d'un `Critere`.
+ * Builds the SQL from a `Critere`.
  *
- * `Critere` est écrit par l'utilisateur dans ses notes (ADR-0006) : **aucune
- * valeur issue du critère ne doit être concaténée dans le SQL**. Les noms de
- * champs passent par une table de correspondance fermée, les valeurs par des
- * paramètres liés.
+ * `Critere` is written by hand in the user's notes (ADR-0006): **no value from
+ * the criteria may ever be concatenated into the SQL**. Field names go through
+ * a closed lookup table, values through bound parameters.
  */
 import { MARQUE_DEBUT, MARQUE_FIN } from '../../domain/search'
 import type { Agregat, Champ, Critere, CritereAgrege, Tri } from '../../ports'
 
-/** Correspondance fermée champ → colonne. Tout champ inconnu est rejeté. */
+/** Closed field → column mapping. Any unknown field is rejected. */
 const COLONNE: Record<Champ, string> = {
   type: 'e.type',
   titre: 'e.titre',
@@ -30,26 +29,26 @@ const colonne = (c: Champ): string => {
   return col
 }
 
-/** Un terme mis entre guillemets, ce qui neutralise la syntaxe FTS5. */
+/** A term in double quotes, which neutralises FTS5 syntax. */
 const citer = (t: string) => `"${t.replace(/"/g, '""')}"`
 
 /**
- * Traduit une saisie en requête FTS5.
+ * Turns what the user typed into an FTS5 query.
  *
- * Petite grammaire, volontairement proche de ce qu'on tape sans y penser :
+ * A small grammar, deliberately close to what one types without thinking:
  *
- * - `mot` — terme, recherché par préfixe ; plusieurs mots sont combinés en ET ;
- * - `"une phrase"` — expression exacte, sans préfixe ;
- * - `-mot` — exclusion.
+ * - `word` — a term, matched by prefix; several words are combined with AND;
+ * - `"a phrase"` — exact expression, no prefix matching;
+ * - `-word` — exclusion.
  *
- * **Tout est cité avant d'atteindre SQLite** : `OR`, `NEAR`, `*` ou `:` saisis
- * par l'utilisateur sont du texte, jamais des opérateurs.
+ * **Everything is quoted before it reaches SQLite**: an `OR`, `NEAR`, `*` or
+ * `:` typed by the user is text, never an operator.
  */
 export function versFts(texte: string): string {
   const positifs: string[] = []
   const negatifs: string[] = []
 
-  // Phrases entre guillemets d'abord, puis les mots restants.
+  // Quoted phrases first, then the remaining words.
   const jetons = texte.match(/-?"[^"]*"|\S+/g) ?? []
   for (const jeton of jetons) {
     const exclu = jeton.startsWith('-')
@@ -60,15 +59,15 @@ export function versFts(texte: string): string {
       const phrase = nu.replace(/^"|"$/g, '').trim()
       if (phrase) (exclu ? negatifs : positifs).push(citer(phrase))
     } else {
-      // Le préfixe ne s'applique qu'aux termes positifs : exclure un préfixe
-      // écarterait bien plus que ce que l'utilisateur vise.
+      // Prefix matching applies to positive terms only: excluding a prefix
+      // would rule out far more than the user means to.
       ;(exclu ? negatifs : positifs).push(exclu ? citer(nu) : `${citer(nu)}*`)
     }
   }
 
   if (!positifs.length) {
-    // FTS5 n'accepte pas une requête purement négative ; sans terme positif,
-    // les exclusions n'ont rien à retrancher.
+    // FTS5 rejects a purely negative query; with no positive term there is
+    // nothing for the exclusions to subtract from.
     return negatifs.length ? '' : ''
   }
   const requete = positifs.join(' AND ')
@@ -80,7 +79,7 @@ export interface Fragment {
   params: unknown[]
 }
 
-/** Construit la clause WHERE commune aux recherches et aux agrégations. */
+/** Builds the WHERE clause shared by searches and aggregations. */
 function filtres(c: Critere, params: unknown[]): string[] {
   const clauses: string[] = []
   const lier = (v: unknown): string => {
@@ -97,7 +96,7 @@ function filtres(c: Critere, params: unknown[]): string[] {
     clauses.push(`e.statut IN (${c.statuts.map(lier).join(', ')})`)
   }
   for (const tag of c.tags ?? []) {
-    // `tags` est stocké en JSON ; EXISTS sur json_each évite un LIKE approximatif.
+    // `tags` is stored as JSON; EXISTS over json_each avoids an approximate LIKE.
     clauses.push(
       `EXISTS (SELECT 1 FROM json_each(e.tags) WHERE json_each.value = ${lier(tag)})`,
     )
@@ -114,18 +113,18 @@ const ordre = (tris: Tri[] | undefined, defaut: string): string => {
     .join(', ')
 }
 
-/** Recherche : jointure FTS5 seulement si du texte est demandé. */
+/** Search: join FTS5 only when free text was actually asked for. */
 export function requeteRecherche(c: Critere): Fragment {
   const params: unknown[] = []
   const clauses = filtres(c, params)
 
   let source = 'entites e'
-  // bm25 : plus bas est meilleur. On le nie pour respecter la convention
-  // « score plus haut = plus pertinent » du port.
+  // bm25: lower is better. Negated here to honour the port's convention that
+  // a higher score means more relevant.
   let score = '1.0'
 
-  // `snippet` rend l'extrait avec les correspondances balisées : c'est ce qui
-  // permet de montrer *pourquoi* une note ressort.
+  // `snippet` returns the excerpt with the matches marked up: that is what
+  // lets the interface show *why* a note came up.
   let extrait = "''"
 
   const fts = c.texte?.trim() ? versFts(c.texte) : ''
@@ -159,7 +158,7 @@ const EXPRESSION: Record<Agregat, (col: string) => string> = {
   max: (col) => `MAX(CAST(${col} AS REAL))`,
 }
 
-/** Agrégation calculée en SQL : une page custom ne charge jamais tout le coffre. */
+/** Aggregation computed in SQL, so a custom page never loads the whole vault. */
 export function requeteAgregation(c: CritereAgrege): Fragment {
   const params: unknown[] = []
   const clauses = filtres(c, params)

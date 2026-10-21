@@ -1,10 +1,10 @@
 /**
- * Diagramme de Gantt : projects en barres, actions en sous-lignes.
+ * Gantt chart: projects as bars, their actions as sub-rows.
  *
- * Un Gantt exige un **début** et une fin. Les entités n'en portaient qu'une
- * (`echeance`) : prendre `cree` comme début donnerait des barres fausses — la
- * date de création d'une note n'est pas le début des travaux. D'où le champ
- * `debut`, et le traitement explicite de son absence.
+ * A Gantt needs a **start** as well as an end. Entities only carried the end
+ * (`due`): using `created` as the start would draw false bars — the day a note
+ * was created is not the day work began. Hence the `start` field, and the
+ * explicit handling of its absence.
  */
 import { decaler, jourIso } from './agenda'
 import { avancementParProjet } from './kpi'
@@ -21,19 +21,19 @@ export type EchelleGantt = 'jour' | 'semaine' | 'mois'
 
 export interface LigneGantt {
   entite: Project | Action
-  /** 0 pour un projet, 1 pour une action rattachée. */
+  /** 0 for a project, 1 for one of its actions. */
   niveau: 0 | 1
   /**
-   * Index du premier jour couvert, dans la fenêtre.
-   * `null` quand l'entité n'a pas de début : elle se rend alors en jalon.
+   * Index of the first day covered, within the window.
+   * `null` when the entity has no start: it is then drawn as a milestone.
    */
   debutIndex: number | null
-  /** Index du dernier jour couvert, inclus. */
+  /** Index of the last day covered, inclusive. */
   finIndex: number
-  /** Vrai si l'entité commence avant la fenêtre, ou finit après. */
+  /** True when the entity starts before the window, or ends after it. */
   deborde: { avant: boolean; apres: boolean }
   milestones: { title: string; index: number; reached: boolean }[]
-  /** Avancement d'un projet, `null` s'il n'a aucune action. */
+  /** Progress of a project, `null` when it has no actions at all. */
   avancement: number | null
   termine: boolean
 }
@@ -55,10 +55,10 @@ function ecart(depuis: string, jusqu: string): number {
 }
 
 /**
- * Positionne une entité dans la fenêtre.
+ * Places an entity within the window.
  *
- * Rend `null` si elle n'y apparaît pas du tout — ni début, ni fin, ni
- * chevauchement.
+ * Returns `null` when it does not show up at all — no start, no end, no
+ * overlap.
  */
 function positionner(
   start: string | null,
@@ -66,7 +66,7 @@ function positionner(
   fenetre: string,
   nbJours: number,
 ): Pick<LigneGantt, 'debutIndex' | 'finIndex' | 'deborde'> | null {
-  // Sans aucune date, rien à placer.
+  // With no date at all, there is nothing to place.
   if (!start && !fin) return null
 
   const dernier = nbJours - 1
@@ -79,7 +79,7 @@ function positionner(
 
   const brutDebut = ecart(fenetre, start)
   const brutFin = fin ? ecart(fenetre, fin) : brutDebut
-  // Entièrement hors fenêtre, d'un côté ou de l'autre.
+  // Entirely outside the window, on one side or the other.
   if (brutFin < 0 || brutDebut > dernier) return null
 
   return {
@@ -90,15 +90,15 @@ function positionner(
 }
 
 export interface OptionsGantt {
-  /** Inclure les projects terminés et abandonnés. */
+  /** Include finished and abandoned projects. */
   tout?: boolean
 }
 
 /**
- * Construit le diagramme sur une fenêtre de jours.
+ * Builds the chart over a window of days.
  *
- * Un project sans aucune date est écarté : il n'a rien à dire sur un axe
- * temporel. Ses actions datées, elles, restent visibles sous leur projet.
+ * A project with no date at all is dropped: it has nothing to say on a time
+ * axis. Its dated actions stay visible under it all the same.
  */
 export function gantt(
   entites: Entity[],
@@ -150,8 +150,8 @@ export function gantt(
         termine: project.status === 'termine' || project.status === 'abandonne',
       })
     }
-    // Les actions suivent leur projet même s'il n'est pas lui-même placé :
-    // leurs dates restent une information.
+    // Actions follow their project even when the project itself has no place:
+    // their own dates are still information.
     siennes.forEach(ajouterAction)
   }
 
@@ -161,7 +161,7 @@ export function gantt(
   return { start: fenetre, nbJours, lignes }
 }
 
-/** Fenêtre par défaut : le lundi d'il y a deux semaines, pour `semaines` semaines. */
+/** Default window: the Monday a fortnight ago, spanning `semaines` weeks. */
 export function fenetreDepuis(ancre: Date, semaines: number): { start: Date; nbJours: number } {
   const d = new Date(ancre)
   d.setHours(0, 0, 0, 0)

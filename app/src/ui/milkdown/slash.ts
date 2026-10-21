@@ -1,19 +1,19 @@
 /**
- * Menu « / » : à la frappe d'une barre oblique en début de paragraphe vide,
- * on signale la position au composant, qui affiche le menu d'insertion.
+ * The « / » menu: typing a slash at the start of an empty paragraph reports the
+ * position to the component, which then shows the insertion menu.
  *
- * Le filtrage se fait sur le texte tapé après la barre, comme dans Notion.
+ * Filtering works on the text typed after the slash, as in Notion.
  */
 import { $prose } from '@milkdown/utils'
 import { Plugin, PluginKey } from '@milkdown/prose/state'
 import type { EditorView } from '@milkdown/prose/view'
 
 export interface EtatSlash {
-  /** Position du caractère « / » dans le document. */
+  /** Position of the « / » character in the document. */
   depuis: number
-  /** Texte tapé après la barre, pour filtrer. */
+  /** Text typed after the slash, used to filter. */
   filtre: string
-  /** Coordonnées écran, pour positionner le menu. */
+  /** Screen coordinates, used to place the menu. */
   haut: number
   gauche: number
 }
@@ -22,7 +22,7 @@ export type Ecouteur = (etat: EtatSlash | null) => void
 
 export const cleSlash = new PluginKey('personal-hub-slash')
 
-/** Vrai si le curseur est au début d'un paragraphe vide. */
+/** True when the caret sits at the start of an empty paragraph. */
 function paragrapheVide(view: EditorView): boolean {
   const { $from, empty } = view.state.selection
   return (
@@ -40,15 +40,15 @@ export const slash = (ecouteur: Ecouteur) =>
           apply(tr, precedent) {
             const meta = tr.getMeta(cleSlash)
             if (meta !== undefined) return meta as number | null
-            // Une position mappée survit aux frappes suivantes ; une suppression
-            // du « / » referme le menu.
+            // A mapped position survives later keystrokes; deleting the « / »
+            // closes the menu.
             return precedent === null ? null : tr.mapping.map(precedent)
           },
         },
         props: {
           handleTextInput(view, _de, _a, texte) {
             if (texte !== '/' || !paragrapheVide(view)) return false
-            // Le « / » n'est pas encore inséré : sa position sera celle du curseur.
+            // The « / » is not inserted yet: its position will be the caret's.
             const depuis = view.state.selection.from
             queueMicrotask(() => {
               view.dispatch(view.state.tr.setMeta(cleSlash, depuis))
@@ -75,7 +75,7 @@ export const slash = (ecouteur: Ecouteur) =>
               return
             }
             const filtre = view.state.doc.textBetween(depuis + 1, curseur)
-            // Une espace met fin à la commande : c'est du texte ordinaire.
+            // A space ends the command: it is ordinary text from there on.
             if (filtre.includes(' ')) {
               view.dispatch(view.state.tr.setMeta(cleSlash, null))
               return

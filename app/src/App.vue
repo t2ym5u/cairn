@@ -45,8 +45,8 @@ const reglages = ref<Reglages>(charger())
 const reglagesOuverts = ref(false)
 fournirReglages(reglages)
 
-// Appliqué immédiatement et à chaque changement : le thème ne doit jamais
-// attendre un rechargement.
+// Applied at once and on every change: the theme must never wait for a
+// reload.
 watch(
   reglages,
   (r) => {
@@ -66,14 +66,14 @@ const racine = ref<string | null>(null)
 const entites = ref<Entity[]>([])
 const erreur = ref<string>()
 
-/** Identifiants des notes ouvertes, dans l'ordre des onglets. */
+/** Identifiers of the open notes, in tab order. */
 const ouverts = ref<string[]>([])
 const actif = ref<string>()
 /**
- * Contexte de travail filtrant les vues. `''` = tous, `__sans` = sans contexte.
+ * Area of work filtering the views. `''` means all, `__sans` means unassigned.
  *
- * `entites` reste **complet** : la résolution des wikilinks et l'index doivent
- * voir tout le coffre, sinon un lien vers une note d'un autre contexte casserait.
+ * `entites` stays **complete**: wikilink resolution and the index must see the
+ * whole vault, otherwise a link to a note in another area would break.
  */
 const contexteActif = ref('')
 
@@ -93,8 +93,8 @@ function naviguer(v: VuePrincipale) {
 const sidebar = ref<InstanceType<typeof Sidebar>>()
 
 /**
- * Montre la note courante dans l'arborescence. Déplie le panneau si besoin —
- * sinon le bouton ne ferait rien de visible.
+ * Reveals the current note in the tree. Unfolds the sidebar when needed —
+ * otherwise the button would do nothing visible.
  */
 async function revelerCourante() {
   if (!actif.value) return
@@ -109,7 +109,7 @@ const signaler = (e: unknown) => {
   erreur.value = e instanceof Error ? e.message : String(e)
 }
 
-/** Relecture complète du coffre. Réservée à l'ouverture : elle est coûteuse. */
+/** Full re-read of the vault. Reserved for opening one: it is expensive. */
 async function recharger() {
   if (!platform.value) return
   try {
@@ -125,11 +125,11 @@ async function recharger() {
 }
 
 /**
- * Applique les changements du disque **au coup par coup**.
+ * Applies on-disk changes **one at a time**.
  *
- * Relire tout le coffre et reconstruire tout l'index à chaque enregistrement
- * rendait l'application inutilisable dès quelques milliers de notes : une
- * frappe coûtait des milliers de lectures disque et d'insertions SQL.
+ * Re-reading the whole vault and rebuilding the whole index on every save made
+ * the application unusable past a few thousand notes: a keystroke cost
+ * thousands of disk reads and SQL inserts.
  */
 async function appliquerEvenements(evenements: EvenementCoffre[]) {
   if (!platform.value) return
@@ -141,7 +141,7 @@ async function appliquerEvenements(evenements: EvenementCoffre[]) {
         continue
       }
       const entite = await platform.value.vault.lire(evenement.id)
-      // Un fichier disparu entre la notification et la lecture : rien à faire.
+      // A file gone between the notification and the read: nothing to do.
       if (!entite) continue
       await platform.value.index.majEntite(entite)
       entites.value = fusionner(entites.value, entite)
@@ -153,7 +153,7 @@ async function appliquerEvenements(evenements: EvenementCoffre[]) {
   }
 }
 
-/** Une note disparue du coffre ne doit pas laisser un onglet fantôme. */
+/** A note gone from the vault must not leave a ghost tab behind. */
 function nettoyerOnglets() {
   const r = reconcilierOnglets(
     ouverts.value,
@@ -165,8 +165,8 @@ function nettoyerOnglets() {
 }
 
 /**
- * Bascule vers un coffre connu : on repointe la racine **et** l'index.
- * Laisser l'index du coffre précédent ferait des indicateurs faux en silence.
+ * Switches to a known vault: both the root **and** the index are repointed.
+ * Keeping the previous vault's index would make the indicators quietly wrong.
  */
 async function ouvrirCoffre(id: string) {
   const coffre = reglages.value.coffres.find((c) => c.id === id)
@@ -184,7 +184,7 @@ async function ouvrirCoffre(id: string) {
   }
 }
 
-/** Ajoute un coffre par le sélecteur de dossier natif, puis l'ouvre. */
+/** Adds a vault through the native folder picker, then opens it. */
 async function ajouterCoffre() {
   try {
     const chemin = await platform.value!.vault.ouvrir()
@@ -208,8 +208,8 @@ async function ajouterCoffre() {
 }
 
 /**
- * Résout une cible de wikilink. Un lien peut désigner un chemin avec ou sans
- * `.md`, ou simplement un titre — c'est la convention Obsidian.
+ * Resolves a wikilink target. A link may name a path with or without `.md`,
+ * or simply a title — that is the Obsidian convention.
  */
 function resoudre(cible: string): string | undefined {
   const nu = cible.replace(/\.md$/i, '')
@@ -235,7 +235,7 @@ function fermer(id: string) {
   const i = ouverts.value.indexOf(id)
   ouverts.value = ouverts.value.filter((x) => x !== id)
   if (actif.value === id) {
-    // Activer le voisin de gauche, sinon celui de droite, sinon le tableau de bord.
+    // Activate the left neighbour, else the right one, else the dashboard.
     actif.value = ouverts.value[i - 1] ?? ouverts.value[i] ?? undefined
   }
 }
@@ -244,8 +244,8 @@ async function enregistrer(entite: Entity) {
   try {
     const ecrite = await platform.value!.vault.ecrire(entite)
     await platform.value!.index.majEntite(ecrite)
-    // Mise à jour locale plutôt que relecture complète : le surveillant du
-    // coffre va se déclencher, inutile de recharger deux fois.
+    // Local update rather than a full re-read: the vault watcher is about to
+    // fire, so there is no point reloading twice.
     entites.value = fusionner(entites.value, ecrite)
     erreur.value = undefined
   } catch (e) {
@@ -270,8 +270,8 @@ async function creer(type: EntityType, title: string, dossier?: string, modele?:
 }
 
 /**
- * Un enregistrement terminé crée aussitôt une réunion qui le porte : sans quoi
- * le fichier audio resterait orphelin dans le coffre.
+ * A finished recording immediately creates a meeting to carry it: otherwise
+ * the audio file would sit orphaned in the vault.
  */
 async function surEnregistrement(chemin: string) {
   try {
@@ -287,7 +287,7 @@ async function surEnregistrement(chemin: string) {
   }
 }
 
-/** ⌘\\ plie et déplie le panneau, comme dans la plupart des éditeurs. */
+/** ⌘\\ folds and unfolds the sidebar, as in most editors. */
 function surRaccourci(e: KeyboardEvent) {
   if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
     e.preventDefault()
@@ -311,7 +311,7 @@ onMounted(async () => {
   void rafraichirCalendriers()
 })
 
-/** (Dés)enregistre le raccourci global selon les réglages. */
+/** Registers or unregisters the global shortcut according to the settings. */
 async function majRaccourciCapture() {
   const p = platform.value
   if (!p) return
@@ -320,8 +320,8 @@ async function majRaccourciCapture() {
     else await p.capture.desactiver()
     erreur.value = undefined
   } catch (e) {
-    // Une combinaison déjà prise par le système est une erreur utilisateur,
-    // pas un plantage : on le dit et l'application continue.
+    // A combination already taken by the system is a user mistake, not a
+    // crash: we say so and the application carries on.
     signaler(e)
   }
 }
@@ -331,7 +331,7 @@ watch(
   () => void majRaccourciCapture(),
 )
 
-/** Transforme un passage sélectionné en action rattachée à sa source. */
+/** Turns a selected passage into an action attached to its source. */
 async function creerActionDepuis(source: Entity, passage: string) {
   try {
     const esquisse = actionDepuisNote(passage, {
@@ -364,18 +364,18 @@ async function creerActionDepuis(source: Entity, passage: string) {
 const baseCoffre = ref('')
 
 /**
- * Crée de vraies entités depuis une extraction relue.
+ * Creates real entities from a reviewed extraction.
  *
- * C'est l'étape qui ferme la boucle : tant que l'extraction restait du
- * Markdown, une action issue d'une réunion n'entrait dans aucun indicateur.
- * Chaque entité pointe vers sa réunion et hérite de son project.
+ * This is the step that closes the loop: while the extraction stayed Markdown,
+ * an action coming out of a meeting entered no indicator at all. Each entity
+ * points back to its meeting and inherits its project.
  */
 async function creerDepuisExtraction(meeting: Meeting, esquisses: Esquisse[]) {
   try {
     const plat = platform.value!
     const project = meeting.projects[0]
-    // Les identifiants pris sont suivis localement : les entités créées dans
-    // cette boucle ne sont pas encore dans `entites`.
+    // Taken identifiers are tracked locally: entities created inside this loop
+    // are not in `entites` yet.
     const pris = new Set(entites.value.map((e) => e.id))
 
     for (const esquisse of esquisses) {
@@ -418,8 +418,8 @@ async function creerDepuisExtraction(meeting: Meeting, esquisses: Esquisse[]) {
 }
 
 /**
- * Écrit des fichiers déposés ou collés dans le coffre, puis insère leur
- * Markdown. Le chemin reste **relatif** : la note demeure lisible ailleurs.
+ * Writes dropped or pasted files into the vault, then inserts their Markdown.
+ * The path stays **relative**: the note remains readable elsewhere.
  */
 async function joindreFichiers(fichiers: File[], inserer: (markdown: string) => void) {
   try {
@@ -452,9 +452,9 @@ async function supprimerNote(id: string) {
 }
 
 /**
- * Renomme une note et, si son chemin change, **réécrit tous les links qui la
- * visent**. Sans cette réécriture, déplacer une note casserait silencieusement
- * chaque référence vers elle.
+ * Renames a note and, when its path changes, **rewrites every link pointing at
+ * it**. Without that rewrite, moving a note would silently break every
+ * reference to it.
  */
 async function renommerNote(entite: Entity, title: string, dossier?: string) {
   try {
@@ -471,8 +471,8 @@ async function renommerNote(entite: Entity, title: string, dossier?: string) {
       return
     }
 
-    // Relever les référents AVANT de déplacer : après, l'index ne les
-    // retrouverait plus par l'ancien identifiant.
+    // Collect the referrers BEFORE moving: afterwards the index can no longer
+    // find them under the old identifier.
     const referents = await plat.index.retroliens(entite.id)
 
     const ecrite = await plat.vault.ecrire({ ...entite, id: nouvelId, title })
@@ -498,8 +498,8 @@ async function renommerNote(entite: Entity, title: string, dossier?: string) {
 }
 
 /**
- * Renomme ou fusionne un tag dans tout le coffre. Une cible vide le supprime.
- * Seules les notes réellement concernées sont réécrites.
+ * Renames or merges a tag across the whole vault. An empty target removes it.
+ * Only the notes actually concerned are rewritten.
  */
 async function renommerTagPartout(depuis: string, vers: string) {
   try {
@@ -524,10 +524,10 @@ const evenementsCalendrier = ref<EvenementCalendrier[]>([])
 const erreursCalendrier = ref<string[]>([])
 
 /**
- * Récupère les calendriers actifs sur une fenêtre de deux mois.
+ * Fetches the active calendars over a two-month window.
  *
- * Un calendrier en échec n'empêche pas les autres : son erreur est relevée à
- * part et montrée dans l'agenda, là où elle est utile.
+ * One failing calendar does not stop the others: its error is collected
+ * separately and shown in the agenda, where it is useful.
  */
 async function rafraichirCalendriers() {
   const p = platform.value

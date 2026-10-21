@@ -1,22 +1,22 @@
 /**
- * Capture audio par les API web standard.
+ * Audio capture through the standard web APIs.
  *
- * Partagé par les deux adaptateurs : `getUserMedia` et `MediaRecorder` existent
- * aussi bien dans le webview Tauri que dans un navigateur. Seule l'écriture du
- * fichier diffère, d'où l'injection d'un écrivain (ADR-0005).
+ * Shared by both adapters: `getUserMedia` and `MediaRecorder` exist in the
+ * Tauri webview just as they do in a browser. Only writing the file differs,
+ * hence the injected writer (ADR-0005).
  *
- * Le son système passe par BlackHole, qui se présente comme un périphérique
- * d'entrée ordinaire — aucun code natif n'est nécessaire.
+ * System audio goes through BlackHole, which presents itself as an ordinary
+ * input device — no native code required.
  */
 import type { AudioPort, EtatCapture, Peripherique } from '../../ports'
 
-/** Dossier des enregistrements, à la racine du coffre. */
+/** Recordings folder, at the vault root. */
 export const DOSSIER_AUDIO = '_audio'
 
-/** Pilotes connus qui exposent le son système comme une entrée. */
+/** Known drivers that expose system audio as an input. */
 const MOTIFS_SON_SYSTEME = /blackhole|soundflower|loopback|aggregate|agrégé|multi-?output/i
 
-/** Par ordre de préférence. WKWebView ne produit que de l'AAC en conteneur MP4. */
+/** In order of preference. WKWebView only produces AAC in an MP4 container. */
 const FORMATS: { mime: string; ext: string }[] = [
   { mime: 'audio/mp4', ext: 'm4a' },
   { mime: 'audio/webm;codecs=opus', ext: 'webm' },
@@ -53,16 +53,16 @@ export class CaptureAudio implements AudioPort {
   }
 
   /**
-   * Liste les entrées audio. Les libellés ne sont renseignés qu'après une
-   * première autorisation : on la demande d'abord, sinon la liste est anonyme
-   * et BlackHole devient indétectable.
+   * Lists the audio inputs. Labels are only filled in after a first
+   * permission grant: we ask for it up front, otherwise the list is anonymous
+   * and BlackHole becomes undetectable.
    */
   async peripheriques(): Promise<Peripherique[]> {
     try {
       const amorce = await navigator.mediaDevices.getUserMedia({ audio: true })
       amorce.getTracks().forEach((t) => t.stop())
     } catch {
-      // Autorisation refusée : on liste quand même, sans libellés.
+      // Permission denied: list anyway, without labels.
     }
     const tous = await navigator.mediaDevices.enumerateDevices()
     return tous
@@ -75,8 +75,8 @@ export class CaptureAudio implements AudioPort {
   }
 
   /**
-   * Démarre la capture. Plusieurs périphériques sont mixés en un seul flux —
-   * c'est ainsi qu'on capte simultanément sa propre voix et celle de la visio.
+   * Starts capturing. Several devices are mixed into a single stream — that is
+   * how one's own voice and the call's are caught at the same time.
    */
   async demarrer(ids: string[]): Promise<void> {
     if (this.#enregistreur) throw new Error('Un enregistrement est déjà en cours.')
@@ -109,7 +109,7 @@ export class CaptureAudio implements AudioPort {
     enregistreur.ondataavailable = (e) => {
       if (e.data.size) this.#morceaux.push(e.data)
     }
-    // Un morceau par seconde : si l'application tombe, on ne perd qu'une seconde.
+    // One chunk per second: if the application dies, only a second is lost.
     enregistreur.start(1000)
     this.#enregistreur = enregistreur
     this.#start = performance.now()
@@ -142,7 +142,7 @@ export class CaptureAudio implements AudioPort {
     }
   }
 
-  /** Amplitude efficace du flux mixé, normalisée, pour l'indicateur de niveau. */
+  /** RMS amplitude of the mixed stream, normalised, for the level meter. */
   #niveau(): number {
     if (!this.#analyseur) return 0
     const tampon = new Uint8Array(this.#analyseur.fftSize)

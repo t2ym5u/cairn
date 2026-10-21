@@ -2,26 +2,25 @@ import { parse as parseYaml, stringify as stringifyYaml } from 'yaml'
 import { TYPES, type Entity, type EntityType } from './types'
 
 /**
- * Frontière entre le disque et le code.
+ * The boundary between disk and code.
  *
- * **Le coffre parle français, le code parle anglais.** Les clés du frontmatter
- * sont ce que l'utilisateur tape et ce qu'Obsidian affiche : les traduire
- * casserait chaque note existante et la compatibilité promise par l'ADR-0001.
+ * **The vault speaks French, the code speaks English.** Frontmatter keys are
+ * what the user types and what Obsidian displays: translating them would break
+ * every existing note and the compatibility promised by ADR-0001.
  *
- * Toute la traduction tient dans ce fichier. Un champ ajouté ailleurs sans
- * entrée ici serait écrit en anglais dans le coffre — d'où le test qui vérifie
- * qu'un aller-retour ne change aucune clé.
+ * All of the translation lives in this file. A field added elsewhere with no
+ * entry here would be written in English into the vault.
  */
 
 const DELIMITEUR = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/
 const WIKILINK = /\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]/g
 
-/** Champ du code → clé du frontmatter. Les absents gardent leur nom. */
+/** Code field → frontmatter key. Anything absent keeps its own name. */
 const VERS_DISQUE: Record<string, string> = {
   title: 'titre',
   created: 'cree',
   modified: 'modifie',
-  // Le domaine de travail, distinct du `contexte` d'une décision.
+  // The area of work, distinct from a decision's `contexte`.
   area: 'domaine',
   status: 'statut',
   start: 'debut',
@@ -42,7 +41,7 @@ const VERS_CODE: Record<string, string> = Object.fromEntries(
   Object.entries(VERS_DISQUE).map(([code, disque]) => [disque, code]),
 )
 
-/** Clés d'un jalon, qui a son propre vocabulaire imbriqué. */
+/** A milestone's keys; it has a nested vocabulary of its own. */
 const JALON_VERS_DISQUE: Record<string, string> = {
   title: 'titre',
   due: 'echeance',
@@ -59,7 +58,7 @@ const traduire = (o: unknown, table: Record<string, string>): Record<string, unk
   )
 }
 
-/** Extrait les cibles des wikilinks `[[cible]]`, `[[cible|alias]]`, `[[cible#ancre]]`. */
+/** Extracts wikilink targets: `[[target]]`, `[[target|alias]]`, `[[target#anchor]]`. */
 export function extraireLiens(markdown: string): string[] {
   const vus = new Set<string>()
   for (const m of markdown.matchAll(WIKILINK)) {
@@ -74,7 +73,7 @@ export interface FichierDecoupe {
   content: string
 }
 
-/** Sépare le frontmatter YAML du corps Markdown. Un fichier sans frontmatter est valide. */
+/** Splits YAML frontmatter from the Markdown body. A file without any is valid. */
 export function decouper(brut: string): FichierDecoupe {
   const m = brut.match(DELIMITEUR)
   if (!m) return { donnees: {}, content: brut }
@@ -85,7 +84,7 @@ export function decouper(brut: string): FichierDecoupe {
   }
 }
 
-/** Recompose un fichier. Un frontmatter vide n'est pas écrit. */
+/** Recomposes a file. An empty frontmatter is not written out. */
 export function recomposer(donnees: Record<string, unknown>, content: string): string {
   const propres = Object.fromEntries(
     Object.entries(donnees).filter(([, v]) => v !== undefined && v !== null),
@@ -101,10 +100,10 @@ const texte = (v: unknown): string | undefined =>
   v === undefined || v === null ? undefined : String(v)
 
 /**
- * Construit une entité typée depuis un fichier du coffre.
+ * Builds a typed entity from a vault file.
  *
- * Un fichier sans champ `type` devient une note libre : c'est ce qui permet
- * d'ouvrir un coffre Obsidian existant sans rien y modifier.
+ * A file with no `type` field becomes a plain note: that is what allows opening
+ * an existing Obsidian vault without changing anything in it.
  */
 export function versEntite(id: string, brut: string, horodatage: string): Entity {
   const { donnees: disque, content } = decouper(brut)
@@ -179,7 +178,7 @@ export function versEntite(id: string, brut: string, horodatage: string): Entity
   }
 }
 
-/** Sérialise une entité vers le format fichier. `content` et champs dérivés exclus. */
+/** Serialises an entity to file format. `content` and derived fields excluded. */
 export function versFichier(e: Entity): string {
   const { id: _id, content, links: _links, ...reste } = e
   const disque = traduire(reste, VERS_DISQUE)

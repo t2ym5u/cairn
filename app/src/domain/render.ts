@@ -1,10 +1,9 @@
 /**
- * Découpe une note en segments rendus : du Markdown, les blocs ` ```hub `
- * (ADR-0006) et les cellules de code exécutables (ADR-0003).
+ * Splits a note into rendered segments: Markdown, ` ```hub ` blocks (ADR-0006)
+ * and runnable code cells (ADR-0003).
  *
- * Le Markdown est rendu sans HTML brut (`html: false`) : le contenu est local
- * et c'est celui de l'utilisateur, mais désactiver le HTML évite d'avoir à
- * assainir quoi que ce soit.
+ * Markdown is rendered with raw HTML off (`html: false`): the content is local
+ * and it is the user's own, but disabling HTML removes any need to sanitise.
  */
 import MarkdownIt from 'markdown-it'
 import { parse as parseYaml } from 'yaml'
@@ -16,9 +15,9 @@ export type Langage = 'typescript' | 'javascript'
 export interface Cellule {
   code: string
   langage: Langage
-  /** Requêtes déclarées en tête de cellule, injectées à l'exécution. */
+  /** Queries declared at the head of the cell, injected before it runs. */
   requetes: Record<string, Critere | CritereAgrege>
-  /** Décalage de fin de la clôture, pour réécrire la sortie dans la note. */
+  /** Offset just past the fence, used to write the output back into the note. */
   fin: number
 }
 
@@ -37,11 +36,10 @@ const ENTETE_HUB = /^\s*\/\*\s*hub\s*\r?\n([\s\S]*?)\*\//
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false })
 
 /**
- * Préfixe les chemins d'image relatifs par l'URL de base du coffre.
+ * Prefixes relative image paths with the vault's base URL.
  *
- * Un `<img src="images/a.png">` ne charge rien dans un webview : il faut
- * passer par le protocole `asset:`. Les URL absolues et les `data:` sont
- * laissées intactes.
+ * An `<img src="images/a.png">` loads nothing inside a webview: it has to go
+ * through the `asset:` protocol. Absolute URLs and `data:` URIs are left be.
  */
 md.renderer.rules.image = (jetons, i, options, env, self) => {
   const jeton = jetons[i]
@@ -53,8 +51,8 @@ md.renderer.rules.image = (jetons, i, options, env, self) => {
   return self.renderToken(jetons, i, options)
 }
 
-// Règle inline pour les wikilinks : produit un lien porteur de `data-lien`,
-// que la vue intercepte par délégation de clic.
+// Inline rule for wikilinks: emits a link carrying `data-lien`, which the
+// view intercepts through click delegation.
 md.inline.ruler.before('link', 'wikilink', (state, silent) => {
   const src = state.src
   if (src.charCodeAt(state.pos) !== 0x5b || src.charCodeAt(state.pos + 1) !== 0x5b) return false
@@ -109,10 +107,10 @@ function analyserCellule(info: string, corps: string, fin: number): Cellule {
 }
 
 /**
- * Découpe le content d'une note en segments, dans l'ordre.
+ * Splits a note's body into segments, in order.
  *
- * `base` est l'URL sous laquelle le coffre est lisible par le webview ; elle
- * sert à résoudre les images référencées par un chemin relatif.
+ * `base` is the URL under which the webview can read the vault; it resolves
+ * images referenced by a relative path.
  */
 export function decouperRendu(content: string, base?: string): Segment[] {
   const segments: Segment[] = []
@@ -129,7 +127,7 @@ export function decouperRendu(content: string, base?: string): Segment[] {
     const estHub = info === 'hub'
     const estCode = INFO_CODE.test(info)
     const estMermaid = info.toLowerCase() === 'mermaid'
-    // Les autres clôtures restent du Markdown : markdown-it les rend lui-même.
+    // Other fences stay Markdown: markdown-it renders them itself.
     if (!estHub && !estCode && !estMermaid) continue
 
     const i = m.index!
@@ -161,9 +159,9 @@ export function decouperRendu(content: string, base?: string): Segment[] {
 const FENCE_SORTIE = /^[ \t]*```sortie[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*$\r?\n?/m
 
 /**
- * Insère la sortie d'une cellule juste après elle, sous forme de clôture
- * ` ```sortie ` (ADR-0003) — donc visible aussi dans Obsidian. Une sortie
- * précédente au même endroit est remplacée, jamais empilée.
+ * Inserts a cell's output just below it, as a ` ```sortie ` fence (ADR-0003) —
+ * so it is visible in Obsidian too. A previous output in the same place is
+ * replaced, never stacked.
  */
 export function insererSortie(content: string, fin: number, sortie: string): string {
   const avant = content.slice(0, fin)

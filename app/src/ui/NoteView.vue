@@ -16,8 +16,8 @@ import Proprietes from './Properties.vue'
 import Transcription from './Transcription.vue'
 import { useReglages } from './settings-context'
 
-// Ni Milkdown ni CodeMirror ne servent au démarrage : chargés à la demande.
-// `errorComponent` évite qu'un échec de chargement laisse une zone vide.
+// Neither Milkdown nor CodeMirror is needed at startup: loaded on demand.
+// `errorComponent` keeps a failed load from leaving an empty area.
 const echec = (quoi: string) => ({
   render: () =>
     h(
@@ -45,7 +45,7 @@ const props = defineProps<{
   transcriber: TranscriberPort
   extractor: ExtractorPort
   blocs: { id: string; nom: string; content: string }[]
-  /** URL de base du coffre, pour résoudre les images relatives. */
+  /** Base URL of the vault, used to resolve relative images. */
   base?: string
 }>()
 const emit = defineEmits<{
@@ -69,7 +69,7 @@ const mode = ref<Mode>(reglages.value.modeNoteDefaut)
 
 const survolDepot = ref(false)
 
-/** Insère du Markdown à la fin du corps, après une ligne vide. */
+/** Appends Markdown to the body, after a blank line. */
 function inserer(markdown: string) {
   const corps = `${brouillon.value.replace(/\s*$/, '')}\n\n${markdown}\n`
   brouillon.value = corps
@@ -87,20 +87,20 @@ function surCollage(e: ClipboardEvent) {
     .filter((i) => i.kind === 'file')
     .map((i) => i.getAsFile())
     .filter((f): f is File => f !== null)
-  // Ne pas intercepter un collage de texte ordinaire.
+  // Do not intercept an ordinary text paste.
   if (!fichiers.length) return
   e.preventDefault()
   emit('joindre', fichiers, inserer)
 }
 
-/** Barre flottante proposée sur une sélection de texte dans la note. */
+/** Floating bar offered on a text selection inside the note. */
 const selection = ref<{ texte: string; haut: number; gauche: number } | null>(null)
 const corps = ref<HTMLElement>()
 
 function surSelection() {
   const sel = window.getSelection()
   const texte = sel?.toString().trim() ?? ''
-  // Pas de barre sur un simple clic, ni sur une sélection hors du corps.
+  // No bar on a plain click, nor on a selection outside the body.
   if (!sel || !texte || sel.rangeCount === 0) {
     selection.value = null
     return
@@ -162,7 +162,7 @@ watch(
   { immediate: true },
 )
 
-/** Enregistrement différé : on écrit après une pause de frappe, pas à chaque touche. */
+/** Debounced save: written after a pause in typing, not on every keystroke. */
 function surSaisie(content: string) {
   brouillon.value = content
   enregistre.value = false
@@ -173,7 +173,7 @@ function surSaisie(content: string) {
   }, 600)
 }
 
-/** La sortie d'une cellule est réécrite dans la note (ADR-0003), donc persistée. */
+/** A cell's output is written back into the note (ADR-0003), so it persists. */
 function surSortie(fin: number, texte: string) {
   const content = insererSortie(brouillon.value, fin, texte)
   brouillon.value = content
@@ -181,9 +181,9 @@ function surSortie(fin: number, texte: string) {
 }
 
 /**
- * La transcription est ajoutée au corps sous un titre dédié, pas au frontmatter :
- * le texte d'une réunion d'une heure n'a rien à faire dans des métadonnées.
- * Une transcription précédente est remplacée.
+ * The transcript goes into the body under a heading of its own, not into the
+ * frontmatter: an hour of meeting has no business in metadata. A previous
+ * transcript is replaced.
  */
 function surTranscription(markdown: string) {
   const corps = remplacerSection(brouillon.value, 'Transcription', markdown)
@@ -195,7 +195,7 @@ function surTranscription(markdown: string) {
   } as Entity)
 }
 
-/** Insère ou remplace une section de niveau 2 dans le corps. */
+/** Inserts or replaces a level-2 section in the body. */
 function remplacerSection(corps: string, title: string, content: string): string {
   const bloc = `## ${title}\n\n${content}\n`
   const motif = new RegExp(`^## ${title}\\s*$[\\s\\S]*?(?=^## |\\s*$)`, 'm')
@@ -210,7 +210,7 @@ function surExtraction(markdown: string) {
   emit('enregistrer', { ...props.entite, content: corps } as Entity)
 }
 
-/** Le texte transcrit, lu dans le corps : c'est lui qu'on donne au moteur. */
+/** The transcript read back from the body: that is what the engine gets. */
 const transcriptionTexte = computed(() => {
   const m = brouillon.value.match(/^## Transcription\s*$([\s\S]*?)(?=^## |\s*$)/m)
   return m ? m[1].trim() : ''

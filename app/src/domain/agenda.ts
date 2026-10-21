@@ -1,9 +1,9 @@
 /**
- * Vues temporelles : ce qui arrive, ce qui a été décidé, ce qui mérite ton
- * attention à l'ouverture.
+ * Time-based views: what is coming, what was decided, what deserves attention
+ * on opening.
  *
- * Fonctions pures sur un instantané du coffre, comme les indicateurs — le
- * tableau de bord compte, l'agenda situe.
+ * Pure functions over a snapshot of the vault, like the indicators — the
+ * dashboard counts, the agenda places.
  */
 import {
   isActionOpen,
@@ -19,7 +19,7 @@ import {
 import type { EvenementCalendrier } from './calendar'
 import { projetsDormants } from './kpi'
 
-/** Minuit local du jour d'un horodatage. */
+/** Local midnight of a timestamp's day. */
 const auJour = (ms: number): number => {
   const d = new Date(ms)
   d.setHours(0, 0, 0, 0)
@@ -27,11 +27,11 @@ const auJour = (ms: number): number => {
 }
 
 /**
- * Décale d'un nombre de jours **calendaires**.
+ * Shifts by a number of **calendar** days.
  *
- * Surtout pas une addition de millisecondes : une semaine ne fait pas toujours
- * 7 × 86 400 000 ms. À un changement d'heure, cette addition décale d'un jour
- * entier et fait basculer des échéances dans la mauvaise tranche.
+ * Emphatically not an addition of milliseconds: a week is not always
+ * 7 × 86,400,000 ms. Across a daylight-saving change that addition is off by a
+ * whole day and tips due dates into the wrong bucket.
  */
 const ajouterJours = (ms: number, n: number): number => {
   const d = new Date(ms)
@@ -55,7 +55,7 @@ export const TRANCHES: { cle: Echeance; libelle: string }[] = [
   { cle: 'sans-date', libelle: 'Sans échéance' },
 ]
 
-/** Classe une date dans une tranche, relativement à aujourd'hui. */
+/** Sorts a date into a bucket, relative to today. */
 export function tranche(date: string | undefined, maintenant = Date.now()): Echeance {
   const jour = dateDe(date)
   if (jour === null) return 'sans-date'
@@ -78,11 +78,10 @@ export interface GroupeAgenda {
 }
 
 /**
- * Agenda des actions ouvertes et des réunions, par tranche.
+ * Agenda of open actions and meetings, by bucket.
  *
- * Les actions closes en sont absentes : l'agenda sert à savoir quoi faire, pas
- * à relire ce qui est fait. Les réunions passées le sont aussi, sauf celles du
- * jour.
+ * Closed actions are left out: the agenda is for knowing what to do, not for
+ * re-reading what is done. Past meetings are left out too, today's aside.
  */
 export function agenda(entites: Entity[], maintenant = Date.now()): GroupeAgenda[] {
   const lignes: LigneAgenda[] = []
@@ -93,7 +92,7 @@ export function agenda(entites: Entity[], maintenant = Date.now()): GroupeAgenda
       lignes.push({ entite: e, date: e.due, tranche: tranche(e.due, maintenant) })
     } else if (isMeeting(e)) {
       const t = tranche(e.date, maintenant)
-      // Une réunion passée n'est pas « en retard » : elle a eu lieu.
+      // A past meeting is not « overdue »: it took place.
       if (t === 'retard' || t === 'sans-date') continue
       lignes.push({ entite: e, date: e.date, tranche: t })
     }
@@ -115,7 +114,7 @@ export const jourIso = (d: Date): string =>
     d.getDate(),
   ).padStart(2, '0')}`
 
-/** Lundi de la semaine contenant `d`. La semaine commence le lundi. */
+/** Monday of the week containing `d`. Weeks start on Monday here. */
 export function lundiDe(d: Date): Date {
   const x = new Date(d)
   x.setHours(0, 0, 0, 0)
@@ -123,7 +122,7 @@ export function lundiDe(d: Date): Date {
   return x
 }
 
-/** Décale d'un nombre de jours calendaires — jamais en millisecondes. */
+/** Shifts by a number of calendar days — never by milliseconds. */
 export function decaler(d: Date, n: number): Date {
   const x = new Date(d)
   x.setDate(x.getDate() + n)
@@ -138,10 +137,10 @@ export interface JourAgenda {
 }
 
 /**
- * Répartit actions, réunions et événements de calendrier sur une suite de jours.
+ * Spreads actions, meetings and calendar events across a run of days.
  *
- * Les actions sans échéance en sont absentes : une vue calendaire ne sait pas
- * où les poser. C'est la vue en liste qui les porte.
+ * Actions without a due date are left out: a calendar view has nowhere to put
+ * them. The list view is what carries those.
  */
 export function parJour(
   entites: Entity[],
@@ -188,10 +187,10 @@ export function parJour(
 }
 
 /**
- * Grille d'un mois : six semaines entières commençant un lundi.
+ * A month's grid: six whole weeks starting on a Monday.
  *
- * Toujours 42 jours, même si le mois en occupe moins — une grille de hauteur
- * variable fait sauter la mise en page d'un mois à l'autre.
+ * Always 42 days, even when the month needs fewer — a grid of varying height
+ * makes the layout jump from one month to the next.
  */
 export function grilleMois(ancre: Date): { start: Date; nbJours: number } {
   const premier = new Date(ancre.getFullYear(), ancre.getMonth(), 1)
@@ -205,10 +204,10 @@ export interface MoisDecisions {
 }
 
 /**
- * Journal des décisions, du plus récent au plus ancien, groupé par mois.
+ * Decision log, newest first, grouped by month.
  *
- * C'est ce qu'on cherche six mois plus tard — « qu'est-ce qu'on avait décidé
- * sur ce sujet » — et ce qu'un dossier de notes libres ne sait pas rendre.
+ * This is what one looks for six months later — « what did we decide about
+ * this » — and what a folder of free-form notes cannot give back.
  */
 export function journalDecisions(entites: Entity[], project?: string): MoisDecisions[] {
   const decisions = entites
@@ -230,16 +229,16 @@ export interface Signal {
   cle: string
   gravite: Gravite
   texte: string
-  /** Nombre d'éléments concernés, pour l'affichage. */
+  /** How many items are concerned, for display. */
   nombre: number
 }
 
 /**
- * Ce qui mérite d'être dit à l'ouverture.
+ * What is worth saying on opening.
  *
- * Les indicateurs existaient déjà ; il manquait le moment où ils te sont
- * présentés. Un signal n'apparaît que s'il porte sur au moins un élément :
- * un résumé vide vaut mieux qu'une liste de zéros.
+ * The indicators already existed; what was missing was the moment they are put
+ * in front of you. A signal only shows when it concerns at least one item: an
+ * empty digest beats a list of zeroes.
  */
 export function resume(
   entites: Entity[],

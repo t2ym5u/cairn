@@ -1,7 +1,7 @@
 /**
- * Création d'entités typées. Le dossier et le gabarit dépendent du type :
- * c'est ce qui fait que la structure est portée par l'outil et non par la
- * discipline de l'utilisateur.
+ * Creation of typed entities. Folder and template follow from the type: that
+ * is what makes the structure the tool's responsibility rather than the
+ * user's discipline.
  */
 import type { Entity, EntityType } from './types'
 
@@ -14,7 +14,7 @@ const DOSSIER: Record<EntityType, string> = {
   personne: 'personnes',
 }
 
-/** Dossiers distincts présents dans le coffre, triés. */
+/** Distinct folders present in the vault, sorted. */
 export const dossiersExistants = (ids: Iterable<string>): string[] => {
   const vus = new Set<string>()
   for (const id of ids) {
@@ -33,7 +33,7 @@ export const LIBELLE: Record<EntityType, string> = {
   personne: 'Personne',
 }
 
-/** Translittère en identifiant de fichier sûr : accents retirés, espaces en tirets. */
+/** Transliterates into a safe file identifier: accents stripped, spaces hyphenated. */
 export function slug(title: string): string {
   const base = title
     .normalize('NFD')
@@ -45,7 +45,7 @@ export function slug(title: string): string {
   return base || 'sans-titre'
 }
 
-/** Normalise un dossier saisi librement : barres superflues retirées, segments translittérés. */
+/** Normalises a freely typed folder: stray slashes dropped, segments transliterated. */
 export function normaliserDossier(dossier: string): string {
   return dossier
     .split('/')
@@ -56,10 +56,10 @@ export function normaliserDossier(dossier: string): string {
 }
 
 /**
- * Construit un identifiant libre dans le coffre, en suffixant si besoin.
+ * Builds an identifier free in the vault, suffixing when needed.
  *
- * `dossier` permet de ranger ailleurs que dans le dossier par défaut du type :
- * c'est ce qui autorise une arborescence personnelle.
+ * `dossier` allows filing somewhere other than the type's default folder:
+ * that is what makes a personal tree possible.
  */
 export function identifiant(
   type: EntityType,
@@ -77,23 +77,23 @@ export function identifiant(
   }
 }
 
-/** Longueur au-delà de laquelle le titre d'une action est tronqué. */
+/** Length past which an action's title is truncated. */
 const TITRE_MAX = 120
 
 export interface ActionIssueDeNote {
   title: string
-  /** Project hérité de la note source, ou la note elle-même si c'est un projet. */
+  /** Project inherited from the source note, or the note itself if it is one. */
   project?: string
-  /** Corps citant le passage et renvoyant vers la source. */
+  /** Body quoting the passage and linking back to its source. */
   content: string
 }
 
 /**
- * Prépare une action à partir d'un passage sélectionné dans une note.
+ * Drafts an action from a passage selected in a note.
  *
- * C'est le circuit le plus fréquent : une action naît en lisant quelque chose.
- * Le titre est la première phrase du passage, le reste va dans le corps — une
- * action dont le titre fait dix lignes n'est lisible dans aucune liste.
+ * This is the most frequent path: an action is born while reading something.
+ * The title is the passage's first sentence, the rest goes to the body — an
+ * action whose title runs ten lines is unreadable in any list.
  */
 export function actionDepuisNote(
   passage: string,
@@ -114,7 +114,7 @@ export function actionDepuisNote(
   }
 }
 
-/** Entité neuve, avec les champs obligatoires de son type déjà renseignés. */
+/** A fresh entity, with its type's mandatory fields already filled in. */
 export function nouvelleEntite(
   type: EntityType,
   title: string,

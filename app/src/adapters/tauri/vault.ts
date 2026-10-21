@@ -19,28 +19,27 @@ const CLE_RACINE = 'personal-hub.racine'
 const IGNORES = new Set(['.git', '.obsidian', '.trash', 'node_modules'])
 
 /**
- * Fenêtre pendant laquelle un fichier que l'on vient d'écrire est ignoré par le
- * surveillant. Sans elle, chaque enregistrement déclencherait un rechargement
- * de ce qu'on vient tout juste d'écrire.
+ * Window during which a file we just wrote is ignored by the watcher. Without
+ * it, every save would trigger a reload of what we have only just written.
  */
 const FENETRE_ECRITURE = 2_000
 
-/** Coffre réel sur disque. Les chemins d'entité sont relatifs à la racine. */
+/** The real vault on disk. Entity paths are relative to its root. */
 export class TauriVault implements VaultPort {
   #racine: string | null = localStorage.getItem(CLE_RACINE)
-  /** Écritures récentes, par chemin relatif, pour ne pas s'écouter soi-même. */
+  /** Recent writes, keyed by relative path, so we do not listen to ourselves. */
   #miennes = new Map<string, number>()
 
   async racine() {
     return this.#racine
   }
 
-  /** Accès synchrone, pour les consommateurs qui ne peuvent pas attendre. */
+  /** Synchronous access, for callers that cannot await. */
   racineSync(): string | null {
     return this.#racine
   }
 
-  /** Sans argument, ouvre le sélecteur de dossier natif. */
+  /** With no argument, opens the native folder picker. */
   async ouvrir(chemin?: string): Promise<string | null> {
     const choisi =
       chemin ??
@@ -54,8 +53,8 @@ export class TauriVault implements VaultPort {
   }
 
   /**
-   * Complète le `.gitignore` du coffre. Les enregistrements audio n'ont rien à
-   * faire dans l'historique Git, et c'est irréversible une fois commité.
+   * Tops up the vault's `.gitignore`. Audio recordings have no business in Git
+   * history, and that is irreversible once committed.
    */
   async #assurerGitignore() {
     const chemin = `${this.#exigerRacine()}/.gitignore`
@@ -64,7 +63,7 @@ export class TauriVault implements VaultPort {
       const complete = completer(actuel)
       if (complete !== null) await writeTextFile(chemin, complete)
     } catch {
-      // Un coffre en lecture seule ne doit pas empêcher de l'ouvrir.
+      // A read-only vault must not stop us from opening it.
     }
   }
 
@@ -80,15 +79,15 @@ export class TauriVault implements VaultPort {
     const absolu = `${racine}/${id}`
     if (!(await exists(absolu))) return null
     const brut = await readTextFile(absolu)
-    // Horodatage de repli : les dates réelles vivent dans le frontmatter.
+    // Fallback timestamp: the real dates live in the frontmatter.
     return versEntite(id, brut, new Date().toISOString())
   }
 
   async ecrire(entite: Entity) {
     const racine = this.#exigerRacine()
     const maj = { ...entite, modified: new Date().toISOString() }
-    // Le dossier peut ne pas exister : c'est ainsi qu'on crée un dossier,
-    // en y créant une note.
+    // The folder may not exist: creating a note inside one is precisely how
+    // a folder gets created.
     const dossier = maj.id.split('/').slice(0, -1).join('/')
     if (dossier) await mkdir(`${racine}/${dossier}`, { recursive: true })
     this.#miennes.set(maj.id, Date.now())
@@ -131,7 +130,7 @@ export class TauriVault implements VaultPort {
     )
   }
 
-  /** Chemin relatif d'un `.md` du coffre, ou `null` si le fichier ne nous concerne pas. */
+  /** Relative path of a vault `.md`, or `null` when the file is none of our business. */
   #relatif(racine: string, absolu: string): string | null {
     if (!absolu.startsWith(`${racine}/`)) return null
     const id = absolu.slice(racine.length + 1)
@@ -141,7 +140,7 @@ export class TauriVault implements VaultPort {
     return id
   }
 
-  /** Vrai si l'on vient d'écrire ce fichier soi-même. */
+  /** True when we have just written this file ourselves. */
   #estMienne(id: string): boolean {
     const quand = this.#miennes.get(id)
     if (quand === undefined) return false
@@ -152,7 +151,7 @@ export class TauriVault implements VaultPort {
     return true
   }
 
-  /** Parcours récursif, renvoie les chemins `.md` relatifs à la racine. */
+  /** Recursive walk, returning `.md` paths relative to the root. */
   async #parcourir(absolu: string, prefixe: string): Promise<string[]> {
     const entrees = await readDir(absolu)
     const sorties: string[] = []

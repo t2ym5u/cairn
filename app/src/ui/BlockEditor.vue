@@ -46,19 +46,19 @@ async function monter(content: string) {
   try {
     await editeur.value?.destroy()
   } catch {
-    // Une destruction en échec ne doit pas empêcher le remontage.
+    // A failed teardown must not prevent remounting.
   }
   etatSlash.value = null
   try {
     editeur.value = await creer(content)
-    // Les poignées de bloc se positionnent sur le bloc survolé : il faut un
-    // élément déjà monté à leur confier.
+    // Block handles position themselves against the hovered block, so they need
+    // an element that is already mounted.
     editeur.value.action((ctx) => {
       fournisseur = new BlockProvider({ ctx, content: poignee.value! })
     })
     pret.value = true
   } catch (e) {
-    // Sans ce relais, un échec laisserait une zone vide et muette.
+    // Without this relay, a failure would leave a silent empty area.
     erreur.value = e instanceof Error ? `${e.message}\n${e.stack ?? ''}` : String(e)
   }
 }
@@ -95,7 +95,7 @@ function choisirInsertion(indice: number) {
   etatSlash.value = null
 }
 
-/** Flèches et Entrée pilotent le menu ; sinon la frappe va à l'éditeur. */
+/** Arrows and Enter drive the menu; anything else goes to the editor. */
 function surTouche(e: KeyboardEvent) {
   if (!etatSlash.value || !propositions.value.length) return
   if (e.key === 'ArrowDown') {
@@ -110,7 +110,7 @@ function surTouche(e: KeyboardEvent) {
   }
 }
 
-/** Insère un paragraphe vide après le bloc survolé et y place le curseur. */
+/** Inserts an empty paragraph after the hovered block and puts the caret in it. */
 function ajouterApres() {
   const actif = fournisseur?.active
   if (!actif || !editeur.value) return
@@ -127,7 +127,7 @@ function ajouterApres() {
   fournisseur?.hide()
 }
 
-/** Les wikilinks sont des nœuds rendus en `<a data-lien>` : clic par délégation. */
+/** Wikilinks render as `<a data-lien>` nodes: clicks are handled by delegation. */
 function surClic(e: MouseEvent) {
   const cible = (e.target as HTMLElement).closest<HTMLElement>('[data-lien]')
   if (!cible) return
@@ -137,8 +137,8 @@ function surClic(e: MouseEvent) {
 
 onMounted(() => void monter(props.content))
 
-// Remonter seulement sur changement de note : remonter à chaque frappe
-// détruirait le curseur et l'historique d'annulation.
+// Remount only when the note changes: remounting on every keystroke would
+// destroy the caret and the undo history.
 watch(() => props.cle, () => void monter(props.content))
 
 onBeforeUnmount(() => {

@@ -1,9 +1,9 @@
 /**
- * Réglages de l'application.
+ * Application settings.
  *
- * Tout est local et mono-utilisateur : `localStorage` suffit. Le chargement
- * tolère une configuration partielle ou corrompue — un réglage illisible
- * retombe sur son défaut plutôt que d'empêcher l'application de démarrer.
+ * Everything is local and single-user, so `localStorage` is enough. Loading
+ * tolerates a partial or corrupted configuration — an unreadable setting falls
+ * back to its default rather than keeping the application from starting.
  */
 
 import { EDITEURS as EDITEURS_INTERNE, type EditeurCode as EditeurCodeInterne } from './external-editor'
@@ -15,9 +15,9 @@ export const THEMES = ['systeme', 'clair', 'sombre', 'custom'] as const
 export type Theme = (typeof THEMES)[number]
 
 /**
- * Jetons exposés à la personnalisation. Volontairement restreint : les 25
- * jetons sémantiques couvrent des rôles dont la plupart se déduisent, et les
- * donner tous à régler produirait surtout des thèmes illisibles.
+ * Tokens exposed for customisation. Deliberately narrow: most of the 25
+ * semantic tokens cover roles that follow from the others, and handing them
+ * all over would mostly produce unreadable themes.
  */
 export const JETONS = ['fond', 'surface', 'survol', 'texte', 'doux', 'bordure', 'lien'] as const
 export type Jeton = (typeof JETONS)[number]
@@ -51,13 +51,13 @@ export interface Coffre {
 }
 
 export interface Calendrier {
-  /** Identifiant local, sans rapport avec le calendrier distant. */
+  /** Local identifier, unrelated to anything the remote calendar knows. */
   id: string
   nom: string
   /**
-   * URL iCal secrète. C'est un secret en soi : quiconque l'a lit l'agenda.
-   * Elle vit dans les réglages (données applicatives), jamais dans le coffre —
-   * qui, lui, est versionné en Git.
+   * Secret iCal URL. A credential in itself: whoever holds it reads the
+   * calendar. It lives in the settings (application data), never in the vault,
+   * which is tracked in Git.
    */
   url: string
   actif: boolean
@@ -66,58 +66,58 @@ export interface Calendrier {
 export interface Reglages {
   // Apparence
   theme: Theme
-  /** Palette de départ du thème personnalisé : les jetons non redéfinis en viennent. */
+  /** Starting palette for the custom theme; tokens left alone come from it. */
   baseCustom: 'clair' | 'sombre'
-  /** Redéfinitions du thème personnalisé, en hexadécimal. */
+  /** Custom-theme overrides, as hex colours. */
   palette: Partial<Record<Jeton, string>>
-  /** Couleur d'accent : links, barres, sélection. */
+  /** Accent colour: links, bars, selection. */
   accent: string
-  /** Taille du texte en pixels, appliquée à la racine. */
+  /** Text size in pixels, applied at the document root. */
   tailleTexte: number
-  /** Largeur maximale du corps d'une note, en pixels. `0` = pleine largeur. */
+  /** Maximum width of a note body, in pixels. `0` means full width. */
   largeurTexte: number
 
-  /** Police par rôle : clé du catalogue, ou `perso`. */
+  /** Font per role: a catalogue key, or `perso` for a hand-typed one. */
   polices: Record<RolePolice, string>
-  /** Noms saisis à la main, utilisés quand la clé vaut `perso`. */
+  /** Hand-typed family names, used when the key is `perso`. */
   policesPerso: Record<RolePolice, string>
 
-  // État de l'interface, persisté pour survivre au redémarrage
+  // Interface state, persisted so it survives a restart
   sidebarPliee: boolean
 
-  // Fonctionnalités
+  // Features
   audio: boolean
   transcription: boolean
   extraction: boolean
   cellules: boolean
-  /** Raccourcis d'édition calqués sur Visual Studio Code. */
+  /** Editing shortcuts modelled on Visual Studio Code. */
   raccourcisVscode: boolean
   /** Capture rapide par raccourci global. */
   captureRapide: boolean
-  /** Combinaison du raccourci global, au format Tauri. */
+  /** Global shortcut combination, in Tauri's notation. */
   raccourciCapture: string
-  /** Éditeur ouvert par le bouton « Ouvrir le dépôt » d'un project. */
+  /** Editor opened by a project's « Ouvrir le dépôt » button. */
   editeurCode: EditeurCodeInterne
 
-  /** Calendriers iCal affichés dans l'agenda. */
+  /** iCal calendars merged into the agenda. */
   calendriers: Calendrier[]
 
-  /** Coffres connus. Un coffre = une frontière réelle, pas un rangement. */
+  /** Known vaults. A vault means a real boundary, not a tidying preference. */
   coffres: Coffre[]
-  /** Identifiant du coffre ouvert. */
+  /** Identifier of the open vault. */
   coffreActif: string
   blocsHub: boolean
-  /** Rendu des clôtures ```mermaid. */
+  /** Whether ```mermaid fences are rendered. */
   diagrammes: boolean
   rechercheSemantique: boolean
 
-  // Préférences
+  // Preferences
   modeNoteDefaut: ModeNote
   langueTranscription: Langue
   moteurExtraction: Moteur
   modeleWhisper: string
   modeleOllama: string
-  /** Seuil en jours au-delà duquel un projet est dit dormant. */
+  /** Days of inactivity after which a project counts as dormant. */
   seuilDormant: number
 }
 
@@ -170,7 +170,7 @@ const entier = (v: unknown, defaut: number, min: number, max: number): number =>
 const booleen = (v: unknown, defaut: boolean): boolean =>
   typeof v === 'boolean' ? v : defaut
 
-/** Valide un objet quelconque en réglages complets, champ par champ. */
+/** Validates any object into complete settings, field by field. */
 export function normaliser(brut: unknown): Reglages {
   const o = (typeof brut === 'object' && brut !== null ? brut : {}) as Record<string, unknown>
   const palette: Partial<Record<Jeton, string>> = {}
@@ -179,7 +179,7 @@ export function normaliser(brut: unknown): Reglages {
   ) as Record<string, unknown>
   for (const j of JETONS) {
     const v = brutPalette[j]
-    // Un jeton illisible est simplement ignoré : il retombe sur la base.
+    // An unreadable token is simply dropped: it falls back to the base palette.
     if (typeof v === 'string' && HEXA.test(v)) palette[j] = v
   }
 
@@ -189,7 +189,7 @@ export function normaliser(brut: unknown): Reglages {
     palette,
     accent: typeof o.accent === 'string' && HEXA.test(o.accent) ? o.accent : DEFAUTS.accent,
     tailleTexte: entier(o.tailleTexte, DEFAUTS.tailleTexte, 11, 24),
-    // `0` est la valeur sentinelle « pleine largeur », hors de la plage usuelle.
+    // `0` is the sentinel for full width, deliberately outside the usual range.
     polices: roles(o.polices, (role, v) =>
       v === PERSONNALISE || CHOIX[role].some((p) => p.cle === v) ? v : DEFAUTS.polices[role],
       (role) => DEFAUTS.polices[role],
@@ -230,7 +230,7 @@ export function normaliser(brut: unknown): Reglages {
   }
 }
 
-/** Un coffre sans identifiant ni chemin n'est pas ouvrable : on l'écarte. */
+/** A vault with no id or no path cannot be opened, so it is dropped. */
 function coffres(brut: unknown): Coffre[] {
   if (!Array.isArray(brut)) return []
   return brut
@@ -245,7 +245,7 @@ function coffres(brut: unknown): Coffre[] {
 
 const ROLES: RolePolice[] = ['interface', 'notes', 'code']
 
-/** Valide les trois rôles d'un coup, chacun retombant sur son défaut. */
+/** Validates all three roles at once, each falling back to its default. */
 function roles(
   brut: unknown,
   valider: (role: RolePolice, valeur: string) => string,
@@ -260,7 +260,7 @@ function roles(
   ) as Record<RolePolice, string>
 }
 
-/** Un calendrier sans URL exploitable est écarté plutôt que conservé inerte. */
+/** A calendar with no usable URL is dropped rather than kept around inert. */
 function calendriers(brut: unknown): Calendrier[] {
   if (!Array.isArray(brut)) return []
   return brut
@@ -278,7 +278,7 @@ export function charger(): Reglages {
   try {
     return normaliser(JSON.parse(localStorage.getItem(CLE) ?? '{}'))
   } catch {
-    // Configuration corrompue : on repart des défauts plutôt que de bloquer.
+    // Corrupted configuration: start from the defaults rather than refuse to run.
     return { ...DEFAUTS }
   }
 }
@@ -287,15 +287,15 @@ export const enregistrer = (r: Reglages): void =>
   localStorage.setItem(CLE, JSON.stringify(r))
 
 /**
- * Applique les réglages visuels au document.
+ * Applies the visual settings to the document.
  *
- * `data-theme` est absent en mode système : c'est ce qui laisse
- * `prefers-color-scheme` décider. Le thème personnalisé pose la base demandée
- * puis écrase les jetons redéfinis — les autres restent donc cohérents.
+ * `data-theme` is absent in system mode: that is what lets
+ * `prefers-color-scheme` decide. The custom theme sets the requested base and
+ * then overrides the redefined tokens, so the rest stays coherent.
  */
 export function appliquer(r: Reglages, racine: HTMLElement): void {
-  // Repartir d'une ardoise nette : sans cela, un jeton retiré de la palette
-  // resterait collé au document jusqu'au rechargement.
+  // Start from a clean slate: without this, a token removed from the palette
+  // would stay stuck on the document until the next reload.
   for (const j of JETONS) racine.style.removeProperty(`--th-${j}`)
 
   if (r.theme === 'systeme') {
