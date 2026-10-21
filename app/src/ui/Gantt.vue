@@ -29,8 +29,6 @@ function move(sens: -1 | 1) {
 
 <template>
   <div class="px-6 py-6">
-
-  <div class="px-6 py-6">
     <div class="mb-4 flex flex-wrap items-center gap-3">
       <h1 class="text-xl font-semibold">{{ t('gantt.gantt') }}</h1>
 
