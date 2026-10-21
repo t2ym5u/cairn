@@ -12,6 +12,7 @@ import { history } from '@milkdown/plugin-history'
 import { commonmark } from '@milkdown/preset-commonmark'
 import { gfm } from '@milkdown/preset-gfm'
 import { getMarkdown } from '@milkdown/utils'
+import { preserverEncadres } from './milkdown/callout'
 import { fidelite } from './milkdown/fidelity'
 import { beforeAll, describe, expect, it } from 'vitest'
 
@@ -33,6 +34,9 @@ const SOURCE = [
   '- [ ] Une action à cocher',
   '- [x] Une action faite',
   '',
+  '> [!attention]',
+  '> Un encadré, qui est une citation marquée.',
+  '',
 ].join('\n')
 
 async function allerRetour(source: string): Promise<string> {
@@ -49,7 +53,9 @@ async function allerRetour(source: string): Promise<string> {
     .use(history)
     .use(fidelite)
     .create()
-  const output = editeur.action(getMarkdown())
+  // `preserverEncadres` fait partie du contrat de sortie de l'éditeur : il
+  // est appliqué ici comme il l'est dans `BlockEditor`.
+  const output = preserverEncadres(editeur.action(getMarkdown()))
   await editeur.destroy()
   return output
 }
@@ -79,6 +85,22 @@ describe('aller-retour Milkdown', () => {
   it('préserve les cases à cocher', () => {
     expect(output).toContain('[ ]')
     expect(output).toContain('[x]')
+  })
+
+  it('préserve le marqueur d’un encadré', () => {
+    expect(output).toContain('> [!attention]')
+    expect(output).not.toContain('\\[!')
+  })
+
+  /**
+   * Le Markdown que le menu « / » insère pour un encadré doit produire une
+   * vraie citation, et non un paragraphe commençant par « > » — qui
+   * reviendrait échappé en `\>` et ne serait plus un encadré du tout.
+   */
+  it('fait du Markdown inséré pour un encadré une vraie citation', async () => {
+    const out = await allerRetour('> [!note]\n> \n')
+    expect(out.trimStart().startsWith('>')).toBe(true)
+    expect(out).not.toContain('\\>')
   })
 
   it('est stable : un second passage ne modified plus rien', async () => {

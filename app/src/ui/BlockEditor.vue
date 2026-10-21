@@ -11,6 +11,7 @@ import { gfm } from '@milkdown/preset-gfm'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { raccourcisBlocs } from './milkdown/block-commands'
 import { fidelite } from './milkdown/fidelity'
+import { preserverEncadres } from './milkdown/callout'
 import { definirBaseImages, images } from './milkdown/image-base'
 import { inserer } from './milkdown/insert'
 import { filter, insertionsDeModeles } from './milkdown/insertions'
@@ -110,7 +111,8 @@ function create(content: string) {
         attributes: { class: 'prose-note milkdown-contenu' },
       }))
       ctx.get(listenerCtx).markdownUpdated((_c, next, previous) => {
-        if (next !== previous) emit('update', next)
+        // Un correctif de chaîne, pas de greffon : voir `callout.ts`.
+        if (next !== previous) emit('update', preserverEncadres(next))
       })
     })
     .use(commonmark)

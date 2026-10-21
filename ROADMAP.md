@@ -131,6 +131,15 @@ Ce qui reste du chantier, et qui a de la valeur sans aller jusqu'aux greffons :
 
 ## Dettes à surveiller
 
+- **Le marqueur d'un encadré reste visible en mode Édition.** L'aperçu le
+  masque et colore le cadre ; Milkdown affiche `[!attention]` comme le texte
+  qu'il est. Le masquer demanderait un décorateur ProseMirror — même famille
+  que les correctifs de `ui/milkdown/`.
+- **`preserverEncadres` est un correctif de chaîne**, appliqué à la sortie de
+  l'éditeur et non dans l'arbre. Il disparaîtra le jour où remark cessera
+  d'échapper un `[` en tête de citation — ou le jour où l'encadré deviendra un
+  vrai nœud, ce qui coûterait son éditabilité.
+
 
 - **Un `.drawio` ou `.excalidraw` ne se prévisualise pas.** Leur export SVG ou
   PNG s'affiche, lui. Convention : garder la source à côté de son export,
