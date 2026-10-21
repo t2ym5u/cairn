@@ -1,21 +1,13 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, h, ref, watch } from 'vue'
-import { isProject, isMeeting, type Entity, type Project, type Meeting } from '../domain/types'
+import { isProject, type Entity, type Project, type Meeting } from '../domain/types'
 import type { Esquisse } from '../features/extraction/domain/entities'
 import { insererSortie } from '../domain/render'
-import type {
-  DiarizerPort,
-  ExtractorPort,
-  IndexPort,
-  RunnerPort,
-  ShellPort,
-  TranscriberPort,
-} from '../ports'
+import type { Platform } from '../ports'
 import Apercu from './Preview.vue'
-import Extraction from '../features/extraction/ui/Extraction.vue'
 import Proprietes from './Properties.vue'
-import Transcription from '../features/transcription/ui/Transcription.vue'
 import { useReglages } from './settings-context'
+import { apportsNote, FONCTIONNALITES } from '../features'
 
 // Neither Milkdown nor CodeMirror is needed at startup: loaded on demand.
 // `errorComponent` keeps a failed load from leaving an empty area.
@@ -40,12 +32,14 @@ const props = defineProps<{
   entity: Entity
   entities: Entity[]
   tagsConnus: string[]
-  index: IndexPort
-  shell: ShellPort
-  runner: RunnerPort
-  transcriber: TranscriberPort
-  diarizer: DiarizerPort
-  extractor: ExtractorPort
+  /**
+   * The whole platform rather than one port per feature.
+   *
+   * The registered features pick the ports they need from it; listing them
+   * here would mean editing this signature every time a feature is added —
+   * exactly what the register exists to avoid.
+   */
+  platform: Platform
   blocks: { id: string; name: string; content: string }[]
   /** Base URL of the vault, used to resolve relative images. */
   base?: string
@@ -154,7 +148,7 @@ watch(
     brouillon.value = props.entity.content
     enregistre.value = true
     try {
-      retroliens.value = await props.index.retroliens(id)
+      retroliens.value = await props.platform.index.retroliens(id)
       erreurRetroliens.value = undefined
     } catch (e) {
       retroliens.value = []
@@ -222,8 +216,27 @@ const projetAvecDepot = computed(() =>
   isProject(props.entity) && props.entity.repo ? (props.entity as Project) : undefined,
 )
 
-const reunionAvecAudio = computed(() =>
-  isMeeting(props.entity) && props.entity.audio ? (props.entity as Meeting) : undefined,
+/**
+ * What the registered features see, and the handlers they may call.
+ *
+ * Handlers are passed as `onEvent` props rather than template listeners: that
+ * is what lets this view bind a component it does not name.
+ */
+const apports = computed(() =>
+  apportsNote(FONCTIONNALITES, {
+    entity: props.entity,
+    entities: props.entities,
+    mode: mode.value,
+    settings: settings.value,
+    platform: props.platform,
+    transcription: transcriptionTexte.value,
+    evenements: {
+      onTranscribed: surTranscription as never,
+      onExtracted: surExtraction as never,
+      onCreate: ((drafts: never) =>
+        emit('creerDepuisExtraction', props.entity as Meeting, drafts)) as never,
+    },
+  }),
 )
 
 </script>
@@ -240,7 +253,7 @@ const reunionAvecAudio = computed(() =>
           <button
             class="mt-1 font-mono text-xs text-faible underline-offset-2 hover:underline"
             title="Ouvrir dans l'application par défaut"
-            @click="shell.ouvrirChemin(entity.id)"
+            @click="platform.shell.ouvrirChemin(entity.id)"
           >{{ entity.id }}</button>
         </div>
 
@@ -265,7 +278,7 @@ const reunionAvecAudio = computed(() =>
               >Renommer ou déplacer…</button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
-                @click="shell.reveler(entity.id); menu = false"
+                @click="platform.shell.reveler(entity.id); menu = false"
               >Révéler dans le Finder</button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm text-erreur hover:bg-erreur-fond"
@@ -359,31 +372,23 @@ const reunionAvecAudio = computed(() =>
       </span>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-        @click="shell.ouvrirProjet(projetAvecDepot!.repo!, settings.editeurCode)"
+        @click="platform.shell.ouvrirProjet(projetAvecDepot!.repo!, settings.editeurCode)"
       >Ouvrir le dépôt</button>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-        @click="shell.reveler(projetAvecDepot!.repo!)"
+        @click="platform.shell.reveler(projetAvecDepot!.repo!)"
       >Finder</button>
     </section>
 
-    <Transcription
-      v-if="settings.transcription && reunionAvecAudio && mode === 'apercu'"
-      :meeting="reunionAvecAudio"
-      :transcriber="transcriber"
-      :diarizer="diarizer"
-      :shell="shell"
-      @transcribed="surTranscription"
-    />
-
-    <Extraction
-      v-if="settings.extraction && transcriptionTexte && reunionAvecAudio && mode === 'apercu'"
-      :extractor="extractor"
-      :transcription="transcriptionTexte"
-      :meeting="reunionAvecAudio"
-      :entities="entities"
-      @extracted="surExtraction"
-      @create="emit('creerDepuisExtraction', reunionAvecAudio!, $event)"
+    <!--
+      Les sections apportées par les fonctionnalités. Cette vue ne connaît
+      aucune d'entre elles par son nom : elle rend le registre.
+    -->
+    <component
+      v-for="a in apports"
+      :key="a.id"
+      :is="a.composant"
+      v-bind="a.props"
     />
 
     <div
@@ -438,8 +443,8 @@ const reunionAvecAudio = computed(() =>
     <Apercu
       v-else-if="mode === 'apercu'"
       :content="brouillon"
-      :index="index"
-      :runner="runner"
+      :index="platform.index"
+      :runner="platform.runner"
       :base="base"
       @choose="emit('choose', $event)"
       @output="surSortie"
