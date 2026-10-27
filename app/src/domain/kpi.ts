@@ -6,6 +6,7 @@
  * `actionsSansEcheance`, `projetsDormants` and `notesOrphelines`.
  */
 import {
+  isActionnable,
   isActionOpen,
   isAction,
   isDecision,
@@ -170,6 +171,53 @@ export interface Tableau {
   projetsDormants: number
   notesOrphelines: number
   decisions: number
+  /** What can be started now: the answer, where the others are counts. */
+  actionsActionnables: number
+  /** Open, but blocked on someone else. */
+  actionsEnAttente: number
+}
+
+/**
+ * Actions you can actually start, right now.
+ *
+ * Three conditions, and the third is the one that matters: the action must
+ * belong to a **live** project. An action attached to a paused project is not
+ * actionable however willing one feels, and counting it is what turns a list
+ * into noise. An action attached to nothing stays in — it is loose, not
+ * blocked.
+ */
+export function actionsActionnables(entities: Entity[]): Action[] {
+  const dormants = new Set(
+    entities
+      .filter(isProject)
+      .filter((p) => p.status !== 'actif')
+      .map((p) => p.id),
+  )
+  return entities
+    .filter(isAction)
+    .filter(isActionnable)
+    .filter((a) => !a.project || !dormants.has(a.project))
+}
+
+/** Open actions blocked on someone else, grouped by who. */
+export function enAttente(entities: Entity[]): { qui: string; actions: Action[] }[] {
+  const par = new Map<string, Action[]>()
+  for (const a of entities.filter(isAction)) {
+    if (a.status !== 'en-attente') continue
+    const qui = a.attendDe?.trim() || ''
+    par.set(qui, [...(par.get(qui) ?? []), a])
+  }
+  return (
+    [...par]
+      .map(([qui, actions]) => ({ qui, actions }))
+      // Qui bloque le plus d'abord ; « personne nommée » en dernier.
+      .sort(
+        (x, y) =>
+          Number(!x.qui) - Number(!y.qui) ||
+          y.actions.length - x.actions.length ||
+          x.qui.localeCompare(y.qui, 'fr'),
+      )
+  )
 }
 
 export function tableau(
@@ -186,5 +234,8 @@ export function tableau(
     projetsDormants: projetsDormants(entities, seuilDormant, maintenant).length,
     notesOrphelines: notesOrphelines(entities).length,
     decisions: entities.filter(isDecision).length,
+    actionsActionnables: actionsActionnables(entities).length,
+    actionsEnAttente: entities.filter(isAction).filter((a) => a.status === 'en-attente')
+      .length,
   }
 }

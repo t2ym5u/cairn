@@ -18,7 +18,15 @@ export const TYPES = [
 export type EntityType = (typeof TYPES)[number]
 
 export type ProjectStatus = 'actif' | 'en-pause' | 'termine' | 'abandonne'
-export type ActionStatus = 'a-faire' | 'en-cours' | 'fait' | 'annule'
+/**
+ * `en-attente` means « blocked on someone else », and it is not a nicety.
+ *
+ * Without it, an action you cannot start looks exactly like one you can — and
+ * that is precisely how a personal system stops matching reality: the list
+ * fills with things that cannot be done, one stops consulting it, and the
+ * vault goes back to being the catch-all this product exists to replace.
+ */
+export type ActionStatus = 'a-faire' | 'en-cours' | 'en-attente' | 'fait' | 'annule'
 export type ActionOrigin = 'reunion' | 'note' | 'manuel'
 
 /** Date ISO 8601, `YYYY-MM-DD` ou horodatage complet. */
@@ -81,6 +89,14 @@ export interface Action extends Base {
   start?: IsoDate
   due?: IsoDate
   origin: ActionOrigin
+  /**
+   * Who the action is waiting on. Free text, not a reference.
+   *
+   * Requiring a `personne` note would mean creating one for a call centre or
+   * a supplier — the friction would push people back to `a-faire`, and the
+   * state would stop meaning anything.
+   */
+  attendDe?: string
   /** Meeting the action came out of, when `origin === 'reunion'`. */
   meeting?: string
 }
@@ -129,5 +145,15 @@ export const isDecision = (e: Entity): e is Decision => e.type === 'decision'
 export const isNote = (e: Entity): e is Note => e.type === 'note'
 
 /** An action stays open until it is either done or cancelled. */
+/** Open: not settled. A waiting action is open — it is simply not yours today. */
 export const isActionOpen = (a: Action): boolean =>
+  a.status === 'a-faire' || a.status === 'en-cours' || a.status === 'en-attente'
+
+/**
+ * What you can actually start **now**.
+ *
+ * The distinction `isActionOpen` cannot make, and the one the dashboard needs:
+ * « how many do I have » is a number, « what can I do » is an answer.
+ */
+export const isActionnable = (a: Action): boolean =>
   a.status === 'a-faire' || a.status === 'en-cours'

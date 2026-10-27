@@ -390,6 +390,11 @@ const en: Messages = {
   'settings.encadresAide':
     'Shipped types: note, info, tip, success, warning, danger, question, quote — in French and English alike. Add your own, or redefine one by reusing its name.',
   'settings.ajouterUnEncadre': '+ Add a callout',
+  'dashboard.actionsActionnables': 'Can start now',
+  'dashboard.enAttenteDe': 'Waiting on',
+  'dashboard.sansDestinataire': 'nobody named',
+  'field.attendDe': 'Waiting on',
+  'signal.attente': '{n} action waiting on someone | {n} actions waiting on someone',
 }
 
 export default en

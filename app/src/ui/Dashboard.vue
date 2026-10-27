@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import {
   actionsEnRetard,
   actionsSansEcheance,
+  enAttente,
   avancementParProjet,
   notesOrphelines,
   projetsDormants,
@@ -17,6 +18,8 @@ import { useT } from './i18n-context'
 const t = useT()
 
 const props = defineProps<{ entities: Entity[] }>()
+
+const attentes = computed(() => enAttente(props.entities))
 const emit = defineEmits<{ choose: [id: string] }>()
 
 const settings = useReglages()
@@ -38,6 +41,15 @@ const dormants = computed(() =>
     <slot />
 
     <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <!--
+        « Actionnables » vient en premier, délibérément : c'est la seule tuile
+        qui répond à une question — que puis-je faire maintenant — là où les
+        autres comptent.
+      -->
+      <Tuile
+        :label="t('dashboard.actionsActionnables')"
+        :value="kpi.actionsActionnables"
+      />
       <Tuile :label="t('dashboard.projetsActifs')" :value="kpi.projetsActifs" />
       <Tuile :label="t('dashboard.actionsOuvertes')" :value="kpi.actionsOuvertes" />
       <Tuile
@@ -100,6 +112,36 @@ const dormants = computed(() =>
               }"
             />
           </div>
+        </li>
+      </ul>
+    </section>
+
+    <!--
+      Qui bloque quoi. Groupé par personne et non par action : la question
+      qu'on se pose devant cette liste est « qui dois-je relancer », pas
+      « qu'est-ce qui traîne ».
+    -->
+    <section v-if="attentes.length" class="mb-6">
+      <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-doux">
+        {{ t('dashboard.enAttenteDe') }}
+      </h2>
+      <ul class="divide-y divide-douce rounded-lg border border-bordure">
+        <li v-for="g in attentes" :key="g.qui || '__sans__'" class="px-4 py-2">
+          <p class="mb-1 flex items-baseline gap-2 text-sm">
+            <span :class="g.qui ? 'font-medium' : 'text-doux'">
+              {{ g.qui || t('dashboard.sansDestinataire') }}
+            </span>
+            <span class="text-xs tabular-nums text-faible">{{ g.actions.length }}</span>
+          </p>
+          <button
+            v-for="a in g.actions"
+            :key="a.id"
+            class="block w-full truncate rounded px-1 py-0.5 text-left text-sm text-doux hover:bg-survol"
+            :title="a.title"
+            @click="emit('choose', a.id)"
+          >
+            {{ a.title }}
+          </button>
         </li>
       </ul>
     </section>

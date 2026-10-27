@@ -394,6 +394,12 @@ const fr: Messages = {
   'settings.encadresAide':
     'Types livrés : note, info, astuce, réussite, attention, danger, question, citation — en français comme en anglais. Ajoute les tiens, ou redéfinis-en un en reprenant son nom.',
   'settings.ajouterUnEncadre': '+ Ajouter un encadré',
+  'dashboard.actionsActionnables': 'À faire maintenant',
+  'dashboard.enAttenteDe': 'En attente de',
+  'dashboard.sansDestinataire': 'sans destinataire',
+  'field.attendDe': 'En attente de',
+  'signal.attente':
+    '{n} action en attente de quelqu’un | {n} actions en attente de quelqu’un',
 }
 
 export default fr

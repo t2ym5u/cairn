@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  actionsActionnables,
   actionsEnRetard,
   actionsSansEcheance,
   avancementParProjet,
+  enAttente,
   notesOrphelines,
   projetsDormants,
   tableau,
@@ -122,5 +124,72 @@ describe('notesOrphelines', () => {
 describe('tableau', () => {
   it("rend un âge moyen nul quand aucune action n'est ouverte", () => {
     expect(tableau([project('p')], MAINTENANT).ageMoyenActionsOuvertes).toBeNull()
+  })
+})
+
+describe('actionsActionnables', () => {
+  const vault: Entity[] = [
+    project('Vivant'),
+    project('En pause', { status: 'en-pause' }),
+    action('Prête', { project: 'Vivant' }),
+    action('En cours', { status: 'en-cours', project: 'Vivant' }),
+    action('Bloquée', { status: 'en-attente', project: 'Vivant', attendDe: 'Marie' }),
+    action('Dort', { project: 'En pause' }),
+    action('Libre'),
+    action('Faite', { status: 'fait', project: 'Vivant' }),
+  ]
+
+  it('écarte ce qui est fait, ce qui attend, et ce qui dort dans un projet en pause', () => {
+    expect(actionsActionnables(vault).map((a) => a.title)).toEqual([
+      'Prête',
+      'En cours',
+      'Libre',
+    ])
+  })
+
+  /** Une action rattachée à rien est en vrac, pas bloquée : elle reste. */
+  it('garde une action sans projet', () => {
+    expect(actionsActionnables(vault).map((a) => a.title)).toContain('Libre')
+  })
+})
+
+describe('enAttente', () => {
+  const vault: Entity[] = [
+    action('A', { status: 'en-attente', attendDe: 'Marie' }),
+    action('B', { status: 'en-attente', attendDe: 'Marie' }),
+    action('C', { status: 'en-attente', attendDe: 'Paul' }),
+    action('D', { status: 'en-attente' }),
+    action('E'),
+  ]
+
+  it('groupe par qui bloque, le plus bloquant d’abord', () => {
+    expect(enAttente(vault).map((g) => [g.qui, g.actions.length])).toEqual([
+      ['Marie', 2],
+      ['Paul', 1],
+      ['', 1],
+    ])
+  })
+
+  it('ne retient que ce qui attend vraiment', () => {
+    expect(
+      enAttente(vault)
+        .flatMap((g) => g.actions)
+        .map((a) => a.title),
+    ).not.toContain('E')
+  })
+})
+
+describe('isActionOpen, avec l’attente', () => {
+  /**
+   * Une action en attente reste **ouverte** : elle n'est pas réglée, elle
+   * n'est simplement pas de votre ressort aujourd'hui. La compter comme
+   * fermée la ferait disparaître des indicateurs — et c'est exactement
+   * comme ça qu'on oublie une relance.
+   */
+  it('compte une action en attente parmi les ouvertes', () => {
+    const t = tableau([action('a', { status: 'en-attente', attendDe: 'Marie' })])
+    expect(t.actionsOuvertes).toBe(1)
+    expect(t.actionsEnAttente).toBe(1)
+    expect(t.actionsActionnables).toBe(0)
   })
 })

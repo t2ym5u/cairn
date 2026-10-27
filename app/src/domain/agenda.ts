@@ -268,6 +268,7 @@ export function resume(
   const reunionsDuJour = entities
     .filter(isMeeting)
     .filter((r) => tranche(r.date, maintenant) === 'aujourdhui')
+  const attente = entities.filter(isAction).filter((a) => a.status === 'en-attente')
   const sansProjet = entities.filter(isProject).length === 0
 
   // Un signal porte sa clé et ses paramètres ; l'accord et la langue sont

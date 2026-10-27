@@ -38,7 +38,7 @@ export interface ChampEditable {
 }
 
 const STATUT_PROJET = ['actif', 'en-pause', 'termine', 'abandonne'] as const
-const STATUT_ACTION = ['a-faire', 'en-cours', 'fait', 'annule'] as const
+const STATUT_ACTION = ['a-faire', 'en-cours', 'en-attente', 'fait', 'annule'] as const
 const ORIGINE = ['manuel', 'reunion', 'note'] as const
 
 /** Fields every entity carries. `modified` is stamped on write. */
@@ -66,6 +66,7 @@ const PROPRES: Record<EntityType, ChampEditable[]> = {
     { key: 'start', label: 'field.start', controle: 'date' },
     { key: 'due', label: 'field.due', controle: 'date' },
     { key: 'origin', label: 'field.origin', controle: 'select', options: ORIGINE },
+    { key: 'attendDe', label: 'field.attendDe', controle: 'texte' },
     { key: 'meeting', label: 'field.meeting', controle: 'reference', cible: 'reunion' },
   ],
   reunion: [

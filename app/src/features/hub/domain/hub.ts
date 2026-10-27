@@ -45,6 +45,7 @@ export interface BlocHub {
 export const ORDRE_COLONNES: Record<string, readonly string[]> = {
   statut: [
     'a-faire',
+    'en-attente',
     'en-cours',
     'fait',
     'annule',
