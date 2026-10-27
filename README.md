@@ -161,8 +161,8 @@ Six entités typées, chacune un fichier Markdown à frontmatter contraint :
 | Entité | Champs structurants |
 |---|---|
 | `Projet` | statut, **début**, échéance, **jalons éditables**, dépôt de code |
-| `Action` | projet, statut, **début**, échéance, origine, réunion |
-| `Réunion` | date, participants, projets, audio, transcription |
+| `Action` | projet, statut, **début**, échéance, origine, réunion, **en attente de**, **récurrence** |
+| `Réunion` | date, participants, projets, audio, transcription, **récurrence** |
 | `Décision` | date, projet, contexte, choix, conséquences |
 | `Note` | libre, rattachable à un projet |
 | `Personne` | courriel |
@@ -180,6 +180,54 @@ Six entités typées, chacune un fichier Markdown à frontmatter contraint :
 - **Coffres multiples** pour les frontières réelles uniquement, chacun avec son
   index. L'application rappelle au changement que **les indicateurs portent sur
   le coffre ouvert**.
+
+### « En attente de quelqu'un »
+
+Le statut qui décide si le système survit au contact du réel. Une action
+bloquée sur un tiers ressemblait exactement à une action qu'on peut démarrer —
+et c'est ainsi qu'une liste se remplit de choses qu'on ne peut pas faire,
+qu'on arrête de la consulter, et que le coffre redevient un fourre-tout.
+
+Une action en attente reste **ouverte** : elle n'est pas réglée, elle n'est
+simplement pas de ton ressort aujourd'hui. Le tableau de bord ouvre donc sur
+**« à faire maintenant »** — actions prêtes, dans un projet vivant — et groupe
+les attentes **par personne**, parce que la question qu'on se pose devant
+cette liste est « qui dois-je relancer ».
+
+### Récurrence
+
+Un point hebdomadaire est **une** note, pas cinquante-deux. La régler la
+déplace à sa date suivante ; l'occurrence suivante n'existe qu'une fois la
+précédente réglée. Créer les notes d'avance remplirait le coffre de comptes
+rendus de réunions qui n'ont pas eu lieu, et tous les indicateurs avec.
+
+Le coût est assumé : pas d'historique des occurrences passées. Qui en veut un
+écrit un compte rendu, ce à quoi servent les comptes rendus.
+
+### Entretien du coffre
+
+Des propositions, jamais des gestes faits tout seuls.
+
+**Archiver est un déplacement**, pas un drapeau : la note va sous `archive/`,
+Obsidian la voit toujours, Git la suit toujours, et ses liens entrants sont
+réécrits. Seuls projets et actions **réglés et sans modification depuis
+longtemps** sont proposés — une décision reste utile bien après le projet
+qu'elle a tranché. Et le travail vivant rattaché à ce qui part est **montré**,
+jamais emporté en silence.
+
+**Les pièces jointes orphelines sont listées, pas supprimées.** Un fichier peut
+être cité hors du coffre, ou gardé exprès — et une pièce jointe supprimée par
+erreur ne se retrouve pas depuis la note qui ne la mentionne plus.
+
+### Annuler
+
+Git reste le filet pour tout ce qui est ancien. Mais revenir sur un commit
+suppose de quitter l'application en plein travail, ce que personne ne fait :
+l'erreur qu'on vient de commettre s'annule donc **ici**, depuis le journal.
+
+L'annulation refuse si le coffre a changé depuis — une note a repris l'ancien
+nom, la note renommée a disparu, l'extraction a déjà été retravaillée. Une
+annulation qui détruit est pire que pas d'annulation.
 
 ### Vues
 

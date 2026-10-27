@@ -25,6 +25,18 @@ fichiers.** `lister()` ouvre cinq mille fichiers par `plugin-fs`, et c'est là
 que se trouve le vrai coût au démarrage — pas dans SQLite. Il faut pointer
 l'application sur un coffre réel pour le savoir.
 
+### La dérive à surveiller
+
+Plusieurs séances de suite ont porté sur l'éditeur — encadrés, pliage,
+poignées, tableaux, formatage. C'est du bon travail, mais c'est **devenir un
+meilleur Obsidian**, alors que le pari du produit est que la structure soit
+portée par le modèle de données. Chaque heure d'éditeur est une heure qui ne
+sert pas ce pari.
+
+Le critère pour trancher une évolution : **répond-elle à une question qu'on se
+pose devant ses notes ?** « À faire maintenant » en est une. Un nouveau type de
+bloc, rarement.
+
 ---
 
 ## Plus tard
