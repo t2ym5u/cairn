@@ -154,6 +154,11 @@ Ce qui reste du chantier, et qui a de la valeur sans aller jusqu'aux greffons :
 
 ## Dettes à surveiller
 
+- **Les gabarits Vue ne sont plus formatés.** Biome ne lit que le bloc
+  `<script>`, soit la moitié du code `.vue`. Les deux règles qui attrapaient de
+  vrais défauts sont reprises dans `templates.test.ts` ; le formatage, lui, n'a
+  pas d'équivalent.
+
 - **Le linteur de notes ne tourne que sur la note ouverte.** Un rapport sur
   tout le coffre — « 23 liens morts, dont 11 vers la même note disparue » —
   demanderait de relire chaque note, donc un passage de fond et son avancement.

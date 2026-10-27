@@ -101,7 +101,7 @@ watch(
 )
 
 /** Returns the list with `v` added or removed. The caller reassigns the model. */
-const toggle = <T,>(current: T[], v: T): T[] =>
+const toggle = <T>(current: T[], v: T): T[] =>
   current.includes(v) ? current.filter((x) => x !== v) : [...current, v]
 
 function reset() {
@@ -150,7 +150,7 @@ const field =
 
     <p class="mt-1 text-xs text-doux">
       <template v-if="parSens">{{ t('semantic.modeAide') }}</template>
-      <!-- eslint-disable-next-line vue/no-v-html -- message du catalogue : notre texte -->
+      <!-- v-html : message du catalogue : notre texte -->
       <span v-else v-html="t('search.grammaire')" />
     </p>
 

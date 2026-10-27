@@ -693,12 +693,11 @@ const field =
                     <span class="block text-sm">{{
                       t('settings.identifierLesIntervenants')
                     }}</span>
-                    <!-- eslint-disable vue/no-v-html -- message du catalogue : notre texte -->
+                    <!-- v-html : message du catalogue : notre texte -->
                     <span
                       class="block text-xs text-doux"
                       v-html="t('settings.diarisationExplication')"
                     />
-                    <!-- eslint-enable vue/no-v-html -->
                   </span>
                   <input
                     type="checkbox"
@@ -773,7 +772,7 @@ const field =
                     "
                   />
                 </div>
-                <!-- eslint-disable-next-line vue/no-v-html -- message du catalogue : notre texte, jamais une saisie -->
+                <!-- v-html : message du catalogue : notre texte, jamais une saisie -->
                 <p class="mt-2 text-xs text-doux" v-html="t('settings.cleApiClaude')" />
               </div>
             </template>

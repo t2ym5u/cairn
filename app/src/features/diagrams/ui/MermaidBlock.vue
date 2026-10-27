@@ -67,9 +67,8 @@ watch(() => props.source, render, { immediate: true })
   <figure class="my-4 overflow-x-auto rounded-lg border border-bordure bg-surface p-4">
     <p v-if="busy" class="text-sm text-doux">{{ t('diagrams.renduDuDiagramme') }}</p>
 
-    <!-- eslint-disable vue/no-v-html -- SVG produit par mermaid, en `securityLevel: 'strict'` -->
+    <!-- v-html : SVG produit par mermaid, en `securityLevel: 'strict'` -->
     <div v-else-if="svg" class="mermaid-rendu flex justify-center" v-html="svg" />
-    <!-- eslint-enable vue/no-v-html -->
 
     <div v-else>
       <p class="text-sm text-alerte">Diagramme invalide — {{ error }}</p>

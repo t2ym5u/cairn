@@ -22,7 +22,7 @@ void props
 
 <template>
   <div class="mx-auto flex min-h-full max-w-2xl flex-col justify-center px-8 py-12">
-    <!-- eslint-disable-next-line vue/no-v-html -- le logo, un SVG à nous, inclus à la compilation -->
+    <!-- v-html : le logo, un SVG à nous, inclus à la compilation -->
     <span class="mb-5 block h-10 w-10 text-texte" v-html="logo" />
 
     <h1 class="text-2xl font-semibold">
@@ -85,12 +85,12 @@ void props
         <li>{{ t('welcome.leFrontmatterDesNotesQue') }}</li>
         <li>{{ t('welcome.lesLiensEntrantsDUne') }}</li>
         <li>{{ t('welcome.toutesLesNotesPortantUn') }}</li>
-        <!-- eslint-disable-next-line vue/no-v-html -- message du catalogue : notre texte -->
+        <!-- v-html : message du catalogue : notre texte -->
         <li v-html="t('welcome.leGitignore')" />
-        <!-- eslint-disable-next-line vue/no-v-html -- message du catalogue : notre texte -->
+        <!-- v-html : message du catalogue : notre texte -->
         <li v-html="t('welcome.lesDossiersDePiecesJointes')" />
       </ul>
-      <!-- eslint-disable-next-line vue/no-v-html -- message du catalogue : notre texte -->
+      <!-- v-html : message du catalogue : notre texte -->
       <p class="mt-3 text-xs text-doux" v-html="t('welcome.gitEstLeFilet')" />
     </div>
   </div>

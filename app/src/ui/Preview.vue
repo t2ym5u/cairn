@@ -130,19 +130,18 @@ function surClic(e: MouseEvent) {
           >
             {{ plies.has(r.section.id) ? '▸' : '▾' }}
           </button>
-          <!-- eslint-disable vue/no-v-html -- markdown-it, `html: false` -->
+          <!-- v-html : markdown-it, `html: false` -->
           <div
             class="prose-note min-w-0 flex-1 cursor-pointer"
             :title="libelle(r.section)"
             @click="basculer(r.section.id)"
             v-html="r.titre[0]?.genre === 'markdown' ? r.titre[0].html : ''"
           />
-          <!-- eslint-enable vue/no-v-html -->
         </div>
 
         <template v-if="!plies.has(r.section.id)">
           <template v-for="(s, i) in r.segments" :key="i">
-            <!-- eslint-disable-next-line vue/no-v-html -- markdown-it, html désactivé -->
+            <!-- v-html : markdown-it, html désactivé -->
             <div v-if="s.genre === 'markdown'" class="prose-note" v-html="s.html" />
             <pre
               v-else-if="s.genre === 'hub' && !settings.blocsHub"

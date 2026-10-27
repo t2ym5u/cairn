@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { decouperRendu, insererSortie, resolveAsset } from './render'
 
-const cloture = (info: string, corps: string) => '```' + info + '\n' + corps + '\n```'
+const cloture = (info: string, corps: string) => `\`\`\`${info}\n${corps}\n\`\`\``
 
 describe('decouperRendu', () => {
   it('laisse les clôtures ordinaires au rendu Markdown', () => {

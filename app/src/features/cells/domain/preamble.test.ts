@@ -28,6 +28,7 @@ describe('preambule', () => {
   })
 
   it('échappe ce qui casserait le code injecté', () => {
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: c'est ce qu'on teste
     const p = preambule({}, { x: 'a\n`b`${c}' })
     expect(p).toContain(String.raw`\n`)
     expect(() =>

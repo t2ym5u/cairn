@@ -5,8 +5,7 @@ export interface Insertion {
   /** Extra keywords used for filtering. */
   alias: string[]
   /** Describes the block to insert. */
-  block:
-    /** Raw Markdown, parsed on insertion: templates, callouts, tables. */
+  block: /** Raw Markdown, parsed on insertion: templates, callouts, tables. */
     | { genre: 'markdown'; markdown: string }
     | { genre: 'titre'; level: number }
     | { genre: 'liste'; ordonnee: boolean }

@@ -9,22 +9,37 @@ pnpm dev           # interface seule, dans le navigateur, sur l'adaptateur facti
 pnpm tauri dev     # application native, adaptateur Tauri
 pnpm test          # vitest
 pnpm typecheck     # vue-tsc
-pnpm lint          # eslint   (--fix pour corriger)
-pnpm format        # prettier (format:check pour vérifier)
+pnpm lint          # biome check
+pnpm format        # biome check --write
 ```
 
-**Trois filets, trois rôles.** Prettier range, ESLint signale ce qui est faux,
-et les règles **propres au produit** restent des tests : `architecture.test.ts`
-tient les couches, `i18n/i18n.test.ts` tient la traduction. Un test échoue avec
-une explication ; une règle ESLint maison se contourne d'un commentaire.
+**Un outil, et ce qu'il ne couvre pas.** Biome range et signale ; les règles
+**propres au produit** restent des tests : `architecture.test.ts` tient les
+couches, `i18n/i18n.test.ts` tient la traduction, `templates.test.ts` tient les
+gabarits. Un test échoue avec une explication ; une règle d'outil se contourne
+d'un commentaire.
 
-Deux conventions valent d'être connues :
+### Ce que Biome ne voit pas
 
-- `vue/no-v-html` est **active**, pas désactivée. Chaque usage porte sa
-  justification écrite — c'est l'intérêt de la règle.
-- **Pas d'expression à plusieurs instructions dans un gabarit.** Prettier
-  répartit `a(); b = false` sur deux lignes sans le point-virgule, et Vue
-  refuse l'expression. Ces gestes vont dans une fonction nommée.
+**Biome ne lit que le bloc `<script>` d'un `.vue`** — soit la moitié du code de
+`src/` ici. Trois conséquences, mesurées :
+
+- **Les gabarits ne sont pas formatés.** Dette assumée, inscrite dans la
+  ROADMAP : il n'y a pas d'équivalent.
+- **Deux règles ont été reprises en tests** (`src/templates.test.ts`), parce
+  qu'elles avaient attrapé de vrais défauts : aucune boucle `v-for` n'éclipse
+  une liaison injectée — le piège qui a mordu quatre fois avec `t` — et chaque
+  `v-html` porte sa justification écrite.
+- **Deux règles sont désactivées sur les `.vue`**, et c'est obligatoire :
+  `noUnusedImports` et surtout `useImportType`, qui convertissait en
+  `import type` des valeurs dont seul le gabarit se sert — **effaçant l'import
+  à l'exécution**. `vue-tsc` couvre ce besoin, lui.
+
+`src/style.css` sort aussi du périmètre : Biome ne sait pas lire `@apply`.
+
+Une convention subsiste du passage de Prettier, et elle reste bonne : **pas
+d'expression à plusieurs instructions dans un gabarit** — ces gestes vont dans
+une fonction nommée, qui dit mieux ce que fait le bouton que sa mécanique.
 
 `pnpm dev` ne demande **ni Rust ni compilation** : hors contexte Tauri,
 `src/adapters/index.ts` retombe sur l'adaptateur factice, amorcé avec un jeu de

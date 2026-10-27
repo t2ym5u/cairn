@@ -1073,7 +1073,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         >
           ◎
         </button>
-        <!-- eslint-disable-next-line vue/no-v-html -- le logo, un SVG à nous, inclus à la compilation -->
+        <!-- v-html : le logo, un SVG à nous, inclus à la compilation -->
         <span class="shrink-0 text-doux" :title="t('app.cairn')" v-html="logo" />
         <Coffres
           v-if="natif && settings.vaults.length"

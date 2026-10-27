@@ -70,7 +70,8 @@ export const wikilinkRemark = $remark('wikilink', () => {
   // where we declare how to write the node back to Markdown.
   return function (this: { data: () => { toMarkdownExtensions?: unknown[] } }) {
     const data = this.data()
-    const extensions = (data.toMarkdownExtensions ??= [])
+    data.toMarkdownExtensions ??= []
+    const extensions = data.toMarkdownExtensions
     extensions.push({
       handlers: {
         wikilink: (n: NoeudWikilink) =>

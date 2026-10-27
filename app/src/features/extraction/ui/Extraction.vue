@@ -105,7 +105,7 @@ function create() {
 
     <p v-if="!moteurs.length" class="mt-2 text-xs text-doux">
       <!-- Le balisage fait partie du message : une phrase ne se traduit pas en morceaux. -->
-      <!-- eslint-disable-next-line vue/no-v-html -- message du catalogue : notre texte -->
+      <!-- v-html : message du catalogue : notre texte -->
       <span v-html="t('extraction.aucunMoteurDisponible')" />
     </p>
 

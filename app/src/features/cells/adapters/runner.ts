@@ -50,7 +50,7 @@ export class DenoRunner implements RunnerPort {
 
     const start = performance.now()
     const commande = Command.create('deno', ['run', '--no-prompt', '--quiet', path])
-    let result
+    let result: Awaited<ReturnType<typeof commande.execute>>
     try {
       result = await commande.execute()
     } catch (e) {

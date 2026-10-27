@@ -89,7 +89,7 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
 <template>
   <div>
     <p v-if="!diagramme.rows.length" class="text-sm text-doux">
-      <!-- eslint-disable-next-line vue/no-v-html -- message du catalogue : notre texte, jamais une saisie -->
+      <!-- v-html : message du catalogue : notre texte, jamais une saisie -->
       <span v-html="t('gantt.rienAAfficher')" />
     </p>
 

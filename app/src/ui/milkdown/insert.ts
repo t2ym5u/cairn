@@ -7,7 +7,7 @@
  */
 import type { Ctx } from '@milkdown/ctx'
 import { parserCtx } from '@milkdown/core'
-import { Fragment, type Node, type Schema } from '@milkdown/prose/model'
+import type { Fragment, Node, Schema } from '@milkdown/prose/model'
 import { TextSelection } from '@milkdown/prose/state'
 import type { EditorView } from '@milkdown/prose/view'
 import type { Insertion } from './insertions'
@@ -63,7 +63,7 @@ export function inserer(
   let remplacement: Node | Fragment | null = build(insertion.block, view.state.schema)
   if (!remplacement && insertion.block.genre === 'markdown') {
     const doc = ctx.get(parserCtx)(insertion.block.markdown)
-    if (!doc || !doc.content.childCount) return false
+    if (!doc?.content.childCount) return false
     remplacement = doc.content
   }
   if (!remplacement) return false

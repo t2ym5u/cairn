@@ -120,7 +120,7 @@ export function formater(
       aere.push(ligne)
       if (estTitre) {
         const suivante = lignes[i + 1]
-        if (suivante !== undefined && suivante.trim()) aere.push('')
+        if (suivante?.trim()) aere.push('')
       }
     })
     lignes = aere

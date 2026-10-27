@@ -62,7 +62,7 @@ export class CaptureAudio implements AudioPort {
   async peripheriques(): Promise<Peripherique[]> {
     try {
       const amorce = await navigator.mediaDevices.getUserMedia({ audio: true })
-      amorce.getTracks().forEach((t) => t.stop())
+      for (const t of amorce.getTracks()) t.stop()
     } catch {
       // Permission denied: list anyway, without labels.
     }
@@ -159,7 +159,9 @@ export class CaptureAudio implements AudioPort {
   }
 
   #cleanup() {
-    this.#flux.forEach((f) => f.getTracks().forEach((t) => t.stop()))
+    for (const f of this.#flux) {
+      for (const t of f.getTracks()) t.stop()
+    }
     this.#flux = []
     void this.#context?.close()
     this.#context = undefined
