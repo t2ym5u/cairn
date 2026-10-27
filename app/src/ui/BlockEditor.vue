@@ -35,21 +35,21 @@ const props = defineProps<{
   noteId: string
   blocks?: { id: string; name: string; content: string }[]
 }>()
-const emit = defineEmits<{ update: [content: string]; choose: [cible: string] }>()
+const emit = defineEmits<{ update: [content: string]; choose: [target: string] }>()
 
 const settings = useSettings()
-const hote = ref<HTMLElement>()
-const editeur = shallowRef<Editor>()
+const host = ref<HTMLElement>()
+const editor = shallowRef<Editor>()
 const error = ref<string>()
-const pret = ref(false)
-const poignee = ref<HTMLElement>()
+const ready = ref(false)
+const handle = ref<HTMLElement>()
 let fournisseur: BlockProvider | undefined
-const etatSlash = ref<SlashState | null>(null)
+const slashState = ref<SlashState | null>(null)
 const highlight = ref(0)
 
 const propositions = computed(() =>
-  etatSlash.value
-    ? filter(etatSlash.value.filtre, templateInsertions(props.blocks ?? []))
+  slashState.value
+    ? filter(slashState.value.filterOn, templateInsertions(props.blocks ?? []))
     : [],
 )
 watch(propositions, () => (highlight.value = 0))
@@ -63,25 +63,25 @@ const handleTracking = $prose(
 )
 
 async function mount(content: string) {
-  pret.value = false
+  ready.value = false
   error.value = undefined
   fournisseur?.destroy()
   fournisseur = undefined
   try {
-    await editeur.value?.destroy()
+    await editor.value?.destroy()
   } catch {
     // A failed teardown must not prevent remounting.
   }
-  etatSlash.value = null
+  slashState.value = null
   // Set before creation: the schema reads it when rendering every image.
   setImageBase(props.base ?? '')
   try {
-    editeur.value = await create(content)
-    editeur.value.action((ctx) => {
+    editor.value = await create(content)
+    editor.value.action((ctx) => {
       // `root`: without it the plugin moves the handle under the view's parent.
-      // We hand it over explicitly, and `hote` is positioned, so the
+      // We hand it over explicitly, and `host` is positioned, so the
       // coordinates floating-ui computes apply to it.
-      const p = new BlockProvider({ ctx, content: poignee.value!, root: hote.value })
+      const p = new BlockProvider({ ctx, content: handle.value!, root: host.value })
       fournisseur = p
 
       /**
@@ -99,7 +99,7 @@ async function mount(content: string) {
        */
       p.update()
     })
-    pret.value = true
+    ready.value = true
   } catch (e) {
     // Without this relay, a failure would leave a silent empty area.
     error.value = e instanceof Error ? `${e.message}\n${e.stack ?? ''}` : String(e)
@@ -109,7 +109,7 @@ async function mount(content: string) {
 function create(content: string) {
   return Editor.make()
     .config((ctx) => {
-      ctx.set(rootCtx, hote.value!)
+      ctx.set(rootCtx, host.value!)
       ctx.set(defaultValueCtx, content)
       ctx.update(editorViewOptionsCtx, (p) => ({
         ...p,
@@ -128,24 +128,24 @@ function create(content: string) {
     .use(fidelity)
     .use(images)
     .use(handleTracking)
-    .use(slash((e) => (etatSlash.value = e)))
+    .use(slash((e) => (slashState.value = e)))
     .use(settings.value.vscodeShortcuts ? blockShortcuts : [])
     .create()
 }
 
 function pickInsertion(indice: number) {
   const insertion = propositions.value[indice]
-  const etat = etatSlash.value
-  if (!insertion || !etat || !editeur.value) return
-  editeur.value.action((ctx) =>
-    insert(ctx, ctx.get(editorViewCtx), insertion, etat.depuis),
+  const state = slashState.value
+  if (!insertion || !state || !editor.value) return
+  editor.value.action((ctx) =>
+    insert(ctx, ctx.get(editorViewCtx), insertion, state.depuis),
   )
-  etatSlash.value = null
+  slashState.value = null
 }
 
 /** Arrows and Enter drive the menu; anything else goes to the editor. */
 function onKey(e: KeyboardEvent) {
-  if (!etatSlash.value || !propositions.value.length) return
+  if (!slashState.value || !propositions.value.length) return
   if (e.key === 'ArrowDown') {
     e.preventDefault()
     highlight.value = (highlight.value + 1) % propositions.value.length
@@ -169,13 +169,13 @@ function onKey(e: KeyboardEvent) {
  */
 function addAfter() {
   const active = fournisseur?.active
-  if (!active || !editeur.value) return
-  editeur.value.action((ctx) => {
+  if (!active || !editor.value) return
+  editor.value.action((ctx) => {
     const view = ctx.get(editorViewCtx)
-    const paragraphe = view.state.schema.nodes.paragraph?.create()
-    if (!paragraphe) return
+    const paragraph = view.state.schema.nodes.paragraph?.create()
+    if (!paragraph) return
     const after = active.$pos.pos + active.node.nodeSize
-    const tr = view.state.tr.insert(after, paragraphe)
+    const tr = view.state.tr.insert(after, paragraph)
     tr.setSelection(TextSelection.near(tr.doc.resolve(after + 1)))
     view.dispatch(tr.scrollIntoView())
     openMenu(view)
@@ -200,24 +200,24 @@ function onClick(e: MouseEvent) {
     return
   }
 
-  const cible = html.closest<HTMLElement>('[data-lien]')
-  if (!cible) return
+  const target = html.closest<HTMLElement>('[data-lien]')
+  if (!target) return
   e.preventDefault()
-  emit('choose', cible.dataset.lien!)
+  emit('choose', target.dataset.link!)
 }
 
 /** Flips a task item's `checked` attribute, through ProseMirror. */
 function toggleTaskInEditor(li: HTMLElement) {
-  editeur.value?.action((ctx) => {
+  editor.value?.action((ctx) => {
     const view = ctx.get(editorViewCtx)
     const pos = view.posAtDOM(li, 0)
     const $pos = view.state.doc.resolve(pos)
     for (let d = $pos.depth; d > 0; d--) {
       const node = $pos.node(d)
       if (node.type.name !== 'list_item' && node.type.name !== 'listItem') continue
-      const avant = $pos.before(d)
+      const before = $pos.before(d)
       view.dispatch(
-        view.state.tr.setNodeMarkup(avant, undefined, {
+        view.state.tr.setNodeMarkup(before, undefined, {
           ...node.attrs,
           checked: !node.attrs.checked,
         }),
@@ -238,7 +238,7 @@ watch(
 
 onBeforeUnmount(() => {
   fournisseur?.destroy()
-  void editeur.value?.destroy()
+  void editor.value?.destroy()
 })
 </script>
 
@@ -251,11 +251,11 @@ onBeforeUnmount(() => {
 
 {{ error }}</pre>
 
-    <p v-else-if="!pret" class="py-4 text-sm text-doux">
+    <p v-else-if="!ready" class="py-4 text-sm text-doux">
       {{ t('blockEditor.chargementDeLEditeur') }}
     </p>
 
-    <div v-show="pret && !error" ref="hote" class="relative min-h-[50vh]" />
+    <div v-show="ready && !error" ref="hote" class="relative min-h-[50vh]" />
 
     <!--
       Block handles. Always present in the DOM: BlockProvider positions and
@@ -282,9 +282,9 @@ onBeforeUnmount(() => {
     </div>
 
     <ul
-      v-if="etatSlash && propositions.length"
+      v-if="slashState && propositions.length"
       class="fixed z-40 max-h-72 w-64 overflow-y-auto rounded-lg border border-bordure bg-surface py-1 shadow-lg"
-      :style="{ top: `${etatSlash.haut + 4}px`, left: `${etatSlash.gauche}px` }"
+      :style="{ top: `${slashState.haut + 4}px`, left: `${slashState.gauche}px` }"
     >
       <li v-for="(p, i) in propositions" :key="p.key">
         <button

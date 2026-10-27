@@ -5,14 +5,14 @@ import { isRefusal, repair } from './undo'
 const e = (op: Operation): Entry[] => [{ at: '2026-10-27T10:00:00.000Z', op }]
 const rien = () => false
 const tout = () => true
-const sauf =
+const except =
   (...absents: string[]) =>
   (id: string) =>
     !absents.includes(id)
 
 describe('nothing to undo', () => {
   it('refuses on an empty log', () => {
-    expect(repair([], tout)).toEqual({ raison: 'rien' })
+    expect(repair([], tout)).toEqual({ reason: 'rien' })
   })
 })
 
@@ -20,7 +20,7 @@ describe('renommage', () => {
   const op: Operation = { kind: 'rename', id: 'a.md', to: 'b.md', links: ['x.md'] }
 
   it('puts the note back under its name, and the links with it', () => {
-    expect(repair(e(op), sauf('a.md'))).toEqual({
+    expect(repair(e(op), except('a.md'))).toEqual({
       kind: 'renommer',
       de: 'b.md',
       vers: 'a.md',
@@ -33,32 +33,32 @@ describe('renommage', () => {
    * worse than no undo.
    */
   it('refuses when a note carries the old name again', () => {
-    expect(repair(e(op), tout)).toEqual({ raison: 'perime', op })
+    expect(repair(e(op), tout)).toEqual({ reason: 'perime', op })
   })
 
   it('refuses when the renamed note has since gone', () => {
-    expect(repair(e(op), rien)).toEqual({ raison: 'perime', op })
+    expect(repair(e(op), rien)).toEqual({ reason: 'perime', op })
   })
 })
 
 describe('suppression', () => {
   it('recreates the note from the content the log kept', () => {
-    const op: Operation = { kind: 'delete', id: 'a.md', contenu: '# A\n' }
+    const op: Operation = { kind: 'delete', id: 'a.md', content: '# A\n' }
     expect(repair(e(op), rien)).toEqual({
       kind: 'recreer',
       id: 'a.md',
-      contenu: '# A\n',
+      content: '# A\n',
     })
   })
 
   it('refuses when the log did not keep the content', () => {
     const op: Operation = { kind: 'delete', id: 'a.md' }
-    expect(repair(e(op), rien)).toEqual({ raison: 'irreversible', op })
+    expect(repair(e(op), rien)).toEqual({ reason: 'irreversible', op })
   })
 
   it('refuses when a note has taken the id back', () => {
-    const op: Operation = { kind: 'delete', id: 'a.md', contenu: '# A\n' }
-    expect(repair(e(op), tout)).toEqual({ raison: 'perime', op })
+    const op: Operation = { kind: 'delete', id: 'a.md', content: '# A\n' }
+    expect(repair(e(op), tout)).toEqual({ reason: 'perime', op })
   })
 })
 
@@ -98,11 +98,11 @@ describe('extraction', () => {
 
   /** A note already worked on again belongs to its author: hands off. */
   it('deletes only what still exists', () => {
-    expect(repair(e(op), sauf('a.md'))).toEqual({ kind: 'supprimer', ids: ['b.md'] })
+    expect(repair(e(op), except('a.md'))).toEqual({ kind: 'supprimer', ids: ['b.md'] })
   })
 
   it('refuses when nothing is left', () => {
-    expect(repair(e(op), rien)).toEqual({ raison: 'perime', op })
+    expect(repair(e(op), rien)).toEqual({ reason: 'perime', op })
   })
 })
 
@@ -117,7 +117,7 @@ describe('what we do not undo', () => {
       { kind: 'vault', path: '/coffre' },
     ] as Operation[]) {
       const r = repair(e(op), tout)
-      expect(isRefusal(r) && r.raison).toBe('irreversible')
+      expect(isRefusal(r) && r.reason).toBe('irreversible')
     }
   })
 })
@@ -131,6 +131,6 @@ describe('undoing an undo', () => {
   it('refuse', () => {
     const op: Operation = { kind: 'undo', quoi: 'un renommage' }
     const r = repair(e(op), tout)
-    expect(isRefusal(r) && r.raison).toBe('irreversible')
+    expect(isRefusal(r) && r.reason).toBe('irreversible')
   })
 })

@@ -80,9 +80,9 @@ describe('bucket', () => {
   it('stays right across a daylight-saving change', () => {
     // 25 October 2026 is the European daylight-saving change. With an addition
     // of milliseconds, « in 7 days » landed a day too early.
-    const veille = Date.parse('2026-10-21T14:00:00')
-    expect(bucket('2026-10-28', veille)).toBe('semaine')
-    expect(bucket('2026-10-29', veille)).toBe('plus-tard')
+    const watch = Date.parse('2026-10-21T14:00:00')
+    expect(bucket('2026-10-28', watch)).toBe('semaine')
+    expect(bucket('2026-10-29', watch)).toBe('plus-tard')
   })
 })
 
@@ -158,7 +158,7 @@ describe('resume', () => {
 })
 
 describe('byDay', () => {
-  const evenement = (start: string) => ({
+  const event = (start: string) => ({
     id: start,
     title: 'RDV',
     start,
@@ -168,10 +168,10 @@ describe('byDay', () => {
 
   it('places every item on its day', () => {
     const e: Entity[] = [action('a', { due: day(1) }), meeting('r', { date: day(2) })]
-    const j = byDay(e, [evenement(`${day(1)}T09:00:00`)], new Date(NOW), 3)
+    const j = byDay(e, [event(`${day(1)}T09:00:00`)], new Date(NOW), 3)
     expect(j[0].rows).toHaveLength(0)
     expect(j[1].rows.map((l) => l.entity.id)).toEqual(['a'])
-    expect(j[1].evenements).toHaveLength(1)
+    expect(j[1].events).toHaveLength(1)
     expect(j[2].rows.map((l) => l.entity.id)).toEqual(['r'])
   })
 

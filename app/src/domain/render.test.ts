@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { splitRender, insertOutput, resolveAsset } from './render'
 
-const cloture = (info: string, corps: string) => `\`\`\`${info}\n${corps}\n\`\`\``
+const fence = (info: string, corps: string) => `\`\`\`${info}\n${corps}\n\`\`\``
 
 describe('splitRender', () => {
   it('leaves ordinary fences to the Markdown renderer', () => {
-    const s = splitRender(cloture('ts', 'const a = 1'))
+    const s = splitRender(fence('ts', 'const a = 1'))
     expect(s).toHaveLength(1)
     expect(s[0].genre).toBe('markdown')
   })
@@ -13,8 +13,8 @@ describe('splitRender', () => {
   it('extracts a hub block and a runnable cell', () => {
     const content = [
       'Avant',
-      cloture('hub', 'types: [action]'),
-      cloture('ts run', 'console.log(1)'),
+      fence('hub', 'types: [action]'),
+      fence('ts run', 'console.log(1)'),
       'Après',
     ].join('\n\n')
     expect(splitRender(content).map((s) => s.genre)).toEqual([
@@ -26,14 +26,14 @@ describe('splitRender', () => {
   })
 
   it('recognises js as javascript', () => {
-    const [s] = splitRender(cloture('js run', 'x'))
-    expect(s.genre === 'cellule' && s.cell.langage).toBe('javascript')
+    const [s] = splitRender(fence('js run', 'x'))
+    expect(s.genre === 'cellule' && s.cell.lang).toBe('javascript')
   })
 
   it('parses the queries declared at the head of a cell', () => {
     const corps =
       '/* hub\nouvertes: {types: [action], statuts: [a-faire]}\n*/\nconsole.log(1)'
-    const [s] = splitRender(cloture('ts run', corps))
+    const [s] = splitRender(fence('ts run', corps))
     expect(s.genre === 'cellule' && s.cell.queries).toMatchObject({
       ouvertes: { types: ['action'], statuts: ['a-faire'] },
     })
@@ -41,13 +41,13 @@ describe('splitRender', () => {
 
   it('flags an invalid cell query without breaking the render', () => {
     const corps = '/* hub\nmauvaise: {types: [tache]}\n*/\nx'
-    const [s] = splitRender(cloture('ts run', corps))
+    const [s] = splitRender(fence('ts run', corps))
     expect(s.genre).toBe('erreur')
   })
 })
 
 describe('insertOutput', () => {
-  const cell = cloture('ts run', 'console.log(1)')
+  const cell = fence('ts run', 'console.log(1)')
 
   it('inserts the output right after the cell', () => {
     const r = insertOutput(cell, cell.length, '1')
@@ -56,8 +56,8 @@ describe('insertOutput', () => {
   })
 
   it('replaces a previous output instead of stacking them', () => {
-    const avec = insertOutput(cell, cell.length, 'ancien')
-    const after = insertOutput(avec, cell.length, 'nouveau')
+    const withIt = insertOutput(cell, cell.length, 'ancien')
+    const after = insertOutput(withIt, cell.length, 'nouveau')
     expect(after).toContain('nouveau')
     expect(after).not.toContain('ancien')
     expect(after.match(/```sortie/g)).toHaveLength(1)
@@ -103,18 +103,18 @@ describe('images relatives', () => {
 
 describe('mermaid fences', () => {
   it('extracts a diagram as its own segment', () => {
-    const s = splitRender(cloture('mermaid', 'flowchart LR\n  A --> B'))
+    const s = splitRender(fence('mermaid', 'flowchart LR\n  A --> B'))
     expect(s).toHaveLength(1)
     expect(s[0].genre).toBe('mermaid')
     expect(s[0].genre === 'mermaid' && s[0].source).toContain('flowchart LR')
   })
 
   it('recognises the case of the fence info', () => {
-    expect(splitRender(cloture('Mermaid', 'graph TD'))[0].genre).toBe('mermaid')
+    expect(splitRender(fence('Mermaid', 'graph TD'))[0].genre).toBe('mermaid')
   })
 
   it('does not swallow a neighbouring fence', () => {
-    const content = [cloture('mermaid', 'graph TD'), 'Texte.', cloture('js', 'x')].join(
+    const content = [fence('mermaid', 'graph TD'), 'Texte.', fence('js', 'x')].join(
       '\n\n',
     )
     expect(splitRender(content).map((s) => s.genre)).toEqual(['mermaid', 'markdown'])

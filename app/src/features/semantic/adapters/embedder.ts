@@ -20,18 +20,18 @@ const OLLAMA = 'http://localhost:11434'
 const LOT = 16
 
 export class OllamaEmbedder implements EmbedderPort {
-  get modele(): string {
+  get model(): string {
     return load().modeleEmbedding
   }
 
-  async disponible(): Promise<boolean> {
+  async available(): Promise<boolean> {
     try {
       const r = await fetchTauri(`${OLLAMA}/api/tags`, { method: 'GET' })
       if (!r.ok) return false
       const corps = (await r.json()) as { models?: { name: string }[] }
-      const noms = (corps.models ?? []).map((m) => m.name)
+      const names = (corps.models ?? []).map((m) => m.name)
       // Ollama answers `nomic-embed-text:latest` for `nomic-embed-text`.
-      return noms.some((n) => n === this.modele || n.startsWith(`${this.modele}:`))
+      return names.some((n) => n === this.model || n.startsWith(`${this.model}:`))
     } catch {
       return false
     }
@@ -40,18 +40,18 @@ export class OllamaEmbedder implements EmbedderPort {
   async plonger(textes: string[]): Promise<Float32Array[]> {
     const out: Float32Array[] = []
     for (let i = 0; i < textes.length; i += LOT) {
-      out.push(...(await this.#lot(textes.slice(i, i + LOT))))
+      out.push(...(await this.#batch(textes.slice(i, i + LOT))))
     }
     return out
   }
 
-  async #lot(textes: string[]): Promise<Float32Array[]> {
+  async #batch(textes: string[]): Promise<Float32Array[]> {
     let r: Response
     try {
       r = await fetchTauri(`${OLLAMA}/api/embed`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: this.modele, input: textes }),
+        body: JSON.stringify({ model: this.model, input: textes }),
       })
     } catch (e) {
       throw new DisplayableError('erreur.ollamaInjoignable', {
@@ -68,7 +68,7 @@ export class OllamaEmbedder implements EmbedderPort {
     // notes: better to fail than to attribute a vector to the wrong note.
     if (vectors.length !== textes.length) {
       throw new DisplayableError('erreur.lotIncomplet', {
-        attendu: textes.length,
+        expected: textes.length,
         recu: vectors.length,
       })
     }

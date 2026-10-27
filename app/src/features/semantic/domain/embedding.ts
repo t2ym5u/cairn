@@ -2,7 +2,7 @@
  * Semantic search: what to embed, and how to compare.
  *
  * No `sqlite-vec` (ADR-0005): vectors are stored as BLOBs and the cosine is
- * computed in TypeScript, brute force. On a personal vault — a few thousand
+ * computed in TypeScript, rawOne force. On a personal vault — a few thousand
  * notes — that is milliseconds. The extension would only start to matter past
  * several hundred thousand documents, which is out of this product's reach.
  *
@@ -43,16 +43,16 @@ export function textToIndex(e: Entity): string {
 /** Cosine similarity. Zero for mismatched or empty vectors, never `NaN`. */
 export function cosine(a: Float32Array, b: Float32Array): number {
   if (a.length !== b.length || !a.length) return 0
-  let produit = 0
+  let product = 0
   let normA = 0
   let normB = 0
   for (let i = 0; i < a.length; i++) {
-    produit += a[i] * b[i]
+    product += a[i] * b[i]
     normA += a[i] * a[i]
     normB += b[i] * b[i]
   }
   const d = Math.sqrt(normA) * Math.sqrt(normB)
-  return d === 0 ? 0 : produit / d
+  return d === 0 ? 0 : product / d
 }
 
 export interface Neighbour {
@@ -68,13 +68,13 @@ export interface Neighbour {
  * with a confident-looking rank. Returning nothing is the honest answer.
  */
 export function nearest(
-  requete: Float32Array,
+  query: Float32Array,
   vectors: { id: string; vecteur: Float32Array }[],
   limite = 20,
   seuil = 0.3,
 ): Neighbour[] {
   return vectors
-    .map((v) => ({ id: v.id, score: cosine(requete, v.vecteur) }))
+    .map((v) => ({ id: v.id, score: cosine(query, v.vecteur) }))
     .filter((v) => v.score >= seuil)
     .sort((a, b) => b.score - a.score)
     .slice(0, limite)
@@ -88,9 +88,9 @@ export const toBytes = (v: Float32Array): number[] => [
 ]
 
 /** The reverse. A length that is not a multiple of four is not a vector. */
-export function toVector(octets: number[]): Float32Array {
-  if (octets.length % 4 !== 0) return new Float32Array(0)
-  return new Float32Array(new Uint8Array(octets).buffer)
+export function toVector(bytes: number[]): Float32Array {
+  if (bytes.length % 4 !== 0) return new Float32Array(0)
+  return new Float32Array(new Uint8Array(bytes).buffer)
 }
 
 /**
@@ -101,6 +101,6 @@ export function toVector(octets: number[]): Float32Array {
  */
 export const toReindex = (
   note: { modified: string },
-  stocke: { modele: string; maj: string } | undefined,
-  modele: string,
-): boolean => !stocke || stocke.modele !== modele || stocke.maj < note.modified
+  stored: { model: string; maj: string } | undefined,
+  model: string,
+): boolean => !stored || stored.model !== model || stored.maj < note.modified

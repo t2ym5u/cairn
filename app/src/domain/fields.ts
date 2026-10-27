@@ -35,7 +35,7 @@ export interface EditableField {
   /** Allowed values for a `select`. */
   options?: readonly string[]
   /**
-   * Translation prefix for the options, as `<prefixe>.<valeur>`.
+   * Translation prefix for the options, as `<prefixe>.<value>`.
    *
    * The stored value never moves — `a-faire` stays `a-faire` on disk, it is
    * the file format (ADR-0012). Only what is shown follows the language,
@@ -43,7 +43,7 @@ export interface EditableField {
    */
   optionsPrefixe?: string
   /** Entity type targeted by a `reference` or `references`. */
-  cible?: EntityType
+  target?: EntityType
 }
 
 const PROJECT_STATUSES = ['actif', 'en-pause', 'termine', 'abandonne'] as const
@@ -83,7 +83,7 @@ const OWN: Record<EntityType, EditableField[]> = {
       options: ACTION_STATUSES,
       optionsPrefixe: 'statut',
     },
-    { key: 'project', label: 'field.project', controle: 'reference', cible: 'projet' },
+    { key: 'project', label: 'field.project', controle: 'reference', target: 'projet' },
     { key: 'start', label: 'field.start', controle: 'date' },
     { key: 'due', label: 'field.due', controle: 'date' },
     {
@@ -101,7 +101,7 @@ const OWN: Record<EntityType, EditableField[]> = {
       options: CADENCES,
       optionsPrefixe: 'recurrence',
     },
-    { key: 'meeting', label: 'field.meeting', controle: 'reference', cible: 'reunion' },
+    { key: 'meeting', label: 'field.meeting', controle: 'reference', target: 'reunion' },
   ],
   reunion: [
     { key: 'date', label: 'field.date', controle: 'date' },
@@ -109,21 +109,21 @@ const OWN: Record<EntityType, EditableField[]> = {
       key: 'participants',
       label: 'field.participants',
       controle: 'references',
-      cible: 'personne',
+      target: 'personne',
     },
-    { key: 'projects', label: 'field.projects', controle: 'references', cible: 'projet' },
+    { key: 'projects', label: 'field.projects', controle: 'references', target: 'projet' },
     { key: 'transcribedAt', label: 'field.transcribedAt', controle: 'lecture' },
     { key: 'audio', label: 'field.audio', controle: 'lecture' },
   ],
   decision: [
     { key: 'date', label: 'field.date', controle: 'date' },
-    { key: 'project', label: 'field.project', controle: 'reference', cible: 'projet' },
-    { key: 'meeting', label: 'field.meeting', controle: 'reference', cible: 'reunion' },
+    { key: 'project', label: 'field.project', controle: 'reference', target: 'projet' },
+    { key: 'meeting', label: 'field.meeting', controle: 'reference', target: 'reunion' },
     { key: 'choice', label: 'field.choice', controle: 'texte' },
     { key: 'consequences', label: 'field.consequences', controle: 'texte' },
   ],
   note: [
-    { key: 'project', label: 'field.project', controle: 'reference', cible: 'projet' },
+    { key: 'project', label: 'field.project', controle: 'reference', target: 'projet' },
   ],
   personne: [{ key: 'email', label: 'field.email', controle: 'texte' }],
 }
@@ -214,12 +214,12 @@ export const cleanMilestones = (jalons: Milestone[]): Milestone[] =>
 export function areaInventory(
   entities: { area?: string }[],
 ): { area: string; nombre: number }[] {
-  const comptes = new Map<string, number>()
+  const counts = new Map<string, number>()
   for (const e of entities) {
     const c = e.area?.trim()
-    if (c) comptes.set(c, (comptes.get(c) ?? 0) + 1)
+    if (c) counts.set(c, (counts.get(c) ?? 0) + 1)
   }
-  return [...comptes]
+  return [...counts]
     .map(([area, nombre]) => ({ area, nombre }))
     .sort((a, b) => b.nombre - a.nombre || a.area.localeCompare(b.area, 'fr'))
 }
@@ -228,12 +228,12 @@ export function areaInventory(
 export function tagInventory(
   entities: { tags: string[] }[],
 ): { tag: string; nombre: number }[] {
-  const comptes = new Map<string, number>()
+  const counts = new Map<string, number>()
   for (const e of entities) {
     // A tag repeated within one note counts once.
-    for (const t of new Set(e.tags)) comptes.set(t, (comptes.get(t) ?? 0) + 1)
+    for (const t of new Set(e.tags)) counts.set(t, (counts.get(t) ?? 0) + 1)
   }
-  return [...comptes]
+  return [...counts]
     .map(([tag, nombre]) => ({ tag, nombre }))
     .sort((a, b) => b.nombre - a.nombre || a.tag.localeCompare(b.tag, 'fr'))
 }
@@ -247,7 +247,7 @@ export const normaliseTag = (raw: string): string =>
  * An empty target removes the tag. Duplicates created by a merge are folded.
  */
 export function renameTag(tags: string[], depuis: string, vers: string): string[] {
-  const cible = normaliseTag(vers)
-  const output = tags.flatMap((t) => (t === depuis ? (cible ? [cible] : []) : [t]))
+  const target = normaliseTag(vers)
+  const output = tags.flatMap((t) => (t === depuis ? (target ? [target] : []) : [t]))
   return [...new Set(output)]
 }

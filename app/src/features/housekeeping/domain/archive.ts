@@ -38,11 +38,11 @@ export const restoredPath = (id: string): string =>
  */
 export function archivable(
   entities: Entity[],
-  jours = 180,
-  maintenant = Date.now(),
+  dayCount = 180,
+  now = Date.now(),
 ): Entity[] {
-  const limite = maintenant - jours * JOUR
-  const regle = (e: Entity): boolean => {
+  const limite = now - dayCount * JOUR
+  const rule = (e: Entity): boolean => {
     if (isProject(e)) return e.status === 'termine' || e.status === 'abandonne'
     if (isAction(e)) return e.status === 'fait' || e.status === 'annule'
     // Meetings, decisions and notes are never proposed: a decision stays
@@ -53,7 +53,7 @@ export function archivable(
 
   return entities
     .filter((e) => !isArchived(e.id))
-    .filter(regle)
+    .filter(rule)
     .filter((e) => Date.parse(e.modified) < limite)
     .sort((a, b) => a.modified.localeCompare(b.modified))
 }
@@ -66,9 +66,9 @@ export function archivable(
  * decision be made.
  */
 export function leftBehind(entities: Entity[], archives: string[]): Entity[] {
-  const partants = new Set(archives)
+  const leaving = new Set(archives)
   return entities
     .filter(isAction)
     .filter((a) => a.status !== 'fait' && a.status !== 'annule')
-    .filter((a) => a.project && partants.has(a.project))
+    .filter((a) => a.project && leaving.has(a.project))
 }

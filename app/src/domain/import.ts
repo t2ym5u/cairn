@@ -17,17 +17,17 @@ import { split } from './frontmatter'
 export interface RawNote {
   /** Path relative to the vault root. */
   id: string
-  contenu: string
+  content: string
 }
 
 export interface Survey {
   total: number
   /** Already carrying a `type:` — typically written by Cairn before. */
-  deja: number
+  already: number
   /** With unchecked task boxes: the strongest signal of a project. */
   withTasks: number
   /** Top-level folders, with their note counts, biggest first. */
-  dossiers: { nom: string; notes: number }[]
+  folders: { name: string; notes: number }[]
   /** Tags found, most frequent first. */
   tags: { tag: string; nombre: number }[]
 }
@@ -40,23 +40,23 @@ const folderOf = (id: string): string => (id.includes('/') ? id.split('/')[0] : 
 
 /** Reads the vault without changing anything. */
 export function survey(notes: RawNote[]): Survey {
-  const dossiers = new Map<string, number>()
+  const folders = new Map<string, number>()
   const tags = new Map<string, number>()
-  let deja = 0
+  let already = 0
   let withTasks = 0
 
   for (const n of notes) {
-    const { data, content } = split(n.contenu)
-    if (data.type) deja++
+    const { data, content } = split(n.content)
+    if (data.type) already++
     if (TASK.test(content)) withTasks++
 
     const d = folderOf(n.id)
-    if (d) dossiers.set(d, (dossiers.get(d) ?? 0) + 1)
+    if (d) folders.set(d, (folders.get(d) ?? 0) + 1)
 
-    const vus = new Set<string>()
-    for (const t of Array.isArray(data.tags) ? data.tags : []) vus.add(String(t))
-    for (const m of content.matchAll(TAG_INLINE)) vus.add(m[1])
-    for (const t of vus) tags.set(t, (tags.get(t) ?? 0) + 1)
+    const seen = new Set<string>()
+    for (const t of Array.isArray(data.tags) ? data.tags : []) seen.add(String(t))
+    for (const m of content.matchAll(TAG_INLINE)) seen.add(m[1])
+    for (const t of seen) tags.set(t, (tags.get(t) ?? 0) + 1)
   }
 
   const sortBy = <T>(m: Map<string, number>, cle: (k: string, v: number) => T): T[] =>
@@ -66,9 +66,9 @@ export function survey(notes: RawNote[]): Survey {
 
   return {
     total: notes.length,
-    deja,
+    already,
     withTasks,
-    dossiers: sortBy(dossiers, (nom, notes_) => ({ nom, notes: notes_ })),
+    folders: sortBy(folders, (name, notes_) => ({ name, notes: notes_ })),
     tags: sortBy(tags, (tag, nombre) => ({ tag, nombre })),
   }
 }
@@ -79,7 +79,7 @@ export interface Proposal {
   id: string
   type: ProposedType
   /** Why, as a translation key. The reason is what makes the proposal judgeable. */
-  motif: string
+  pattern: string
   /** Supporting figure, when there is one. */
   nombre?: number
 }
@@ -111,18 +111,18 @@ export function propose(notes: RawNote[], seuilTaches = 3): Proposal[] {
   const out: Proposal[] = []
 
   for (const n of notes) {
-    const { data, content } = split(n.contenu)
+    const { data, content } = split(n.content)
     if (data.type) continue
 
-    const dossier = folderOf(n.id).toLowerCase()
+    const folder = folderOf(n.id).toLowerCase()
 
-    if (MEETING_FOLDERS.includes(dossier) || DATE_NAME.test(n.id)) {
-      out.push({ id: n.id, type: 'reunion', motif: 'import.motif.reunion' })
+    if (MEETING_FOLDERS.includes(folder) || DATE_NAME.test(n.id)) {
+      out.push({ id: n.id, type: 'reunion', pattern: 'import.motif.reunion' })
       continue
     }
 
-    if (PROJECT_FOLDERS.includes(dossier)) {
-      out.push({ id: n.id, type: 'projet', motif: 'import.motif.dossier' })
+    if (PROJECT_FOLDERS.includes(folder)) {
+      out.push({ id: n.id, type: 'projet', pattern: 'import.motif.dossier' })
       continue
     }
 
@@ -131,7 +131,7 @@ export function propose(notes: RawNote[], seuilTaches = 3): Proposal[] {
       out.push({
         id: n.id,
         type: 'projet',
-        motif: 'import.motif.taches',
+        pattern: 'import.motif.taches',
         nombre: taches,
       })
     }
@@ -148,5 +148,5 @@ export function propose(notes: RawNote[], seuilTaches = 3): Proposal[] {
  * starts at what is there, and the review is what brings it down — the limit
  * is a discipline to adopt, not a punishment for the past.
  */
-export const startingLimit = (candidats: number, recommande = 5): number =>
-  Math.max(recommande, Math.min(candidats, 50))
+export const startingLimit = (candidates: number, recommande = 5): number =>
+  Math.max(recommande, Math.min(candidates, 50))

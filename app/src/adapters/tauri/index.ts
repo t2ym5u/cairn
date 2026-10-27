@@ -25,7 +25,7 @@ export function createTauriPlatform(): Platform {
     vault,
     shell: new TauriShell(() => vault.racineSync()),
     index: new SqliteIndex(),
-    audio: new AudioCapture((path, octets) => vault.ecrireBinaire(path, octets)),
+    audio: new AudioCapture((path, bytes) => vault.ecrireBinaire(path, bytes)),
     runner: new DenoRunner(),
     transcriber: new WhisperTranscriber((path) => vault.lireBinaire(path)),
     extractor: new Extractor(),

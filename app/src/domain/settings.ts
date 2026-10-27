@@ -431,8 +431,8 @@ function variables(raw: unknown): Record<string, string> {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {}
   return Object.fromEntries(
     Object.entries(raw as Record<string, unknown>)
-      .filter(([nom]) => /^[A-Za-z_$][\w$]*$/.test(nom))
-      .map(([nom, v]) => [nom, String(v)]),
+      .filter(([name]) => /^[A-Za-z_$][\w$]*$/.test(name))
+      .map(([name, v]) => [name, String(v)]),
   )
 }
 
@@ -515,8 +515,8 @@ export function apply(r: Settings, root: HTMLElement): void {
    */
   const doc = root.ownerDocument
   const id = 'callouts-perso'
-  const feuille =
+  const sheet =
     doc.getElementById(id) ??
     doc.head.appendChild(Object.assign(doc.createElement('style'), { id }))
-  feuille.textContent = calloutCss(resolveCallouts(r.callouts))
+  sheet.textContent = calloutCss(resolveCallouts(r.callouts))
 }

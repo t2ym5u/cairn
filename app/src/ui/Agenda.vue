@@ -21,8 +21,8 @@ const locale = useLocale()
 
 const props = defineProps<{
   entities: Entity[]
-  evenements: CalendarEvent[]
-  erreurs: string[]
+  events: CalendarEvent[]
+  errors: string[]
   /** Epoch of the last fetch, or null if nothing has been loaded yet. */
   loadedAt: number | null
 }>()
@@ -52,17 +52,17 @@ function move(sens: -1 | 1) {
   }
 }
 
-const periode = computed(() => {
+const period = computed(() => {
   if (view.value === 'semaine') {
-    const lundi = mondayOf(anchor.value)
-    const dimanche = shiftBy(lundi, 6)
-    const meme = lundi.getMonth() === dimanche.getMonth()
+    const monday = mondayOf(anchor.value)
+    const dimanche = shiftBy(monday, 6)
+    const meme = monday.getMonth() === dimanche.getMonth()
     const fmt = (d: Date, months: boolean) =>
       d.toLocaleDateString(bcp47Tag(locale.value), {
         day: 'numeric',
         ...(months ? { month: 'long' } : {}),
       })
-    return `${fmt(lundi, !meme)} – ${fmt(dimanche, true)} ${dimanche.getFullYear()}`
+    return `${fmt(monday, !meme)} – ${fmt(dimanche, true)} ${dimanche.getFullYear()}`
   }
   return anchor.value.toLocaleDateString(bcp47Tag(locale.value), {
     month: 'long',
@@ -76,7 +76,7 @@ const groupes = computed(() => agenda(props.entities))
 
 const byCalendarBucket = computed(() => {
   const buckets = new Map<DueBucket, CalendarEvent[]>()
-  for (const e of props.evenements) {
+  for (const e of props.events) {
     const t = bucket(e.start.slice(0, 10))
     // A past appointment took place: it is not « overdue ».
     if (t === 'retard' || t === 'sans-date') continue
@@ -102,14 +102,14 @@ const linesOf = (key: DueBucket) => groupes.value.find((g) => g.key === key)?.ro
 
 const days = computed(() => {
   if (view.value === 'semaine') {
-    return byDay(props.entities, props.evenements, mondayOf(anchor.value), 7)
+    return byDay(props.entities, props.events, mondayOf(anchor.value), 7)
   }
   const g = monthGrid(anchor.value)
-  return byDay(props.entities, props.evenements, g.start, g.dayCount)
+  return byDay(props.entities, props.events, g.start, g.dayCount)
 })
 
 const anchorMonth = computed(() => anchor.value.getMonth())
-const horsMois = (date: string) =>
+const outsideMonth = (date: string) =>
   new Date(`${date}T12:00:00`).getMonth() !== anchorMonth.value
 
 /** The days come from the catalogue: the agenda and the blocks name them alike. */
@@ -135,7 +135,7 @@ const shortDay = (iso?: string) =>
       )
     : '—'
 
-/** « Mis à jour à 14:32 » — short, and only once something has been fetched. */
+/** « Mis à day à 14:32 » — short, and only once something has been fetched. */
 const majLe = computed(() =>
   props.loadedAt === null
     ? ''
@@ -145,7 +145,7 @@ const majLe = computed(() =>
       }),
 )
 
-const heure = (e: CalendarEvent) =>
+const hour = (e: CalendarEvent) =>
   e.allDay
     ? t('agenda.journee')
     : new Date(e.start).toLocaleTimeString(bcp47Tag(locale.value), {
@@ -165,7 +165,7 @@ const heure = (e: CalendarEvent) =>
         :title="t('agenda.rafraichirLesCalendriers')"
         @click="emit('refresh')"
       >
-        {{ t('agenda.calendriersA', { heure: majLe }) }}
+        {{ t('agenda.calendriersA', { hour: majLe }) }}
       </button>
 
       <div class="flex rounded-md border border-forte" :class="majLe ? '' : 'ml-auto'">
@@ -196,7 +196,7 @@ const heure = (e: CalendarEvent) =>
       >
         ›
       </button>
-      <span class="text-sm font-medium first-letter:uppercase">{{ periode }}</span>
+      <span class="text-sm font-medium first-letter:uppercase">{{ period }}</span>
       <button
         class="ml-2 rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
         @click="anchor = new Date()"
@@ -206,10 +206,10 @@ const heure = (e: CalendarEvent) =>
     </div>
 
     <div
-      v-if="erreurs.length"
+      v-if="errors.length"
       class="mb-4 rounded-lg border border-alerte-bordure bg-alerte-fond p-3"
     >
-      <p v-for="(e, i) in erreurs" :key="i" class="text-xs text-alerte">{{ e }}</p>
+      <p v-for="(e, i) in errors" :key="i" class="text-xs text-alerte">{{ e }}</p>
       <button
         class="mt-2 rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
         @click="emit('refresh')"
@@ -246,7 +246,7 @@ const heure = (e: CalendarEvent) =>
           <li v-for="e in eventsOf(g.key)" :key="e.id">
             <div class="flex items-baseline gap-3 px-4 py-2">
               <span class="w-24 shrink-0 text-xs tabular-nums text-doux">{{
-                heure(e)
+                hour(e)
               }}</span>
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-sm">{{ e.title }}</span>
@@ -300,15 +300,15 @@ const heure = (e: CalendarEvent) =>
           {{ dayNumber(j.date) }}
         </h2>
 
-        <p v-if="!j.rows.length && !j.evenements.length" class="text-xs text-faible">—</p>
+        <p v-if="!j.rows.length && !j.events.length" class="text-xs text-faible">—</p>
 
         <p
-          v-for="e in j.evenements"
+          v-for="e in j.events"
           :key="e.id"
           class="mb-1 truncate rounded bg-survol px-1.5 py-0.5 text-xs"
-          :title="`${heure(e)} · ${e.title}`"
+          :title="`${hour(e)} · ${e.title}`"
         >
-          {{ heure(e) }} {{ e.title }}
+          {{ hour(e) }} {{ e.title }}
         </p>
 
         <button
@@ -342,7 +342,7 @@ const heure = (e: CalendarEvent) =>
           class="min-h-20 rounded border p-1"
           :class="[
             j.date === aujourdhui ? 'border-lien' : 'border-bordure',
-            horsMois(j.date) ? 'opacity-40' : '',
+            outsideMonth(j.date) ? 'opacity-40' : '',
           ]"
         >
           <span
@@ -352,10 +352,10 @@ const heure = (e: CalendarEvent) =>
           >
 
           <p
-            v-for="e in j.evenements.slice(0, 2)"
+            v-for="e in j.events.slice(0, 2)"
             :key="e.id"
             class="truncate rounded bg-survol px-1 text-xs"
-            :title="`${heure(e)} · ${e.title}`"
+            :title="`${hour(e)} · ${e.title}`"
           >
             {{ e.title }}
           </p>
@@ -371,9 +371,9 @@ const heure = (e: CalendarEvent) =>
           </button>
 
           <span
-            v-if="j.rows.length + j.evenements.length > 5"
+            v-if="j.rows.length + j.events.length > 5"
             class="block px-1 text-xs text-faible"
-            >+{{ j.rows.length + j.evenements.length - 5 }}</span
+            >+{{ j.rows.length + j.events.length - 5 }}</span
           >
         </section>
       </div>

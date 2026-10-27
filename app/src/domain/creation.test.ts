@@ -142,7 +142,7 @@ describe('canOpenProject', () => {
   /** The refusal, not the warning: a warning you can ignore will be ignored. */
   it('refuses at the limit', () => {
     const r = canOpenProject(cinq, 5)
-    expect(r).toMatchObject({ raison: 'trop-de-projets', actifs: 5, limite: 5 })
+    expect(r).toMatchObject({ reason: 'trop-de-projets', actifs: 5, limite: 5 })
   })
 
   it('offers first to free what has gone untouched the longest', () => {
@@ -160,11 +160,11 @@ describe('canOpenProject', () => {
   })
 
   it('counts active projects only', () => {
-    const avecPauses = [
+    const withPauses = [
       ...cinq.slice(0, 2),
       toEntity('x.md', '---\ntype: projet\nstatut: en-pause\n---\n', '2026-01-01'),
       toEntity('y.md', '---\ntype: action\nstatut: a-faire\n---\n', '2026-01-01'),
     ]
-    expect(canOpenProject(avecPauses, 3)).toBeNull()
+    expect(canOpenProject(withPauses, 3)).toBeNull()
   })
 })

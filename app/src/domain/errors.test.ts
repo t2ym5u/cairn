@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DisplayableError, messageOf } from './errors'
 
 const t = (cle: string, params: Record<string, string | number> = {}) =>
-  cle === 'erreur.modeleIntrouvable' ? `Modèle introuvable : ${params.chemin}` : cle
+  cle === 'erreur.modeleIntrouvable' ? `Modèle introuvable : ${params.path}` : cle
 
 describe('DisplayableError', () => {
   it('stays an Error: it throws, catches and logs', () => {
@@ -15,7 +15,7 @@ describe('DisplayableError', () => {
 
 describe('messageOf', () => {
   it('translates what carries a key, with its parameters', () => {
-    const e = new DisplayableError('erreur.modeleIntrouvable', { chemin: '/a/b.bin' })
+    const e = new DisplayableError('erreur.modeleIntrouvable', { path: '/a/b.bin' })
     expect(messageOf(e, t)).toBe('Modèle introuvable : /a/b.bin')
   })
 

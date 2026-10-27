@@ -74,7 +74,7 @@ watch(
       error.value = undefined
       return
     }
-    const mien = ++token
+    const mine = ++token
     search.value = true
     try {
       const r =
@@ -84,17 +84,17 @@ watch(
             )
           : await props.index.chercher(c)
       // An older query must not overwrite a newer one.
-      if (mien === token) {
+      if (mine === token) {
         results.value = r
         error.value = undefined
       }
     } catch (e) {
-      if (mien === token) {
+      if (mine === token) {
         results.value = []
         error.value = messageOf(e, t)
       }
     } finally {
-      if (mien === token) search.value = false
+      if (mine === token) search.value = false
     }
   },
   { deep: true },

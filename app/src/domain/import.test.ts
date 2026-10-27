@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { startingLimit, propose, survey, type RawNote } from './import'
 
-const n = (id: string, contenu: string): RawNote => ({ id, contenu })
+const n = (id: string, content: string): RawNote => ({ id, content })
 
 describe('survey', () => {
-  const coffre = [
+  const vault = [
     n('projets/refonte.md', '---\ntags: [dev]\n---\n- [ ] une tâche\n'),
     n('projets/socle.md', '# Socle\n\ndu texte #veille\n'),
     n('notes/idee.md', '---\ntype: note\ntags: [veille]\n---\n'),
@@ -12,21 +12,21 @@ describe('survey', () => {
   ]
 
   it('counts what is there, changing nothing', () => {
-    const r = survey(coffre)
+    const r = survey(vault)
     expect(r.total).toBe(4)
-    expect(r.deja).toBe(1)
+    expect(r.already).toBe(1)
     expect(r.withTasks).toBe(1)
   })
 
   it('orders folders from largest to smallest', () => {
-    expect(survey(coffre).dossiers).toEqual([
-      { nom: 'projets', notes: 2 },
-      { nom: 'notes', notes: 1 },
+    expect(survey(vault).folders).toEqual([
+      { name: 'projets', notes: 2 },
+      { name: 'notes', notes: 1 },
     ])
   })
 
   it('picks up frontmatter tags as well as body ones', () => {
-    expect(survey(coffre).tags).toEqual([
+    expect(survey(vault).tags).toEqual([
       { tag: 'veille', nombre: 2 },
       { tag: 'dev', nombre: 1 },
     ])
@@ -48,7 +48,7 @@ describe('propose', () => {
   it('proposes a project for what lives in a projects folder', () => {
     const p = propose([n('projets/refonte.md', 'du texte')])
     expect(p).toEqual([
-      { id: 'projets/refonte.md', type: 'projet', motif: 'import.motif.dossier' },
+      { id: 'projets/refonte.md', type: 'projet', pattern: 'import.motif.dossier' },
     ])
   })
 
@@ -58,9 +58,9 @@ describe('propose', () => {
   })
 
   it('proposes a project from a task count, and says which', () => {
-    const contenu = '- [ ] une\n- [ ] deux\n- [x] trois\n'
-    expect(propose([n('notes/plan.md', contenu)])).toEqual([
-      { id: 'notes/plan.md', type: 'projet', motif: 'import.motif.taches', nombre: 3 },
+    const content = '- [ ] une\n- [ ] deux\n- [x] trois\n'
+    expect(propose([n('notes/plan.md', content)])).toEqual([
+      { id: 'notes/plan.md', type: 'projet', pattern: 'import.motif.taches', nombre: 3 },
     ])
   })
 

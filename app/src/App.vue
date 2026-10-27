@@ -123,7 +123,7 @@ const active = ref<string>()
 /**
  * Area of work filtering the views. `''` means all, `__sans` means unassigned.
  *
- * `entites` stays **complete**: wikilink resolution and the index must see the
+ * `entityList` stays **complete**: wikilink resolution and the index must see the
  * whole vault, otherwise a link to a note in another area would break.
  */
 const activeArea = ref('')
@@ -193,16 +193,16 @@ async function reload() {
  * the application unusable past a few thousand notes: a keystroke cost
  * thousands of disk reads and SQL inserts.
  */
-async function applyEvents(evenements: VaultEvent[]) {
+async function applyEvents(events: VaultEvent[]) {
   if (!platform.value) return
   try {
-    for (const evenement of evenements) {
-      if (evenement.genre === 'suppression') {
-        await platform.value.index.without(evenement.id)
-        entities.value = without(entities.value, evenement.id)
+    for (const event of events) {
+      if (event.genre === 'suppression') {
+        await platform.value.index.without(event.id)
+        entities.value = without(entities.value, event.id)
         continue
       }
-      const entity = await platform.value.vault.read(evenement.id)
+      const entity = await platform.value.vault.read(event.id)
       // A file gone between the notification and the read: nothing to do.
       if (!entity) continue
       await platform.value.index.majEntite(entity)
@@ -251,13 +251,13 @@ async function addVault() {
   try {
     const path = await platform.value!.vault.open()
     if (!path) return
-    const connu = settings.value.vaults.find((c) => c.path === path)
-    const vault = connu ?? {
+    const knownOne = settings.value.vaults.find((c) => c.path === path)
+    const vault = knownOne ?? {
       id: `c${Date.now().toString(36)}`,
       name: path.split('/').pop() || 'Vault',
       path,
     }
-    if (!connu) updateSettings({ vaults: [...settings.value.vaults, vault] })
+    if (!knownOne) updateSettings({ vaults: [...settings.value.vaults, vault] })
     await platform.value!.index.utiliser(vault.id)
     updateSettings({ coffreActif: vault.id })
     openIds.value = []
@@ -273,19 +273,19 @@ async function addVault() {
  * Resolves a wikilink target. A link may name a path with or without `.md`,
  * or simply a title — that is the Obsidian convention.
  */
-function resolve(cible: string): string | undefined {
-  const nu = cible.replace(/\.md$/i, '')
+function resolve(target: string): string | undefined {
+  const nu = target.replace(/\.md$/i, '')
   return (
     entities.value.find(
-      (e) => e.id === cible || e.id === `${nu}.md` || e.id.replace(/\.md$/i, '') === nu,
-    )?.id ?? entities.value.find((e) => e.title === cible)?.id
+      (e) => e.id === target || e.id === `${nu}.md` || e.id.replace(/\.md$/i, '') === nu,
+    )?.id ?? entities.value.find((e) => e.title === target)?.id
   )
 }
 
-function choose(cible: string) {
-  const id = resolve(cible)
+function choose(target: string) {
+  const id = resolve(target)
   if (!id) {
-    report(`Aucune note ne correspond à « ${cible} ».`)
+    report(`Aucune note ne correspond à « ${target} ».`)
     return
   }
   if (!openIds.value.includes(id)) openIds.value = [...openIds.value, id]
@@ -308,15 +308,15 @@ async function save(entity: Entity) {
    * change as it does to a creation, otherwise it would be sidestepped by
    * creating paused and then reactivating.
    */
-  const avant = entities.value.find((e) => e.id === entity.id)
+  const before = entities.value.find((e) => e.id === entity.id)
   const rouvre =
     entity.type === 'projet' &&
     (entity as { status?: string }).status === 'actif' &&
-    (avant as { status?: string } | undefined)?.status !== 'actif'
+    (before as { status?: string } | undefined)?.status !== 'actif'
   if (rouvre) {
-    const refus = canOpenProject(entities.value, settings.value.projectLimit, entity.id)
-    if (refus) {
-      projectRefusal.value = { refus, proceed: () => void write(entity) }
+    const refusal = canOpenProject(entities.value, settings.value.projectLimit, entity.id)
+    if (refusal) {
+      projectRefusal.value = { refusal, proceed: () => void write(entity) }
       return
     }
   }
@@ -330,7 +330,7 @@ async function write(entity: Entity) {
      * from the editor, from the properties or from a checkbox all go through
      * it, and so all get the same treatment.
      */
-    const propre = settings.value.formatageAuto
+    const cleaned = settings.value.formatageAuto
       ? { ...entity, content: formatMarkdown(entity.content, settings.value.formatRules) }
       : entity
     /*
@@ -339,14 +339,14 @@ async function write(entity: Entity) {
      * preview or changing the status in the properties must have the same
      * effect.
      */
-    const suite = respawn(propre as unknown as Recurring)
-    const ecrite = await platform.value!.vault.write(
-      suite ? ({ ...propre, ...suite } as Entity) : propre,
+    const tail = respawn(cleaned as unknown as Recurring)
+    const written = await platform.value!.vault.write(
+      tail ? ({ ...cleaned, ...tail } as Entity) : cleaned,
     )
-    await platform.value!.index.majEntite(ecrite)
+    await platform.value!.index.majEntite(written)
     // Local update rather than a full re-read: the vault watcher is about to
     // fire, so there is no point reloading twice.
-    entities.value = merge(entities.value, ecrite)
+    entities.value = merge(entities.value, written)
     error.value = undefined
   } catch (e) {
     report(e)
@@ -381,11 +381,11 @@ async function reallyCreate(
     const entity = template
       ? { ...base, content: applyTemplate(template.content, { title }) }
       : base
-    const ecrite = await platform.value!.vault.write(entity)
-    await platform.value!.index.majEntite(ecrite)
-    entities.value = merge(entities.value, ecrite)
-    void platform.value!.journal.consigner({ kind: 'create', id: ecrite.id })
-    choose(ecrite.id)
+    const written = await platform.value!.vault.write(entity)
+    await platform.value!.index.majEntite(written)
+    entities.value = merge(entities.value, written)
+    void platform.value!.journal.consigner({ kind: 'create', id: written.id })
+    choose(written.id)
   } catch (e) {
     report(e)
   }
@@ -408,11 +408,11 @@ async function onRecorded(path: string) {
       entities.value.map((e) => e.id),
     )
     const entity: Entity = { ...base, type: 'reunion', audio: path } as Entity
-    const ecrite = await platform.value!.vault.write(entity)
-    await platform.value!.index.majEntite(ecrite)
-    entities.value = merge(entities.value, ecrite)
-    void platform.value!.journal.consigner({ kind: 'create', id: ecrite.id })
-    choose(ecrite.id)
+    const written = await platform.value!.vault.write(entity)
+    await platform.value!.index.majEntite(written)
+    entities.value = merge(entities.value, written)
+    void platform.value!.journal.consigner({ kind: 'create', id: written.id })
+    choose(written.id)
   } catch (e) {
     report(e)
   }
@@ -484,15 +484,15 @@ async function createActionFrom(source: Entity, passage: string) {
       project: draft.project,
       content: draft.content,
     } as Entity
-    const ecrite = await platform.value!.vault.write(entity)
-    await platform.value!.index.majEntite(ecrite)
-    entities.value = merge(entities.value, ecrite)
+    const written = await platform.value!.vault.write(entity)
+    await platform.value!.index.majEntite(written)
+    entities.value = merge(entities.value, written)
     void platform.value!.journal.consigner({
       kind: 'create',
-      id: ecrite.id,
+      id: written.id,
       from: source.id,
     })
-    choose(ecrite.id)
+    choose(written.id)
   } catch (e) {
     report(e)
   }
@@ -551,7 +551,7 @@ async function finishOnboarding(
       if (!note) continue
       // An imported project starts **paused**: adopting it active would cross
       // the limit in the first second, and the discipline
-      // commencerait par un refus.
+      // commencerait par un refusal.
       const champs =
         p.type === 'projet'
           ? { type: 'projet', status: 'en-pause', milestones: [] }
@@ -654,10 +654,10 @@ async function createFromExtraction(meeting: Meeting, drafts: Draft[]) {
     const plat = platform.value!
     const project = meeting.projects[0]
     // Taken identifiers are tracked locally: entities created inside this loop
-    // are not in `entites` yet.
+    // are not in `entityList` yet.
     const pris = new Set(entities.value.map((e) => e.id))
     // The ids created, so the journal can undo the batch.
-    const creees: string[] = []
+    const created: string[] = []
 
     for (const draft of drafts) {
       const base = newEntity(draft.genre, draft.title, pris)
@@ -688,16 +688,16 @@ async function createFromExtraction(meeting: Meeting, drafts: Draft[]) {
             }
       ) as Entity
 
-      const ecrite = await plat.vault.write(entity)
-      await plat.index.majEntite(ecrite)
-      entities.value = merge(entities.value, ecrite)
-      creees.push(ecrite.id)
+      const written = await plat.vault.write(entity)
+      await plat.index.majEntite(written)
+      entities.value = merge(entities.value, written)
+      created.push(written.id)
     }
-    if (creees.length) {
+    if (created.length) {
       void plat.journal.consigner({
         kind: 'extract',
         meeting: meeting.id,
-        created: creees,
+        created: created,
       })
     }
     error.value = undefined
@@ -717,8 +717,8 @@ async function attachFiles(files: File[], insert: (markdown: string) => void) {
     for (const file of files) {
       const path = attachmentPath(file.type, file.name, pris)
       pris.add(path)
-      const octets = new Uint8Array(await file.arrayBuffer())
-      await platform.value!.vault.ecrireBinaire(path, octets)
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      await platform.value!.vault.ecrireBinaire(path, bytes)
       rows.push(attachmentMarkdown(path, file.type, file.name))
     }
     if (rows.length) insert(rows.join('\n\n'))
@@ -737,11 +737,11 @@ async function attachFiles(files: File[], insert: (markdown: string) => void) {
  */
 async function undoLast(): Promise<string | null> {
   const plat = platform.value!
-  const entrees = await plat.journal.readEntries()
+  const entryList = await plat.journal.readEntries()
   const exists = (id: string) => entities.value.some((e) => e.id === id)
-  const r = repair(entrees, exists)
+  const r = repair(entryList, exists)
 
-  if (isRefusal(r)) return r.raison
+  if (isRefusal(r)) return r.reason
 
   try {
     switch (r.kind) {
@@ -752,10 +752,10 @@ async function undoLast(): Promise<string | null> {
         break
       }
       case 'recreer': {
-        const entity = toEntity(r.id, r.contenu, new Date().toISOString())
-        const ecrite = await plat.vault.write(entity)
-        await plat.index.majEntite(ecrite)
-        entities.value = merge(entities.value, ecrite)
+        const entity = toEntity(r.id, r.content, new Date().toISOString())
+        const written = await plat.vault.write(entity)
+        await plat.index.majEntite(written)
+        entities.value = merge(entities.value, written)
         break
       }
       case 'retablirTag': {
@@ -763,9 +763,9 @@ async function undoLast(): Promise<string | null> {
           const note = entities.value.find((e) => e.id === id)
           if (!note) continue
           const tags = [...new Set([...note.tags.filter((x) => x !== r.retirer), r.tag])]
-          const ecrite = await plat.vault.write({ ...note, tags })
-          await plat.index.majEntite(ecrite)
-          entities.value = merge(entities.value, ecrite)
+          const written = await plat.vault.write({ ...note, tags })
+          await plat.index.majEntite(written)
+          entities.value = merge(entities.value, written)
         }
         break
       }
@@ -781,7 +781,7 @@ async function undoLast(): Promise<string | null> {
     }
     void plat.journal.consigner({
       kind: 'undo',
-      quoi: describeOperation(entrees.at(-1)!.op),
+      quoi: describeOperation(entryList.at(-1)!.op),
     })
     error.value = undefined
     return null
@@ -804,11 +804,11 @@ const exportSelection = computed(() =>
     : `${aExporter.value?.length ?? 0} notes`,
 )
 
-function onExport(chemin: string) {
+function onExport(path: string) {
   // The file is in the vault: the watcher will not see it, it is not a
   // `.md`. So we say so explicitly.
   error.value = undefined
-  message.value = i18n.value.t('export.ecrit', { chemin })
+  message.value = i18n.value.t('export.ecrit', { path })
 }
 
 /* --------------------------------------------------- la limite de projets */
@@ -817,7 +817,7 @@ function onExport(chemin: string) {
  * The refusal in flight: what was being attempted, and what has to be freed
  * first. `null` when nothing is blocked.
  */
-const projectRefusal = ref<{ refus: Refusal; proceed: () => void } | null>(null)
+const projectRefusal = ref<{ refusal: Refusal; proceed: () => void } | null>(null)
 
 /**
  * Runs `action` unless the project limit says no.
@@ -826,13 +826,13 @@ const projectRefusal = ref<{ refus: Refusal; proceed: () => void } | null>(null)
  * can route around it — creating from the button, from a template or from an
  * extraction all come through here.
  */
-function underLimit(action: () => void, sauf?: string) {
-  const refus = canOpenProject(entities.value, settings.value.projectLimit, sauf)
-  if (!refus) {
+function underLimit(action: () => void, except?: string) {
+  const refusal = canOpenProject(entities.value, settings.value.projectLimit, except)
+  if (!refusal) {
     action()
     return
   }
-  projectRefusal.value = { refus, proceed: action }
+  projectRefusal.value = { refusal, proceed: action }
 }
 
 /** Pauses a project, then resumes what the limit had interrupted. */
@@ -886,9 +886,9 @@ const orphans = ref<string[]>([])
  */
 async function surveyOrphans() {
   try {
-    const fichiers = await platform.value!.vault.listerFichiers()
+    const fileList = await platform.value!.vault.listerFichiers()
     orphans.value = chercherOrphelins(
-      fichiers,
+      fileList,
       entities.value.map((e) => e.content),
       entities.value
         .map((e) => (e as { audio?: string }).audio)
@@ -908,15 +908,15 @@ async function archive(ids: string[]) {
   for (const id of ids) {
     const note = entities.value.find((e) => e.id === id)
     if (!note || isArchived(id)) continue
-    const cible = archivePath(id)
-    await renameNote(note, note.title, folderOf(cible) || undefined)
+    const target = archivePath(id)
+    await renameNote(note, note.title, folderOf(target) || undefined)
   }
 }
 
-async function deleteFiles(chemins: string[]) {
+async function deleteFiles(paths: string[]) {
   try {
-    for (const chemin of chemins) await platform.value!.vault.remove(chemin)
-    orphans.value = orphans.value.filter((f) => !chemins.includes(f))
+    for (const path of paths) await platform.value!.vault.remove(path)
+    orphans.value = orphans.value.filter((f) => !paths.includes(f))
     error.value = undefined
   } catch (e) {
     report(e)
@@ -927,7 +927,7 @@ async function deleteNote(id: string) {
   try {
     // The content is read **before** the deletion: it is what makes the
     // operation undoable from inside the application.
-    const avant = entities.value.find((e) => e.id === id)
+    const before = entities.value.find((e) => e.id === id)
     await platform.value!.vault.remove(id)
     await platform.value!.index.without(id)
     entities.value = without(entities.value, id)
@@ -935,7 +935,7 @@ async function deleteNote(id: string) {
     void platform.value!.journal.consigner({
       kind: 'delete',
       id,
-      contenu: avant ? toFile(avant) : undefined,
+      content: before ? toFile(before) : undefined,
     })
     error.value = undefined
   } catch (e) {
@@ -956,9 +956,9 @@ async function renameNote(entity: Entity, title: string, folder?: string) {
     const deplace = newId !== entity.id
 
     if (!deplace) {
-      const ecrite = await plat.vault.write({ ...entity, title })
-      await plat.index.majEntite(ecrite)
-      entities.value = merge(entities.value, ecrite)
+      const written = await plat.vault.write({ ...entity, title })
+      await plat.index.majEntite(written)
+      entities.value = merge(entities.value, written)
       void plat.journal.consigner({ kind: 'rename', id: entity.id, to: newId, links: [] })
       error.value = undefined
       return
@@ -966,13 +966,13 @@ async function renameNote(entity: Entity, title: string, folder?: string) {
 
     // Collect the referrers BEFORE moving: afterwards the index can no longer
     // find them under the old identifier.
-    const referents = await plat.index.retroliens(entity.id)
+    const referents = await plat.index.backlinks(entity.id)
 
-    const ecrite = await plat.vault.write({ ...entity, id: newId, title })
+    const written = await plat.vault.write({ ...entity, id: newId, title })
     await plat.vault.remove(entity.id)
     await plat.index.without(entity.id)
-    await plat.index.majEntite(ecrite)
-    entities.value = merge(without(entities.value, entity.id), ecrite)
+    await plat.index.majEntite(written)
+    entities.value = merge(without(entities.value, entity.id), written)
 
     const rewritten: string[] = []
     for (const referent of referents) {
@@ -1007,12 +1007,12 @@ async function renameTagEverywhere(depuis: string, vers: string) {
   try {
     const touched = entities.value.filter((e) => e.tags.includes(depuis))
     for (const e of touched) {
-      const ecrite = await platform.value!.vault.write({
+      const written = await platform.value!.vault.write({
         ...e,
         tags: renameTag(e.tags, depuis, vers),
       })
-      await platform.value!.index.majEntite(ecrite)
-      entities.value = merge(entities.value, ecrite)
+      await platform.value!.index.majEntite(written)
+      entities.value = merge(entities.value, written)
     }
     if (touched.length) {
       void platform.value!.journal.consigner(
@@ -1061,16 +1061,16 @@ async function refreshCalendars() {
   jusqu.setMonth(jusqu.getMonth() + 2)
 
   const tous: CalendarEvent[] = []
-  const erreurs: string[] = []
+  const errors: string[] = []
   for (const c of activeOnes) {
     try {
       tous.push(...parseIcs(await p.calendrier.recuperer(c.url), c.name, depuis, jusqu))
     } catch (e) {
-      erreurs.push(`${c.name} : ${messageOf(e, t)}`)
+      errors.push(`${c.name} : ${messageOf(e, t)}`)
     }
   }
   calendarEvents.value = tous
-  calendarErrors.value = erreurs
+  calendarErrors.value = errors
   calendarLoaded.value = Date.now()
 }
 
@@ -1131,8 +1131,8 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
     v-if="platform && noVault"
     :native="natif"
     :notes="candidateNotes"
-    :chemin="candidateVault"
-    :chargement="reading"
+    :path="candidateVault"
+    :loading="reading"
     @open-existing="openExisting"
     @create-new="createVault"
     @create-demo="createDemoVault"
@@ -1256,8 +1256,8 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         <Agenda
           v-else-if="mainView === 'agenda'"
           :entities="visibleEntities"
-          :evenements="calendarEvents"
-          :erreurs="calendarErrors"
+          :events="calendarEvents"
+          :errors="calendarErrors"
           :loaded-at="calendarLoaded"
           @choose="choose"
           @refresh="refreshCalendars"
@@ -1334,7 +1334,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
 
     <LimiteProjets
       v-if="projectRefusal"
-      :refus="projectRefusal.refus"
+      :refusal="projectRefusal.refusal"
       @liberer="freeProject"
       @cancel="projectRefusal = null"
     />

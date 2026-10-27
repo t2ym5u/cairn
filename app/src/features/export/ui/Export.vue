@@ -25,7 +25,7 @@ const props = defineProps<{
   vault: VaultPort
   base?: string
 }>()
-const emit = defineEmits<{ close: []; ecrit: [chemin: string] }>()
+const emit = defineEmits<{ close: []; ecrit: [path: string] }>()
 
 const t = useT()
 const locale = useLocale()
@@ -75,9 +75,9 @@ async function enDocx() {
   error.value = undefined
   try {
     const doc = await document()
-    const chemin = `_exports/${fileName(doc.titre, 'docx')}`
-    await props.vault.ecrireBinaire(chemin, await toDocx(doc))
-    emit('ecrit', chemin)
+    const path = `_exports/${fileName(doc.titre, 'docx')}`
+    await props.vault.ecrireBinaire(path, await toDocx(doc))
+    emit('ecrit', path)
     emit('close')
   } catch (e) {
     error.value = messageOf(e, t)

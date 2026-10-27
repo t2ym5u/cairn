@@ -147,7 +147,7 @@ describe('gantt', () => {
 describe('windowFrom', () => {
   it('starts two weeks before the current Monday', () => {
     const f = windowFrom(new Date('2026-10-21T12:00:00'), 8)
-    // Lundi 19 octobre, moins 14 jours.
+    // Lundi 19 octobre, moins 14 dayCount.
     expect(f.start.getDate()).toBe(5)
     expect(f.dayCount).toBe(56)
   })

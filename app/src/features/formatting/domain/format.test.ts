@@ -123,13 +123,13 @@ describe('the rules switch off one by one', () => {
 
   it('does nothing when everything is switched off', () => {
     const md = '# A\ndu texte   \n\n\n\n* un'
-    const aucune = {
+    const noneFound = {
       puces: false,
       espacesFinaux: false,
       lignesVides: false,
       titres: false,
       finDeFichier: false,
     }
-    expect(formatMarkdown(md, aucune)).toBe(md)
+    expect(formatMarkdown(md, noneFound)).toBe(md)
   })
 })

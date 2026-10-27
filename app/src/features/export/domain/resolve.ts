@@ -16,13 +16,13 @@ import { parseBlock, isAggregate, type HubBlock } from '../../hub/domain/hub'
 
 const HUB_FENCE = /^[ \t]*```hub[ \t]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/gm
 
-const cellule = (v: unknown): string =>
+const cell = (v: unknown): string =>
   v === undefined || v === null || v === '' ? '—' : String(v).replace(/\|/g, '\\|')
 
 /** A Markdown table: the one shape every exporter already knows how to draw. */
 export function toTable(bloc: HubBlock, entities: Entity[]): string {
   const rows = entities.map((e) =>
-    bloc.columns.map((c) => cellule(readField(e, c as QueryField))).join(' | '),
+    bloc.columns.map((c) => cell(readField(e, c as QueryField))).join(' | '),
   )
   const header = bloc.columns.join(' | ')
   const separator = bloc.columns.map(() => '---').join(' | ')
@@ -54,14 +54,14 @@ export async function resolveBlocks(
   markdown: string,
   resolver: Resolver,
 ): Promise<string> {
-  const clotures = [...markdown.matchAll(HUB_FENCE)]
-  if (!clotures.length) return markdown
+  const fences = [...markdown.matchAll(HUB_FENCE)]
+  if (!fences.length) return markdown
 
   let out = ''
-  let curseur = 0
-  for (const m of clotures) {
-    out += markdown.slice(curseur, m.index!)
-    curseur = m.index! + m[0].length
+  let caret = 0
+  for (const m of fences) {
+    out += markdown.slice(caret, m.index!)
+    caret = m.index! + m[0].length
     try {
       const bloc = parseBlock(m[1])
       out += isAggregate(bloc.criterion)
@@ -74,5 +74,5 @@ export async function resolveBlocks(
       out += m[0]
     }
   }
-  return out + markdown.slice(curseur)
+  return out + markdown.slice(caret)
 }

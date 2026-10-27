@@ -20,7 +20,7 @@ export interface DemoFile {
 }
 
 /** Calendar day shifted by `n`, as the vault writes dates. */
-function jour(now: Date, n: number): string {
+function day(now: Date, n: number): string {
   const d = new Date(now.getTime())
   d.setDate(d.getDate() + n)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
@@ -205,14 +205,14 @@ const front = (champs: Record<string, string | undefined>, corps: string): strin
  */
 export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
   const t = locale === 'en' ? EN : FR
-  const j = (n: number) => jour(now, n)
+  const j = (n: number) => day(now, n)
   const out: DemoFile[] = []
 
   const add = (
-    chemin: string,
+    path: string,
     champs: Record<string, string | undefined>,
     corps: string,
-  ) => out.push({ path: chemin, content: front(champs, corps) })
+  ) => out.push({ path: path, content: front(champs, corps) })
 
   /* ------------------------------------------------------------ avertissement */
   add(
@@ -228,16 +228,16 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
   )
 
   /* ----------------------------------------------------------------- personnes */
-  for (const nom of t.personnes) {
+  for (const name of t.personnes) {
     add(
-      `personnes/${slug(nom)}.md`,
-      { type: 'personne', titre: nom, cree: j(-200), modifie: j(-30) },
+      `personnes/${slug(name)}.md`,
+      { type: 'personne', titre: name, cree: j(-200), modifie: j(-30) },
       '',
     )
   }
 
   /* ------------------------------------------------------------------ projets */
-  const [refonte, passerelle, audit, migration, doc, veille, historique] = t.projets
+  const [refonte, passerelle, audit, migration, doc, watch, historique] = t.projets
   const projectId = (p: [string, string]) => `projets/${slug(p[0])}.md`
 
   const jalons = (dates: number[]) =>
@@ -324,17 +324,17 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     doc[1],
   )
   add(
-    projectId(veille),
+    projectId(watch),
     {
       type: 'projet',
-      titre: veille[0],
+      titre: watch[0],
       statut: 'actif',
       domaine: 'dev',
       tags: '[veille]',
       cree: j(-300),
       modifie: j(-8),
     },
-    veille[1],
+    watch[1],
   )
   // The sixth active one: deliberately one more than the recommended limit.
   add(
@@ -361,7 +361,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
       corps,
     )
 
-  // En retard.
+  // En overdue.
   action(0, {
     statut: 'a-faire',
     projet: projectId(passerelle),

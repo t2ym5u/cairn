@@ -17,13 +17,13 @@ export interface SlashState {
   /** Where the text consumed by the insertion begins. */
   depuis: number
   /** Text typed after the slash, used to filter. */
-  filtre: string
+  filterOn: string
   /** Screen coordinates, used to place the menu. */
   haut: number
   gauche: number
 }
 
-export type Listener = (etat: SlashState | null) => void
+export type Listener = (state: SlashState | null) => void
 
 export const slashKey = new PluginKey('personal-hub-slash')
 
@@ -71,8 +71,8 @@ export const slash = (ecouteur: Listener) =>
             })
             return false
           },
-          handleKeyDown(view: EditorView, evenement: KeyboardEvent) {
-            if (evenement.key !== 'Escape') return false
+          handleKeyDown(view: EditorView, event: KeyboardEvent) {
+            if (event.key !== 'Escape') return false
             if (slashKey.getState(view.state) === null) return false
             view.dispatch(view.state.tr.setMeta(slashKey, null))
             return true
@@ -85,20 +85,20 @@ export const slash = (ecouteur: Listener) =>
               ecouteur(null)
               return
             }
-            const curseur = view.state.selection.from
-            if (curseur < depuis) {
+            const caret = view.state.selection.from
+            if (caret < depuis) {
               view.dispatch(view.state.tr.setMeta(slashKey, null))
               return
             }
             // The leading slash, when there is one, is not part of the filter.
-            const filtre = view.state.doc.textBetween(depuis, curseur).replace(/^\//, '')
+            const filterOn = view.state.doc.textBetween(depuis, caret).replace(/^\//, '')
             // A space ends the command: it is ordinary text from there on.
-            if (filtre.includes(' ')) {
+            if (filterOn.includes(' ')) {
               view.dispatch(view.state.tr.setMeta(slashKey, null))
               return
             }
             const coords = view.coordsAtPos(depuis)
-            ecouteur({ depuis, filtre, haut: coords.bottom, gauche: coords.left })
+            ecouteur({ depuis, filterOn, haut: coords.bottom, gauche: coords.left })
           },
           destroy: () => ecouteur(null),
         }),

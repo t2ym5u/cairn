@@ -12,14 +12,14 @@
  */
 
 export type Block =
-  | { genre: 'titre'; niveau: number; texte: string }
-  | { genre: 'paragraphe'; texte: string }
-  | { genre: 'puce'; texte: string; niveau: number }
-  | { genre: 'numero'; texte: string }
-  | { genre: 'tache'; texte: string; fait: boolean }
-  | { genre: 'citation'; texte: string }
-  | { genre: 'code'; texte: string }
-  | { genre: 'tableau'; lignes: string[][] }
+  | { genre: 'titre'; level: number; textOf: string }
+  | { genre: 'paragraphe'; textOf: string }
+  | { genre: 'puce'; textOf: string; level: number }
+  | { genre: 'numero'; textOf: string }
+  | { genre: 'tache'; textOf: string; fait: boolean }
+  | { genre: 'citation'; textOf: string }
+  | { genre: 'code'; textOf: string }
+  | { genre: 'tableau'; lines: string[][] }
   | { genre: 'separator' }
 
 const TITRE = /^(#{1,6})\s+(.*)$/
@@ -35,8 +35,8 @@ const RULE = /^\s{0,3}(-{3,}|\*{3,}|_{3,})\s*$/
 /** The callout marker is a label, not a link: it becomes the quote's opening. */
 const MARKER = /^\[!(\w+)\]\s*/
 
-const cellules = (ligne: string): string[] =>
-  ligne
+const cells = (line: string): string[] =>
+  line
     .replace(/^\s*\|/, '')
     .replace(/\|\s*$/, '')
     .split(/(?<!\\)\|/)
@@ -44,124 +44,124 @@ const cellules = (ligne: string): string[] =>
 
 /** Splits a note into blocks a word processor can hold. */
 export function toBlocks(markdown: string): Block[] {
-  const lignes = markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '').split('\n')
+  const lines = markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '').split('\n')
   const out: Block[] = []
-  let cloture: string | null = null
+  let fence: string | null = null
   let code: string[] = []
-  let paragraphe: string[] = []
+  let paragraph: string[] = []
 
   const flushParagraph = () => {
-    const texte = paragraphe.join(' ').trim()
-    if (texte) out.push({ genre: 'paragraphe', texte })
-    paragraphe = []
+    const textOf = paragraph.join(' ').trim()
+    if (textOf) out.push({ genre: 'paragraphe', textOf })
+    paragraph = []
   }
 
-  for (let i = 0; i < lignes.length; i++) {
-    const ligne = lignes[i]
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
 
-    const f = ligne.match(CODE_FENCE)
+    const f = line.match(CODE_FENCE)
     if (f) {
-      if (cloture === null) {
+      if (fence === null) {
         flushParagraph()
-        cloture = f[1][0]
+        fence = f[1][0]
         code = []
-      } else if (f[1][0] === cloture) {
-        cloture = null
-        out.push({ genre: 'code', texte: code.join('\n') })
+      } else if (f[1][0] === fence) {
+        fence = null
+        out.push({ genre: 'code', textOf: code.join('\n') })
       }
       continue
     }
-    if (cloture !== null) {
-      code.push(ligne)
+    if (fence !== null) {
+      code.push(line)
       continue
     }
 
-    if (!ligne.trim()) {
+    if (!line.trim()) {
       flushParagraph()
       continue
     }
 
-    if (RULE.test(ligne)) {
+    if (RULE.test(line)) {
       flushParagraph()
       out.push({ genre: 'separator' })
       continue
     }
 
-    const t = ligne.match(TITRE)
+    const t = line.match(TITRE)
     if (t) {
       flushParagraph()
-      out.push({ genre: 'titre', niveau: t[1].length, texte: t[2].trim() })
+      out.push({ genre: 'titre', level: t[1].length, textOf: t[2].trim() })
       continue
     }
 
     // A table: the header row, its separator, then the rows.
-    if (TABLE_ROW.test(ligne) && TABLE_SEPARATOR.test(lignes[i + 1] ?? '')) {
+    if (TABLE_ROW.test(line) && TABLE_SEPARATOR.test(lines[i + 1] ?? '')) {
       flushParagraph()
-      const tableRows: string[][] = [cellules(ligne)]
+      const tableRows: string[][] = [cells(line)]
       let j = i + 2
-      while (j < lignes.length && TABLE_ROW.test(lignes[j])) {
-        tableRows.push(cellules(lignes[j]))
+      while (j < lines.length && TABLE_ROW.test(lines[j])) {
+        tableRows.push(cells(lines[j]))
         j++
       }
-      out.push({ genre: 'tableau', lignes: tableRows })
+      out.push({ genre: 'tableau', lines: tableRows })
       i = j - 1
       continue
     }
 
-    const tache = ligne.match(TASK)
+    const tache = line.match(TASK)
     if (tache) {
       flushParagraph()
       out.push({
         genre: 'tache',
         fait: tache[1].toLowerCase() === 'x',
-        texte: tache[2].trim(),
+        textOf: tache[2].trim(),
       })
       continue
     }
 
-    const puce = ligne.match(BULLET)
-    if (puce) {
+    const bullet = line.match(BULLET)
+    if (bullet) {
       flushParagraph()
       out.push({
         genre: 'puce',
         // Two spaces per level, capped: beyond that, Word stops following.
-        niveau: Math.min(Math.floor(puce[1].length / 2), 3),
-        texte: puce[2].trim(),
+        level: Math.min(Math.floor(bullet[1].length / 2), 3),
+        textOf: bullet[2].trim(),
       })
       continue
     }
 
-    const numero = ligne.match(NUMBER)
-    if (numero) {
+    const number = line.match(NUMBER)
+    if (number) {
       flushParagraph()
-      out.push({ genre: 'numero', texte: numero[1].trim() })
+      out.push({ genre: 'numero', textOf: number[1].trim() })
       continue
     }
 
-    const citation = ligne.match(QUOTE)
-    if (citation) {
+    const quote = line.match(QUOTE)
+    if (quote) {
       flushParagraph()
-      const m = citation[1].match(MARKER)
+      const m = quote[1].match(MARKER)
       out.push({
         genre: 'citation',
-        texte: m
-          ? `${m[1].toUpperCase()} — ${citation[1].slice(m[0].length)}`
-          : citation[1],
+        textOf: m
+          ? `${m[1].toUpperCase()} — ${quote[1].slice(m[0].length)}`
+          : quote[1],
       })
       continue
     }
 
-    paragraphe.push(ligne.trim())
+    paragraph.push(line.trim())
   }
 
   flushParagraph()
   // A fence never closed keeps its content all the same.
-  if (cloture !== null && code.length) out.push({ genre: 'code', texte: code.join('\n') })
+  if (fence !== null && code.length) out.push({ genre: 'code', textOf: code.join('\n') })
   return out
 }
 
 export interface Fragment {
-  texte: string
+  textOf: string
   gras?: boolean
   italique?: boolean
   mono?: boolean
@@ -170,24 +170,24 @@ export interface Fragment {
 const INLINE = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|`[^`]+`|\[\[[^\]]+\]\])/g
 
 /** Splits a line into the runs a word processor can style. */
-export function toFragments(texte: string): Fragment[] {
+export function toFragments(textOf: string): Fragment[] {
   const out: Fragment[] = []
-  let dernier = 0
-  for (const m of texte.matchAll(INLINE)) {
-    if (m.index! > dernier) out.push({ texte: texte.slice(dernier, m.index) })
-    const brut = m[0]
-    if (brut.startsWith('**') || brut.startsWith('__')) {
-      out.push({ texte: brut.slice(2, -2), gras: true })
-    } else if (brut.startsWith('`')) {
-      out.push({ texte: brut.slice(1, -1), mono: true })
-    } else if (brut.startsWith('[[')) {
+  let latest = 0
+  for (const m of textOf.matchAll(INLINE)) {
+    if (m.index! > latest) out.push({ textOf: textOf.slice(latest, m.index) })
+    const raw = m[0]
+    if (raw.startsWith('**') || raw.startsWith('__')) {
+      out.push({ textOf: raw.slice(2, -2), gras: true })
+    } else if (raw.startsWith('`')) {
+      out.push({ textOf: raw.slice(1, -1), mono: true })
+    } else if (raw.startsWith('[[')) {
       // A wikilink is not clickable outside the vault: it stays readable.
-      out.push({ texte: brut.slice(2, -2).split('|').pop()!.trim(), italique: true })
+      out.push({ textOf: raw.slice(2, -2).split('|').pop()!.trim(), italique: true })
     } else {
-      out.push({ texte: brut.slice(1, -1), italique: true })
+      out.push({ textOf: raw.slice(1, -1), italique: true })
     }
-    dernier = m.index! + brut.length
+    latest = m.index! + raw.length
   }
-  if (dernier < texte.length) out.push({ texte: texte.slice(dernier) })
-  return out.filter((f) => f.texte !== '')
+  if (latest < textOf.length) out.push({ textOf: textOf.slice(latest) })
+  return out.filter((f) => f.textOf !== '')
 }

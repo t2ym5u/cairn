@@ -19,29 +19,29 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   archive: [ids: string[]]
-  deleteFiles: [chemins: string[]]
+  deleteFiles: [paths: string[]]
   choose: [id: string]
 }>()
 
 const t = useT()
 
-const candidats = computed(() => archivable(props.entities, props.seuil))
-const retenus = ref(new Set<string>())
+const candidates = computed(() => archivable(props.entities, props.seuil))
+const keptIds = ref(new Set<string>())
 
 const keptOrphans = ref(new Set<string>())
 
 /** Live work attached to what is about to be put away. */
-const enPlan = computed(() => leftBehind(props.entities, [...retenus.value]))
+const enPlan = computed(() => leftBehind(props.entities, [...keptIds.value]))
 
 /** Returns a new set; the caller reassigns. The template dereferences. */
-function toggle(courant: Set<string>, id: string): Set<string> {
-  const s = new Set(courant)
+function toggle(current: Set<string>, id: string): Set<string> {
+  const s = new Set(current)
   if (s.has(id)) s.delete(id)
   else s.add(id)
   return s
 }
 
-const keepAll = () => (retenus.value = new Set(candidats.value.map((e) => e.id)))
+const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)))
 </script>
 
 <template>
@@ -54,7 +54,7 @@ const keepAll = () => (retenus.value = new Set(candidats.value.map((e) => e.id))
       <div class="mb-2 flex items-baseline gap-2">
         <h2 class="text-sm font-medium">{{ t('housekeeping.aArchiver') }}</h2>
         <button
-          v-if="candidats.length"
+          v-if="candidates.length"
           class="ml-auto rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
           @click="keepAll"
         >
@@ -62,23 +62,23 @@ const keepAll = () => (retenus.value = new Set(candidats.value.map((e) => e.id))
         </button>
       </div>
       <p class="mb-3 text-xs text-doux">
-        {{ t('housekeeping.aArchiverAide', { jours: seuil }) }}
+        {{ t('housekeeping.aArchiverAide', { dayCount: seuil }) }}
       </p>
 
-      <p v-if="!candidats.length" class="text-sm text-doux">
+      <p v-if="!candidates.length" class="text-sm text-doux">
         {{ t('housekeeping.rienAArchiver') }}
       </p>
 
       <ul v-else class="mb-3 space-y-0.5">
-        <li v-for="e in candidats" :key="e.id">
+        <li v-for="e in candidates" :key="e.id">
           <label
             class="flex cursor-pointer items-baseline gap-2 rounded px-1 py-0.5 hover:bg-survol"
           >
             <input
               type="checkbox"
               class="shrink-0"
-              :checked="retenus.has(e.id)"
-              @change="retenus = toggle(retenus, e.id)"
+              :checked="keptIds.has(e.id)"
+              @change="keptIds = toggle(keptIds, e.id)"
             />
             <span class="min-w-0 flex-1 truncate text-sm">{{ e.title }}</span>
             <span class="shrink-0 font-mono text-xs text-faible">
@@ -110,12 +110,12 @@ const keepAll = () => (retenus.value = new Set(candidats.value.map((e) => e.id))
       </div>
 
       <button
-        v-if="candidats.length"
+        v-if="candidates.length"
         class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
-        :disabled="!retenus.size"
-        @click="emit('archive', [...retenus])"
+        :disabled="!keptIds.size"
+        @click="emit('archive', [...keptIds])"
       >
-        {{ t('housekeeping.archive', { n: retenus.size }) }}
+        {{ t('housekeeping.archive', { n: keptIds.size }) }}
       </button>
     </section>
 

@@ -29,16 +29,16 @@ async function capture() {
   busy.value = true
   error.value = undefined
   try {
-    const [premiere, ...reste] = raw.split('\n')
-    const existants = (await props.platform.vault.lister()).map((e) => e.id)
-    const base = newEntity('note', premiere.trim(), existants, FOLDER)
-    const corps = reste.join('\n').trim()
-    const ecrite = await props.platform.vault.write({
+    const [firstOne, ...remainder] = raw.split('\n')
+    const existing = (await props.platform.vault.lister()).map((e) => e.id)
+    const base = newEntity('note', firstOne.trim(), existing, FOLDER)
+    const corps = remainder.join('\n').trim()
+    const written = await props.platform.vault.write({
       ...base,
       content: corps ? `${corps}\n` : '',
       tags: ['capture'],
     })
-    await props.platform.index.majEntite(ecrite)
+    await props.platform.index.majEntite(written)
     text.value = ''
     props.close()
   } catch (e) {

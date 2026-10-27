@@ -33,7 +33,7 @@ export interface NoteContext {
   /** The note's transcribed text, when it holds one. Empty otherwise. */
   transcription: string
   /** Handlers the host supplies, as `onEvent` props bound to the component. */
-  evenements: Record<string, (...args: never[]) => void>
+  events: Record<string, (...args: never[]) => void>
 }
 
 /** A section rendered above the note body. */
@@ -91,6 +91,6 @@ export function noteContributions(
     .map((f) => ({
       id: f.id,
       component: f.note!.component,
-      props: { ...f.note!.props(c), ...c.evenements },
+      props: { ...f.note!.props(c), ...c.events },
     }))
 }

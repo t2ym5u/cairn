@@ -26,7 +26,7 @@ export interface ActionDraft {
   due?: string
   assigneA?: string
   /** True when an equivalent entity is already attached to this meeting. */
-  deja: boolean
+  already: boolean
 }
 
 export interface DecisionDraft {
@@ -35,7 +35,7 @@ export interface DecisionDraft {
   context: string
   choice: string
   consequences: string
-  deja: boolean
+  already: boolean
 }
 
 export type Draft = ActionDraft | DecisionDraft
@@ -71,7 +71,7 @@ export function propose(
       title: a.title.trim(),
       due: a.due,
       assigneA: a.assigneA,
-      deja: knownActions.has(normaliseTitle(a.title)),
+      already: knownActions.has(normaliseTitle(a.title)),
     }))
 
   const decisions: Draft[] = extraction.decisions
@@ -82,7 +82,7 @@ export function propose(
       context: d.context,
       choice: d.choice,
       consequences: d.consequences,
-      deja: knownDecisions.has(normaliseTitle(d.title)),
+      already: knownDecisions.has(normaliseTitle(d.title)),
     }))
 
   return [...actions, ...decisions]

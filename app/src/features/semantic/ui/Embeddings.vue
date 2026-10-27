@@ -12,7 +12,7 @@ import type { Entity } from '../../../domain/types'
 import type { EmbedderPort, IndexPort } from '../../../ports'
 import { useT } from '../../../ui/i18n-context'
 import { textToIndex } from '../domain/embedding'
-import { toEmbed, etat, lots, type Store } from '../domain/indexing'
+import { toEmbed, state, batches, type Store } from '../domain/indexing'
 
 const props = defineProps<{
   entities: Entity[]
@@ -22,26 +22,26 @@ const props = defineProps<{
 
 const t = useT()
 
-const stocke = ref<Store>({})
-const modele = ref('')
-const disponible = ref(false)
+const stored = ref<Store>({})
+const model = ref('')
+const available = ref(false)
 const busy = ref(false)
 const stop = ref(false)
 const faits = ref(0)
 const total = ref(0)
 const error = ref<string>()
 
-const compte = computed(() => etat(props.entities, stocke.value, modele.value))
+const compte = computed(() => state(props.entities, stored.value, model.value))
 const part = computed(() => (total.value ? faits.value / total.value : 0))
 
 async function survey() {
-  modele.value = props.embedder.modele
-  disponible.value = await props.embedder.disponible()
+  model.value = props.embedder.model
+  available.value = await props.embedder.available()
   try {
-    stocke.value = await props.index.etatEmbeddings()
+    stored.value = await props.index.etatEmbeddings()
   } catch {
     // An index not yet open is not an error to show here.
-    stocke.value = {}
+    stored.value = {}
   }
 }
 
@@ -52,23 +52,23 @@ async function startIndexing() {
   stop.value = false
   error.value = undefined
   try {
-    const restants = toEmbed(props.entities, stocke.value, modele.value)
+    const restants = toEmbed(props.entities, stored.value, model.value)
     total.value = restants.length
     faits.value = 0
 
-    for (const lot of lots(restants)) {
+    for (const batch of batches(restants)) {
       if (stop.value) break
-      const vectors = await props.embedder.plonger(lot.map(textToIndex))
-      for (const [i, note] of lot.entries()) {
-        await props.index.majEmbedding(note.id, vectors[i], modele.value, note.modified)
+      const vectors = await props.embedder.plonger(batch.map(textToIndex))
+      for (const [i, note] of batch.entries()) {
+        await props.index.majEmbedding(note.id, vectors[i], model.value, note.modified)
         // The reading is updated as it goes: an interrupted indexing keeps
         // what it has already done.
-        stocke.value = {
-          ...stocke.value,
-          [note.id]: { modele: modele.value, maj: note.modified },
+        stored.value = {
+          ...stored.value,
+          [note.id]: { model: model.value, maj: note.modified },
         }
       }
-      faits.value += lot.length
+      faits.value += batch.length
     }
   } catch (e) {
     error.value = messageOf(e, t)
@@ -82,11 +82,11 @@ async function startIndexing() {
   <div class="mt-3 border-t border-bordure pt-3">
     <div class="mb-2 flex items-baseline gap-2">
       <span class="text-sm">{{ t('semantic.indexation') }}</span>
-      <span class="ml-auto font-mono text-xs text-faible">{{ modele }}</span>
+      <span class="ml-auto font-mono text-xs text-faible">{{ model }}</span>
     </div>
 
-    <p v-if="!disponible" class="mb-2 text-xs text-alerte">
-      {{ t('semantic.modeleAbsent', { modele }) }}
+    <p v-if="!available" class="mb-2 text-xs text-alerte">
+      {{ t('semantic.modeleAbsent', { model }) }}
     </p>
 
     <p class="mb-2 text-xs text-doux">
@@ -111,7 +111,7 @@ async function startIndexing() {
     <div class="flex items-center gap-2">
       <button
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol disabled:opacity-50"
-        :disabled="busy || !disponible || !compte.restant"
+        :disabled="busy || !available || !compte.restant"
         @click="startIndexing"
       >
         {{ t('semantic.startIndexing', { n: compte.restant }) }}

@@ -60,29 +60,29 @@ const today = (now: Date) => now.toISOString().slice(0, 10)
  */
 const SEEDS: Record<
   Locale,
-  { chemin: string; titre: string; extra: string; corps: string }[]
+  { path: string; titre: string; extra: string; corps: string }[]
 > = {
   fr: [
     {
-      chemin: '_modeles/compte-rendu.md',
+      path: '_modeles/compte-rendu.md',
       titre: 'Compte rendu de réunion',
       extra: 'pourType: reunion\n',
       corps: templateMeeting,
     },
     {
-      chemin: '_modeles/checklist.md',
+      path: '_modeles/checklist.md',
       titre: 'Checklist',
       extra: 'bloc: true\n',
       corps: templateChecklist,
     },
     {
-      chemin: 'notes/coffre-markdown.md',
+      path: 'notes/coffre-markdown.md',
       titre: 'Le coffre reste du Markdown',
       extra: 'tags: [documentation]\n',
       corps: decision,
     },
     {
-      chemin: 'notes/exemples-de-blocs.md',
+      path: 'notes/exemples-de-blocs.md',
       titre: 'Exemples de blocs',
       extra: 'tags: [documentation]\n',
       corps: examples,
@@ -90,25 +90,25 @@ const SEEDS: Record<
   ],
   en: [
     {
-      chemin: '_modeles/meeting-notes.md',
+      path: '_modeles/meeting-notes.md',
       titre: 'Meeting notes',
       extra: 'pourType: reunion\n',
       corps: templateMeetingEn,
     },
     {
-      chemin: '_modeles/checklist.md',
+      path: '_modeles/checklist.md',
       titre: 'Checklist',
       extra: 'bloc: true\n',
       corps: templateChecklistEn,
     },
     {
-      chemin: 'notes/coffre-markdown.md',
+      path: 'notes/coffre-markdown.md',
       titre: 'The vault stays Markdown',
       extra: 'tags: [documentation]\n',
       corps: decisionEn,
     },
     {
-      chemin: 'notes/block-examples.md',
+      path: 'notes/block-examples.md',
       titre: 'Block examples',
       extra: 'tags: [documentation]\n',
       corps: examplesEn,
@@ -137,7 +137,7 @@ export function seedFiles(now = new Date(), locale: Locale = 'fr'): SeedFile[] {
     `---\ntype: note\ntitre: ${title}\n${extra}cree: ${d}\nmodifie: ${d}\n---\n`
 
   return SEEDS[locale].map((f) => ({
-    path: f.chemin,
+    path: f.path,
     content: front(f.titre, f.extra) + f.corps,
   }))
 }

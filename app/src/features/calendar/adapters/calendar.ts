@@ -20,15 +20,15 @@ export const ALLOWED_HOSTS = [
 
 export class IcsCalendar implements CalendarPort {
   async recuperer(url: string): Promise<string> {
-    let hote: string
+    let host: string
     try {
-      hote = new URL(url).hostname
+      host = new URL(url).hostname
     } catch {
       throw new DisplayableError('erreur.urlCalendrierInvalide', { url })
     }
-    if (!ALLOWED_HOSTS.includes(hote)) {
+    if (!ALLOWED_HOSTS.includes(host)) {
       throw new DisplayableError('erreur.hoteNonAutorise', {
-        hote,
+        host,
         autorises: ALLOWED_HOSTS.join(', '),
       })
     }

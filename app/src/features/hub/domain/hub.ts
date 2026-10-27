@@ -97,12 +97,12 @@ const textList = (v: unknown, key: string): string[] => {
   throw new BlockError(`« ${key} » attend une liste ou une chaîne.`)
 }
 
-const borne = (v: unknown, key: string): { field: QueryField; value: string } => {
+const bound = (v: unknown, key: string): { field: QueryField; value: string } => {
   if (typeof v !== 'object' || v === null) {
     throw new BlockError(`« ${key} » attend { champ, valeur }.`)
   }
   const o = v as Record<string, unknown>
-  // `champ` and `valeur` are what one types in the note.
+  // `champ` and `value` are what one types in the note.
   return { field: field(o.champ, key), value: String(o.valeur ?? '') }
 }
 
@@ -170,12 +170,12 @@ export function parseBlock(yaml: string): HubBlock {
 
 function buildCriterion(o: Record<string, unknown>): Criterion | AggregateCriterion {
   const criterion: Record<string, unknown> = {}
-  if (o.texte !== undefined) criterion.text = String(o.texte)
+  if (o.textOf !== undefined) criterion.text = String(o.textOf)
   if (o.projet !== undefined) criterion.project = String(o.projet)
   if (o.statuts !== undefined) criterion.statuts = textList(o.statuts, 'statuts')
   if (o.tags !== undefined) criterion.tags = textList(o.tags, 'tags')
-  if (o.depuis !== undefined) criterion.depuis = borne(o.depuis, 'depuis')
-  if (o.jusqu !== undefined) criterion.jusqu = borne(o.jusqu, 'jusqu')
+  if (o.depuis !== undefined) criterion.depuis = bound(o.depuis, 'depuis')
+  if (o.jusqu !== undefined) criterion.jusqu = bound(o.jusqu, 'jusqu')
   if (o.limite !== undefined) {
     const n = Number(o.limite)
     if (!Number.isInteger(n) || n < 1)

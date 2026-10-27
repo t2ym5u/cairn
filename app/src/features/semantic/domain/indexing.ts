@@ -16,17 +16,17 @@ export interface IndexingState {
   restant: number
 }
 
-export type Store = Record<string, { modele: string; maj: string }>
+export type Store = Record<string, { model: string; maj: string }>
 
 /** Notes whose vector is missing or stale, oldest modification first. */
-export function toEmbed(entities: Entity[], stocke: Store, modele: string): Entity[] {
+export function toEmbed(entities: Entity[], stored: Store, model: string): Entity[] {
   return entities
-    .filter((e) => toReindex(e, stocke[e.id], modele))
+    .filter((e) => toReindex(e, stored[e.id], model))
     .sort((a, b) => a.modified.localeCompare(b.modified))
 }
 
-export function etat(entities: Entity[], stocke: Store, modele: string): IndexingState {
-  const restant = toEmbed(entities, stocke, modele).length
+export function state(entities: Entity[], stored: Store, model: string): IndexingState {
+  const restant = toEmbed(entities, stored, model).length
   return { aJour: entities.length - restant, restant }
 }
 
@@ -40,7 +40,7 @@ export function etat(entities: Entity[], stocke: Store, modele: string): Indexin
 export const LOT = 8
 
 /** Slices a list into batches, preserving order. */
-export function lots<T>(liste: T[], taille = LOT): T[][] {
+export function batches<T>(liste: T[], taille = LOT): T[][] {
   const out: T[][] = []
   for (let i = 0; i < liste.length; i += taille) out.push(liste.slice(i, i + taille))
   return out

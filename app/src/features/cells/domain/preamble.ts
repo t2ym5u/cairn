@@ -24,9 +24,9 @@ export type Variables = Record<string, unknown>
  * the global default is what it is overriding.
  */
 export const mergeVariables = (
-  coffre: Variables | undefined,
+  vault: Variables | undefined,
   note: Variables | undefined,
-): Variables => ({ ...(coffre ?? {}), ...(note ?? {}) })
+): Variables => ({ ...(vault ?? {}), ...(note ?? {}) })
 
 /**
  * Builds the prelude injected ahead of the cell.

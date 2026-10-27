@@ -21,10 +21,10 @@ const HEADER = '# Ajouté par personal-hub'
  */
 export function complete(content: string, regles = RULES): string | null {
   const rows = content.split(/\r?\n/).map((l) => l.trim())
-  const manquantes = regles.filter((r) => !rows.includes(r))
-  if (!manquantes.length) return null
+  const missing = regles.filter((r) => !rows.includes(r))
+  if (!missing.length) return null
 
   const base = content.replace(/\s*$/, '')
-  const block = [HEADER, ...manquantes].join('\n')
+  const block = [HEADER, ...missing].join('\n')
   return base ? `${base}\n\n${block}\n` : `${block}\n`
 }

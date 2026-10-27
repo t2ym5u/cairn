@@ -67,8 +67,8 @@ const usable = (value: string): boolean => value.trim() !== '' && !value.include
 export function themeVariables(read: (token: string) => string): Record<string, string> {
   const out: Record<string, string> = {}
   for (const [name, token] of Object.entries(TOKEN_OF)) {
-    const brut = read(token) ?? ''
-    out[name] = usable(brut) ? brut.trim() : FALLBACK[name]
+    const raw = read(token) ?? ''
+    out[name] = usable(raw) ? raw.trim() : FALLBACK[name]
   }
   return out
 }

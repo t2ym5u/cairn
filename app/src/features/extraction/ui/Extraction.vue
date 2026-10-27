@@ -27,8 +27,8 @@ const LABEL: Record<ExtractionEngine, string> = {
 }
 
 const settings = useSettings()
-const moteurs = ref<ExtractionEngine[]>([])
-const moteur = ref<ExtractionEngine>(settings.value.moteurExtraction)
+const engines = ref<ExtractionEngine[]>([])
+const engine = ref<ExtractionEngine>(settings.value.moteurExtraction)
 const busy = ref(false)
 const error = ref<string>()
 
@@ -39,23 +39,23 @@ const selected = ref<Set<number>>(new Set())
 const keptCount = computed(() => selected.value.size)
 
 onMounted(async () => {
-  moteurs.value = await props.extractor.moteursDisponibles()
+  engines.value = await props.extractor.moteursDisponibles()
   // The preferred engine when available, otherwise the first that is.
-  if (!moteurs.value.includes(moteur.value)) moteur.value = moteurs.value[0]
+  if (!engines.value.includes(engine.value)) engine.value = engines.value[0]
 })
 
 async function extract() {
   busy.value = true
   error.value = undefined
   try {
-    const r = await props.extractor.extract(props.transcription, moteur.value)
+    const r = await props.extractor.extract(props.transcription, engine.value)
     emit('extracted', toMarkdown(r), r)
 
     const propositions = propose(r, props.meeting, props.entities)
     drafts.value = propositions
     // What already exists stays visible but unticked: no duplication by default.
     selected.value = new Set(
-      propositions.map((e, i) => (e.deja ? -1 : i)).filter((i) => i >= 0),
+      propositions.map((e, i) => (e.already ? -1 : i)).filter((i) => i >= 0),
     )
   } catch (e) {
     error.value = messageOf(e, t)
@@ -87,23 +87,23 @@ function create() {
       <span class="text-sm font-medium">{{ t('extraction.actionsEtDecisions') }}</span>
 
       <select
-        v-model="moteur"
+        v-model="engine"
         class="ml-auto rounded-md border border-forte bg-transparent px-1.5 py-1 text-xs outline-none"
-        :disabled="busy || !moteurs.length"
+        :disabled="busy || !engines.length"
       >
-        <option v-for="m in moteurs" :key="m" :value="m">{{ LABEL[m] }}</option>
+        <option v-for="m in engines" :key="m" :value="m">{{ LABEL[m] }}</option>
       </select>
 
       <button
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol disabled:opacity-50"
-        :disabled="busy || !moteurs.length"
+        :disabled="busy || !engines.length"
         @click="extract"
       >
         {{ busy ? 'Extraction…' : 'Extraire' }}
       </button>
     </div>
 
-    <p v-if="!moteurs.length" class="mt-2 text-xs text-doux">
+    <p v-if="!engines.length" class="mt-2 text-xs text-doux">
       <!-- The markup is part of the message: a sentence does not translate in pieces. -->
       <!-- v-html : message du catalogue : notre texte -->
       <span v-html="t('extraction.aucunMoteurDisponible')" />
@@ -143,7 +143,7 @@ function create() {
                 <template v-if="e.genre === 'decision' && e.choice">
                   · {{ e.choice }}
                 </template>
-                <template v-if="e.deja"> {{ t('extraction.dejaCreee') }}</template>
+                <template v-if="e.already"> {{ t('extraction.dejaCreee') }}</template>
               </span>
             </span>
           </label>

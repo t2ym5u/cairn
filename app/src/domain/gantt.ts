@@ -47,7 +47,7 @@ export interface Gantt {
 const day = (iso: string | undefined): string | null =>
   iso && /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 10) : null
 
-/** Nombre de jours entre deux dates, en jours calendaires. */
+/** Nombre de dayCount entre two dates, en dayCount calendaires. */
 function span(depuis: string, jusqu: string): number {
   const a = new Date(`${depuis}T12:00:00`)
   const b = new Date(`${jusqu}T12:00:00`)
@@ -69,23 +69,23 @@ function place(
   // With no date at all, there is nothing to place.
   if (!start && !end) return null
 
-  const dernier = dayCount - 1
+  const latest = dayCount - 1
 
   if (!start) {
     const i = span(window, end!)
-    if (i < 0 || i > dernier) return null
+    if (i < 0 || i > latest) return null
     return { debutIndex: null, finIndex: i, deborde: { before: false, after: false } }
   }
 
   const rawStart = span(window, start)
   const rawEnd = end ? span(window, end) : rawStart
   // Entirely outside the window, on one side or the other.
-  if (rawEnd < 0 || rawStart > dernier) return null
+  if (rawEnd < 0 || rawStart > latest) return null
 
   return {
     debutIndex: Math.max(0, rawStart),
-    finIndex: Math.min(dernier, Math.max(rawEnd, rawStart)),
-    deborde: { before: rawStart < 0, after: rawEnd > dernier },
+    finIndex: Math.min(latest, Math.max(rawEnd, rawStart)),
+    deborde: { before: rawStart < 0, after: rawEnd > latest },
   }
 }
 

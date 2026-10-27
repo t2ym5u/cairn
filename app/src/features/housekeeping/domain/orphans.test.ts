@@ -43,11 +43,11 @@ describe('referenced', () => {
 })
 
 describe('orphans', () => {
-  const fichiers = ['_fichiers/a.png', '_fichiers/b.pdf', '_fichiers/perdu.png']
+  const fileList = ['_fichiers/a.png', '_fichiers/b.pdf', '_fichiers/perdu.png']
 
   it('returns what no note cites any more', () => {
-    const contenus = ['![](_fichiers/a.png)', '[c](_fichiers/b.pdf)']
-    expect(orphans(fichiers, contenus, [])).toEqual(['_fichiers/perdu.png'])
+    const contents = ['![](_fichiers/a.png)', '[c](_fichiers/b.pdf)']
+    expect(orphans(fileList, contents, [])).toEqual(['_fichiers/perdu.png'])
   })
 
   /**
@@ -55,8 +55,8 @@ describe('orphans', () => {
    * a link in the body: listing them all as orphans would bury the real ones.
    */
   it('does not count the audio recordings', () => {
-    const avecAudio = [...fichiers, '_audio/2026-03-10.webm']
-    expect(orphans(avecAudio, [], [])).not.toContain('_audio/2026-03-10.webm')
+    const withAudio = [...fileList, '_audio/2026-03-10.webm']
+    expect(orphans(withAudio, [], [])).not.toContain('_audio/2026-03-10.webm')
   })
 
   it('does not count a file cited by an `audio` field', () => {

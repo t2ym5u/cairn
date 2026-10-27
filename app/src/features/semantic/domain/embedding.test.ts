@@ -111,12 +111,12 @@ describe('toReindex', () => {
   })
 
   it('reindexes a note changed since', () => {
-    expect(toReindex(n, { modele: 'm', maj: '2026-03-01' }, 'm')).toBe(true)
-    expect(toReindex(n, { modele: 'm', maj: '2026-03-10' }, 'm')).toBe(false)
+    expect(toReindex(n, { model: 'm', maj: '2026-03-01' }, 'm')).toBe(true)
+    expect(toReindex(n, { model: 'm', maj: '2026-03-10' }, 'm')).toBe(false)
   })
 
   /** Two models share no space: comparing across them means nothing. */
   it('reindexes everything when the model changes', () => {
-    expect(toReindex(n, { modele: 'autre', maj: '2026-12-31' }, 'm')).toBe(true)
+    expect(toReindex(n, { model: 'autre', maj: '2026-12-31' }, 'm')).toBe(true)
   })
 })

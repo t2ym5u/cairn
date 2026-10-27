@@ -103,8 +103,8 @@ export function toMarkdown(e: Extraction): string {
   if (e.actions.length) {
     rows.push('### Actions', '')
     for (const a of e.actions) {
-      const suffixe = [a.assigneA, a.due].filter(Boolean).join(' · ')
-      rows.push(`- [ ] ${a.title}${suffixe ? ` — *${suffixe}*` : ''}`)
+      const suffix = [a.assigneA, a.due].filter(Boolean).join(' · ')
+      rows.push(`- [ ] ${a.title}${suffix ? ` — *${suffix}*` : ''}`)
     }
     rows.push('')
   }

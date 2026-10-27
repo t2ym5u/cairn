@@ -9,30 +9,30 @@
 const withoutExtension = (id: string): string => id.replace(/\.md$/i, '')
 
 /** True when a link's target names this entity. */
-export function targetsEntity(cible: string, id: string): boolean {
-  const c = withoutExtension(cible.trim())
+export function targetsEntity(target: string, id: string): boolean {
+  const c = withoutExtension(target.trim())
   return c === withoutExtension(id)
 }
 
 /**
- * Rewrites links pointing at `ancien` to `nouveau`, inside a body.
+ * Rewrites links pointing at `ancien` to `fresh`, inside a body.
  *
  * Alias and anchor are kept as they stand: they belong to the link's author,
  * not to the moved file. The `.md` extension is kept only when the original
  * link carried it.
  */
-export function replaceLinks(content: string, ancien: string, nouveau: string): string {
+export function replaceLinks(content: string, ancien: string, fresh: string): string {
   return content.replace(/\[\[([^\]\n]+?)\]\]/g, (integer, interieur: string) => {
     const [avantAlias, alias] = interieur.split('|')
-    const [cible, anchor] = avantAlias.split('#')
-    if (!targetsEntity(cible, ancien)) return integer
+    const [target, anchor] = avantAlias.split('#')
+    if (!targetsEntity(target, ancien)) return integer
 
-    const keepExtension = /\.md$/i.test(cible.trim())
-    const remplacement = keepExtension ? nouveau : withoutExtension(nouveau)
-    const suite = [
+    const keepExtension = /\.md$/i.test(target.trim())
+    const remplacement = keepExtension ? fresh : withoutExtension(fresh)
+    const tail = [
       anchor !== undefined ? `#${anchor}` : '',
       alias !== undefined ? `|${alias}` : '',
     ]
-    return `[[${remplacement}${suite.join('')}]]`
+    return `[[${remplacement}${tail.join('')}]]`
   })
 }

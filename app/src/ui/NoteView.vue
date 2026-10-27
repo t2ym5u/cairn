@@ -11,7 +11,7 @@ import { noteContributions, FEATURES } from '../features'
 import { useT } from './i18n-context'
 import { messageOf } from '../domain/errors'
 import { toggleTask } from '../domain/tasks'
-import { parse, identifiants } from '../features/formatting/domain/lint'
+import { parse, idList } from '../features/formatting/domain/lint'
 import Diagnostics from '../features/formatting/ui/Diagnostics.vue'
 
 const t = useT()
@@ -52,7 +52,7 @@ const props = defineProps<{
   base?: string
 }>()
 const emit = defineEmits<{
-  choose: [cible: string]
+  choose: [target: string]
   save: [entity: Entity]
   rename: [title: string, folder?: string]
   remove: []
@@ -125,7 +125,7 @@ function createAction() {
 }
 
 const menu = ref(false)
-const renommage = ref(false)
+const renaming = ref(false)
 const confirmation = ref(false)
 const newTitle = ref('')
 const newFolder = ref('')
@@ -133,7 +133,7 @@ const newFolder = ref('')
 function openRename() {
   newTitle.value = props.entity.title
   newFolder.value = props.entity.id.split('/').slice(0, -1).join('/')
-  renommage.value = true
+  renaming.value = true
   menu.value = false
 }
 
@@ -141,14 +141,14 @@ function commitRename() {
   const t = newTitle.value.trim()
   if (!t) return
   emit('rename', t, newFolder.value.trim() || undefined)
-  renommage.value = false
+  renaming.value = false
 }
 const brouillon = ref(props.entity.content)
 const enregistre = ref(true)
-const retroliens = ref<Entity[]>([])
+const backlinks = ref<Entity[]>([])
 const backlinkError = ref<string>()
 
-let minuteur: ReturnType<typeof setTimeout> | undefined
+let timer: ReturnType<typeof setTimeout> | undefined
 
 watch(
   () => props.entity.id,
@@ -156,10 +156,10 @@ watch(
     brouillon.value = props.entity.content
     enregistre.value = true
     try {
-      retroliens.value = await props.platform.index.retroliens(id)
+      backlinks.value = await props.platform.index.backlinks(id)
       backlinkError.value = undefined
     } catch (e) {
-      retroliens.value = []
+      backlinks.value = []
       backlinkError.value = messageOf(e, t)
     }
   },
@@ -170,8 +170,8 @@ watch(
 function onInput(content: string) {
   brouillon.value = content
   enregistre.value = false
-  clearTimeout(minuteur)
-  minuteur = setTimeout(() => {
+  clearTimeout(timer)
+  timer = setTimeout(() => {
     emit('save', { ...props.entity, content })
     enregistre.value = true
   }, 600)
@@ -215,8 +215,8 @@ function replaceSection(corps: string, title: string, content: string): string {
  * pending behind the deferred save would make the state on screen disagree
  * with the state on disk for as long as one keeps reading.
  */
-function toggleOneTask(ligne: number) {
-  const corps = toggleTask(brouillon.value, ligne)
+function toggleOneTask(line: number) {
+  const corps = toggleTask(brouillon.value, line)
   if (corps === brouillon.value) return
   brouillon.value = corps
   emit('save', { ...props.entity, content: corps } as Entity)
@@ -279,7 +279,7 @@ const projectWithRepo = computed(() =>
 const diagnostics = computed(() =>
   settings.value.lintNotes
     ? parse(brouillon.value, {
-        existants: identifiants(props.entities.map((e) => e.id)),
+        existing: idList(props.entities.map((e) => e.id)),
       })
     : [],
 )
@@ -292,7 +292,7 @@ const apports = computed(() =>
     settings: settings.value,
     platform: props.platform,
     transcription: transcriptionText.value,
-    evenements: {
+    events: {
       onTranscribed: onTranscription as never,
       onExtracted: onExtraction as never,
       onCreate: ((drafts: never) =>
@@ -378,7 +378,7 @@ const apports = computed(() =>
       </div>
     </header>
 
-    <div v-if="renommage" class="mb-5 rounded-lg border border-bordure bg-surface p-4">
+    <div v-if="renaming" class="mb-5 rounded-lg border border-bordure bg-surface p-4">
       <p class="mb-2 text-sm font-medium">{{ t('noteView.renommerOuDeplacer2') }}</p>
       <label class="mb-1 block text-xs text-doux">{{ t('noteView.titre') }}</label>
       <input
@@ -386,7 +386,7 @@ const apports = computed(() =>
         type="text"
         class="mb-2 w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none focus:border-focus"
         @keydown.enter="commitRename"
-        @keydown.esc="renommage = false"
+        @keydown.esc="renaming = false"
       />
       <label class="mb-1 block text-xs text-doux">{{ t('noteView.dossier') }}</label>
       <input
@@ -394,7 +394,7 @@ const apports = computed(() =>
         type="text"
         class="w-full rounded-md border border-forte bg-transparent px-2 py-1.5 font-mono text-xs outline-none focus:border-focus"
         @keydown.enter="commitRename"
-        @keydown.esc="renommage = false"
+        @keydown.esc="renaming = false"
       />
       <p class="mt-1.5 text-xs text-doux">
         {{ t('noteView.siLeCheminChangeLes') }}
@@ -409,7 +409,7 @@ const apports = computed(() =>
         </button>
         <button
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
-          @click="renommage = false"
+          @click="renaming = false"
         >
           {{ t('noteView.cancel') }}
         </button>
@@ -545,11 +545,11 @@ const apports = computed(() =>
       <p v-if="backlinkError" class="text-sm text-alerte">
         {{ backlinkError }}
       </p>
-      <p v-else-if="!retroliens.length" class="text-sm text-doux">
+      <p v-else-if="!backlinks.length" class="text-sm text-doux">
         {{ t('noteView.aucuneNoteNePointeVers') }}
       </p>
       <ul v-else class="space-y-1">
-        <li v-for="r in retroliens" :key="r.id">
+        <li v-for="r in backlinks" :key="r.id">
           <button
             class="text-sm text-lien underline underline-offset-2"
             @click="emit('choose', r.id)"

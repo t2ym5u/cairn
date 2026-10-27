@@ -191,9 +191,9 @@ describe('apply, the callouts', () => {
       root,
     )
 
-    const feuilles = document.head.querySelectorAll('style#callouts-perso')
-    expect(feuilles).toHaveLength(1)
-    expect(feuilles[0].textContent).toContain('--encadre-couleur:#00f')
+    const sheets = document.head.querySelectorAll('style#callouts-perso')
+    expect(sheets).toHaveLength(1)
+    expect(sheets[0].textContent).toContain('--encadre-couleur:#00f')
   })
 })
 

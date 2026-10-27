@@ -14,9 +14,9 @@ export class CaptureShortcut implements CapturePort {
   async activate(combinaison: string) {
     if (this.#actuel === combinaison) return
     await this.desactiver()
-    await register(combinaison, async (evenement) => {
+    await register(combinaison, async (event) => {
       // Without this guard the callback also fires on key release.
-      if (evenement.state !== 'Pressed') return
+      if (event.state !== 'Pressed') return
       const window = await Window.getByLabel('capture')
       if (!window) return
       await window.center()

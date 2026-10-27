@@ -111,12 +111,12 @@ describe('the keys of the editable fields', () => {
       for (const c of editableFields(type)) {
         if (c.controle === 'lecture') continue
         const value = WITNESS[c.key] ?? '2026-02-03'
-        const relu = toEntity(
+        const reread = toEntity(
           `${type}.md`,
           toFile({ ...base, [c.key]: value } as Entity),
           '2026-01-01',
         ) as unknown as Record<string, unknown>
-        expect({ [c.key]: relu[c.key] }).toEqual({ [c.key]: value })
+        expect({ [c.key]: reread[c.key] }).toEqual({ [c.key]: value })
       }
     }
   })
@@ -140,8 +140,8 @@ describe('jalons', () => {
   })
 
   it('orders by due date, undated milestones last', () => {
-    const avec = [...J, { title: 'Un jour', reached: false }]
-    expect(sortMilestones(avec).map((j) => j.title)).toEqual([
+    const withIt = [...J, { title: 'Un jour', reached: false }]
+    expect(sortMilestones(withIt).map((j) => j.title)).toEqual([
       'Cadrage',
       'Livraison',
       'Un jour',

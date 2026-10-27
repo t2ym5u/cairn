@@ -35,10 +35,10 @@ const MARKER_ON_LINE = /^\s{0,3}\\>[ \t]*\\?\[![a-zA-Z][\w-]*\]/
  * editor that broke it.
  */
 function repairEscapedQuotes(markdown: string): string {
-  const lignes = markdown.split('\n')
+  const lines = markdown.split('\n')
   let i = 0
-  while (i < lignes.length) {
-    if (!ESCAPED_QUOTE.test(lignes[i])) {
+  while (i < lines.length) {
+    if (!ESCAPED_QUOTE.test(lines[i])) {
       i++
       continue
     }
@@ -46,15 +46,15 @@ function repairEscapedQuotes(markdown: string): string {
     // **first** line. A marker appearing further down is ordinary text inside
     // a literal quote, and waking it would change the note.
     let fin = i
-    while (fin < lignes.length && ESCAPED_QUOTE.test(lignes[fin])) fin++
-    if (MARKER_ON_LINE.test(lignes[i])) {
+    while (fin < lines.length && ESCAPED_QUOTE.test(lines[fin])) fin++
+    if (MARKER_ON_LINE.test(lines[i])) {
       for (let k = i; k < fin; k++) {
-        lignes[k] = lignes[k].replace(/^(\s{0,3})\\>/, '$1>')
+        lines[k] = lines[k].replace(/^(\s{0,3})\\>/, '$1>')
       }
     }
     i = fin
   }
-  return lignes.join('\n')
+  return lines.join('\n')
 }
 
 export const preserveCallouts = (markdown: string): string =>

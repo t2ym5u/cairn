@@ -20,24 +20,24 @@ const REFERENCES = [
 ]
 
 /** A reference as written in a note, reduced to a vault path. */
-function vaultPath(brut: string): string | null {
-  const propre = decodeURI(brut.trim())
+function vaultPath(raw: string): string | null {
+  const cleaned = decodeURI(raw.trim())
     .replace(/^asset:\/\/[^/]*\//, '')
     .replace(/^\.?\//, '')
     .split('#')[0]
     .split('?')[0]
-  if (!propre || /^[a-z][a-z0-9+.-]*:/i.test(propre)) return null
-  return propre
+  if (!cleaned || /^[a-z][a-z0-9+.-]*:/i.test(cleaned)) return null
+  return cleaned
 }
 
 /** Every vault file a note points at. */
-export function referenced(contenus: string[]): Set<string> {
+export function referenced(contents: string[]): Set<string> {
   const out = new Set<string>()
-  for (const contenu of contenus) {
-    for (const motif of REFERENCES) {
-      for (const m of contenu.matchAll(motif)) {
-        const chemin = vaultPath(m[1])
-        if (chemin) out.add(chemin)
+  for (const content of contents) {
+    for (const pattern of REFERENCES) {
+      for (const m of content.matchAll(pattern)) {
+        const path = vaultPath(m[1])
+        if (path) out.add(path)
       }
     }
   }
@@ -52,15 +52,15 @@ export function referenced(contenus: string[]): Set<string> {
  * them all as orphans would bury the real ones.
  */
 export function orphans(
-  fichiers: string[],
-  contenus: string[],
+  fileList: string[],
+  contents: string[],
   audio: string[],
 ): string[] {
-  const vues = referenced(contenus)
-  const gardes = new Set(audio.map((a) => a.replace(/^\.?\//, '')))
-  return fichiers
+  const vues = referenced(contents)
+  const guards = new Set(audio.map((a) => a.replace(/^\.?\//, '')))
+  return fileList
     .filter((f) => !vues.has(f))
-    .filter((f) => !gardes.has(f))
+    .filter((f) => !guards.has(f))
     .filter((f) => !f.startsWith(`${AUDIO_FOLDER}/`))
     .sort()
 }

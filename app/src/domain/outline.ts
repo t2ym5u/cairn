@@ -52,9 +52,9 @@ export interface NoteSection {
  * foldable: there is no heading to click on.
  */
 export function splitSections(markdown: string): NoteSection[] {
-  const lignes = markdown.split('\n')
+  const lines = markdown.split('\n')
   const sections: NoteSection[] = []
-  let courante: NoteSection = {
+  let currentOne: NoteSection = {
     id: 'preamble',
     level: 0,
     header: '',
@@ -63,56 +63,56 @@ export function splitSections(markdown: string): NoteSection[] {
     ligneDebut: 0,
   }
   const corps: string[] = []
-  let cloture: string | null = null
+  let fence: string | null = null
   /** Offset of the line being read; `+ 1` for the newline `split` removed. */
   let offset = 0
   let bodyStart = 0
   let bodyLine = 0
 
   const close = () => {
-    courante.corps = corps.join('\n')
-    courante.offsetBy = bodyStart
-    courante.ligneDebut = bodyLine
+    currentOne.corps = corps.join('\n')
+    currentOne.offsetBy = bodyStart
+    currentOne.ligneDebut = bodyLine
     corps.length = 0
     // An empty preamble does not exist: a note that opens on a heading
     // has no business gaining a phantom section.
-    if (courante.level > 0 || courante.corps.trim()) sections.push(courante)
+    if (currentOne.level > 0 || currentOne.corps.trim()) sections.push(currentOne)
   }
 
-  lignes.forEach((ligne, i) => {
+  lines.forEach((line, i) => {
     const lineStart = offset
-    offset += ligne.length + 1
+    offset += line.length + 1
     if (!corps.length) {
       bodyStart = lineStart
       bodyLine = i
     }
-    const f = ligne.match(CODE_FENCE)
+    const f = line.match(CODE_FENCE)
     if (f) {
-      if (cloture === null) cloture = f[1][0]
-      else if (f[1][0] === cloture) cloture = null
-      corps.push(ligne)
+      if (fence === null) fence = f[1][0]
+      else if (f[1][0] === fence) fence = null
+      corps.push(line)
       return
     }
-    if (cloture !== null) {
-      corps.push(ligne)
+    if (fence !== null) {
+      corps.push(line)
       return
     }
 
-    const m = ligne.match(TITRE)
+    const m = line.match(TITRE)
     if (!m) {
-      corps.push(ligne)
+      corps.push(line)
       return
     }
     close()
-    courante = {
+    currentOne = {
       id: `l${i}`,
       level: m[1].length,
-      header: ligne,
+      header: line,
       corps: '',
-      offsetBy: lineStart + ligne.length + 1,
+      offsetBy: lineStart + line.length + 1,
       ligneDebut: i + 1,
     }
-    bodyStart = courante.offsetBy
+    bodyStart = currentOne.offsetBy
     bodyLine = i + 1
   })
   close()
@@ -128,14 +128,14 @@ export function splitSections(markdown: string): NoteSection[] {
  */
 export function visibleSections(
   sections: NoteSection[],
-  plies: ReadonlySet<string>,
+  foldedIds: ReadonlySet<string>,
 ): boolean[] {
   /** The level of the shallowest fold currently in effect, or null. */
   let hiddenFrom: number | null = null
 
   return sections.map((s) => {
     if (hiddenFrom !== null && s.level > hiddenFrom) return false
-    hiddenFrom = plies.has(s.id) ? s.level : null
+    hiddenFrom = foldedIds.has(s.id) ? s.level : null
     return true
   })
 }

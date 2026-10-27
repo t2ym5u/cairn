@@ -22,8 +22,8 @@ describe('preamble', () => {
   })
 
   it('declares each source independently', () => {
-    expect(preamble({ ouvertes: [] }, {})).toContain('const hub =')
-    expect(preamble({ ouvertes: [] }, {})).not.toContain('const vars =')
+    expect(preamble({ openOnes: [] }, {})).toContain('const hub =')
+    expect(preamble({ openOnes: [] }, {})).not.toContain('const vars =')
     expect(preamble({}, { env: 'prod' })).toContain('const vars = {"env":"prod"}')
   })
 

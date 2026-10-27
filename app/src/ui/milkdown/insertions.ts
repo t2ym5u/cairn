@@ -12,7 +12,7 @@ export interface Insertion {
     | { genre: 'taches' }
     | { genre: 'citation' }
     | { genre: 'separator' }
-    | { genre: 'code'; langage: string; meta: string }
+    | { genre: 'code'; lang: string; meta: string }
 }
 
 export const INSERTIONS: Insertion[] = [
@@ -63,31 +63,31 @@ export const INSERTIONS: Insertion[] = [
     key: 'hub',
     label: 'Block de requête',
     alias: ['hub', 'requete', 'tableau', 'dashboard'],
-    block: { genre: 'code', langage: 'hub', meta: '' },
+    block: { genre: 'code', lang: 'hub', meta: '' },
   },
   {
     key: 'ts',
     label: 'Cell TypeScript',
     alias: ['code', 'ts', 'executable'],
-    block: { genre: 'code', langage: 'ts', meta: 'run' },
+    block: { genre: 'code', lang: 'ts', meta: 'run' },
   },
   {
     key: 'js',
     label: 'Cell JavaScript',
     alias: ['code', 'js', 'executable'],
-    block: { genre: 'code', langage: 'js', meta: 'run' },
+    block: { genre: 'code', lang: 'js', meta: 'run' },
   },
   {
     key: 'mermaid',
     label: 'Diagramme',
     alias: ['mermaid', 'schema', 'graphe', 'diagramme'],
-    block: { genre: 'code', langage: 'mermaid', meta: '' },
+    block: { genre: 'code', lang: 'mermaid', meta: '' },
   },
   {
     key: 'bloc-code',
     label: 'Block de code',
     alias: ['code', 'snippet'],
-    block: { genre: 'code', langage: '', meta: '' },
+    block: { genre: 'code', lang: '', meta: '' },
   },
 
   /*
@@ -142,9 +142,9 @@ export const templateInsertions = (
   }))
 
 /** Filters without regard to accent or case, over label and aliases. */
-export function filter(filtre: string, sup: Insertion[] = []): Insertion[] {
+export function filter(filterOn: string, sup: Insertion[] = []): Insertion[] {
   const all = [...INSERTIONS, ...sup]
-  const q = filtre.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+  const q = filterOn.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
   if (!q) return all
   const normalise = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   return all.filter(

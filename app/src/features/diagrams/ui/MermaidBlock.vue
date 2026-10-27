@@ -43,8 +43,8 @@ async function render(source: string) {
       themeVariables: variables,
       fontFamily: 'var(--police-notes)',
     })
-    const { svg: rendu } = await mermaid.render(`mermaid-${next++}`, source.trim())
-    svg.value = rendu
+    const { svg: rendered } = await mermaid.render(`mermaid-${next++}`, source.trim())
+    svg.value = rendered
   } catch (e) {
     // A malformed diagram must show its error, not vanish.
     svg.value = ''

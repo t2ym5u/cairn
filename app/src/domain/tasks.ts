@@ -15,10 +15,10 @@ const TASK = /^(\s*(?:[-*+]|\d+[.)])\s+\[)( |x|X)(\]\s)/
 
 export interface Task {
   /** 0-based line in the source. */
-  ligne: number
+  line: number
   fait: boolean
   /** The text after the checkbox, for a title attribute. */
-  texte: string
+  textOf: string
 }
 
 /** A fence opening or closing. A `- [ ]` inside one is code, not a task. */
@@ -33,23 +33,23 @@ const CODE_FENCE = /^\s{0,3}(`{3,}|~{3,})/
  */
 export function listTasks(markdown: string): Task[] {
   const out: Task[] = []
-  let cloture: string | null = null
+  let fence: string | null = null
 
-  markdown.split('\n').forEach((ligne, i) => {
-    const f = ligne.match(CODE_FENCE)
+  markdown.split('\n').forEach((line, i) => {
+    const f = line.match(CODE_FENCE)
     if (f) {
-      if (cloture === null) cloture = f[1][0]
-      else if (f[1][0] === cloture) cloture = null
+      if (fence === null) fence = f[1][0]
+      else if (f[1][0] === fence) fence = null
       return
     }
-    if (cloture !== null) return
+    if (fence !== null) return
 
-    const m = ligne.match(TASK)
+    const m = line.match(TASK)
     if (m) {
       out.push({
-        ligne: i,
+        line: i,
         fait: m[2].toLowerCase() === 'x',
-        texte: ligne.slice(m[0].length).trim(),
+        textOf: line.slice(m[0].length).trim(),
       })
     }
   })
@@ -63,20 +63,20 @@ export function listTasks(markdown: string): Task[] {
  * the note edited elsewhere between render and click — must do nothing rather
  * than corrupt an unrelated line.
  */
-export function toggleTask(markdown: string, ligne: number): string {
-  const lignes = markdown.split('\n')
-  const cible = lignes[ligne]
-  if (cible === undefined) return markdown
+export function toggleTask(markdown: string, line: number): string {
+  const lines = markdown.split('\n')
+  const target = lines[line]
+  if (target === undefined) return markdown
 
-  const m = cible.match(TASK)
+  const m = target.match(TASK)
   if (!m) return markdown
 
-  lignes[ligne] = cible.replace(
+  lines[line] = target.replace(
     TASK,
-    (_t, avant: string, etat: string, apres: string) =>
-      `${avant}${etat === ' ' ? 'x' : ' '}${apres}`,
+    (_t, before: string, state: string, apres: string) =>
+      `${before}${state === ' ' ? 'x' : ' '}${apres}`,
   )
-  return lignes.join('\n')
+  return lines.join('\n')
 }
 
 /** Done over total, or `null` when the note holds no task at all. */

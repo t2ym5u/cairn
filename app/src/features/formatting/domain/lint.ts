@@ -16,7 +16,7 @@ export type Severity = 'alerte' | 'information'
 
 export interface Diagnostic {
   /** 0-based line in the note, or `null` when it concerns the note as a whole. */
-  ligne: number | null
+  line: number | null
   gravite: Severity
   /** `formatting.lint.<rule>`, resolved by the interface. */
   cle: string
@@ -31,11 +31,11 @@ const WIKILINK = /\[\[([^\]|#\n]+)(?:[#|][^\]\n]*)?\]\]/g
 const YAML_DELIMITER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/
 
 /** Normalises a link target the way the vault stores identifiers. */
-const cible = (lien: string) => lien.trim().replace(/\.md$/i, '')
+const target = (link: string) => link.trim().replace(/\.md$/i, '')
 
 export interface LintContext {
   /** Identifiers that exist in the vault, with or without `.md`. */
-  existants: Set<string>
+  existing: Set<string>
 }
 
 /**
@@ -50,77 +50,77 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
   const corps = markdown.replace(YAML_DELIMITER, (m) =>
     '\n'.repeat(m.split('\n').length - 1),
   )
-  const lignes = corps.split('\n')
+  const lines = corps.split('\n')
 
-  let cloture: string | null = null
+  let fence: string | null = null
   let lastLevel = 0
   const seenHeadings = new Map<string, number>()
 
-  lignes.forEach((ligne, i) => {
-    const f = ligne.match(CODE_FENCE)
+  lines.forEach((line, i) => {
+    const f = line.match(CODE_FENCE)
     if (f) {
-      if (cloture === null) cloture = f[1][0]
-      else if (f[1][0] === cloture) cloture = null
+      if (fence === null) fence = f[1][0]
+      else if (f[1][0] === fence) fence = null
       return
     }
-    if (cloture !== null) return
+    if (fence !== null) return
 
-    const t = ligne.match(TITRE)
+    const t = line.match(TITRE)
     if (t) {
-      const niveau = t[1].length
-      const texte = t[2].trim().toLowerCase()
+      const level = t[1].length
+      const textOf = t[2].trim().toLowerCase()
 
       // A level skipped breaks the outline — and the table of contents any
       // reader builds in their head.
-      if (lastLevel && niveau > lastLevel + 1) {
+      if (lastLevel && level > lastLevel + 1) {
         out.push({
-          ligne: i,
+          line: i,
           gravite: 'information',
           cle: 'formatting.lint.niveauSaute',
-          params: { de: lastLevel, a: niveau },
+          params: { de: lastLevel, a: level },
         })
       }
-      lastLevel = niveau
+      lastLevel = level
 
       // Two identical headings make two identical anchors: a link to either
       // lands on the first, always.
-      if (texte && seenHeadings.has(texte)) {
+      if (textOf && seenHeadings.has(textOf)) {
         out.push({
-          ligne: i,
+          line: i,
           gravite: 'information',
           cle: 'formatting.lint.titreEnDouble',
-          params: { titre: t[2].trim(), ligne: seenHeadings.get(texte)! + 1 },
+          params: { titre: t[2].trim(), line: seenHeadings.get(textOf)! + 1 },
         })
-      } else if (texte) {
-        seenHeadings.set(texte, i)
+      } else if (textOf) {
+        seenHeadings.set(textOf, i)
       }
       return
     }
 
-    if (EMPTY_TASK.test(ligne)) {
+    if (EMPTY_TASK.test(line)) {
       out.push({
-        ligne: i,
+        line: i,
         gravite: 'information',
         cle: 'formatting.lint.tacheVide',
         params: {},
       })
     }
 
-    for (const m of ligne.matchAll(WIKILINK)) {
-      const c = cible(m[1])
+    for (const m of line.matchAll(WIKILINK)) {
+      const c = target(m[1])
       if (!c) {
         out.push({
-          ligne: i,
+          line: i,
           gravite: 'alerte',
           cle: 'formatting.lint.lienVide',
           params: {},
         })
-      } else if (!ctx.existants.has(c)) {
+      } else if (!ctx.existing.has(c)) {
         out.push({
-          ligne: i,
+          line: i,
           gravite: 'alerte',
           cle: 'formatting.lint.lienMort',
-          params: { cible: c },
+          params: { target: c },
         })
       }
     }
@@ -130,7 +130,7 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
 }
 
 /** Builds the set a lint pass compares against, both spellings accepted. */
-export function identifiants(ids: string[]): Set<string> {
+export function idList(ids: string[]): Set<string> {
   const out = new Set<string>()
   for (const id of ids) {
     out.add(id)
@@ -140,7 +140,7 @@ export function identifiants(ids: string[]): Set<string> {
 }
 
 /** Targets a note points at that do not exist. Used by the vault-wide report. */
-export const deadLinks = (markdown: string, existants: Set<string>): string[] =>
+export const deadLinks = (markdown: string, existing: Set<string>): string[] =>
   extractLinks(markdown)
-    .map(cible)
-    .filter((c) => c && !existants.has(c))
+    .map(target)
+    .filter((c) => c && !existing.has(c))

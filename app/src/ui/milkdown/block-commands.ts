@@ -28,8 +28,8 @@ export const moveBlock =
     const bounds = currentBlock(state)
     if (!bounds) return false
     const { start, end } = bounds
-    const noeud = state.doc.nodeAt(start)
-    if (!noeud) return false
+    const node = state.doc.nodeAt(start)
+    if (!node) return false
 
     const sibling =
       direction < 0
@@ -44,7 +44,7 @@ export const moveBlock =
     // Moving down, the deletion has shifted every position after it.
     const insertion =
       direction < 0 ? start - sibling.nodeSize : end + sibling.nodeSize - (end - start)
-    tr.insert(insertion, noeud)
+    tr.insert(insertion, node)
     tr.setSelection(
       TextSelection.near(
         tr.doc.resolve(Math.min(insertion + offsetBy, tr.doc.content.size)),
@@ -58,10 +58,10 @@ export const moveBlock =
 export const duplicateBlock: Command = (state, dispatch) => {
   const bounds = currentBlock(state)
   if (!bounds) return false
-  const noeud = state.doc.nodeAt(bounds.start)
-  if (!noeud) return false
+  const node = state.doc.nodeAt(bounds.start)
+  if (!node) return false
   if (!dispatch) return true
-  dispatch(state.tr.insert(bounds.end, noeud.copy(noeud.content)).scrollIntoView())
+  dispatch(state.tr.insert(bounds.end, node.copy(node.content)).scrollIntoView())
   return true
 }
 

@@ -40,7 +40,7 @@ const TO_DISK: Record<string, string> = {
 }
 
 const TO_CODE: Record<string, string> = Object.fromEntries(
-  Object.entries(TO_DISK).map(([code, disque]) => [disque, code]),
+  Object.entries(TO_DISK).map(([code, disk]) => [disk, code]),
 )
 
 /** A milestone's keys; it has a nested vocabulary of its own. */
@@ -50,7 +50,7 @@ const MILESTONE_TO_DISK: Record<string, string> = {
   reached: 'atteint',
 }
 const MILESTONE_TO_CODE: Record<string, string> = Object.fromEntries(
-  Object.entries(MILESTONE_TO_DISK).map(([code, disque]) => [disque, code]),
+  Object.entries(MILESTONE_TO_DISK).map(([code, disk]) => [disk, code]),
 )
 
 const translate = (
@@ -68,12 +68,12 @@ const translate = (
 
 /** Extracts wikilink targets: `[[target]]`, `[[target|alias]]`, `[[target#anchor]]`. */
 export function extractLinks(markdown: string): string[] {
-  const vus = new Set<string>()
+  const seen = new Set<string>()
   for (const m of markdown.matchAll(WIKILINK)) {
-    const cible = m[1].trim()
-    if (cible) vus.add(cible)
+    const target = m[1].trim()
+    if (target) seen.add(target)
   }
-  return [...vus]
+  return [...seen]
 }
 
 export interface SplitFile {
@@ -94,14 +94,14 @@ export function split(raw: string): SplitFile {
 
 /** Recomposes a file. An empty frontmatter is not written out. */
 export function recompose(data: Record<string, unknown>, content: string): string {
-  const propres = Object.fromEntries(
+  const ownFields = Object.fromEntries(
     Object.entries(data).filter(([, v]) => v !== undefined && v !== null),
   )
-  if (Object.keys(propres).length === 0) return content
-  return `---\n${stringifyYaml(propres).trimEnd()}\n---\n${content}`
+  if (Object.keys(ownFields).length === 0) return content
+  return `---\n${stringifyYaml(ownFields).trimEnd()}\n---\n${content}`
 }
 
-const tableau = (v: unknown): string[] =>
+const board = (v: unknown): string[] =>
   Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? [v] : []
 
 const text = (v: unknown): string | undefined =>
@@ -113,9 +113,9 @@ const text = (v: unknown): string | undefined =>
  * A file with no `type` field becomes a plain note: that is what allows opening
  * an existing Obsidian vault without changing anything in it.
  */
-export function toEntity(id: string, raw: string, horodatage: string): Entity {
-  const { data: disque, content } = split(raw)
-  const d = translate(disque, TO_CODE)
+export function toEntity(id: string, raw: string, timestamp: string): Entity {
+  const { data: disk, content } = split(raw)
+  const d = translate(disk, TO_CODE)
 
   const rawType = String(d.type ?? 'note')
   const type: EntityType = (TYPES as readonly string[]).includes(rawType)
@@ -125,11 +125,11 @@ export function toEntity(id: string, raw: string, horodatage: string): Entity {
   const base = {
     id,
     title: String(d.title ?? fileName(id)),
-    created: String(d.created ?? horodatage),
-    modified: String(d.modified ?? horodatage),
+    created: String(d.created ?? timestamp),
+    modified: String(d.modified ?? timestamp),
     content,
     links: extractLinks(content),
-    tags: tableau(d.tags),
+    tags: board(d.tags),
     area: text(d.area)?.trim() || undefined,
     // `variables` keeps its name on disk: it is already the word one would
     // write, in either language.
@@ -172,8 +172,8 @@ export function toEntity(id: string, raw: string, horodatage: string): Entity {
         ...base,
         type,
         date: String(d.date ?? base.created),
-        participants: tableau(d.participants),
-        projects: tableau(d.projects),
+        participants: board(d.participants),
+        projects: board(d.projects),
         audio: text(d.audio),
         recurrence: text(d.recurrence)?.trim() || undefined,
         transcribedAt: text(d.transcribedAt),
@@ -199,12 +199,12 @@ export function toEntity(id: string, raw: string, horodatage: string): Entity {
 
 /** Serialises an entity to file format. `content` and derived fields excluded. */
 export function toFile(e: Entity): string {
-  const { id: _id, content, links: _links, ...reste } = e
-  const disque = translate(reste, TO_DISK)
-  if (Array.isArray(disque.jalons)) {
-    disque.jalons = disque.jalons.map((j) => translate(j, MILESTONE_TO_DISK))
+  const { id: _id, content, links: _links, ...remainder } = e
+  const disk = translate(remainder, TO_DISK)
+  if (Array.isArray(disk.jalons)) {
+    disk.jalons = disk.jalons.map((j) => translate(j, MILESTONE_TO_DISK))
   }
-  return recompose(disque, content)
+  return recompose(disk, content)
 }
 
 const fileName = (path: string): string =>

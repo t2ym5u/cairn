@@ -18,10 +18,10 @@ const SOURCES = import.meta.glob('./**/*.vue', {
   eager: true,
 }) as Record<string, string>
 
-const gabarit = (brut: string): string => {
-  const i = brut.indexOf('<template>')
-  const j = brut.lastIndexOf('</template>')
-  return i < 0 || j <= i ? '' : brut.slice(i + 10, j)
+const templateText = (raw: string): string => {
+  const i = raw.indexOf('<template>')
+  const j = raw.lastIndexOf('</template>')
+  return i < 0 || j <= i ? '' : raw.slice(i + 10, j)
 }
 
 /** Bindings injected into every component, which a loop must never eclipse. */
@@ -40,13 +40,13 @@ describe('the templates', () => {
    * `Search` by the linter, three times over.
    */
   it('let no loop shadow an injected binding', () => {
-    const fautifs: string[] = []
-    for (const [chemin, brut] of Object.entries(SOURCES)) {
-      for (const m of gabarit(brut).matchAll(LOOP)) {
-        if (INJECTED.includes(m[1])) fautifs.push(`${chemin} : v-for="${m[1]} in …"`)
+    const offenders: string[] = []
+    for (const [path, raw] of Object.entries(SOURCES)) {
+      for (const m of templateText(raw).matchAll(LOOP)) {
+        if (INJECTED.includes(m[1])) offenders.push(`${path} : v-for="${m[1]} in …"`)
       }
     }
-    expect(fautifs).toEqual([])
+    expect(offenders).toEqual([])
   })
 
   /**
@@ -65,28 +65,28 @@ describe('the templates', () => {
    */
   it('put no overlay inside a chain of views', () => {
     // The components whose root is `fixed inset-0`.
-    const surimpressions = new Set<string>()
-    for (const [chemin, brut] of Object.entries(SOURCES)) {
-      const premier = gabarit(brut).trim().split('\n').slice(0, 4).join(' ')
-      if (/fixed inset-0/.test(premier)) {
-        surimpressions.add(chemin.split('/').pop()!.replace('.vue', ''))
+    const overlays = new Set<string>()
+    for (const [path, raw] of Object.entries(SOURCES)) {
+      const first = templateText(raw).trim().split('\n').slice(0, 4).join(' ')
+      if (/fixed inset-0/.test(first)) {
+        overlays.add(path.split('/').pop()!.replace('.vue', ''))
       }
     }
 
-    const isOverlay = (nom: string) =>
-      [...surimpressions].some((n) => nom === n || nom.endsWith(n))
+    const isOverlay = (name: string) =>
+      [...overlays].some((n) => name === n || name.endsWith(n))
 
-    const fautifs: string[] = []
-    for (const [chemin, brut] of Object.entries(SOURCES)) {
-      const lignes = gabarit(brut).split('\n')
+    const offenders: string[] = []
+    for (const [path, raw] of Object.entries(SOURCES)) {
+      const lines = templateText(raw).split('\n')
       /** Last opening tag seen at each indentation level. */
-      const precedent = new Map<number, string>()
+      const previous = new Map<number, string>()
 
-      lignes.forEach((ligne, i) => {
-        const m = ligne.match(/^(\s*)<([A-Za-z][\w-]*)/)
+      lines.forEach((line, i) => {
+        const m = line.match(/^(\s*)<([A-Za-z][\w-]*)/)
         if (!m) return
         const indent = m[1].length
-        const balise = lignes
+        const tag = lines
           .slice(i, i + 14)
           .join('\n')
           .split('>')[0]
@@ -94,15 +94,15 @@ describe('the templates', () => {
         // An overlay carries its own condition; what follows it must not
         // chain onto it.
         if (
-          /\sv-else(-if)?[=\s>]/.test(balise) &&
-          isOverlay(precedent.get(indent) ?? '')
+          /\sv-else(-if)?[=\s>]/.test(tag) &&
+          isOverlay(previous.get(indent) ?? '')
         ) {
-          fautifs.push(`${chemin}:${i + 1} <${m[2]}> après <${precedent.get(indent)}>`)
+          offenders.push(`${path}:${i + 1} <${m[2]}> après <${previous.get(indent)}>`)
         }
-        precedent.set(indent, m[2])
+        previous.set(indent, m[2])
       })
     }
-    expect(fautifs).toEqual([])
+    expect(offenders).toEqual([])
   })
 
   /**
@@ -113,17 +113,17 @@ describe('the templates', () => {
    * logo, Markdown rendered with `html: false`, and catalogue messages.
    */
   it('justify every `v-html`', () => {
-    const fautifs: string[] = []
-    for (const [chemin, brut] of Object.entries(SOURCES)) {
-      const lignes = gabarit(brut).split('\n')
-      lignes.forEach((ligne, i) => {
+    const offenders: string[] = []
+    for (const [path, raw] of Object.entries(SOURCES)) {
+      const lines = templateText(raw).split('\n')
+      lines.forEach((line, i) => {
         // `v-html=` and not `v-html`: the justification line contains the word
         // too, and so flagged itself as a fault.
-        if (!ligne.includes('v-html=')) return
-        const amont = lignes.slice(Math.max(0, i - 8), i).join('\n')
-        if (!/<!--\s*v-html\s*:/.test(amont)) fautifs.push(`${chemin}:${i + 1}`)
+        if (!line.includes('v-html=')) return
+        const amont = lines.slice(Math.max(0, i - 8), i).join('\n')
+        if (!/<!--\s*v-html\s*:/.test(amont)) offenders.push(`${path}:${i + 1}`)
       })
     }
-    expect(fautifs).toEqual([])
+    expect(offenders).toEqual([])
   })
 })

@@ -17,7 +17,7 @@ const NOTE = `## Actions
 
 describe('listTasks', () => {
   it('recognises GFM forms, indented or numbered', () => {
-    expect(listTasks(NOTE).map((t) => t.texte)).toEqual([
+    expect(listTasks(NOTE).map((t) => t.textOf)).toEqual([
       'écrire',
       'relire',
       'sous-tâche',
@@ -31,24 +31,24 @@ describe('listTasks', () => {
   })
 
   it('ignores anything inside a code fence', () => {
-    expect(listTasks(NOTE).some((t) => t.texte.includes('du code'))).toBe(false)
+    expect(listTasks(NOTE).some((t) => t.textOf.includes('du code'))).toBe(false)
   })
 })
 
 describe('toggleTask', () => {
-  const ligneDe = (texte: string) => listTasks(NOTE).find((t) => t.texte === texte)!.ligne
+  const lineOf = (textOf: string) => listTasks(NOTE).find((t) => t.textOf === textOf)!.line
 
   it('ticks and unticks, leaving the rest alone', () => {
-    const coche = toggleTask(NOTE, ligneDe('écrire'))
-    expect(coche).toContain('- [x] écrire')
-    expect(coche.split('\n').length).toBe(NOTE.split('\n').length)
+    const ticked = toggleTask(NOTE, lineOf('écrire'))
+    expect(ticked).toContain('- [x] écrire')
+    expect(ticked.split('\n').length).toBe(NOTE.split('\n').length)
 
-    expect(toggleTask(coche, ligneDe('écrire'))).toBe(NOTE)
+    expect(toggleTask(ticked, lineOf('écrire'))).toBe(NOTE)
   })
 
   it('keeps the original indentation and bullet', () => {
-    expect(toggleTask(NOTE, ligneDe('sous-tâche'))).toContain('  - [x] sous-tâche')
-    expect(toggleTask(NOTE, ligneDe('numérotée'))).toContain('1. [x] numérotée')
+    expect(toggleTask(NOTE, lineOf('sous-tâche'))).toContain('  - [x] sous-tâche')
+    expect(toggleTask(NOTE, lineOf('numérotée'))).toContain('1. [x] numérotée')
   })
 
   /**

@@ -7,7 +7,7 @@ import {
   progressByProject,
   orphanNotes,
   dormantProjects,
-  tableau,
+  board,
 } from '../domain/kpi'
 import type { Entity } from '../domain/types'
 import Liste from './List.vue'
@@ -29,12 +29,12 @@ const emit = defineEmits<{ choose: [id: string]; review: [] }>()
 
 const settings = useSettings()
 const kpi = computed(() =>
-  tableau(props.entities, Date.now(), settings.value.dormantThreshold),
+  board(props.entities, Date.now(), settings.value.dormantThreshold),
 )
 const progress = computed(() =>
   progressByProject(props.entities).filter((a) => a.project.status === 'actif'),
 )
-const dormants = computed(() =>
+const dormantOnes = computed(() =>
   dormantProjects(props.entities, settings.value.dormantThreshold).map((d) => d.project),
 )
 </script>
@@ -186,7 +186,7 @@ const dormants = computed(() =>
       />
       <Liste
         :title="t('dashboard.dormantProjects')"
-        :entities="dormants"
+        :entities="dormantOnes"
         :empty="t('dashboard.aucunProjetEnSommeil')"
         @choose="emit('choose', $event)"
       />

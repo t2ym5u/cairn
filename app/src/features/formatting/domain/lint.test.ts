@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { parse, identifiants, deadLinks } from './lint'
+import { parse, idList, deadLinks } from './lint'
 
-const ctx = { existants: identifiants(['projets/refonte.md', 'notes/x.md']) }
+const ctx = { existing: idList(['projets/refonte.md', 'notes/x.md']) }
 const cles = (md: string) => parse(md, ctx).map((d) => d.cle)
 
 describe('identifiants', () => {
   it('accepts both spellings, with and without `.md`', () => {
-    const s = identifiants(['notes/x.md'])
+    const s = idList(['notes/x.md'])
     expect(s.has('notes/x')).toBe(true)
     expect(s.has('notes/x.md')).toBe(true)
   })
@@ -19,9 +19,9 @@ describe('liens', () => {
     expect(d[0]).toMatchObject({
       cle: 'formatting.lint.lienMort',
       gravite: 'alerte',
-      ligne: 0,
+      line: 0,
     })
-    expect(d[0].params.cible).toBe('notes/absente')
+    expect(d[0].params.target).toBe('notes/absente')
   })
 
   it('stays quiet about a target that exists, in both spellings', () => {
@@ -63,7 +63,7 @@ describe('titres', () => {
   it('flags two identical headings, and says where the first one was', () => {
     const d = parse('## Notes\n\ndu texte\n\n## notes\n', ctx)
     expect(d.map((x) => x.cle)).toEqual(['formatting.lint.titreEnDouble'])
-    expect(d[0].params.ligne).toBe(1)
+    expect(d[0].params.line).toBe(1)
   })
 })
 
@@ -77,13 +77,13 @@ describe('the line numbers', () => {
   /** A diagnostic pointing at the wrong line is worse than no diagnostic. */
   it('stay the note’s own, frontmatter included', () => {
     const md = '---\ntitre: Un\n---\ndu texte\n\n[[notes/absente]]\n'
-    expect(parse(md, ctx)[0].ligne).toBe(5)
+    expect(parse(md, ctx)[0].line).toBe(5)
     expect(md.split('\n')[5]).toBe('[[notes/absente]]')
   })
 })
 
 describe('deadLinks', () => {
   it('returns the missing targets, without duplicates', () => {
-    expect(deadLinks('[[a]] [[a]] [[notes/x]]', ctx.existants)).toEqual(['a'])
+    expect(deadLinks('[[a]] [[a]] [[notes/x]]', ctx.existing)).toEqual(['a'])
   })
 })

@@ -13,7 +13,7 @@ import type { Diagnostic } from '../domain/lint'
 const props = defineProps<{ diagnostics: Diagnostic[] }>()
 
 const t = useT()
-const ouvert = ref(false)
+const isOpen = ref(false)
 
 const alertes = computed(() => props.diagnostics.filter((d) => d.gravite === 'alerte'))
 </script>
@@ -23,20 +23,20 @@ const alertes = computed(() => props.diagnostics.filter((d) => d.gravite === 'al
     <button
       class="flex items-center gap-2 rounded px-1 py-0.5 text-xs hover:bg-survol"
       :class="alertes.length ? 'text-alerte' : 'text-doux'"
-      @click="ouvert = !ouvert"
+      @click="isOpen = !isOpen"
     >
-      <span>{{ ouvert ? '▾' : '▸' }}</span>
+      <span>{{ isOpen ? '▾' : '▸' }}</span>
       <span>{{ t('formatting.problemes', { n: diagnostics.length }) }}</span>
     </button>
 
-    <ul v-if="ouvert" class="mt-2 space-y-1 rounded-lg border border-bordure p-3">
+    <ul v-if="isOpen" class="mt-2 space-y-1 rounded-lg border border-bordure p-3">
       <li
         v-for="(d, i) in diagnostics"
         :key="i"
         class="flex items-baseline gap-2 text-xs"
       >
         <span class="w-16 shrink-0 tabular-nums text-faible">
-          {{ d.ligne === null ? '—' : t('formatting.ligne', { n: d.ligne + 1 }) }}
+          {{ d.line === null ? '—' : t('formatting.ligne', { n: d.line + 1 }) }}
         </span>
         <span :class="d.gravite === 'alerte' ? 'text-alerte' : 'text-doux'">
           {{ t(d.cle, d.params) }}

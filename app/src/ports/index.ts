@@ -39,7 +39,7 @@ export interface VaultPort {
   write(entity: Entity): Promise<Entity>
   remove(id: string): Promise<void>
   /** Writes a binary file (audio recording, attachment) and returns its relative path. */
-  ecrireBinaire(path: string, octets: Uint8Array): Promise<string>
+  ecrireBinaire(path: string, bytes: Uint8Array): Promise<string>
   /**
    * Attachment paths present in the vault, relative to its root.
    *
@@ -54,7 +54,7 @@ export interface VaultPort {
    * adopting first would make « choose another vault » a lie, and would have
    * written the `.gitignore` into a folder the user walks away from.
    */
-  inspecterNotes(path: string): Promise<{ id: string; contenu: string }[]>
+  inspecterNotes(path: string): Promise<{ id: string; content: string }[]>
   lireBinaire(path: string): Promise<Uint8Array>
   /**
    * Reports on-disk changes. Returns the unsubscribe function.
@@ -63,7 +63,7 @@ export interface VaultPort {
    * at a time instead of re-reading the whole vault. The adapter filters out
    * its own writes.
    */
-  watch(rappel: (evenements: VaultEvent[]) => void): Promise<() => void>
+  watch(rappel: (events: VaultEvent[]) => void): Promise<() => void>
 }
 
 /**
@@ -151,7 +151,7 @@ export interface IndexPort {
   rebuild(entities: Entity[]): Promise<void>
   majEntite(entity: Entity): Promise<void>
   without(id: string): Promise<void>
-  /** Recherche plein texte (FTS5). */
+  /** Recherche plein textOf (FTS5). */
   chercher(criterion: Criterion): Promise<SearchHit[]>
   /** Aggregation, computed in SQL so a custom page never loads the whole vault. */
   agreger(criterion: AggregateCriterion): Promise<Group[]>
@@ -161,13 +161,13 @@ export interface IndexPort {
   majEmbedding(
     id: string,
     vecteur: Float32Array,
-    modele: string,
+    model: string,
     maj: string,
   ): Promise<void>
   /** What is stored, to decide what has to be recomputed. */
-  etatEmbeddings(): Promise<Record<string, { modele: string; maj: string }>>
+  etatEmbeddings(): Promise<Record<string, { model: string; maj: string }>>
   /** Entities whose body links to `id` through a wikilink. */
-  retroliens(id: string): Promise<Entity[]>
+  backlinks(id: string): Promise<Entity[]>
 }
 
 export interface Device {
@@ -195,7 +195,7 @@ export interface AudioPort {
   start(ids: string[]): Promise<void>
   /** Stops and returns the path of the recording written into the vault. */
   stop(): Promise<string>
-  etat(): CaptureState
+  state(): CaptureState
 }
 
 export interface Segment {
@@ -210,7 +210,7 @@ export interface Segment {
 export interface TranscriberPort {
   transcribe(
     cheminAudio: string,
-    options?: { langue?: string; progression?: (part: number) => void },
+    options?: { spokenLang?: string; progression?: (part: number) => void },
   ): Promise<Segment[]>
 }
 
@@ -229,7 +229,7 @@ export type ExtractionEngine = 'ollama' | 'claude'
  */
 export interface ExtractorPort {
   moteursDisponibles(): Promise<ExtractionEngine[]>
-  extract(transcription: string, moteur: ExtractionEngine): Promise<Extraction>
+  extract(transcription: string, engine: ExtractionEngine): Promise<Extraction>
 }
 
 /** Opens a document in its native application. No web equivalent (ADR-0002). */
@@ -244,7 +244,7 @@ export interface ShellPort {
    * The path may start with `~/`: the adapter expands it, since the front end
    * has no idea where the home directory is.
    */
-  ouvrirProjet(path: string, editeur: CodeEditor): Promise<void>
+  ouvrirProjet(path: string, editor: CodeEditor): Promise<void>
   /**
    * URL prefix the webview needs to read a file from the vault.
    *
@@ -268,7 +268,7 @@ export interface RunnerPort {
   /** `permissions` follows Deno's naming: `net`, `read`, `write`. Empty means deny everything. */
   run(
     code: string,
-    langage: 'typescript' | 'javascript',
+    lang: 'typescript' | 'javascript',
     permissions?: string[],
   ): Promise<QueryOutput>
 }
@@ -302,12 +302,12 @@ export interface CalendarPort {
  *
  * A separate port from `TranscriberPort` because it is a separate tool with a
  * separate failure mode: the models may be missing while transcription works
- * perfectly. `disponible()` is what lets the interface offer the feature only
+ * perfectly. `available()` is what lets the interface offer the feature only
  * when it can actually deliver it.
  */
 export interface DiarizerPort {
   /** Whether the binary and both models are present. Never throws. */
-  disponible(): Promise<boolean>
+  available(): Promise<boolean>
   /** Speaker turns over the whole recording. */
   segmenter(cheminAudio: string): Promise<SpeakerTurn[]>
 }
@@ -321,9 +321,9 @@ export interface DiarizerPort {
  */
 export interface EmbedderPort {
   /** Identifier of the model in use. Changing it invalidates every vector. */
-  readonly modele: string
+  readonly model: string
   /** Whether the model is installed and answering. Never throws. */
-  disponible(): Promise<boolean>
+  available(): Promise<boolean>
   /** One vector per text, in the same order. Throws if the batch comes back short. */
   plonger(textes: string[]): Promise<Float32Array[]>
 }

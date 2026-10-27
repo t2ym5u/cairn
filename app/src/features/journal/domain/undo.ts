@@ -16,7 +16,7 @@ export type Repair =
   /** Rename the note back, and rewrite the links that followed it. */
   | { kind: 'renommer'; de: string; vers: string; liens: string[] }
   /** Recreate a deleted note from the content the log kept. */
-  | { kind: 'recreer'; id: string; contenu: string }
+  | { kind: 'recreer'; id: string; content: string }
   /** Put a tag back on the notes it was taken from. */
   | { kind: 'retablirTag'; tag: string; retirer?: string; notes: string[] }
   /** Delete the entities an extraction created. */
@@ -24,11 +24,11 @@ export type Repair =
 
 export type Refusal =
   /** Nothing has been logged yet. */
-  | { raison: 'rien' }
+  | { reason: 'rien' }
   /** The operation is not one this module knows how to reverse. */
-  | { raison: 'irreversible'; op: Operation }
+  | { reason: 'irreversible'; op: Operation }
   /** Something has changed since; undoing would now destroy other work. */
-  | { raison: 'perime'; op: Operation }
+  | { reason: 'perime'; op: Operation }
 
 /**
  * What undoing the last entry would do, or why it will not.
@@ -39,11 +39,11 @@ export type Refusal =
  * itself, because an undo that destroys is worse than no undo.
  */
 export function repair(
-  entrees: Entry[],
+  entryList: Entry[],
   exists: (id: string) => boolean,
 ): Repair | Refusal {
-  const last = entrees.at(-1)
-  if (!last) return { raison: 'rien' }
+  const last = entryList.at(-1)
+  if (!last) return { reason: 'rien' }
   const op = last.op
 
   switch (op.kind) {
@@ -51,14 +51,14 @@ export function repair(
     case 'move':
       // The note must still be where the operation left it, and its old name
       // must still be free.
-      if (!exists(op.to)) return { raison: 'perime', op }
-      if (exists(op.id)) return { raison: 'perime', op }
+      if (!exists(op.to)) return { reason: 'perime', op }
+      if (exists(op.id)) return { reason: 'perime', op }
       return { kind: 'renommer', de: op.to, vers: op.id, liens: op.links }
 
     case 'delete':
-      if (op.contenu === undefined) return { raison: 'irreversible', op }
-      if (exists(op.id)) return { raison: 'perime', op }
-      return { kind: 'recreer', id: op.id, contenu: op.contenu }
+      if (op.content === undefined) return { reason: 'irreversible', op }
+      if (exists(op.id)) return { reason: 'perime', op }
+      return { kind: 'recreer', id: op.id, content: op.content }
 
     case 'tag-rename':
       return { kind: 'retablirTag', tag: op.from, retirer: op.to, notes: op.notes }
@@ -70,7 +70,7 @@ export function repair(
       // Only what still exists is removed: a note the user has since edited
       // and kept is theirs now.
       const present = op.created.filter(exists)
-      if (!present.length) return { raison: 'perime', op }
+      if (!present.length) return { reason: 'perime', op }
       return { kind: 'supprimer', ids: present }
     }
 
@@ -79,8 +79,8 @@ export function repair(
     case 'create':
     case 'vault':
     case 'undo':
-      return { raison: 'irreversible', op }
+      return { reason: 'irreversible', op }
   }
 }
 
-export const isRefusal = (r: Repair | Refusal): r is Refusal => 'raison' in r
+export const isRefusal = (r: Repair | Refusal): r is Refusal => 'reason' in r

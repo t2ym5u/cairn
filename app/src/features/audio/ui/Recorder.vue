@@ -8,15 +8,15 @@ const t = useT()
 const props = defineProps<{ audio: AudioPort }>()
 const emit = defineEmits<{ finished: [path: string] }>()
 
-const ouvert = ref(false)
+const isOpen = ref(false)
 const devices = ref<Device[]>([])
 const chosen = ref<string[]>([])
-const etat = ref<CaptureState>({ enCours: false, duration: 0, level: 0 })
+const state = ref<CaptureState>({ enCours: false, duration: 0, level: 0 })
 const error = ref<string>()
-let pouls: ReturnType<typeof setInterval> | undefined
+let pulse: ReturnType<typeof setInterval> | undefined
 
 async function open() {
-  ouvert.value = true
+  isOpen.value = true
   error.value = undefined
   try {
     devices.value = await props.audio.devices()
@@ -34,22 +34,22 @@ async function start() {
   error.value = undefined
   try {
     await props.audio.start(chosen.value)
-    pouls = setInterval(() => (etat.value = props.audio.etat()), 100)
+    pulse = setInterval(() => (state.value = props.audio.state()), 100)
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
   }
 }
 
 async function stop() {
-  clearInterval(pouls)
+  clearInterval(pulse)
   try {
     const path = await props.audio.stop()
-    etat.value = { enCours: false, duration: 0, level: 0 }
-    ouvert.value = false
+    state.value = { enCours: false, duration: 0, level: 0 }
+    isOpen.value = false
     emit('finished', path)
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
-    etat.value = { enCours: false, duration: 0, level: 0 }
+    state.value = { enCours: false, duration: 0, level: 0 }
   }
 }
 
@@ -62,25 +62,25 @@ const toggle = (id: string) => {
 const mmss = (s: number): string =>
   `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-onBeforeUnmount(() => clearInterval(pouls))
+onBeforeUnmount(() => clearInterval(pulse))
 </script>
 
 <template>
   <div class="relative">
     <button
       class="flex items-center gap-1.5 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-      :class="etat.enCours ? 'border-erreur-bordure text-erreur' : ''"
-      @click="etat.enCours ? stop() : ouvert ? (ouvert = false) : open()"
+      :class="state.enCours ? 'border-erreur-bordure text-erreur' : ''"
+      @click="state.enCours ? stop() : isOpen ? (isOpen = false) : open()"
     >
       <span
         class="inline-block h-2 w-2 rounded-full"
-        :class="etat.enCours ? 'animate-pulse bg-erreur-plein' : 'bg-faible'"
+        :class="state.enCours ? 'animate-pulse bg-erreur-plein' : 'bg-faible'"
       />
-      {{ etat.enCours ? `Arrêter ${mmss(etat.duration)}` : 'Enregistrer' }}
+      {{ state.enCours ? `Arrêter ${mmss(state.duration)}` : 'Enregistrer' }}
     </button>
 
     <div
-      v-if="ouvert && !etat.enCours"
+      v-if="isOpen && !state.enCours"
       class="absolute right-0 z-20 mt-1 w-80 rounded-lg border border-bordure bg-surface p-3 shadow-lg"
     >
       <p class="mb-2 text-xs text-doux">
@@ -116,7 +116,7 @@ onBeforeUnmount(() => clearInterval(pouls))
     </div>
 
     <div
-      v-if="etat.enCours"
+      v-if="state.enCours"
       class="absolute right-0 z-20 mt-1 w-40 rounded-lg border border-bordure bg-surface p-2 shadow-lg"
     >
       <div
@@ -125,7 +125,7 @@ onBeforeUnmount(() => clearInterval(pouls))
       >
         <div
           class="h-full rounded-r-[4px] transition-[width] duration-75"
-          :style="{ width: `${etat.level * 100}%`, background: 'var(--viz-serie-1)' }"
+          :style="{ width: `${state.level * 100}%`, background: 'var(--viz-serie-1)' }"
         />
       </div>
       <p class="mt-1 text-center text-xs text-doux">{{ t('audio.niveauDEntree') }}</p>

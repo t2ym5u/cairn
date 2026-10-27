@@ -6,18 +6,18 @@ import { STEPS, review } from '../features/review/domain/review'
 import type { Action, Entity, Project } from './types'
 
 const WHEN = new Date('2026-06-15T10:00:00Z')
-const horodatage = '2026-06-15'
+const timestamp = '2026-06-15'
 
 /** Reads the demo back the way the vault does, so a broken file fails here. */
 const readEntries = (locale: 'fr' | 'en' = 'fr'): Entity[] =>
-  demoVault(WHEN, locale).map((f) => toEntity(f.path, f.content, horodatage))
+  demoVault(WHEN, locale).map((f) => toEntity(f.path, f.content, timestamp))
 
 describe('demonstration vault', () => {
   it('reads back: every file yields an entity of the type its folder announces', () => {
     for (const locale of ['fr', 'en'] as const) {
       for (const e of readEntries(locale)) {
-        const dossier = e.id.split('/')[0]
-        const attendu: Record<string, string> = {
+        const folder = e.id.split('/')[0]
+        const expected: Record<string, string> = {
           projets: 'projet',
           actions: 'action',
           reunions: 'reunion',
@@ -26,7 +26,7 @@ describe('demonstration vault', () => {
           notes: 'note',
           inbox: 'note',
         }
-        expect(attendu[dossier] ?? 'note', e.id).toBe(e.type)
+        expect(expected[folder] ?? 'note', e.id).toBe(e.type)
         expect(e.title, e.id).not.toBe('')
       }
     }
@@ -34,9 +34,9 @@ describe('demonstration vault', () => {
 
   it('points only at files that exist', () => {
     for (const locale of ['fr', 'en'] as const) {
-      const entites = readEntries(locale)
-      const ids = new Set(entites.map((e) => e.id))
-      for (const e of entites) {
+      const entityList = readEntries(locale)
+      const ids = new Set(entityList.map((e) => e.id))
+      for (const e of entityList) {
         const r = e as { project?: string; meeting?: string }
         const refs = [
           r.project,
@@ -72,10 +72,10 @@ describe('demonstration vault', () => {
     const groupes = review(readEntries(), {
       dormantThreshold: 30,
       projectLimit: 5,
-      maintenant: WHEN.getTime(),
+      now: WHEN.getTime(),
     })
     // Same reason: the review drops its empty steps.
-    expect(groupes.map((g) => g.etape)).toEqual([...STEPS])
+    expect(groupes.map((g) => g.step)).toEqual([...STEPS])
   })
 
   it('has something to draw a Gantt with: dated projects, and milestones', () => {
@@ -97,9 +97,9 @@ describe('demonstration vault', () => {
 
   it('calls itself a demonstration vault in its very first file', () => {
     for (const locale of ['fr', 'en'] as const) {
-      const fichiers = demoVault(WHEN, locale)
-      expect(fichiers[0].path).toBe('LISEZ-MOI.md')
-      expect(fichiers[0].content.toLowerCase()).toMatch(/démonstration|demonstration/)
+      const fileList = demoVault(WHEN, locale)
+      expect(fileList[0].path).toBe('LISEZ-MOI.md')
+      expect(fileList[0].content.toLowerCase()).toMatch(/démonstration|demonstration/)
     }
   })
 

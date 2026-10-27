@@ -7,7 +7,7 @@ const n = (id: string, front: string, corps = ''): Entity =>
   toEntity(id, `---\n${front}\n---\n${corps}`, '2026-01-01')
 
 const LE_27 = new Date('2026-10-27T12:00:00Z')
-const BASE = { titre: 'Export', locale: 'fr' as const, maintenant: LE_27 }
+const BASE = { titre: 'Export', locale: 'fr' as const, now: LE_27 }
 
 describe('build', () => {
   const notes = [
@@ -38,8 +38,8 @@ describe('build', () => {
       'decision',
       'Markdown',
     ])
-    expect(s[0].niveau).toBe(1)
-    expect(s[1].niveau).toBe(2)
+    expect(s[0].level).toBe(1)
+    expect(s[1].level).toBe(2)
   })
 
   /**
@@ -69,11 +69,11 @@ describe('summary', () => {
   })
 
   it('appears from two notes on', () => {
-    const deux = build(
+    const two = build(
       [n('a.md', 'type: note\ntitre: Une'), n('b.md', 'type: note\ntitre: Deux')],
       BASE,
     )
-    expect(summary(deux)).toHaveLength(2)
+    expect(summary(two)).toHaveLength(2)
   })
 })
 

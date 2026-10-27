@@ -42,9 +42,9 @@ const deplie = ref(new Set<string>())
 
 const FORMAT_RULES = Object.keys(DEFAULTS.formatRules) as (keyof FormatRules)[]
 
-const updateFormatRule = (regle: keyof FormatRules, actif: boolean) =>
+const updateFormatRule = (rule: keyof FormatRules, actif: boolean) =>
   emit('update', {
-    formatRules: { ...props.settings.formatRules, [regle]: actif },
+    formatRules: { ...props.settings.formatRules, [rule]: actif },
   })
 
 /* -------------------------------------------------------------- callouts */
@@ -78,29 +78,29 @@ function writeVariables(v: Record<string, string>) {
 }
 
 function addVariable() {
-  let nom = 'nouvelle'
+  let name = 'nouvelle'
   let n = 2
-  while (nom in props.settings.variables) nom = `nouvelle${n++}`
-  writeVariables({ ...props.settings.variables, [nom]: '' })
+  while (name in props.settings.variables) name = `nouvelle${n++}`
+  writeVariables({ ...props.settings.variables, [name]: '' })
 }
 
-const updateVariable = (nom: string, value: string) =>
-  writeVariables({ ...props.settings.variables, [nom]: value })
+const updateVariable = (name: string, value: string) =>
+  writeVariables({ ...props.settings.variables, [name]: value })
 
 function renameVariable(depuis: string, vers: string) {
-  const propre = vers.trim()
-  if (!VALID_NAME.test(propre) || propre === depuis) return
+  const cleaned = vers.trim()
+  if (!VALID_NAME.test(cleaned) || cleaned === depuis) return
   const v: Record<string, string> = {}
   // Rebuilt in order: renaming must not move the row.
   for (const [k, val] of Object.entries(props.settings.variables)) {
-    v[k === depuis ? propre : k] = val
+    v[k === depuis ? cleaned : k] = val
   }
   writeVariables(v)
 }
 
-function removeVariable(nom: string) {
-  const { [nom]: _retire, ...reste } = props.settings.variables
-  writeVariables(reste)
+function removeVariable(name: string) {
+  const { [name]: _retire, ...remainder } = props.settings.variables
+  writeVariables(remainder)
 }
 
 function toggle(id: string) {
@@ -131,7 +131,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   update: [patch: Partial<Settings>]
   reset: []
-  cancel: [resolve: (raison: string | null) => void]
+  cancel: [resolve: (reason: string | null) => void]
 }>()
 
 const THEME_LABEL: Record<(typeof THEMES)[number], string> = {
@@ -180,8 +180,8 @@ const setToken = (token: Token, value: string) =>
   emit('update', { palette: { ...props.settings.palette, [token]: value } })
 
 const removeToken = (token: Token) => {
-  const { [token]: _retire, ...reste } = props.settings.palette
-  emit('update', { palette: reste })
+  const { [token]: _retire, ...remainder } = props.settings.palette
+  emit('update', { palette: remainder })
 }
 
 /* ----------------------------------------------------------- calendriers */
@@ -195,8 +195,8 @@ const INTERVALS = [
   { minutes: 480, label: 'settings.deuxFoisParJour' },
 ]
 
-let compteur = 0
-const freeId = () => `cal-${Date.now().toString(36)}-${compteur++}`
+let counter = 0
+const freeId = () => `cal-${Date.now().toString(36)}-${counter++}`
 
 const addCalendar = () =>
   emit('update', {
@@ -606,17 +606,17 @@ const field =
                 <p class="mb-2 text-xs text-doux">{{ t('settings.variablesAide') }}</p>
 
                 <div
-                  v-for="(v, nom) in settings.variables"
-                  :key="nom"
+                  v-for="(v, name) in settings.variables"
+                  :key="name"
                   class="mb-1 flex gap-2"
                 >
                   <input
                     type="text"
-                    :value="nom"
+                    :value="name"
                     :class="`${field} w-40 font-mono text-xs`"
                     @change="
                       renameVariable(
-                        String(nom),
+                        String(name),
                         ($event.target as HTMLInputElement).value,
                       )
                     "
@@ -626,13 +626,13 @@ const field =
                     :value="v"
                     :class="`${field} min-w-0 flex-1 font-mono text-xs`"
                     @change="
-                      updateVariable(String(nom), ($event.target as HTMLInputElement).value)
+                      updateVariable(String(name), ($event.target as HTMLInputElement).value)
                     "
                   />
                   <button
                     class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
                     :title="t('settings.retirer')"
-                    @click="removeVariable(String(nom))"
+                    @click="removeVariable(String(name))"
                   >
                     ✕
                   </button>

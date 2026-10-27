@@ -102,8 +102,8 @@ export function quoteFamily(raw: string): string | null {
  */
 export function stackOf(role: FontRole, key: string, personnalise = ''): string {
   if (key === CUSTOM) {
-    const famille = quoteFamily(personnalise)
-    return famille ? `${famille}, ${FALLBACK[role]}` : CHOICES[role][0].pile
+    const family = quoteFamily(personnalise)
+    return family ? `${family}, ${FALLBACK[role]}` : CHOICES[role][0].pile
   }
   return (CHOICES[role].find((p) => p.key === key) ?? CHOICES[role][0]).pile
 }

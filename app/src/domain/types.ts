@@ -29,7 +29,7 @@ export type ProjectStatus = 'actif' | 'en-pause' | 'termine' | 'abandonne'
 export type ActionStatus = 'a-faire' | 'en-cours' | 'en-attente' | 'fait' | 'annule'
 export type ActionOrigin = 'reunion' | 'note' | 'manuel'
 
-/** Date ISO 8601, `YYYY-MM-DD` ou horodatage complet. */
+/** Date ISO 8601, `YYYY-MM-DD` ou timestamp complet. */
 export type IsoDate = string
 
 export interface Base {

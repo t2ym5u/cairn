@@ -21,12 +21,12 @@ export interface AudioDecode {
  * call's often sit on separate channels, and keeping only one would lose half
  * the conversation.
  */
-export async function toMono16k(octets: Uint8Array): Promise<AudioDecode> {
+export async function toMono16k(bytes: Uint8Array): Promise<AudioDecode> {
   const context = new AudioContext()
   let decode: AudioBuffer
   try {
     // `decodeAudioData` consumes the buffer, so it gets a copy.
-    decode = await context.decodeAudioData(octets.slice().buffer as ArrayBuffer)
+    decode = await context.decodeAudioData(bytes.slice().buffer as ArrayBuffer)
   } catch (e) {
     await context.close()
     throw new DisplayableError('erreur.audioNonDecodable', {
@@ -35,15 +35,15 @@ export async function toMono16k(octets: Uint8Array): Promise<AudioDecode> {
   }
   await context.close()
 
-  const longueur = Math.ceil(decode.duration * WHISPER_RATE)
-  if (!longueur) throw new DisplayableError('erreur.enregistrementVide')
+  const length = Math.ceil(decode.duration * WHISPER_RATE)
+  if (!length) throw new DisplayableError('erreur.enregistrementVide')
 
-  const hors = new OfflineAudioContext(1, longueur, WHISPER_RATE)
-  const source = hors.createBufferSource()
+  const outside = new OfflineAudioContext(1, length, WHISPER_RATE)
+  const source = outside.createBufferSource()
   source.buffer = decode
-  source.connect(hors.destination)
+  source.connect(outside.destination)
   source.start()
-  const rendu = await hors.startRendering()
+  const rendered = await outside.startRendering()
 
-  return { echantillons: rendu.getChannelData(0), duration: decode.duration }
+  return { echantillons: rendered.getChannelData(0), duration: decode.duration }
 }

@@ -7,7 +7,7 @@
  * Tauri capabilities — and the binary is run over it.
  *
  * Two ONNX models are required and neither ships with the application. That is
- * why `disponible()` exists and why nothing here throws on a missing file: a
+ * why `available()` exists and why nothing here throws on a missing file: a
  * vault without the models must transcribe exactly as it did before.
  */
 import { appLocalDataDir, homeDir, join } from '@tauri-apps/api/path'
@@ -25,10 +25,10 @@ const SUBFOLDER = 'diarisation'
 const WAV_NAME = 'entree.wav'
 
 /** Resolves a configured path, expanding a leading `~/`. */
-async function modelPath(chemin: string): Promise<string> {
-  const propre = chemin.trim()
-  if (!propre) return ''
-  return propre.startsWith('~/') ? join(await homeDir(), propre.slice(2)) : propre
+async function modelPath(path: string): Promise<string> {
+  const cleaned = path.trim()
+  if (!cleaned) return ''
+  return cleaned.startsWith('~/') ? join(await homeDir(), cleaned.slice(2)) : cleaned
 }
 
 export class SherpaDiarizer implements DiarizerPort {
@@ -40,7 +40,7 @@ export class SherpaDiarizer implements DiarizerPort {
     this.#read = read
   }
 
-  async #modeles(): Promise<{ segmentation: string; fingerprint: string } | null> {
+  async #models(): Promise<{ segmentation: string; fingerprint: string } | null> {
     const r = load()
     const segmentation = await modelPath(r.modeleSegmentation)
     const fingerprint = await modelPath(r.modeleEmpreinte)
@@ -48,9 +48,9 @@ export class SherpaDiarizer implements DiarizerPort {
     return { segmentation, fingerprint }
   }
 
-  async disponible(): Promise<boolean> {
+  async available(): Promise<boolean> {
     try {
-      const m = await this.#modeles()
+      const m = await this.#models()
       if (!m) return false
       return (await exists(m.segmentation)) && (await exists(m.fingerprint))
     } catch {
@@ -65,51 +65,51 @@ export class SherpaDiarizer implements DiarizerPort {
   }
 
   async #lancer(cheminAudio: string): Promise<SpeakerTurn[]> {
-    const m = await this.#modeles()
+    const m = await this.#models()
     if (!m) {
       throw new DisplayableError('erreur.diarisationNonConfiguree')
     }
-    for (const [label, chemin] of [
+    for (const [label, path] of [
       ['segmentation', m.segmentation],
       ['fingerprint vocale', m.fingerprint],
     ] as const) {
-      if (!(await exists(chemin))) {
+      if (!(await exists(path))) {
         throw new DisplayableError('erreur.modeleDiarisationIntrouvable', {
-          modele: label,
-          chemin,
+          model: label,
+          path,
         })
       }
     }
 
-    const octets = await this.#read(cheminAudio)
-    const { echantillons } = await toMono16k(octets)
+    const bytes = await this.#read(cheminAudio)
+    const { echantillons } = await toMono16k(bytes)
 
     const folder = await join(await appLocalDataDir(), SUBFOLDER)
     await mkdir(folder, { recursive: true })
     const wav = await join(folder, WAV_NAME)
     await writeFile(wav, encodeWav(echantillons))
 
-    let sortie = ''
-    let erreurs = ''
-    const commande = Command.create('sherpa-diarize', [
+    let outputOf = ''
+    let errors = ''
+    const command = Command.create('sherpa-diarize', [
       '--clustering.num-clusters=-1',
       `--segmentation.pyannote-model=${m.segmentation}`,
       `--embedding.model=${m.fingerprint}`,
       wav,
     ])
-    commande.stdout.on('data', (morceau: string) => {
-      sortie += morceau
+    command.stdout.on('data', (morceau: string) => {
+      outputOf += morceau
     })
-    commande.stderr.on('data', (morceau: string) => {
-      erreurs += morceau
+    command.stderr.on('data', (morceau: string) => {
+      errors += morceau
     })
 
     const code = await new Promise<number>((resolve, rejeter) => {
-      commande.on('close', (d: { code: number | null }) => resolve(d.code ?? -1))
-      commande.on('error', (e: string) =>
+      command.on('close', (d: { code: number | null }) => resolve(d.code ?? -1))
+      command.on('error', (e: string) =>
         rejeter(new DisplayableError('erreur.sherpaIntrouvable', { detail: String(e) })),
       )
-      commande.spawn().catch(rejeter)
+      command.spawn().catch(rejeter)
     })
 
     // The tool prints its turns on stdout and its progress on stderr; a
@@ -117,9 +117,9 @@ export class SherpaDiarizer implements DiarizerPort {
     if (code !== 0) {
       throw new DisplayableError('erreur.diarisationEchec', {
         code,
-        detail: erreurs.trim(),
+        detail: errors.trim(),
       })
     }
-    return parseDiarization(sortie)
+    return parseDiarization(outputOf)
   }
 }

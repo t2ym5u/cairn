@@ -22,23 +22,23 @@ interface WikilinkNode extends MarkdownNode {
 /** Splits a text node on `[[…]]`. Returns an empty list when there are none. */
 function split(text: string): MarkdownNode[] {
   const output: MarkdownNode[] = []
-  let dernier = 0
+  let latest = 0
   for (const m of text.matchAll(PATTERN)) {
     const i = m.index!
-    if (i > dernier) {
-      output.push({ type: 'text', value: text.slice(dernier, i) } as MarkdownNode)
+    if (i > latest) {
+      output.push({ type: 'text', value: text.slice(latest, i) } as MarkdownNode)
     }
-    const [cible, alias] = m[1].split('|')
+    const [target, alias] = m[1].split('|')
     output.push({
       type: 'wikilink',
-      value: cible.trim(),
+      value: target.trim(),
       alias: alias?.trim(),
     } as WikilinkNode)
-    dernier = i + m[0].length
+    latest = i + m[0].length
   }
   if (!output.length) return []
-  if (dernier < text.length) {
-    output.push({ type: 'text', value: text.slice(dernier) } as MarkdownNode)
+  if (latest < text.length) {
+    output.push({ type: 'text', value: text.slice(latest) } as MarkdownNode)
   }
   return output
 }
@@ -49,8 +49,8 @@ function split(text: string): MarkdownNode[] {
  * Typed on `unknown`: the incoming tree is an mdast `Root`, whose types do not
  * line up with Milkdown's `MarkdownNode` even though the structure is the same.
  */
-function transform(noeud: unknown): void {
-  const enfants = (noeud as { children?: MarkdownNode[] }).children
+function transform(node: unknown): void {
+  const enfants = (node as { children?: MarkdownNode[] }).children
   if (!enfants) return
   const output: MarkdownNode[] = []
   for (const enfant of enfants) {
@@ -62,7 +62,7 @@ function transform(noeud: unknown): void {
       output.push(enfant)
     }
   }
-  ;(noeud as { children: MarkdownNode[] }).children = output
+  ;(node as { children: MarkdownNode[] }).children = output
 }
 
 export const wikilinkRemark = $remark('wikilink', () => {
@@ -88,12 +88,12 @@ export const wikilinkSchema = $nodeSchema('wikilink', () => ({
   inline: true,
   atom: true,
   selectable: true,
-  attrs: { cible: { default: '' }, alias: { default: '' } },
+  attrs: { target: { default: '' }, alias: { default: '' } },
   parseDOM: [
     {
       tag: 'a[data-lien]',
       getAttrs: (dom) => ({
-        cible: (dom as HTMLElement).dataset.lien ?? '',
+        target: (dom as HTMLElement).dataset.link ?? '',
         alias: (dom as HTMLElement).dataset.alias ?? '',
       }),
     },
@@ -101,18 +101,18 @@ export const wikilinkSchema = $nodeSchema('wikilink', () => ({
   toDOM: (node) => [
     'a',
     {
-      'data-lien': node.attrs.cible,
+      'data-lien': node.attrs.target,
       'data-alias': node.attrs.alias,
       class: 'wikilink',
       href: '#',
     },
-    node.attrs.alias || node.attrs.cible,
+    node.attrs.alias || node.attrs.target,
   ],
   parseMarkdown: {
     match: (node) => node.type === 'wikilink',
     runner: (state, node, type) => {
       state.addNode(type, {
-        cible: (node.value as string) ?? '',
+        target: (node.value as string) ?? '',
         alias: ((node as WikilinkNode).alias as string) ?? '',
       })
     },
@@ -120,7 +120,7 @@ export const wikilinkSchema = $nodeSchema('wikilink', () => ({
   toMarkdown: {
     match: (node) => node.type.name === 'wikilink',
     runner: (state, node) => {
-      state.addNode('wikilink', undefined, node.attrs.cible, {
+      state.addNode('wikilink', undefined, node.attrs.target, {
         alias: node.attrs.alias || undefined,
       })
     },

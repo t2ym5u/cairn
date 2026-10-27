@@ -87,18 +87,18 @@ describe('propose', () => {
     const vault = [action('Installer blackhole', { meeting: meeting.id })]
     const p = propose(extraction, meeting, vault)
     expect(p).toHaveLength(3)
-    expect(p[0].deja).toBe(true)
-    expect(p[1].deja).toBe(false)
+    expect(p[0].already).toBe(true)
+    expect(p[1].already).toBe(false)
   })
 
   it('does not confuse an action from another meeting', () => {
     const vault = [action('Installer BlackHole', { meeting: 'reunions/autre.md' })]
-    expect(propose(extraction, meeting, vault)[0].deja).toBe(false)
+    expect(propose(extraction, meeting, vault)[0].already).toBe(false)
   })
 
   it('spots an already created decision too', () => {
     const vault = [decision('pas de react', { meeting: meeting.id })]
-    expect(propose(extraction, meeting, vault)[2].deja).toBe(true)
+    expect(propose(extraction, meeting, vault)[2].already).toBe(true)
   })
 
   it('carries the due date and the owner over', () => {

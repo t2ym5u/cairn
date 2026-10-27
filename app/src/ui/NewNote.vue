@@ -13,17 +13,17 @@ const emit = defineEmits<{
   create: [type: EntityType, title: string, folder?: string, template?: string]
 }>()
 
-const ouvert = ref(false)
+const isOpen = ref(false)
 const type = ref<EntityType>('note')
 const title = ref('')
 const folder = ref('')
 const template = ref('')
 const field = ref<HTMLInputElement>()
 
-const disponibles = computed(() => noteTemplates(props.templates, type.value))
+const availableOnes = computed(() => noteTemplates(props.templates, type.value))
 
 async function open() {
-  ouvert.value = true
+  isOpen.value = true
   title.value = ''
   folder.value = ''
   template.value = ''
@@ -41,7 +41,7 @@ function commit() {
     folder.value.trim() || undefined,
     template.value || undefined,
   )
-  ouvert.value = false
+  isOpen.value = false
 }
 </script>
 
@@ -50,13 +50,13 @@ function commit() {
     <button
       class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
       :title="t('newNote.nouvelleNote')"
-      @click="ouvert ? (ouvert = false) : open()"
+      @click="isOpen ? (isOpen = false) : open()"
     >
       {{ t('newNote.nouvelle') }}
     </button>
 
     <div
-      v-if="ouvert"
+      v-if="isOpen"
       class="absolute right-0 z-20 mt-1 w-72 rounded-lg border border-bordure bg-surface p-3 shadow-lg"
     >
       <div class="mb-2 flex flex-wrap gap-1">
@@ -80,7 +80,7 @@ function commit() {
         :placeholder="t('newNote.titre')"
         class="w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
         @keydown.enter="commit"
-        @keydown.esc="ouvert = false"
+        @keydown.esc="isOpen = false"
       />
 
       <input
@@ -90,19 +90,19 @@ function commit() {
         :placeholder="`Dossier — vide : ${type}s/`"
         class="mt-2 w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
         @keydown.enter="commit"
-        @keydown.esc="ouvert = false"
+        @keydown.esc="isOpen = false"
       />
       <datalist id="dossiers-coffre">
         <option v-for="d in folders" :key="d" :value="d" />
       </datalist>
 
       <select
-        v-if="disponibles.length"
+        v-if="availableOnes.length"
         v-model="template"
         class="mt-2 w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none focus:border-focus"
       >
         <option value="">{{ t('newNote.sansModele') }}</option>
-        <option v-for="m in disponibles" :key="m.id" :value="m.id">{{ m.name }}</option>
+        <option v-for="m in availableOnes" :key="m.id" :value="m.id">{{ m.name }}</option>
       </select>
 
       <p class="mt-1.5 text-xs text-doux">

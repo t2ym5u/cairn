@@ -4,7 +4,7 @@ import { complete, RULES } from './gitignore'
 describe('complete', () => {
   it('creates the rules in an empty file', () => {
     const r = complete('')!
-    for (const regle of RULES) expect(r).toContain(regle)
+    for (const rule of RULES) expect(r).toContain(rule)
   })
 
   it('returns null when everything is already there', () => {

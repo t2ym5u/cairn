@@ -49,7 +49,7 @@ export const blockTemplates = (list: Template[]): Template[] =>
 export interface Variables {
   title?: string
   /** Reference timestamp, for the date substitutions. */
-  maintenant?: Date
+  now?: Date
   [key: string]: unknown
 }
 
@@ -62,19 +62,19 @@ const twoDigits = (n: number) => String(n).padStart(2, '0')
  * a typo should show up in the resulting note, not vanish.
  */
 export function applyTemplate(content: string, variables: Variables = {}): string {
-  const d = variables.maintenant ?? new Date()
-  const connues: Record<string, string> = {
+  const d = variables.now ?? new Date()
+  const knownOnes: Record<string, string> = {
     date: `${d.getFullYear()}-${twoDigits(d.getMonth() + 1)}-${twoDigits(d.getDate())}`,
     heure: `${twoDigits(d.getHours())}:${twoDigits(d.getMinutes())}`,
     // Variables typed by hand in a template: `{{titre}}`, not `{{title}}`.
     titre: variables.title ?? '',
     ...Object.fromEntries(
       Object.entries(variables)
-        .filter(([key, v]) => key !== 'maintenant' && v !== undefined && v !== null)
+        .filter(([key, v]) => key !== 'now' && v !== undefined && v !== null)
         .map(([key, v]) => [key, String(v)]),
     ),
   }
   return content.replace(/\{\{\s*([a-zA-Z0-9_-]+)\s*\}\}/g, (integer, name: string) =>
-    name in connues ? connues[name] : integer,
+    name in knownOnes ? knownOnes[name] : integer,
   )
 }

@@ -9,13 +9,13 @@ import {
 
 describe('parseDiarization', () => {
   it('accepts the shapes sherpa-onnx has printed over time', () => {
-    const tours = parseDiarization(
+    const turns = parseDiarization(
       ['0.031 -- 1.743 speaker_00', '1.800 --> 4.200 speaker_01', '4.5 - 6.0 spk0'].join(
         '\n',
       ),
     )
-    expect(tours.map((t) => t.speaker)).toEqual(['speaker_00', 'speaker_01', 'spk0'])
-    expect(tours[0]).toEqual({ start: 0.031, end: 1.743, speaker: 'speaker_00' })
+    expect(turns.map((t) => t.speaker)).toEqual(['speaker_00', 'speaker_01', 'spk0'])
+    expect(turns[0]).toEqual({ start: 0.031, end: 1.743, speaker: 'speaker_00' })
   })
 
   it('ignores banners and empty intervals', () => {
@@ -23,25 +23,25 @@ describe('parseDiarization', () => {
   })
 
   it('sorts by start — attribute relies on that to stop early', () => {
-    const tours = parseDiarization('5.0 -- 6.0 b\n1.0 -- 2.0 a')
-    expect(tours.map((t) => t.speaker)).toEqual(['a', 'b'])
+    const turns = parseDiarization('5.0 -- 6.0 b\n1.0 -- 2.0 a')
+    expect(turns.map((t) => t.speaker)).toEqual(['a', 'b'])
   })
 })
 
 describe('attribute', () => {
-  const tours = [
+  const turns = [
     { start: 0, end: 10, speaker: 'speaker_00' },
     { start: 10, end: 20, speaker: 'speaker_01' },
   ]
 
   it('attributes to the majority overlap, not to whoever spoke first', () => {
     // The segment starts on 00 but belongs three quarters to 01.
-    const out = attribute([{ start: 9, end: 13, text: 'à cheval' }], tours)
+    const out = attribute([{ start: 9, end: 13, text: 'à cheval' }], turns)
     expect(out[0].speaker).toBe('speaker_01')
   })
 
   it('leaves without a speaker what overlaps nothing', () => {
-    const out = attribute([{ start: 30, end: 32, text: 'hors tours' }], tours)
+    const out = attribute([{ start: 30, end: 32, text: 'hors tours' }], turns)
     expect(out[0].speaker).toBeUndefined()
     expect(out[0].text).toBe('hors tours')
   })
@@ -52,7 +52,7 @@ describe('attribute', () => {
       { start: 11, end: 12, text: 'deux' },
       { start: 99, end: 100, text: 'trois' },
     ]
-    expect(attribute(segments, tours)).toHaveLength(3)
+    expect(attribute(segments, turns)).toHaveLength(3)
   })
 })
 

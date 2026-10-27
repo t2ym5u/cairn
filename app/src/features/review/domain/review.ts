@@ -38,14 +38,14 @@ export const STEPS = [
 export type Step = (typeof STEPS)[number]
 
 export interface ReviewGroup {
-  etape: Step
+  step: Step
   entities: Entity[]
 }
 
 export interface ReviewContext {
   dormantThreshold: number
   projectLimit: number
-  maintenant?: number
+  now?: number
 }
 
 /** A capture that has not been typed yet: still a `note`, still tagged. */
@@ -82,8 +82,8 @@ export function projectsBeyond(entities: Entity[], limite: number): Project[] {
  * lengthens a list whose shortness is the point.
  */
 export function review(entities: Entity[], ctx: ReviewContext): ReviewGroup[] {
-  const maintenant = ctx.maintenant ?? Date.now()
-  const dormant = maintenant - ctx.dormantThreshold * JOUR
+  const now = ctx.now ?? Date.now()
+  const dormant = now - ctx.dormantThreshold * JOUR
 
   const par: Record<Step, Entity[]> = {
     inbox: entities.filter(isCapture),
@@ -100,7 +100,7 @@ export function review(entities: Entity[], ctx: ReviewContext): ReviewGroup[] {
     tropDeProjets: projectsBeyond(entities, ctx.projectLimit),
   }
 
-  return STEPS.map((etape) => ({ etape, entities: par[etape] })).filter(
+  return STEPS.map((step) => ({ step, entities: par[step] })).filter(
     (g) => g.entities.length > 0,
   )
 }
@@ -117,10 +117,10 @@ export const toSettle = (groupes: ReviewGroup[]): number =>
  * Calendar arithmetic, like everywhere else: a week is not always
  * 7 × 86 400 000 ms (ADR-0011).
  */
-export function daysSince(last: string, maintenant = Date.now()): number | null {
+export function daysSince(last: string, now = Date.now()): number | null {
   const d = Date.parse(`${last.slice(0, 10)}T12:00:00`)
   if (Number.isNaN(d)) return null
-  const midi = new Date(maintenant)
+  const midi = new Date(now)
   midi.setHours(12, 0, 0, 0)
   return Math.max(0, Math.round((midi.getTime() - d) / JOUR))
 }
@@ -131,10 +131,10 @@ export function daysSince(last: string, maintenant = Date.now()): number | null 
  * A vault that has never been reviewed is due: the first review is the one
  * that matters most, and waiting a week to suggest it wastes that week.
  */
-export function reviewDue(last: string, cadence = 7, maintenant = Date.now()): boolean {
+export function reviewDue(last: string, cadence = 7, now = Date.now()): boolean {
   if (!last) return true
-  const jours = daysSince(last, maintenant)
-  return jours === null || jours >= cadence
+  const dayCount = daysSince(last, now)
+  return dayCount === null || dayCount >= cadence
 }
 
 /**
@@ -149,10 +149,10 @@ export function reviewDue(last: string, cadence = 7, maintenant = Date.now()): b
  */
 export function languishingCaptures(
   entities: Entity[],
-  jours = 3,
-  maintenant = Date.now(),
+  dayCount = 3,
+  now = Date.now(),
 ): Entity[] {
-  const limite = maintenant - jours * JOUR
+  const limite = now - dayCount * JOUR
   return entities
     .filter(isCapture)
     .filter((e) => Date.parse(`${e.created.slice(0, 10)}T12:00:00`) < limite)
@@ -162,10 +162,10 @@ export function languishingCaptures(
 /** Actions open so long they are probably not actions any more. */
 export function stalledActions(
   entities: Entity[],
-  jours = 90,
-  maintenant = Date.now(),
+  dayCount = 90,
+  now = Date.now(),
 ): Action[] {
-  const limite = maintenant - jours * JOUR
+  const limite = now - dayCount * JOUR
   return entities
     .filter(isAction)
     .filter((a) => a.status === 'a-faire' || a.status === 'en-cours')

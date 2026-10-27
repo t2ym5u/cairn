@@ -36,9 +36,9 @@ const list = (key: string): string[] => {
 }
 
 /** Entities referenceable for a given field, sorted by title. */
-const candidats = (cible: EntityType): Entity[] =>
+const candidates = (target: EntityType): Entity[] =>
   props.entities
-    .filter((e) => e.type === cible)
+    .filter((e) => e.type === target)
     .sort((a, b) => a.title.localeCompare(b.title, 'fr'))
 
 const headingOf = (id: string): string =>
@@ -77,8 +77,8 @@ const jalons = computed<Milestone[]>(() => {
  * field rather than writing `jalons: []`.
  */
 function writeMilestones(suivants: Milestone[]) {
-  const propres = sortMilestones(cleanMilestones(suivants))
-  emit('update', { milestones: propres.length ? propres : undefined })
+  const ownFields = sortMilestones(cleanMilestones(suivants))
+  emit('update', { milestones: ownFields.length ? ownFields : undefined })
 }
 
 /** Kept local: re-sorting on every keystroke would move the row being typed. */
@@ -185,7 +185,7 @@ const fieldClass =
           @change="set(c.key, ($event.target as HTMLSelectElement).value)"
         >
           <option value="">—</option>
-          <option v-for="e in candidats(c.cible!)" :key="e.id" :value="e.id">
+          <option v-for="e in candidates(c.target!)" :key="e.id" :value="e.id">
             {{ e.title }}
           </option>
         </select>
@@ -211,7 +211,7 @@ const fieldClass =
           >
             <option value="">{{ t('properties.add') }}</option>
             <option
-              v-for="e in candidats(c.cible!).filter((x) => !list(c.key).includes(x.id))"
+              v-for="e in candidates(c.target!).filter((x) => !list(c.key).includes(x.id))"
               :key="e.id"
               :value="e.id"
             >

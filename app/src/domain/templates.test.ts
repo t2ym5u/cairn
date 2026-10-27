@@ -46,33 +46,33 @@ describe('modeles', () => {
 })
 
 describe('applyTemplate', () => {
-  const quand = new Date('2026-10-21T09:05:00')
+  const when = new Date('2026-10-21T09:05:00')
 
   it('substitutes date, time and title', () => {
     const r = applyTemplate('{{date}} {{heure}} — {{titre}}', {
       title: 'Point hebdo',
-      maintenant: quand,
+      now: when,
     })
     expect(r).toBe('2026-10-21 09:05 — Point hebdo')
   })
 
   it('accepts free variables', () => {
-    expect(applyTemplate('{{projet}}', { projet: 'Alpha', maintenant: quand })).toBe(
+    expect(applyTemplate('{{projet}}', { projet: 'Alpha', now: when })).toBe(
       'Alpha',
     )
   })
 
   it('leaves an unknown variable as it stands', () => {
     // A typo should show up in the resulting note, not vanish.
-    expect(applyTemplate('{{inexistant}}', { maintenant: quand })).toBe('{{inexistant}}')
+    expect(applyTemplate('{{inexistant}}', { now: when })).toBe('{{inexistant}}')
   })
 
   it('tolerates spaces inside the braces', () => {
-    expect(applyTemplate('{{  date  }}', { maintenant: quand })).toBe('2026-10-21')
+    expect(applyTemplate('{{  date  }}', { now: when })).toBe('2026-10-21')
   })
 
   it('substitutes every occurrence', () => {
-    expect(applyTemplate('{{date}}/{{date}}', { maintenant: quand })).toBe(
+    expect(applyTemplate('{{date}}/{{date}}', { now: when })).toBe(
       '2026-10-21/2026-10-21',
     )
   })

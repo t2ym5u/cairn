@@ -42,7 +42,7 @@ export class WhisperTranscriber implements TranscriberPort {
 
   async transcribe(
     cheminAudio: string,
-    options: { langue?: string; progression?: (part: number) => void } = {},
+    options: { spokenLang?: string; progression?: (part: number) => void } = {},
   ): Promise<Segment[]> {
     const tache = this.#file.then(() => this.#lancer(cheminAudio, options))
     this.#file = tache.catch(() => undefined)
@@ -51,21 +51,21 @@ export class WhisperTranscriber implements TranscriberPort {
 
   async #lancer(
     cheminAudio: string,
-    options: { langue?: string; progression?: (part: number) => void },
+    options: { spokenLang?: string; progression?: (part: number) => void },
   ): Promise<Segment[]> {
-    const langue = options.langue ?? 'fr'
+    const spokenLang = options.spokenLang ?? 'fr'
     // The language code reaches the arguments, so it is validated here too,
     // not solely relying on the capabilities' own validation.
-    if (!/^[a-z]{2}$/.test(langue))
-      throw new DisplayableError('erreur.codeLangueInvalide', { langue })
+    if (!/^[a-z]{2}$/.test(spokenLang))
+      throw new DisplayableError('erreur.codeLangueInvalide', { spokenLang })
 
     const template = await modelPath()
     if (!(await exists(template))) {
-      throw new DisplayableError('erreur.modeleWhisperIntrouvable', { chemin: template })
+      throw new DisplayableError('erreur.modeleWhisperIntrouvable', { path: template })
     }
 
-    const octets = await this.#read(cheminAudio)
-    const { echantillons, duration } = await toMono16k(octets)
+    const bytes = await this.#read(cheminAudio)
+    const { echantillons, duration } = await toMono16k(bytes)
 
     const folder = await join(await appLocalDataDir(), SUBFOLDER)
     await mkdir(folder, { recursive: true })
@@ -73,14 +73,14 @@ export class WhisperTranscriber implements TranscriberPort {
     await writeFile(wav, encodeWav(echantillons))
 
     const segments: Segment[] = []
-    let reste = ''
-    let erreurs = ''
+    let remainder = ''
+    let errors = ''
 
-    const commande = Command.create('whisper', ['-m', template, '-f', wav, '-l', langue])
-    commande.stdout.on('data', (morceau: string) => {
-      reste += morceau
-      const rows = reste.split(/\r?\n/)
-      reste = rows.pop() ?? ''
+    const command = Command.create('whisper', ['-m', template, '-f', wav, '-l', spokenLang])
+    command.stdout.on('data', (morceau: string) => {
+      remainder += morceau
+      const rows = remainder.split(/\r?\n/)
+      remainder = rows.pop() ?? ''
       for (const row of rows) {
         const segment = parseLine(row)
         if (!segment) continue
@@ -89,25 +89,25 @@ export class WhisperTranscriber implements TranscriberPort {
         if (duration > 0) options.progression?.(Math.min(1, segment.end / duration))
       }
     })
-    commande.stderr.on('data', (m: string) => {
-      erreurs += m
+    command.stderr.on('data', (m: string) => {
+      errors += m
     })
 
     const code = await new Promise<number>((resolve, rejeter) => {
-      commande.on('close', (d: { code: number | null }) => resolve(d.code ?? -1))
-      commande.on('error', (e: string) =>
+      command.on('close', (d: { code: number | null }) => resolve(d.code ?? -1))
+      command.on('error', (e: string) =>
         rejeter(new DisplayableError('erreur.whisperIntrouvable', { detail: String(e) })),
       )
-      commande.spawn().catch(rejeter)
+      command.spawn().catch(rejeter)
     })
 
-    const last = parseLine(reste)
+    const last = parseLine(remainder)
     if (last) segments.push(last)
 
     if (code !== 0 && !segments.length) {
       throw new DisplayableError('erreur.whisperEchec', {
         code,
-        detail: erreurs.split('\n').slice(-5).join('\n'),
+        detail: errors.split('\n').slice(-5).join('\n'),
       })
     }
     options.progression?.(1)

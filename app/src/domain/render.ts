@@ -19,7 +19,7 @@ export type Language = 'typescript' | 'javascript'
 
 export interface Cell {
   code: string
-  langage: Language
+  lang: Language
   /** Queries declared at the head of the cell, injected before it runs. */
   queries: Record<string, Criterion | AggregateCriterion>
   /** Offset just past the fence, used to write the output back into the note. */
@@ -85,7 +85,7 @@ export function resolveAsset(src: string, base?: string): string {
  * applied back to the Markdown without matching text, which breaks as soon as
  * two tasks say the same thing — the normal case in a checklist.
  *
- * `data-ligne` is relative to the string being rendered. The preview renders
+ * `data-line` is relative to the string being rendered. The preview renders
  * section by section, so it adds the section's own line offset back.
  */
 const INLINE_TASK = /^\[( |x|X)\]\s/
@@ -94,8 +94,8 @@ md.core.ruler.push('taches', (state) => {
   const tokens = state.tokens
   for (let i = 0; i < tokens.length; i++) {
     if (tokens[i].type !== 'list_item_open') continue
-    const ligne = tokens[i].map?.[0]
-    if (ligne === undefined) continue
+    const line = tokens[i].map?.[0]
+    if (line === undefined) continue
 
     // The content of the item's first paragraph.
     const inline = tokens.slice(i + 1, i + 4).find((j) => j.type === 'inline')
@@ -105,14 +105,14 @@ md.core.ruler.push('taches', (state) => {
 
     const fait = m[1].toLowerCase() === 'x'
     inline.content = inline.content.slice(m[0].length)
-    const premier = inline.children?.[0]
-    if (premier && premier.type === 'text') {
-      premier.content = premier.content.replace(INLINE_TASK, '')
+    const first = inline.children?.[0]
+    if (first && first.type === 'text') {
+      first.content = first.content.replace(INLINE_TASK, '')
     }
 
     const checkbox = new state.Token('html_inline', '', 0)
     checkbox.content =
-      `<input type="checkbox" class="tache" data-ligne="${ligne}"` +
+      `<input type="checkbox" class="tache" data-ligne="${line}"` +
       `${fait ? ' checked' : ''}> `
     inline.children = [checkbox, ...(inline.children ?? [])]
     tokens[i].attrJoin('class', 'tache-item')
@@ -146,9 +146,9 @@ md.core.ruler.push('callouts', (state) => {
     if (!m) continue
 
     inline.content = inline.content.slice(m[0].length)
-    const premier = inline.children?.[0]
-    if (premier && premier.type === 'text') {
-      premier.content = premier.content.replace(MARKER, '')
+    const first = inline.children?.[0]
+    if (first && first.type === 'text') {
+      first.content = first.content.replace(MARKER, '')
     }
     tokens[i].attrJoin('class', `encadre encadre-${m[1].toLowerCase()}`)
   }
@@ -162,7 +162,7 @@ md.renderer.rules.image = (tokens, i, options, env, self) => {
   return self.renderToken(tokens, i, options)
 }
 
-// Inline rule for wikilinks: emits a link carrying `data-lien`, which the
+// Inline rule for wikilinks: emits a link carrying `data-link`, which the
 // view intercepts through click delegation.
 md.inline.ruler.before('link', 'wikilink', (state, silent) => {
   const src = state.src
@@ -172,8 +172,8 @@ md.inline.ruler.before('link', 'wikilink', (state, silent) => {
   if (end < 0) return false
 
   const raw = src.slice(state.pos + 2, end)
-  const [cible, alias] = raw.split('|')
-  const clean = cible.split('#')[0].trim()
+  const [target, alias] = raw.split('|')
+  const clean = target.split('#')[0].trim()
   if (!clean) return false
 
   if (!silent) {
@@ -192,12 +192,12 @@ md.inline.ruler.before('link', 'wikilink', (state, silent) => {
 })
 
 function parseCell(info: string, corps: string, end: number): Cell {
-  const mot = info.trim().split(/\s+/)[0].toLowerCase()
-  const langage: Language =
-    mot === 'js' || mot === 'javascript' ? 'javascript' : 'typescript'
+  const word = info.trim().split(/\s+/)[0].toLowerCase()
+  const lang: Language =
+    word === 'js' || word === 'javascript' ? 'javascript' : 'typescript'
 
   const header = corps.match(HUB_HEADER)
-  if (!header) return { code: corps, langage, queries: {}, end }
+  if (!header) return { code: corps, lang, queries: {}, end }
 
   let raw: unknown
   try {
@@ -218,7 +218,7 @@ function parseCell(info: string, corps: string, end: number): Cell {
     }
     queries[name] = parseCriterion(criterion as Record<string, unknown>)
   }
-  return { code: corps, langage, queries, end }
+  return { code: corps, lang, queries, end }
 }
 
 /**
@@ -229,10 +229,10 @@ function parseCell(info: string, corps: string, end: number): Cell {
  */
 export function splitRender(content: string, base?: string): Segment[] {
   const segments: Segment[] = []
-  let dernier = 0
+  let latest = 0
 
   const pushMarkdown = (jusqua: number) => {
-    const before = content.slice(dernier, jusqua)
+    const before = content.slice(latest, jusqua)
     if (before.trim())
       segments.push({ genre: 'markdown', html: md.render(before, { base }) })
   }
@@ -265,7 +265,7 @@ export function splitRender(content: string, base?: string): Segment[] {
         source: m[2].trim(),
       })
     }
-    dernier = end
+    latest = end
   }
 
   pushMarkdown(content.length)
@@ -275,7 +275,7 @@ export function splitRender(content: string, base?: string): Segment[] {
 const OUTPUT_FENCE = /^[ \t]*```sortie[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*$\r?\n?/m
 
 /**
- * Inserts a cell's output just below it, as a ` ```sortie ` fence (ADR-0003) —
+ * Inserts a cell's output just below it, as a ` ```outputOf ` fence (ADR-0003) —
  * so it is visible in Obsidian too. A previous output in the same place is
  * replaced, never stacked.
  */
@@ -309,8 +309,8 @@ export function insertOutput(content: string, end: number, output: string): stri
   let after = content.slice(end)
 
   const separator = after.match(/^\r?\n\s*/)?.[0] ?? '\n'
-  const reste = after.slice(separator.length)
-  after = OUTPUT_FENCE.test(reste) ? reste.replace(OUTPUT_FENCE, '') : reste
+  const remainder = after.slice(separator.length)
+  after = OUTPUT_FENCE.test(remainder) ? remainder.replace(OUTPUT_FENCE, '') : remainder
 
   const block = `\`\`\`sortie\n${output.replace(/\s+$/, '')}\n\`\`\`\n`
   return `${before}\n\n${block}${after.startsWith('\n') ? after : `\n${after}`}`

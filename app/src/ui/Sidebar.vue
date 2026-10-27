@@ -96,9 +96,9 @@ function compare(a: Entity, b: Entity): number {
 }
 
 const sort = (list: Entity[]): Entity[] => {
-  const sorties = [...list].sort(compare)
+  const outputs = [...list].sort(compare)
   // Sorting by title stays ascending alphabetical: reversing it makes no sense.
-  return descendant.value && tri.value !== 'titre' ? sorties.reverse() : sorties
+  return descendant.value && tri.value !== 'titre' ? outputs.reverse() : outputs
 }
 
 interface Group {

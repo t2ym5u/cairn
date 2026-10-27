@@ -47,7 +47,7 @@ export class TauriVault implements VaultPort {
       (await open({ directory: true, multiple: false, title: 'Choisir le coffre' }))
     if (typeof chosen !== 'string') return null
     if (!(await exists(chosen)))
-      throw new DisplayableError('erreur.coffreIntrouvable', { chemin: chosen })
+      throw new DisplayableError('erreur.coffreIntrouvable', { path: chosen })
     this.#root = chosen
     localStorage.setItem(ROOT_KEY, chosen)
     await this.#ensureGitignore()
@@ -79,13 +79,13 @@ export class TauriVault implements VaultPort {
     }
   }
 
-  async inspecterNotes(path: string): Promise<{ id: string; contenu: string }[]> {
+  async inspecterNotes(path: string): Promise<{ id: string; content: string }[]> {
     try {
-      const chemins = await this.#walk(path, '')
+      const paths = await this.#walk(path, '')
       return await Promise.all(
-        chemins.map(async (id) => ({
+        paths.map(async (id) => ({
           id,
-          contenu: await readTextFile(`${path}/${id}`),
+          content: await readTextFile(`${path}/${id}`),
         })),
       )
     } catch {
@@ -96,8 +96,8 @@ export class TauriVault implements VaultPort {
 
   async lister(): Promise<Entity[]> {
     const root = this.#requireRoot()
-    const chemins = await this.#walk(root, '')
-    const entities = await Promise.all(chemins.map((id) => this.read(id)))
+    const paths = await this.#walk(root, '')
+    const entities = await Promise.all(paths.map((id) => this.read(id)))
     return entities.filter((e): e is Entity => e !== null)
   }
 
@@ -127,11 +127,11 @@ export class TauriVault implements VaultPort {
     await remove(`${this.#requireRoot()}/${id}`)
   }
 
-  async ecrireBinaire(path: string, octets: Uint8Array) {
+  async ecrireBinaire(path: string, bytes: Uint8Array) {
     const root = this.#requireRoot()
     const folder = path.split('/').slice(0, -1).join('/')
     if (folder) await mkdir(`${root}/${folder}`, { recursive: true })
-    await writeFile(`${root}/${path}`, octets)
+    await writeFile(`${root}/${path}`, bytes)
     return path
   }
 
@@ -147,37 +147,37 @@ export class TauriVault implements VaultPort {
   }
 
   async #walkFichiers(absolu: string, prefixe: string): Promise<string[]> {
-    const entrees = await readDir(absolu)
-    const sorties: string[] = []
-    for (const e of entrees) {
+    const entryList = await readDir(absolu)
+    const outputs: string[] = []
+    for (const e of entryList) {
       if (e.name.startsWith('.') || IGNORED.has(e.name)) continue
       const relative = prefixe ? `${prefixe}/${e.name}` : e.name
       if (e.isDirectory) {
-        sorties.push(...(await this.#walkFichiers(`${absolu}/${e.name}`, relative)))
+        outputs.push(...(await this.#walkFichiers(`${absolu}/${e.name}`, relative)))
       } else if (!e.name.toLowerCase().endsWith('.md')) {
-        sorties.push(relative)
+        outputs.push(relative)
       }
     }
-    return sorties
+    return outputs
   }
 
   async lireBinaire(path: string) {
     return readFile(`${this.#requireRoot()}/${path}`)
   }
 
-  async watch(rappel: (evenements: VaultEvent[]) => void) {
+  async watch(rappel: (events: VaultEvent[]) => void) {
     const root = this.#requireRoot()
     return watch(
       root,
-      (evenement) => {
-        const suppression =
-          typeof evenement.type === 'object' && 'remove' in evenement.type
-        const evenements = evenement.paths
+      (event) => {
+        const removal =
+          typeof event.type === 'object' && 'remove' in event.type
+        const events = event.paths
           .map((absolu) => this.#relative(root, absolu))
           .filter((id): id is string => id !== null)
           .filter((id) => !this.#isOurOwn(id))
-          .map((id) => ({ id, genre: suppression ? 'suppression' : 'maj' }) as const)
-        if (evenements.length) rappel(evenements)
+          .map((id) => ({ id, genre: removal ? 'suppression' : 'maj' }) as const)
+        if (events.length) rappel(events)
       },
       { recursive: true, delayMs: 300 },
     )
@@ -195,9 +195,9 @@ export class TauriVault implements VaultPort {
 
   /** True when we have just written this file ourselves. */
   #isOurOwn(id: string): boolean {
-    const quand = this.#ourWrites.get(id)
-    if (quand === undefined) return false
-    if (Date.now() - quand > WRITE_WINDOW) {
+    const when = this.#ourWrites.get(id)
+    if (when === undefined) return false
+    if (Date.now() - when > WRITE_WINDOW) {
       this.#ourWrites.delete(id)
       return false
     }
@@ -206,16 +206,16 @@ export class TauriVault implements VaultPort {
 
   /** Recursive walk, returning `.md` paths relative to the root. */
   async #walk(absolu: string, prefixe: string): Promise<string[]> {
-    const entrees = await readDir(absolu)
-    const sorties: string[] = []
-    for (const e of entrees) {
+    const entryList = await readDir(absolu)
+    const outputs: string[] = []
+    for (const e of entryList) {
       if (e.name.startsWith('.') || IGNORED.has(e.name)) continue
       const relative = prefixe ? `${prefixe}/${e.name}` : e.name
       if (e.isDirectory)
-        sorties.push(...(await this.#walk(`${absolu}/${e.name}`, relative)))
-      else if (e.name.toLowerCase().endsWith('.md')) sorties.push(relative)
+        outputs.push(...(await this.#walk(`${absolu}/${e.name}`, relative)))
+      else if (e.name.toLowerCase().endsWith('.md')) outputs.push(relative)
     }
-    return sorties
+    return outputs
   }
 
   #requireRoot(): string {

@@ -27,11 +27,11 @@ export class TauriShell implements ShellPort {
     await revealItemInDir(path)
   }
 
-  async ouvrirProjet(path: string, editeur: CodeEditor) {
+  async ouvrirProjet(path: string, editor: CodeEditor) {
     const absolu = path.startsWith('~/')
       ? await join(await homeDir(), path.slice(2))
       : path
-    const url = editorUrl(editeur, absolu)
+    const url = editorUrl(editor, absolu)
     // No scheme: let the system pick the application.
     if (url) await openUrl(url)
     else await openPath(absolu)

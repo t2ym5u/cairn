@@ -9,19 +9,19 @@ import type { EmbedderPort } from '../../../ports'
 
 const SIZE = 64
 
-const fingerprint = (texte: string): Float32Array => {
+const fingerprint = (textOf: string): Float32Array => {
   const v = new Float32Array(SIZE)
-  for (const mot of texte.toLowerCase().split(/\W+/).filter(Boolean)) {
+  for (const word of textOf.toLowerCase().split(/\W+/).filter(Boolean)) {
     let h = 0
-    for (let i = 0; i < mot.length; i++) h = (h * 31 + mot.charCodeAt(i)) | 0
+    for (let i = 0; i < word.length; i++) h = (h * 31 + word.charCodeAt(i)) | 0
     v[Math.abs(h) % SIZE] += 1
   }
   return v
 }
 
 export const mockEmbedder: EmbedderPort = {
-  modele: 'factice',
-  async disponible() {
+  model: 'factice',
+  async available() {
     return true
   },
   async plonger(textes) {

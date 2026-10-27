@@ -20,8 +20,8 @@ const writeText = (view: DataView, offsetBy: number, text: string) => {
  */
 export function encodeWav(echantillons: Float32Array, taux = WHISPER_RATE): Uint8Array {
   const dataBytes = echantillons.length * 2
-  const tampon = new ArrayBuffer(44 + dataBytes)
-  const view = new DataView(tampon)
+  const buffer = new ArrayBuffer(44 + dataBytes)
+  const view = new DataView(buffer)
 
   writeText(view, 0, 'RIFF')
   view.setUint32(4, 36 + dataBytes, true)
@@ -31,7 +31,7 @@ export function encodeWav(echantillons: Float32Array, taux = WHISPER_RATE): Uint
   view.setUint16(20, 1, true) // PCM integer
   view.setUint16(22, 1, true) // mono
   view.setUint32(24, taux, true)
-  view.setUint32(28, taux * 2, true) // octets par seconde
+  view.setUint32(28, taux * 2, true) // bytes par seconde
   view.setUint16(32, 2, true) // alignement de bloc
   view.setUint16(34, 16, true) // bits per sample
   writeText(view, 36, 'data')
@@ -41,5 +41,5 @@ export function encodeWav(echantillons: Float32Array, taux = WHISPER_RATE): Uint
     const v = Math.max(-1, Math.min(1, echantillons[i]))
     view.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true)
   }
-  return new Uint8Array(tampon)
+  return new Uint8Array(buffer)
 }

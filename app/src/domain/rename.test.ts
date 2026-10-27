@@ -14,48 +14,48 @@ describe('targetsEntity', () => {
 
 describe('replaceLinks', () => {
   const ancien = 'notes/ancien.md'
-  const nouveau = 'archive/nouveau.md'
+  const fresh = 'archive/nouveau.md'
 
   it('rewrites a plain link without adding an extension', () => {
-    expect(replaceLinks('Voir [[notes/ancien]].', ancien, nouveau)).toBe(
+    expect(replaceLinks('Voir [[notes/ancien]].', ancien, fresh)).toBe(
       'Voir [[archive/nouveau]].',
     )
   })
 
   it('keeps the extension when the link carried one', () => {
-    expect(replaceLinks('[[notes/ancien.md]]', ancien, nouveau)).toBe(
+    expect(replaceLinks('[[notes/ancien.md]]', ancien, fresh)).toBe(
       '[[archive/nouveau.md]]',
     )
   })
 
   it('keeps the alias, which belongs to whoever wrote the link', () => {
-    expect(replaceLinks('[[notes/ancien|mon texte]]', ancien, nouveau)).toBe(
+    expect(replaceLinks('[[notes/ancien|mon texte]]', ancien, fresh)).toBe(
       '[[archive/nouveau|mon texte]]',
     )
   })
 
   it('keeps the anchor', () => {
-    expect(replaceLinks('[[notes/ancien#section]]', ancien, nouveau)).toBe(
+    expect(replaceLinks('[[notes/ancien#section]]', ancien, fresh)).toBe(
       '[[archive/nouveau#section]]',
     )
   })
 
   it('keeps anchor and alias together', () => {
-    expect(replaceLinks('[[notes/ancien#s|texte]]', ancien, nouveau)).toBe(
+    expect(replaceLinks('[[notes/ancien#s|texte]]', ancien, fresh)).toBe(
       '[[archive/nouveau#s|texte]]',
     )
   })
 
   it("leaves links to other notes untouched", () => {
     const c = '[[notes/autre]] et [[notes/ancien]]'
-    expect(replaceLinks(c, ancien, nouveau)).toBe(
+    expect(replaceLinks(c, ancien, fresh)).toBe(
       '[[notes/autre]] et [[archive/nouveau]]',
     )
   })
 
   it('rewrites every occurrence', () => {
     const c = '[[notes/ancien]] puis [[notes/ancien|bis]]'
-    expect(replaceLinks(c, ancien, nouveau)).toBe(
+    expect(replaceLinks(c, ancien, fresh)).toBe(
       '[[archive/nouveau]] puis [[archive/nouveau|bis]]',
     )
   })

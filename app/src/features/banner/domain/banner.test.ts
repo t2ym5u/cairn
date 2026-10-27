@@ -10,7 +10,7 @@ const n = (id: string, front: string): Entity =>
   toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
 
 const cles = (e: Entity, autres: Entity[] = []) =>
-  banner(e, { entities: [e, ...autres], maintenant: NOW }).map((m) => m.cle)
+  banner(e, { entities: [e, ...autres], now: NOW }).map((m) => m.cle)
 
 describe('silence', () => {
   /**
@@ -40,7 +40,7 @@ describe('actions', () => {
         'a.md',
         `type: action\nstatut: en-attente\nattendDe: Marie\nmodifie: ${ilYA(12)}\nprojet: p.md`,
       ),
-      { entities: [], maintenant: NOW },
+      { entities: [], now: NOW },
     )
     expect(m[0]).toMatchObject({ cle: 'banner.attendDepuis', ton: 'information' })
     expect(m[0].params).toEqual({ qui: 'Marie', n: 12 })
@@ -54,7 +54,7 @@ describe('actions', () => {
       ),
       {
         entities: [],
-        maintenant: NOW,
+        now: NOW,
       },
     )
     expect(m[0]).toMatchObject({ cle: 'banner.enRetard', ton: 'alerte' })
@@ -89,7 +89,7 @@ describe('projects', () => {
   it('returns the progress and what is waiting', () => {
     const m = banner(n('p.md', `type: projet\nstatut: actif\nmodifie: ${ilYA(1)}`), {
       entities: actions,
-      maintenant: NOW,
+      now: NOW,
     })
     expect(m.map((x) => x.cle)).toEqual(['banner.projetEnAttente', 'banner.avancement'])
     expect(m.find((x) => x.cle === 'banner.avancement')!.params).toEqual({
@@ -122,7 +122,7 @@ describe('meetings', () => {
   it('says what came out of it', () => {
     const m = banner(n('r.md', 'type: reunion\ndate: 2026-10-01'), {
       entities: [n('a.md', 'type: action\nstatut: a-faire\nreunion: r.md\nprojet: p.md')],
-      maintenant: NOW,
+      now: NOW,
     })
     expect(m[0]).toMatchObject({ cle: 'banner.actionsNees' })
     expect(m[0].params.n).toBe(1)
@@ -146,7 +146,7 @@ describe('l’ordre', () => {
   it('puts the alerts before the rest', () => {
     const m = banner(n('a.md', `type: action\nstatut: a-faire\ncree: ${ilYA(200)}`), {
       entities: [],
-      maintenant: NOW,
+      now: NOW,
     })
     expect(m[0].ton).toBe('alerte')
     expect(m.at(-1)!.ton).not.toBe('alerte')

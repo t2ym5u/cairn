@@ -4,8 +4,8 @@ import type { Entity } from '../../../domain/types'
 import { archivable, archivePath, restoredPath, isArchived, leftBehind } from './archive'
 
 const NOW = Date.parse('2026-10-27T12:00:00Z')
-const ilYA = (jours: number) =>
-  new Date(NOW - jours * 86_400_000).toISOString().slice(0, 10)
+const ilYA = (dayCount: number) =>
+  new Date(NOW - dayCount * 86_400_000).toISOString().slice(0, 10)
 
 const n = (id: string, front: string): Entity =>
   toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
@@ -31,7 +31,7 @@ describe('the paths', () => {
 })
 
 describe('archivable', () => {
-  const coffre = [
+  const vault = [
     n('p1.md', `type: projet\nstatut: termine\nmodifie: ${ilYA(400)}`),
     n('p2.md', `type: projet\nstatut: termine\nmodifie: ${ilYA(10)}`),
     n('p3.md', `type: projet\nstatut: actif\nmodifie: ${ilYA(400)}`),
@@ -43,12 +43,12 @@ describe('archivable', () => {
   ]
 
   it('offers only what is settled **and** forgotten', () => {
-    expect(archivable(coffre, 180, NOW).map((e) => e.id)).toEqual(['p1.md', 'a1.md'])
+    expect(archivable(vault, 180, NOW).map((e) => e.id)).toEqual(['p1.md', 'a1.md'])
   })
 
   /** A project closed yesterday is still in the conversations. */
   it('leaves alone what has just been settled', () => {
-    expect(archivable(coffre, 180, NOW).map((e) => e.id)).not.toContain('p2.md')
+    expect(archivable(vault, 180, NOW).map((e) => e.id)).not.toContain('p2.md')
   })
 
   /**
@@ -56,22 +56,22 @@ describe('archivable', () => {
    * very reason for having written it down.
    */
   it('never offers a decision, a meeting or a note', () => {
-    const ids = archivable(coffre, 180, NOW).map((e) => e.id)
+    const ids = archivable(vault, 180, NOW).map((e) => e.id)
     expect(ids).not.toContain('d1.md')
     expect(ids).not.toContain('r1.md')
   })
 
   it('does not offer again what is already archived', () => {
-    expect(archivable(coffre, 180, NOW).map((e) => e.id)).not.toContain('archive/p0.md')
+    expect(archivable(vault, 180, NOW).map((e) => e.id)).not.toContain('archive/p0.md')
   })
 
   it('honours a different delay', () => {
-    expect(archivable(coffre, 5, NOW).map((e) => e.id)).toContain('p2.md')
+    expect(archivable(vault, 5, NOW).map((e) => e.id)).toContain('p2.md')
   })
 })
 
 describe('leftBehind', () => {
-  const coffre = [
+  const vault = [
     n('p.md', 'type: projet\nstatut: termine'),
     n('ouverte.md', 'type: action\nstatut: a-faire\nprojet: p.md'),
     n('attente.md', 'type: action\nstatut: en-attente\nprojet: p.md'),
@@ -85,14 +85,14 @@ describe('leftBehind', () => {
    */
   it('flags the live work attached to what is leaving', () => {
     expect(
-      leftBehind(coffre, ['p.md'])
+      leftBehind(vault, ['p.md'])
         .map((e) => e.id)
         .sort(),
     ).toEqual(['attente.md', 'ouverte.md'])
   })
 
   it('does not count what is already settled, nor what is elsewhere', () => {
-    const ids = leftBehind(coffre, ['p.md']).map((e) => e.id)
+    const ids = leftBehind(vault, ['p.md']).map((e) => e.id)
     expect(ids).not.toContain('faite.md')
     expect(ids).not.toContain('ailleurs.md')
   })

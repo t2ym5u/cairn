@@ -37,17 +37,17 @@ export interface Mention {
  * field may hold a bare day (`2026-10-15`) or a full timestamp, and comparing
  * one against the other lands a day off — which on a banner reads as a lie.
  */
-function jours(depuis: string, maintenant: number): number {
+function dayCount(depuis: string, now: number): number {
   const d = Date.parse(`${depuis.slice(0, 10)}T12:00:00`)
   if (Number.isNaN(d)) return 0
-  const midi = new Date(maintenant)
+  const midi = new Date(now)
   midi.setHours(12, 0, 0, 0)
   return Math.max(0, Math.round((midi.getTime() - d) / JOUR))
 }
 
 export interface BannerContext {
   entities: Entity[]
-  maintenant?: number
+  now?: number
   /** Days after which an open action is probably not an action any more. */
   seuilEnsablement?: number
 }
@@ -59,34 +59,34 @@ export interface BannerContext {
  * that the note needs nothing.
  */
 export function banner(e: Entity, ctx: BannerContext): Mention[] {
-  const maintenant = ctx.maintenant ?? Date.now()
-  const ensable = ctx.seuilEnsablement ?? 90
+  const now = ctx.now ?? Date.now()
+  const stalled = ctx.seuilEnsablement ?? 90
   const out: Mention[] = []
 
   if (isAction(e)) {
-    const ouverte = e.status === 'a-faire' || e.status === 'en-cours'
+    const openOne = e.status === 'a-faire' || e.status === 'en-cours'
 
     if (e.status === 'en-attente') {
       out.push({
         cle: e.attendDe ? 'banner.attendDepuis' : 'banner.attendSansQui',
-        params: { qui: e.attendDe ?? '', n: jours(e.modified, maintenant) },
+        params: { qui: e.attendDe ?? '', n: dayCount(e.modified, now) },
         ton: 'information',
       })
     }
-    if (ouverte && e.due && jours(e.due, maintenant) > 0) {
+    if (openOne && e.due && dayCount(e.due, now) > 0) {
       out.push({
         cle: 'banner.enRetard',
-        params: { n: jours(e.due, maintenant) },
+        params: { n: dayCount(e.due, now) },
         ton: 'alerte',
       })
     }
-    if (ouverte && !e.due) {
+    if (openOne && !e.due) {
       out.push({ cle: 'banner.sansEcheance', params: {}, ton: 'alerte' })
     }
-    if (ouverte && jours(e.created, maintenant) >= ensable) {
+    if (openOne && dayCount(e.created, now) >= stalled) {
       out.push({
         cle: 'banner.ensablee',
-        params: { n: jours(e.created, maintenant) },
+        params: { n: dayCount(e.created, now) },
         ton: 'information',
       })
     }
@@ -117,9 +117,9 @@ export function banner(e: Entity, ctx: BannerContext): Mention[] {
       })
     }
     if (e.status === 'actif') {
-      const dort = jours(e.modified, maintenant)
-      if (dort >= 30) {
-        out.push({ cle: 'banner.dort', params: { n: dort }, ton: 'alerte' })
+      const isAsleep = dayCount(e.modified, now)
+      if (isAsleep >= 30) {
+        out.push({ cle: 'banner.dort', params: { n: isAsleep }, ton: 'alerte' })
       }
     }
   }
@@ -155,6 +155,6 @@ export function banner(e: Entity, ctx: BannerContext): Mention[] {
     }
   }
 
-  const rang: Record<Tone, number> = { alerte: 0, information: 1, calme: 2 }
-  return out.sort((a, b) => rang[a.ton] - rang[b.ton])
+  const rank: Record<Tone, number> = { alerte: 0, information: 1, calme: 2 }
+  return out.sort((a, b) => rank[a.ton] - rank[b.ton])
 }

@@ -61,22 +61,22 @@ export function attachmentPath(
   type: string,
   nomOrigine: string | undefined,
   pris: Iterable<string>,
-  maintenant = new Date(),
+  now = new Date(),
 ): string {
-  const horodatage = maintenant.toISOString().slice(0, 19).replace(/[:T]/g, '-')
+  const timestamp = now.toISOString().slice(0, 19).replace(/[:T]/g, '-')
   const base = nomOrigine ? nameOn(nomOrigine) : 'colle'
   const ext = extension(type, nomOrigine)
-  const occupes = new Set(pris)
+  const taken = new Set(pris)
 
-  let candidat = `${FILES_FOLDER}/${horodatage}-${base}.${ext}`
-  for (let n = 2; occupes.has(candidat); n++) {
-    candidat = `${FILES_FOLDER}/${horodatage}-${base}-${n}.${ext}`
+  let candidate = `${FILES_FOLDER}/${timestamp}-${base}.${ext}`
+  for (let n = 2; taken.has(candidate); n++) {
+    candidate = `${FILES_FOLDER}/${timestamp}-${base}-${n}.${ext}`
   }
-  return candidat
+  return candidate
 }
 
 /** Markdown to insert: an image is displayed, anything else becomes a link. */
 export const attachmentMarkdown = (path: string, type: string, name?: string): string => {
-  const etiquette = name ? nameOn(name) : 'fichier'
-  return isImage(type) ? `![${etiquette}](${path})` : `[${etiquette}](${path})`
+  const label = name ? nameOn(name) : 'fichier'
+  return isImage(type) ? `![${label}](${path})` : `[${label}](${path})`
 }

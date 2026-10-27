@@ -8,10 +8,10 @@ const t = useT()
 const props = defineProps<{ value: string[]; connus: string[] }>()
 const emit = defineEmits<{ update: [tags: string[]] }>()
 
-const saisie = ref('')
+const typed = ref('')
 
 const suggestions = computed(() => {
-  const q = normaliseTag(saisie.value)
+  const q = normaliseTag(typed.value)
   if (!q) return []
   return props.connus.filter((t) => t.includes(q) && !props.value.includes(t)).slice(0, 6)
 })
@@ -20,7 +20,7 @@ function add(raw: string) {
   const t = normaliseTag(raw)
   // A duplicate is not an error: it is silently ignored.
   if (t && !props.value.includes(t)) emit('update', [...props.value, t])
-  saisie.value = ''
+  typed.value = ''
 }
 
 const without = (t: string) =>
@@ -31,7 +31,7 @@ const without = (t: string) =>
 
 /** Backspace on an empty field removes the last tag — the usual shortcut. */
 function onEnter() {
-  if (!saisie.value && props.value.length) emit('update', props.value.slice(0, -1))
+  if (!typed.value && props.value.length) emit('update', props.value.slice(0, -1))
 }
 </script>
 
@@ -54,13 +54,13 @@ function onEnter() {
 
     <div class="relative min-w-24 flex-1">
       <input
-        v-model="saisie"
+        v-model="typed"
         type="text"
         :placeholder="t('tags.tag')"
         class="w-full bg-transparent py-0.5 text-xs outline-none placeholder:text-faible"
-        @keydown.enter.prevent="add(saisie)"
+        @keydown.enter.prevent="add(typed)"
         @keydown.delete="onEnter"
-        @keydown.esc="saisie = ''"
+        @keydown.esc="typed = ''"
       />
       <ul
         v-if="suggestions.length"

@@ -7,7 +7,7 @@ import {
   enAttente,
   orphanNotes,
   dormantProjects,
-  tableau,
+  board,
 } from './kpi'
 import type { Action, Entity, Note, Project } from './types'
 
@@ -123,7 +123,7 @@ describe('orphanNotes', () => {
 
 describe('tableau', () => {
   it('returns no mean age when no action is open', () => {
-    expect(tableau([project('p')], NOW).meanAgeOfOpenActions).toBeNull()
+    expect(board([project('p')], NOW).meanAgeOfOpenActions).toBeNull()
   })
 })
 
@@ -186,7 +186,7 @@ describe('isActionOpen, with waiting', () => {
    * indicators — and that is exactly how a follow-up gets forgotten.
    */
   it('counts a waiting action among the open ones', () => {
-    const t = tableau([action('a', { status: 'en-attente', attendDe: 'Marie' })])
+    const t = board([action('a', { status: 'en-attente', attendDe: 'Marie' })])
     expect(t.actionsOuvertes).toBe(1)
     expect(t.actionsEnAttente).toBe(1)
     expect(t.actionableActions).toBe(0)

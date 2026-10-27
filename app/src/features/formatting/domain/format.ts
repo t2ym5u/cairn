@@ -54,8 +54,8 @@ const BULLET = /^(\s*)([*+])(\s+)/
  */
 const TRAILING_SPACE = /\S {2,}$/
 
-const hardBreak = (lignes: string[], i: number): boolean =>
-  TRAILING_SPACE.test(lignes[i]) && !!lignes[i + 1]?.trim()
+const hardBreak = (lines: string[], i: number): boolean =>
+  TRAILING_SPACE.test(lines[i]) && !!lines[i + 1]?.trim()
 
 /** Splits the frontmatter off, so no rule can reach it. */
 function splitFrontmatter(markdown: string): { header: string; corps: string } {
@@ -66,64 +66,64 @@ function splitFrontmatter(markdown: string): { header: string; corps: string } {
 }
 
 /** Marks each line of the body: inside a fence, or not. */
-function outsideFence(lignes: string[]): boolean[] {
+function outsideFence(lines: string[]): boolean[] {
   const out: boolean[] = []
-  let cloture: string | null = null
-  for (const ligne of lignes) {
-    const f = ligne.match(CODE_FENCE)
+  let fence: string | null = null
+  for (const line of lines) {
+    const f = line.match(CODE_FENCE)
     if (f) {
       // The fence line itself belongs to the fence, opening or closing.
       out.push(false)
-      if (cloture === null) cloture = f[1][0]
-      else if (f[1][0] === cloture) cloture = null
+      if (fence === null) fence = f[1][0]
+      else if (f[1][0] === fence) fence = null
       continue
     }
-    out.push(cloture === null)
+    out.push(fence === null)
   }
   return out
 }
 
 export function formatMarkdown(markdown: string, regles: FormatRules = DEFAULT_RULES): string {
   const { header, corps } = splitFrontmatter(markdown)
-  let lignes = corps.split('\n')
-  const libre = outsideFence(lignes)
+  let lines = corps.split('\n')
+  const free = outsideFence(lines)
 
-  lignes = lignes.map((ligne, i) => {
-    if (!libre[i]) return ligne
-    let out = ligne
+  lines = lines.map((line, i) => {
+    if (!free[i]) return line
+    let out = line
     if (regles.espacesFinaux) {
-      out = hardBreak(lignes, i) ? out.replace(/ +$/, '  ') : out.replace(/\s+$/, '')
+      out = hardBreak(lines, i) ? out.replace(/ +$/, '  ') : out.replace(/\s+$/, '')
     }
     if (regles.puces) out = out.replace(BULLET, '$1-$3')
     return out
   })
 
   if (regles.lignesVides) {
-    const gardees: string[] = []
-    for (let i = 0; i < lignes.length; i++) {
-      const vide = libre[i] && !lignes[i].trim()
-      const blankBefore = gardees.length > 0 && !gardees.at(-1)!.trim()
-      if (vide && blankBefore && libre[i - 1]) continue
-      gardees.push(lignes[i])
+    const kept: string[] = []
+    for (let i = 0; i < lines.length; i++) {
+      const isEmpty = free[i] && !lines[i].trim()
+      const blankBefore = kept.length > 0 && !kept.at(-1)!.trim()
+      if (isEmpty && blankBefore && free[i - 1]) continue
+      kept.push(lines[i])
     }
-    lignes = gardees
+    lines = kept
   }
 
   if (regles.titres) {
     const aere: string[] = []
-    lignes.forEach((ligne, i) => {
-      const isHeading = libre[i] && TITRE.test(ligne)
+    lines.forEach((line, i) => {
+      const isHeading = free[i] && TITRE.test(line)
       if (isHeading && aere.length && aere.at(-1)!.trim()) aere.push('')
-      aere.push(ligne)
+      aere.push(line)
       if (isHeading) {
-        const next = lignes[i + 1]
+        const next = lines[i + 1]
         if (next?.trim()) aere.push('')
       }
     })
-    lignes = aere
+    lines = aere
   }
 
-  let out = lignes.join('\n')
+  let out = lines.join('\n')
   if (regles.finDeFichier) out = `${out.replace(/\n+$/, '')}\n`
   // An empty note stays empty: a lone `\n` would be noise in Git.
   if (!out.trim()) out = ''

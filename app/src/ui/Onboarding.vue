@@ -28,9 +28,9 @@ const props = defineProps<{
   /** Raw notes of the chosen vault, read before anything is written. */
   notes: RawNote[]
   /** Set once a folder has been chosen. */
-  chemin: string
+  path: string
   /** True while the vault is being read. */
-  chargement: boolean
+  loading: boolean
 }>()
 const emit = defineEmits<{
   openExisting: []
@@ -44,22 +44,22 @@ const emit = defineEmits<{
 
 const t = useT()
 
-const etape = ref<1 | 2 | 3>(1)
+const step = ref<1 | 2 | 3>(1)
 const details = ref(false)
 
 const releve = computed(() => survey(props.notes))
 const propositions = computed(() => propose(props.notes))
-const retenues = ref<Set<string> | null>(null)
+const keptOnes = ref<Set<string> | null>(null)
 
 /** Everything is accepted by default; unticking is the deliberate act. */
 const isKept = (p: Proposal) =>
-  retenues.value === null ? true : retenues.value.has(p.id)
+  keptOnes.value === null ? true : keptOnes.value.has(p.id)
 
 function toggle(p: Proposal) {
-  const s = new Set(retenues.value ?? propositions.value.map((x) => x.id))
+  const s = new Set(keptOnes.value ?? propositions.value.map((x) => x.id))
   if (s.has(p.id)) s.delete(p.id)
   else s.add(p.id)
-  retenues.value = s
+  keptOnes.value = s
 }
 
 const acceptees = computed(() => propositions.value.filter(isKept))
@@ -71,20 +71,20 @@ const cadence = ref(7)
 
 /** A vault with nothing in it skips the migration step: there is nothing to migrate. */
 function next() {
-  if (etape.value === 1) {
+  if (step.value === 1) {
     limite.value = startingLimit(projets.value)
-    etape.value = propositions.value.length ? 2 : 3
-  } else if (etape.value === 2) {
+    step.value = propositions.value.length ? 2 : 3
+  } else if (step.value === 2) {
     limite.value = startingLimit(projets.value)
-    etape.value = 3
+    step.value = 3
   }
 }
 
-const nom = (id: string) => id.split('/').pop()?.replace(/\.md$/i, '') ?? id
+const name = (id: string) => id.split('/').pop()?.replace(/\.md$/i, '') ?? id
 
-const bouton =
+const button =
   'rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90'
-const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol'
+const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol'
 </script>
 
 <template>
@@ -93,7 +93,7 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
     <span class="mb-5 block h-10 w-10 text-texte" v-html="logo" />
 
     <!-- =============================================== choix du coffre -->
-    <template v-if="!chemin">
+    <template v-if="!path">
       <h1 class="text-2xl font-semibold">{{ t('onboarding.titre') }}</h1>
       <p class="mt-2 max-w-prose text-sm text-doux">{{ t('onboarding.intro') }}</p>
 
@@ -153,19 +153,19 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
     </template>
 
     <!-- ==================================================== what we found -->
-    <template v-else-if="etape === 1">
+    <template v-else-if="step === 1">
       <h1 class="text-2xl font-semibold">{{ t('onboarding.trouve') }}</h1>
-      <p class="mt-1 font-mono text-xs text-faible">{{ chemin }}</p>
+      <p class="mt-1 font-mono text-xs text-faible">{{ path }}</p>
 
-      <p v-if="chargement" class="mt-6 text-sm text-doux">{{ t('onboarding.lecture') }}</p>
+      <p v-if="loading" class="mt-6 text-sm text-doux">{{ t('onboarding.lecture') }}</p>
 
       <template v-else>
         <p class="mt-4 text-sm">{{ t('onboarding.notesTrouvees', { n: releve.total }) }}</p>
 
         <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
-          <div v-if="releve.deja" class="rounded-lg border border-bordure p-3">
+          <div v-if="releve.already" class="rounded-lg border border-bordure p-3">
             <dt class="text-xs text-doux">{{ t('onboarding.dejaTypees') }}</dt>
-            <dd class="text-lg tabular-nums">{{ releve.deja }}</dd>
+            <dd class="text-lg tabular-nums">{{ releve.already }}</dd>
           </div>
           <div v-if="releve.withTasks" class="rounded-lg border border-bordure p-3">
             <dt class="text-xs text-doux">{{ t('onboarding.withTasks') }}</dt>
@@ -173,12 +173,12 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
           </div>
         </dl>
 
-        <div v-if="releve.dossiers.length" class="mt-4">
+        <div v-if="releve.folders.length" class="mt-4">
           <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-doux">
             {{ t('onboarding.dossiers') }}
           </p>
           <p class="text-sm text-doux">
-            {{ releve.dossiers.slice(0, 8).map((d) => `${d.nom} (${d.notes})`).join(' · ') }}
+            {{ releve.folders.slice(0, 8).map((d) => `${d.name} (${d.notes})`).join(' · ') }}
           </p>
         </div>
 
@@ -192,8 +192,8 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
         </div>
 
         <div class="mt-6 flex items-center gap-2">
-          <button :class="bouton" @click="next">{{ t('onboarding.suivant') }}</button>
-          <button :class="secondaire" @click="emit('cancel')">
+          <button :class="button" @click="next">{{ t('onboarding.suivant') }}</button>
+          <button :class="secondary" @click="emit('cancel')">
             {{ t('onboarding.changerDeCoffre') }}
           </button>
         </div>
@@ -201,7 +201,7 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
     </template>
 
     <!-- ===================================================== les types -->
-    <template v-else-if="etape === 2">
+    <template v-else-if="step === 2">
       <h1 class="text-2xl font-semibold">{{ t('onboarding.typer') }}</h1>
       <p class="mt-2 max-w-prose text-sm text-doux">{{ t('onboarding.typerAide') }}</p>
 
@@ -215,9 +215,9 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
               @change="toggle(p)"
             />
             <span class="min-w-0 flex-1">
-              <span class="block truncate text-sm">{{ nom(p.id) }}</span>
+              <span class="block truncate text-sm">{{ name(p.id) }}</span>
               <span class="block truncate text-xs text-faible">
-                {{ t(`type.${p.type}`) }} — {{ t(p.motif, { n: p.nombre ?? 0 }) }}
+                {{ t(`type.${p.type}`) }} — {{ t(p.pattern, { n: p.nombre ?? 0 }) }}
               </span>
             </span>
           </label>
@@ -225,10 +225,10 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
       </ul>
 
       <div class="mt-5 flex items-center gap-2">
-        <button :class="bouton" @click="next">
+        <button :class="button" @click="next">
           {{ t('onboarding.typerRetenues', { n: acceptees.length }) }}
         </button>
-        <button :class="secondaire" @click="retenues = new Set()">
+        <button :class="secondary" @click="keptOnes = new Set()">
           {{ t('onboarding.toutDecocher') }}
         </button>
       </div>
@@ -272,7 +272,7 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
       </div>
 
       <button
-        :class="`${bouton} mt-6 self-start`"
+        :class="`${button} mt-6 self-start`"
         @click="emit('terminer', acceptees, limite, cadence)"
       >
         {{ t('onboarding.start') }}

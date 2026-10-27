@@ -36,9 +36,9 @@ export type Messages = Record<string, string>
  */
 export function resolveLocale(choix: UiLanguage, navigateur?: string): Locale {
   if (choix !== 'systemDark') return choix
-  const racine = (navigateur ?? '').toLowerCase().split('-')[0]
-  return (LOCALES as readonly string[]).includes(racine)
-    ? (racine as Locale)
+  const root = (navigateur ?? '').toLowerCase().split('-')[0]
+  return (LOCALES as readonly string[]).includes(root)
+    ? (root as Locale)
     : FALLBACK_LOCALE
 }
 
@@ -58,10 +58,10 @@ const PARAM = /\{(\w+)\}/g
 
 /** Substitutes `{name}` placeholders. An unknown name is left as written. */
 export const interpolate = (
-  modele: string,
+  model: string,
   params: Record<string, string | number> = {},
 ): string =>
-  modele.replace(PARAM, (brut, nom) => (nom in params ? String(params[nom]) : brut))
+  model.replace(PARAM, (raw, name) => (name in params ? String(params[name]) : raw))
 
 /**
  * Translates one key.
@@ -77,16 +77,16 @@ export function translate(
   cle: string,
   params: Record<string, string | number> = {},
 ): string {
-  const modele = messages[cle] ?? secours[cle]
-  if (modele === undefined) return cle
-  const choisi = modele.includes('|')
+  const model = messages[cle] ?? secours[cle]
+  if (model === undefined) return cle
+  const chosenOne = model.includes('|')
     ? pluriel(
-        modele.split('|').map((f) => f.trim()),
+        model.split('|').map((f) => f.trim()),
         Number(params.n ?? 0),
         locale,
       )
-    : modele
-  return interpolate(choisi, params)
+    : model
+  return interpolate(chosenOne, params)
 }
 
 export type Translator = (cle: string, params?: Record<string, string | number>) => string

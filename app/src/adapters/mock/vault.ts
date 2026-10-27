@@ -204,8 +204,8 @@ export class MockVault implements VaultPort {
   }
 
   async lister(): Promise<Entity[]> {
-    const maintenant = new Date().toISOString()
-    return [...this.#files].map(([id, raw]) => toEntity(id, raw, maintenant))
+    const now = new Date().toISOString()
+    return [...this.#files].map(([id, raw]) => toEntity(id, raw, now))
   }
 
   async read(id: string) {
@@ -225,21 +225,21 @@ export class MockVault implements VaultPort {
     this.#notify([{ id, genre: 'suppression' }])
   }
 
-  async ecrireBinaire(path: string, octets: Uint8Array): Promise<string> {
-    void octets
-    throw new DisplayableError('erreur.ecritureBinaireFactice', { chemin: path })
+  async ecrireBinaire(path: string, bytes: Uint8Array): Promise<string> {
+    void bytes
+    throw new DisplayableError('erreur.ecritureBinaireFactice', { path: path })
   }
 
   async listerFichiers(): Promise<string[]> {
     return []
   }
 
-  async inspecterNotes(): Promise<{ id: string; contenu: string }[]> {
+  async inspecterNotes(): Promise<{ id: string; content: string }[]> {
     return []
   }
 
   async lireBinaire(path: string): Promise<Uint8Array> {
-    throw new DisplayableError('erreur.lectureBinaireFactice', { chemin: path })
+    throw new DisplayableError('erreur.lectureBinaireFactice', { path: path })
   }
 
   async watch(rappel: (e: VaultEvent[]) => void) {
@@ -247,7 +247,7 @@ export class MockVault implements VaultPort {
     return () => this.#subscribers.delete(rappel)
   }
 
-  #notify(evenements: VaultEvent[] = []) {
-    for (const r of this.#subscribers) r(evenements)
+  #notify(events: VaultEvent[] = []) {
+    for (const r of this.#subscribers) r(events)
   }
 }

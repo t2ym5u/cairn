@@ -11,7 +11,7 @@ const locale = useLocale()
 const props = defineProps<{ journal: JournalPort }>()
 const emit = defineEmits<{
   /** Returns `null` when the undo succeeded, otherwise the reason for the refusal. */
-  cancel: [resolve: (raison: string | null) => void]
+  cancel: [resolve: (reason: string | null) => void]
 }>()
 
 /**
@@ -21,8 +21,8 @@ const emit = defineEmits<{
  * question after the fact — « which commit do I revert? » — not to watch
  * operations go by.
  */
-const entrees = ref<Entry[]>([])
-const refus = ref<string>()
+const entryList = ref<Entry[]>([])
+const refusal = ref<string>()
 const cancellation = ref(false)
 
 /**
@@ -34,43 +34,43 @@ const cancellation = ref(false)
  */
 async function cancel() {
   cancellation.value = true
-  refus.value = undefined
+  refusal.value = undefined
   try {
-    const raison = await new Promise<string | null>((resolve) => emit('cancel', resolve))
-    if (raison) refus.value = raison
+    const reason = await new Promise<string | null>((resolve) => emit('cancel', resolve))
+    if (reason) refusal.value = reason
     await reload()
   } finally {
     cancellation.value = false
   }
 }
-const charge = ref(false)
+const loaded = ref(false)
 
 async function reload() {
-  entrees.value = (await props.journal.readEntries()).reverse()
-  charge.value = true
+  entryList.value = (await props.journal.readEntries()).reverse()
+  loaded.value = true
 }
 
 onMounted(reload)
 
 /** Groups by day: a chronology is read by day, not by timestamp. */
-const jours = computed(() => {
+const dayCount = computed(() => {
   const buckets = new Map<string, Entry[]>()
-  for (const e of entrees.value) {
-    const jour = e.at.slice(0, 10)
-    buckets.set(jour, [...(buckets.get(jour) ?? []), e])
+  for (const e of entryList.value) {
+    const day = e.at.slice(0, 10)
+    buckets.set(day, [...(buckets.get(day) ?? []), e])
   }
-  return [...buckets].map(([jour, lignes]) => ({
-    jour,
-    label: new Date(`${jour}T12:00:00`).toLocaleDateString(bcp47Tag(locale.value), {
+  return [...buckets].map(([day, lines]) => ({
+    day,
+    label: new Date(`${day}T12:00:00`).toLocaleDateString(bcp47Tag(locale.value), {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
     }),
-    lignes,
+    lines,
   }))
 })
 
-const heure = (at: string) =>
+const hour = (at: string) =>
   new Date(at).toLocaleTimeString(bcp47Tag(locale.value), {
     hour: '2-digit',
     minute: '2-digit',
@@ -83,7 +83,7 @@ const heure = (at: string) =>
       <p class="text-sm font-medium">{{ t('journal.journalDesOperations') }}</p>
       <button
         class="ml-auto rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol disabled:opacity-50"
-        :disabled="cancellation || !entrees.length"
+        :disabled="cancellation || !entryList.length"
         @click="cancel"
       >
         {{ t('journal.undoLast') }}
@@ -107,22 +107,22 @@ const heure = (at: string) =>
       {{ t('journal.ceQueCairnAEcrit') }}
     </p>
 
-    <p v-if="refus" class="mb-2 text-xs text-alerte">
-      {{ t(`journal.refus.${refus}`) }}
+    <p v-if="refusal" class="mb-2 text-xs text-alerte">
+      {{ t(`journal.refus.${refusal}`) }}
     </p>
 
-    <p v-if="charge && !entrees.length" class="text-xs text-faible">
+    <p v-if="loaded && !entryList.length" class="text-xs text-faible">
       {{ t('journal.rienEncoreAucuneOperationDe') }}
     </p>
 
-    <div v-for="j in jours" :key="j.jour" class="mb-3">
+    <div v-for="j in dayCount" :key="j.day" class="mb-3">
       <h3 class="mb-1 text-xs font-semibold uppercase tracking-wide text-faible">
         {{ j.label }}
       </h3>
       <ul class="space-y-0.5">
-        <li v-for="(e, i) in j.lignes" :key="i" class="flex items-baseline gap-2 text-sm">
+        <li v-for="(e, i) in j.lines" :key="i" class="flex items-baseline gap-2 text-sm">
           <span class="w-10 shrink-0 text-xs tabular-nums text-faible">{{
-            heure(e.at)
+            hour(e.at)
           }}</span>
           <span :class="touchesSeveralNotes(e.op) ? '' : 'text-doux'">
             {{ describeOperation(e.op) }}

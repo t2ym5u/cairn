@@ -38,11 +38,11 @@ const groupes = computed(() =>
   }),
 )
 
-const etape = ref(0)
-const courant = computed(
-  () => groupes.value[Math.min(etape.value, groupes.value.length - 1)],
+const step = ref(0)
+const current = computed(
+  () => groupes.value[Math.min(step.value, groupes.value.length - 1)],
 )
-const fini = computed(() => !groupes.value.length)
+const finished = computed(() => !groupes.value.length)
 
 const projets = computed(() =>
   props.entities
@@ -65,16 +65,16 @@ const inAWeek = () => {
 /** Which actions a step offers. The vocabulary of each question. */
 const champ =
   'rounded border border-forte bg-transparent px-1.5 py-0.5 text-xs outline-none'
-const bouton = 'rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol'
+const button = 'rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol'
 
 function next() {
-  if (etape.value < groupes.value.length - 1) etape.value++
+  if (step.value < groupes.value.length - 1) step.value++
 }
-function precedente() {
-  if (etape.value > 0) etape.value--
+function previousOne() {
+  if (step.value > 0) step.value--
 }
 
-const libelle = (e: Step) => t(`review.etape.${e}`)
+const labelOf = (e: Step) => t(`review.etape.${e}`)
 </script>
 
 <template>
@@ -85,7 +85,7 @@ const libelle = (e: Step) => t(`review.etape.${e}`)
     </header>
 
     <!-- --------------------------------------------------- nothing to do -->
-    <section v-if="fini" class="rounded-lg border border-bordure p-6 text-center">
+    <section v-if="finished" class="rounded-lg border border-bordure p-6 text-center">
       <p class="text-sm font-medium">{{ t('review.rienARegler') }}</p>
       <p class="mt-1 text-xs text-doux">{{ t('review.rienARglerAide') }}</p>
       <button
@@ -100,7 +100,7 @@ const libelle = (e: Step) => t(`review.etape.${e}`)
       <!-- The counter: it is what makes the thing finishable. -->
       <div class="mb-3 flex items-baseline gap-3">
         <span class="text-xs font-semibold uppercase tracking-wide text-doux">
-          {{ t('review.avancement', { n: etape + 1, total: groupes.length }) }}
+          {{ t('review.avancement', { n: step + 1, total: groupes.length }) }}
         </span>
         <span class="ml-auto text-xs tabular-nums text-faible">
           {{ t('review.resteARegler', { n: toSettle(groupes) }) }}
@@ -108,11 +108,11 @@ const libelle = (e: Step) => t(`review.etape.${e}`)
       </div>
 
       <section class="rounded-lg border border-bordure p-4">
-        <h2 class="text-sm font-medium">{{ libelle(courant.etape) }}</h2>
-        <p class="mb-3 text-xs text-doux">{{ t(`review.aide.${courant.etape}`) }}</p>
+        <h2 class="text-sm font-medium">{{ labelOf(current.step) }}</h2>
+        <p class="mb-3 text-xs text-doux">{{ t(`review.aide.${current.step}`) }}</p>
 
         <ul class="mb-4 divide-y divide-douce">
-          <li v-for="e in courant.entities" :key="e.id" class="py-2">
+          <li v-for="e in current.entities" :key="e.id" class="py-2">
             <button
               class="mb-1 block w-full truncate text-left text-sm hover:underline"
               :title="e.id"
@@ -123,22 +123,22 @@ const libelle = (e: Step) => t(`review.etape.${e}`)
 
             <!-- The possible answers, specific to the question asked. -->
             <div class="flex flex-wrap items-center gap-1.5">
-              <template v-if="courant.etape === 'inbox'">
+              <template v-if="current.step === 'inbox'">
                 <button
-                  :class="bouton"
+                  :class="button"
                   @click="
                     emit('regler', e.id, { type: 'action', status: 'a-faire', tags: [] })
                   "
                 >
                   {{ t('review.enAction') }}
                 </button>
-                <button :class="bouton" @click="emit('regler', e.id, { tags: [] })">
+                <button :class="button" @click="emit('regler', e.id, { tags: [] })">
                   {{ t('review.garderEnNote') }}
                 </button>
               </template>
 
               <template
-                v-if="courant.etape === 'orphans' || courant.etape === 'inbox'"
+                v-if="current.step === 'orphans' || current.step === 'inbox'"
               >
                 <select
                   :class="champ"
@@ -156,15 +156,15 @@ const libelle = (e: Step) => t(`review.etape.${e}`)
                 </select>
               </template>
 
-              <template v-if="courant.etape === 'sansEcheance'">
+              <template v-if="current.step === 'sansEcheance'">
                 <button
-                  :class="bouton"
+                  :class="button"
                   @click="emit('regler', e.id, { due: aujourdhui() })"
                 >
                   {{ t('review.aujourdhui') }}
                 </button>
                 <button
-                  :class="bouton"
+                  :class="button"
                   @click="emit('regler', e.id, { due: inAWeek() })"
                 >
                   {{ t('review.cetteSemaine') }}
@@ -179,14 +179,14 @@ const libelle = (e: Step) => t(`review.etape.${e}`)
                   "
                 />
                 <button
-                  :class="bouton"
+                  :class="button"
                   @click="emit('regler', e.id, { status: 'annule' })"
                 >
                   {{ t('review.abandonner') }}
                 </button>
               </template>
 
-              <template v-if="courant.etape === 'attente'">
+              <template v-if="current.step === 'attente'">
                 <span
                   v-if="(e as { attendDe?: string }).attendDe"
                   class="text-xs text-doux"
@@ -194,34 +194,34 @@ const libelle = (e: Step) => t(`review.etape.${e}`)
                   {{ (e as { attendDe?: string }).attendDe }}
                 </span>
                 <button
-                  :class="bouton"
+                  :class="button"
                   @click="emit('regler', e.id, { status: 'a-faire' })"
                 >
                   {{ t('review.resume') }}
                 </button>
-                <button :class="bouton" @click="emit('regler', e.id, { status: 'fait' })">
+                <button :class="button" @click="emit('regler', e.id, { status: 'fait' })">
                   {{ t('review.regle') }}
                 </button>
               </template>
 
               <template
-                v-if="courant.etape === 'dormants' || courant.etape === 'tropDeProjets'"
+                v-if="current.step === 'dormants' || current.step === 'tropDeProjets'"
               >
                 <button
-                  :class="bouton"
+                  :class="button"
                   @click="emit('regler', e.id, { status: 'en-pause' })"
                 >
                   {{ t('review.mettreEnPause') }}
                 </button>
                 <button
-                  :class="bouton"
+                  :class="button"
                   @click="emit('regler', e.id, { status: 'termine' })"
                 >
                   {{ t('review.clore') }}
                 </button>
                 <button
-                  v-if="courant.etape === 'dormants'"
-                  :class="bouton"
+                  v-if="current.step === 'dormants'"
+                  :class="button"
                   @click="emit('regler', e.id, { modified: new Date().toISOString() })"
                 >
                   {{ t('review.jeMyRemets') }}
@@ -232,11 +232,11 @@ const libelle = (e: Step) => t(`review.etape.${e}`)
         </ul>
 
         <div class="flex items-center gap-2">
-          <button v-if="etape > 0" :class="bouton" @click="precedente">
+          <button v-if="step > 0" :class="button" @click="previousOne">
             {{ t('review.precedente') }}
           </button>
           <button
-            v-if="etape < groupes.length - 1"
+            v-if="step < groupes.length - 1"
             class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90"
             @click="next"
           >

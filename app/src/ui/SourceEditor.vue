@@ -10,7 +10,7 @@ const props = defineProps<{ content: string; noteId: string }>()
 const emit = defineEmits<{ update: [content: string] }>()
 
 const settings = useSettings()
-const hote = ref<HTMLElement>()
+const host = ref<HTMLElement>()
 let view: EditorView | undefined
 
 /*
@@ -53,7 +53,7 @@ const create = (content: string) =>
   })
 
 onMounted(() => {
-  view = new EditorView({ state: create(props.content), parent: hote.value! })
+  view = new EditorView({ state: create(props.content), parent: host.value! })
 })
 
 // Resync only when the note changes: otherwise every save would rewrite the

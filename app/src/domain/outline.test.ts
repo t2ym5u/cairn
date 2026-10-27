@@ -28,9 +28,9 @@ describe('splitSections', () => {
   })
 
   it('keeps the content under its heading, the next heading excluded', () => {
-    const [, ordre] = splitSections(NOTE)
-    expect(ordre.corps).toContain('- un')
-    expect(ordre.corps).not.toContain('Détail')
+    const [, order] = splitSections(NOTE)
+    expect(order.corps).toContain('- un')
+    expect(order.corps).not.toContain('Détail')
   })
 
   /**
@@ -62,10 +62,10 @@ describe('visibleSections', () => {
   })
 
   it('folding a heading takes its subheadings, not its peers', () => {
-    // Fold « Ordre du jour » (level 2): « Détail » (3) disappears,
-    // « Notes » (2) reste.
-    const plie = new Set([s[1].id])
-    expect(visibleSections(s, plie)).toEqual([true, true, false, true])
+    // Fold « Ordre du day » (level 2): « Détail » (3) disappears,
+    // « Notes » (2) remainder.
+    const folded = new Set([s[1].id])
+    expect(visibleSections(s, folded)).toEqual([true, true, false, true])
   })
 
   it('folding a subheading touches nothing else', () => {
@@ -75,8 +75,8 @@ describe('visibleSections', () => {
   it('a hidden heading does not in turn hide what follows it', () => {
     const note = splitSections('# A\n\n## B\n\n### C\n\n# D')
     // Fold A (1) and B (2): B and C disappear, D comes back.
-    const vus = visibleSections(note, new Set([note[0].id, note[1].id]))
-    expect(vus).toEqual([true, false, false, true])
+    const seen = visibleSections(note, new Set([note[0].id, note[1].id]))
+    expect(seen).toEqual([true, false, false, true])
   })
 })
 
@@ -108,10 +108,10 @@ describe('the offset', () => {
 
 describe('the starting line', () => {
   it('points at the first line of the body in the source', () => {
-    const lignes = NOTE.split('\n')
+    const lines = NOTE.split('\n')
     for (const s of splitSections(NOTE)) {
-      const premiere = s.corps.split('\n')[0]
-      expect(lignes[s.ligneDebut]).toBe(premiere)
+      const firstOne = s.corps.split('\n')[0]
+      expect(lines[s.ligneDebut]).toBe(firstOne)
     }
   })
 })

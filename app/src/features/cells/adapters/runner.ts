@@ -24,7 +24,7 @@ export class DenoRunner implements RunnerPort {
 
   async run(
     code: string,
-    langage: 'typescript' | 'javascript',
+    lang: 'typescript' | 'javascript',
     permissions: string[] = [],
   ): Promise<QueryOutput> {
     if (permissions.length) {
@@ -32,7 +32,7 @@ export class DenoRunner implements RunnerPort {
         permissions: permissions.join(', '),
       })
     }
-    const tache = this.#file.then(() => this.#lancer(code, langage))
+    const tache = this.#file.then(() => this.#lancer(code, lang))
     // A failing cell must not block the queue.
     this.#file = tache.catch(() => undefined)
     return tache
@@ -40,7 +40,7 @@ export class DenoRunner implements RunnerPort {
 
   async #lancer(
     code: string,
-    langage: 'typescript' | 'javascript',
+    lang: 'typescript' | 'javascript',
   ): Promise<QueryOutput> {
     const folder = await join(await appLocalDataDir(), SUBFOLDER)
     await mkdir(folder, { recursive: true })
@@ -48,14 +48,14 @@ export class DenoRunner implements RunnerPort {
 
     // The file always carries the .ts extension: Deno reads JavaScript as a
     // superset, so there is no need to vary the path.
-    void langage
+    void lang
     await writeTextFile(path, code)
 
     const start = performance.now()
-    const commande = Command.create('deno', ['run', '--no-prompt', '--quiet', path])
-    let result: Awaited<ReturnType<typeof commande.execute>>
+    const command = Command.create('deno', ['run', '--no-prompt', '--quiet', path])
+    let result: Awaited<ReturnType<typeof command.execute>>
     try {
-      result = await commande.execute()
+      result = await command.execute()
     } catch (e) {
       throw new DisplayableError('erreur.denoIntrouvable', {
         detail: e instanceof Error ? e.message : String(e),

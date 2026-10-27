@@ -77,8 +77,8 @@ export function toFts(text: string): string {
     // nothing for the exclusions to subtract from.
     return negatives.length ? '' : ''
   }
-  const requete = positives.join(' AND ')
-  return negatives.length ? `${requete} NOT (${negatives.join(' OR ')})` : requete
+  const query = positives.join(' AND ')
+  return negatives.length ? `${query} NOT (${negatives.join(' OR ')})` : query
 }
 
 export interface Fragment {
@@ -87,7 +87,7 @@ export interface Fragment {
 }
 
 /** Builds the WHERE clause shared by searches and aggregations. */
-function filtres(c: Criterion, params: unknown[]): string[] {
+function filterList(c: Criterion, params: unknown[]): string[] {
   const clauses: string[] = []
   const bind = (v: unknown): string => {
     params.push(v)
@@ -113,7 +113,7 @@ function filtres(c: Criterion, params: unknown[]): string[] {
   return clauses
 }
 
-const ordre = (tris: Sort[] | undefined, defaut: string): string => {
+const order = (tris: Sort[] | undefined, defaut: string): string => {
   if (!tris?.length) return defaut
   return tris
     .map((t) => `${column(t.field)} ${t.sens === 'asc' ? 'ASC' : 'DESC'}`)
@@ -123,7 +123,7 @@ const ordre = (tris: Sort[] | undefined, defaut: string): string => {
 /** Search: join FTS5 only when free text was actually asked for. */
 export function searchQuery(c: Criterion): Fragment {
   const params: unknown[] = []
-  const clauses = filtres(c, params)
+  const clauses = filterList(c, params)
 
   let source = 'entites e'
   // bm25: lower is better. Negated here to honour the port's convention that
@@ -146,7 +146,7 @@ export function searchQuery(c: Criterion): Fragment {
 
   params.push(Math.min(c.limite ?? 100, 1000))
   const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : ''
-  const tri = ordre(c.sort, fts ? 'score DESC' : 'e.modifie DESC')
+  const tri = order(c.sort, fts ? 'score DESC' : 'e.modifie DESC')
 
   return {
     sql: `SELECT e.donnees AS data, ${score} AS score, ${extracted} AS extracted
@@ -168,7 +168,7 @@ const EXPRESSION: Record<Aggregate, (col: string) => string> = {
 /** Aggregation computed in SQL, so a custom page never loads the whole vault. */
 export function aggregateQuery(c: AggregateCriterion): Fragment {
   const params: unknown[] = []
-  const clauses = filtres(c, params)
+  const clauses = filterList(c, params)
   const agregat = c.agregat ?? 'compte'
 
   if (agregat !== 'compte' && !c.sur) {

@@ -26,7 +26,7 @@ const props = defineProps<{
   noteVariables?: Record<string, unknown>
 }>()
 const emit = defineEmits<{
-  choose: [cible: string]
+  choose: [target: string]
   output: [end: number, text: string]
   /** A checkbox was clicked, at this **absolute** line in the note. */
   task: [line: number]
@@ -45,11 +45,11 @@ const t = useT()
  */
 const sections = computed(() => splitSections(props.content))
 
-const plies = ref(new Set<string>())
+const foldedIds = ref(new Set<string>())
 
-const visibles = computed(() => visibleSections(sections.value, plies.value))
+const visibles = computed(() => visibleSections(sections.value, foldedIds.value))
 
-const rendus = computed(() =>
+const renderedOnes = computed(() =>
   sections.value.map((s) => ({
     section: s,
     titre: s.header ? splitRender(s.header, props.base) : [],
@@ -58,26 +58,26 @@ const rendus = computed(() =>
 )
 
 function toggle(id: string) {
-  const s = new Set(plies.value)
+  const s = new Set(foldedIds.value)
   if (s.has(id)) s.delete(id)
   else s.add(id)
-  plies.value = s
+  foldedIds.value = s
 }
 
 const allFolded = computed(
   () =>
     foldable(sections.value).length > 0 &&
-    foldable(sections.value).every((s) => plies.value.has(s.id)),
+    foldable(sections.value).every((s) => foldedIds.value.has(s.id)),
 )
 
 /** One control for the whole note: unfolding one by one is tedious. */
 function toggleAll() {
-  plies.value = allFolded.value
+  foldedIds.value = allFolded.value
     ? new Set()
     : new Set(foldable(sections.value).map((s) => s.id))
 }
 
-const libelle = (s: NoteSection) => headingOf(s)
+const labelOf = (s: NoteSection) => headingOf(s)
 
 /** A disabled feature renders the block as it stands, rather than hiding it. */
 const raw = (text: string) => text
@@ -85,7 +85,7 @@ const raw = (text: string) => text
 /** Absolute line of a checkbox: its own, plus the offset of the section it sits in. */
 function absoluteLine(box: HTMLElement): number {
   const section = box.closest<HTMLElement>('[data-section-line]')
-  return Number(section?.dataset.sectionLine ?? 0) + Number(box.dataset.ligne)
+  return Number(section?.dataset.sectionLine ?? 0) + Number(box.dataset.line)
 }
 
 /**
@@ -100,7 +100,7 @@ function onClick(e: MouseEvent) {
   const html = e.target as HTMLElement
 
   const box = html.closest<HTMLInputElement>('input.tache[data-ligne]')
-  const lien = html.closest<HTMLElement>('[data-lien]')
+  const link = html.closest<HTMLElement>('[data-lien]')
   const item = html.closest<HTMLElement>('li.tache-item')
   // This item's own box, not a subtask's: `closest` has already returned
   // the innermost `li`.
@@ -109,7 +109,7 @@ function onClick(e: MouseEvent) {
   switch (
     clickIntent({
       onBox: !!box,
-      onLink: !!lien,
+      onLink: !!link,
       inTask: !!ownBox,
       selecting: !!window.getSelection()?.toString(),
     })
@@ -122,7 +122,7 @@ function onClick(e: MouseEvent) {
       return
     case 'link':
       e.preventDefault()
-      emit('choose', lien!.dataset.lien!)
+      emit('choose', link!.dataset.link!)
       return
     case 'task':
       e.preventDefault()
@@ -145,29 +145,29 @@ function onClick(e: MouseEvent) {
       </button>
     </div>
 
-    <template v-for="(r, k) in rendus" :key="r.section.id">
+    <template v-for="(r, k) in renderedOnes" :key="r.section.id">
       <div v-if="visibles[k]" :data-section-line="r.section.ligneDebut">
         <!-- The heading, clickable across its full width. -->
         <div v-if="r.section.level" class="group flex items-baseline gap-1">
           <button
             class="shrink-0 rounded px-0.5 text-xs text-faible opacity-0 transition-opacity hover:bg-survol group-hover:opacity-100"
-            :class="plies.has(r.section.id) ? 'opacity-100' : ''"
-            :title="t(plies.has(r.section.id) ? 'preview.deplier' : 'preview.replier')"
-            :aria-expanded="!plies.has(r.section.id)"
+            :class="foldedIds.has(r.section.id) ? 'opacity-100' : ''"
+            :title="t(foldedIds.has(r.section.id) ? 'preview.deplier' : 'preview.replier')"
+            :aria-expanded="!foldedIds.has(r.section.id)"
             @click="toggle(r.section.id)"
           >
-            {{ plies.has(r.section.id) ? '▸' : '▾' }}
+            {{ foldedIds.has(r.section.id) ? '▸' : '▾' }}
           </button>
           <!-- v-html : markdown-it, `html: false` -->
           <div
             class="prose-note min-w-0 flex-1 cursor-pointer"
-            :title="libelle(r.section)"
+            :title="labelOf(r.section)"
             @click="toggle(r.section.id)"
             v-html="r.titre[0]?.genre === 'markdown' ? r.titre[0].html : ''"
           />
         </div>
 
-        <template v-if="!plies.has(r.section.id)">
+        <template v-if="!foldedIds.has(r.section.id)">
           <template v-for="(s, i) in r.segments" :key="i">
             <!-- v-html: markdown-it, html disabled -->
             <div v-if="s.genre === 'markdown'" class="prose-note" v-html="s.html" />

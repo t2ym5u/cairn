@@ -17,8 +17,8 @@ describe('preserveCallouts', () => {
    * into a quote. With no marker there is doubt, so we abstain.
    */
   it('does not touch an escaped `>` with no marker', () => {
-    const texte = '\\> une citation littérale\n'
-    expect(preserveCallouts(texte)).toBe(texte)
+    const textOf = '\\> une citation littérale\n'
+    expect(preserveCallouts(textOf)).toBe(textOf)
   })
 
   it('leaves alone a bracket that is not a marker', () => {
@@ -50,12 +50,12 @@ describe('repairing an escaped quote', () => {
   })
 
   it('does not touch a `\\>` with no marker — there, doubt exists', () => {
-    const texte = '\\> une citation que l’utilisateur a voulue littérale\n'
-    expect(preserveCallouts(texte)).toBe(texte)
+    const textOf = '\\> une citation que l’utilisateur a voulue littérale\n'
+    expect(preserveCallouts(textOf)).toBe(textOf)
   })
 
   it('does not wake a block whose marker comes further down', () => {
-    const texte = '\\> du texte\n\\> \\[!note]\n'
-    expect(preserveCallouts(texte)).toBe(texte)
+    const textOf = '\\> du texte\n\\> \\[!note]\n'
+    expect(preserveCallouts(textOf)).toBe(textOf)
   })
 })

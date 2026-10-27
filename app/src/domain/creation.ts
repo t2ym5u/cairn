@@ -16,12 +16,12 @@ const FOLDER: Record<EntityType, string> = {
 
 /** Distinct folders present in the vault, sorted. */
 export const existingFolders = (ids: Iterable<string>): string[] => {
-  const vus = new Set<string>()
+  const seen = new Set<string>()
   for (const id of ids) {
     const d = id.split('/').slice(0, -1).join('/')
-    if (d) vus.add(d)
+    if (d) seen.add(d)
   }
-  return [...vus].sort((a, b) => a.localeCompare(b, 'fr'))
+  return [...seen].sort((a, b) => a.localeCompare(b, 'fr'))
 }
 
 /** Translation key per entity type. The `type:` value on disk never moves. */
@@ -41,7 +41,7 @@ export const existingFolders = (ids: Iterable<string>): string[] => {
  * seconds; discovering a year later that twelve are half-done costs the year.
  */
 export interface Refusal {
-  raison: 'trop-de-projets'
+  reason: 'trop-de-projets'
   /** How many are already active, and the limit that was set. */
   actifs: number
   limite: number
@@ -60,17 +60,17 @@ export function canOpenProject(
   entities: Entity[],
   limite: number,
   /** The project being reopened, which does not count against itself. */
-  sauf?: string,
+  except?: string,
 ): Refusal | null {
   const actifs = entities
     .filter(isProject)
     .filter((p) => p.status === 'actif')
-    .filter((p) => p.id !== sauf)
+    .filter((p) => p.id !== except)
 
   if (actifs.length < limite) return null
 
   return {
-    raison: 'trop-de-projets',
+    reason: 'trop-de-projets',
     actifs: actifs.length,
     limite,
     aLiberer: [...actifs].sort((a, b) => a.modified.localeCompare(b.modified)),
@@ -111,7 +111,7 @@ export function normaliseFolder(folder: string): string {
 /**
  * Builds an identifier free in the vault, suffixing when needed.
  *
- * `dossier` allows filing somewhere other than the type's default folder:
+ * `folder` allows filing somewhere other than the type's default folder:
  * that is what makes a personal tree possible.
  */
 export function freeId(
@@ -120,13 +120,13 @@ export function freeId(
   pris: Iterable<string>,
   folder?: string,
 ): string {
-  const occupes = new Set(pris)
+  const taken = new Set(pris)
   const range = folder ? normaliseFolder(folder) : ''
   const base = `${range || FOLDER[type]}/${slug(title)}`
-  if (!occupes.has(`${base}.md`)) return `${base}.md`
+  if (!taken.has(`${base}.md`)) return `${base}.md`
   for (let n = 2; ; n++) {
-    const candidat = `${base}-${n}.md`
-    if (!occupes.has(candidat)) return candidat
+    const candidate = `${base}-${n}.md`
+    if (!taken.has(candidate)) return candidate
   }
 }
 
@@ -173,9 +173,9 @@ export function newEntity(
   title: string,
   pris: Iterable<string>,
   folder?: string,
-  maintenant = new Date(),
+  now = new Date(),
 ): Entity {
-  const day = maintenant.toISOString().slice(0, 10)
+  const day = now.toISOString().slice(0, 10)
   const base = {
     id: freeId(type, title, pris, folder),
     title,

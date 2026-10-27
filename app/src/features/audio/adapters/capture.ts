@@ -35,15 +35,15 @@ const pickFormat = (): { mime: string; ext: string } => {
   return ok
 }
 
-const horodatage = (): string =>
+const timestamp = (): string =>
   new Date().toISOString().replace(/[:.]/g, '-').replace(/Z$/, '')
 
-export type Writer = (path: string, octets: Uint8Array) => Promise<string>
+export type Writer = (path: string, bytes: Uint8Array) => Promise<string>
 
 export class AudioCapture implements AudioPort {
   #write: Writer
   #context?: AudioContext
-  #flux: MediaStream[] = []
+  #stream: MediaStream[] = []
   #recorder?: MediaRecorder
   #parts: Blob[] = []
   #analyser?: AnalyserNode
@@ -86,7 +86,7 @@ export class AudioCapture implements AudioPort {
 
     const format = pickFormat()
     this.#ext = format.ext
-    this.#flux = await Promise.all(
+    this.#stream = await Promise.all(
       ids.map((deviceId) =>
         navigator.mediaDevices.getUserMedia({
           audio: { deviceId: { exact: deviceId }, echoCancellation: false },
@@ -98,8 +98,8 @@ export class AudioCapture implements AudioPort {
     const destination = context.createMediaStreamDestination()
     const analyser = context.createAnalyser()
     analyser.fftSize = 512
-    for (const flux of this.#flux) {
-      const source = context.createMediaStreamSource(flux)
+    for (const stream of this.#stream) {
+      const source = context.createMediaStreamSource(stream)
       source.connect(destination)
       source.connect(analyser)
     }
@@ -121,7 +121,7 @@ export class AudioCapture implements AudioPort {
     const recorder = this.#recorder
     if (!recorder) throw new DisplayableError('erreur.aucunEnregistrementEnCours')
 
-    const octets = await new Promise<Uint8Array>((resolve, rejeter) => {
+    const bytes = await new Promise<Uint8Array>((resolve, rejeter) => {
       recorder.onerror = () => rejeter(new DisplayableError('erreur.echecEnregistrement'))
       recorder.onstop = async () => {
         const blob = new Blob(this.#parts, { type: recorder.mimeType })
@@ -131,11 +131,11 @@ export class AudioCapture implements AudioPort {
     })
 
     this.#cleanup()
-    if (!octets.length) throw new DisplayableError('erreur.enregistrementVideSansSon')
-    return this.#write(`${AUDIO_FOLDER}/${horodatage()}.${this.#ext}`, octets)
+    if (!bytes.length) throw new DisplayableError('erreur.enregistrementVideSansSon')
+    return this.#write(`${AUDIO_FOLDER}/${timestamp()}.${this.#ext}`, bytes)
   }
 
-  etat(): CaptureState {
+  state(): CaptureState {
     if (!this.#recorder) return { enCours: false, duration: 0, level: 0 }
     return {
       enCours: true,
@@ -147,21 +147,21 @@ export class AudioCapture implements AudioPort {
   /** RMS amplitude of the mixed stream, normalised, for the level meter. */
   #level(): number {
     if (!this.#analyser) return 0
-    const tampon = new Uint8Array(this.#analyser.fftSize)
-    this.#analyser.getByteTimeDomainData(tampon)
+    const buffer = new Uint8Array(this.#analyser.fftSize)
+    this.#analyser.getByteTimeDomainData(buffer)
     let somme = 0
-    for (const v of tampon) {
+    for (const v of buffer) {
       const span = (v - 128) / 128
       somme += span * span
     }
-    return Math.min(1, Math.sqrt(somme / tampon.length) * 4)
+    return Math.min(1, Math.sqrt(somme / buffer.length) * 4)
   }
 
   #cleanup() {
-    for (const f of this.#flux) {
+    for (const f of this.#stream) {
       for (const t of f.getTracks()) t.stop()
     }
-    this.#flux = []
+    this.#stream = []
     void this.#context?.close()
     this.#context = undefined
     this.#analyser = undefined

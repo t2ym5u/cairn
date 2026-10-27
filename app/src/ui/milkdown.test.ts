@@ -42,7 +42,7 @@ const SOURCE = [
 async function roundTrip(source: string): Promise<string> {
   const root = document.createElement('div')
   document.body.appendChild(root)
-  const editeur = await Editor.make()
+  const editor = await Editor.make()
     .config((ctx) => {
       ctx.set(rootCtx, root)
       ctx.set(defaultValueCtx, source)
@@ -55,8 +55,8 @@ async function roundTrip(source: string): Promise<string> {
     .create()
   // `preserveCallouts` is part of the editor's output contract: it is
   // applied here the way it is in `BlockEditor`.
-  const output = preserveCallouts(editeur.action(getMarkdown()))
-  await editeur.destroy()
+  const output = preserveCallouts(editor.action(getMarkdown()))
+  await editor.destroy()
   return output
 }
 

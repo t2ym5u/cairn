@@ -49,8 +49,8 @@ const months = computed(() => {
   for (let i = 0; i < diagramme.value.dayCount; i++) {
     const d = shiftBy(window.value.start, i)
     const key = `${d.getFullYear()}-${d.getMonth()}`
-    const dernier = blocks.at(-1)
-    if (dernier && blocks.at(-1)!.key === key) dernier.days++
+    const latest = blocks.at(-1)
+    if (latest && blocks.at(-1)!.key === key) latest.days++
     else {
       blocks.push({
         key,
@@ -66,7 +66,7 @@ const months = computed(() => {
 })
 
 /** Week markers: indexes of the Mondays, for the vertical rules. */
-const lundis = computed(() => {
+const mondays = computed(() => {
   const out: number[] = []
   for (let i = 0; i < diagramme.value.dayCount; i++) {
     if (shiftBy(window.value.start, i).getDay() === 1) out.push(i)
@@ -78,7 +78,7 @@ const totalWidth = computed(() => `${diagramme.value.dayCount * props.echelle.wi
 
 const dateOf = (i: number) => isoDay(shiftBy(window.value.start, i))
 
-const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
+const tooltip = (l: (typeof diagramme.value.rows)[number]) => {
   const e = l.entity as { start?: string; due?: string }
   const bounds = [e.start, e.due].filter(Boolean).join(' → ') || 'sans date'
   return `${l.entity.title}\n${bounds}`
@@ -143,7 +143,7 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
           <div class="relative py-1" :style="{ width: totalWidth }">
             <!-- week markers -->
             <span
-              v-for="i in lundis"
+              v-for="i in mondays"
               :key="`s${i}`"
               class="pointer-events-none absolute inset-y-0 w-px bg-bordure"
               :style="{ left: `${i * props.echelle.width}px` }"
@@ -176,7 +176,7 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
                     ? 'var(--viz-serie-1)'
                     : 'color-mix(in oklab, var(--viz-serie-1) 45%, var(--th-surface))',
               }"
-              :title="infobulle(l)"
+              :title="tooltip(l)"
             >
               <!-- avancement d'un project, en surimpression -->
               <span
@@ -197,7 +197,7 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
                 left: `${l.finIndex * props.echelle.width}px`,
                 background: 'var(--viz-serie-1)',
               }"
-              :title="infobulle(l)"
+              :title="tooltip(l)"
             />
 
             <!-- milestones du project -->

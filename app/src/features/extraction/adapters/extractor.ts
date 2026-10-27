@@ -87,7 +87,7 @@ async function viaOllama(transcription: string): Promise<Extraction> {
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new DisplayableError('erreur.jsonInexploitable', { modele: template })
+    throw new DisplayableError('erreur.jsonInexploitable', { model: template })
   }
   return normalise(raw)
 }
@@ -133,15 +133,15 @@ async function viaClaude(transcription: string): Promise<Extraction> {
 export class Extractor implements ExtractorPort {
   async moteursDisponibles(): Promise<ExtractionEngine[]> {
     const [key, templates] = await Promise.all([keychainKey(), ollamaModels()])
-    const moteurs: ExtractionEngine[] = []
-    if (templates.length) moteurs.push('ollama')
-    if (key) moteurs.push('claude')
-    return moteurs
+    const engines: ExtractionEngine[] = []
+    if (templates.length) engines.push('ollama')
+    if (key) engines.push('claude')
+    return engines
   }
 
-  async extract(transcription: string, moteur: ExtractionEngine): Promise<Extraction> {
+  async extract(transcription: string, engine: ExtractionEngine): Promise<Extraction> {
     const text = transcription.trim()
     if (!text) throw new DisplayableError('erreur.transcriptionVide')
-    return moteur === 'claude' ? viaClaude(text) : viaOllama(text)
+    return engine === 'claude' ? viaClaude(text) : viaOllama(text)
   }
 }

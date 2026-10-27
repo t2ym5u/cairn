@@ -47,33 +47,33 @@ export function parseIcs(
   const output: CalendarEvent[] = []
 
   for (const component of root.getAllSubcomponents('vevent')) {
-    const evenement = new ICAL.Event(component)
+    const event = new ICAL.Event(component)
     // Modified occurrences of a series are carried by the series itself.
-    if (evenement.isRecurrenceException()) continue
+    if (event.isRecurrenceException()) continue
 
-    const allDay = evenement.startDate?.isDate ?? false
-    const duration = evenement.duration?.toSeconds() ?? 0
+    const allDay = event.startDate?.isDate ?? false
+    const duration = event.duration?.toSeconds() ?? 0
 
     const add = (start: Date) => {
       const end = duration ? new Date(start.getTime() + duration * 1000) : undefined
       output.push({
-        id: `${evenement.uid}@${start.toISOString()}`,
-        title: evenement.summary || '(sans titre)',
+        id: `${event.uid}@${start.toISOString()}`,
+        title: event.summary || '(sans titre)',
         start: allDay ? localDay(start) : start.toISOString(),
         end: end ? (allDay ? localDay(end) : end.toISOString()) : undefined,
         allDay,
-        lieu: evenement.location || undefined,
+        lieu: event.location || undefined,
         calendrier: nomCalendrier,
       })
     }
 
-    if (!evenement.isRecurring()) {
-      const start = evenement.startDate?.toJSDate()
+    if (!event.isRecurring()) {
+      const start = event.startDate?.toJSDate()
       if (start && start >= depuis && start <= jusqu) add(start)
       continue
     }
 
-    const iterateur = evenement.iterator()
+    const iterateur = event.iterator()
     for (let n = 0; n < MAX_OCCURRENCES; n++) {
       const next = iterateur.next()
       if (!next) break

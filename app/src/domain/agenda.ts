@@ -64,10 +64,10 @@ export const BUCKETS: { key: DueBucket; labelKey: string }[] = [
 ]
 
 /** Sorts a date into a bucket, relative to today. */
-export function bucket(date: string | undefined, maintenant = Date.now()): DueBucket {
+export function bucket(date: string | undefined, now = Date.now()): DueBucket {
   const day = dateOf(date)
   if (day === null) return 'sans-date'
-  const aujourdhui = toDay(maintenant)
+  const aujourdhui = toDay(now)
   if (day < aujourdhui) return 'retard'
   if (day === aujourdhui) return 'aujourdhui'
   return day <= addDays(aujourdhui, 7) ? 'semaine' : 'plus-tard'
@@ -91,15 +91,15 @@ export interface AgendaGroup {
  * Closed actions are left out: the agenda is for knowing what to do, not for
  * re-reading what is done. Past meetings are left out too, today's aside.
  */
-export function agenda(entities: Entity[], maintenant = Date.now()): AgendaGroup[] {
+export function agenda(entities: Entity[], now = Date.now()): AgendaGroup[] {
   const rows: AgendaRow[] = []
 
   for (const e of entities) {
     if (isAction(e)) {
       if (!isActionOpen(e)) continue
-      rows.push({ entity: e, date: e.due, bucket: bucket(e.due, maintenant) })
+      rows.push({ entity: e, date: e.due, bucket: bucket(e.due, now) })
     } else if (isMeeting(e)) {
-      const t = bucket(e.date, maintenant)
+      const t = bucket(e.date, now)
       // A past meeting is not « overdue »: it took place.
       if (t === 'retard' || t === 'sans-date') continue
       rows.push({ entity: e, date: e.date, bucket: t })
@@ -145,7 +145,7 @@ export interface AgendaDay {
   /** `AAAA-MM-JJ`. */
   date: string
   rows: AgendaRow[]
-  evenements: CalendarEvent[]
+  events: CalendarEvent[]
 }
 
 /**
@@ -156,18 +156,18 @@ export interface AgendaDay {
  */
 export function byDay(
   entities: Entity[],
-  evenements: CalendarEvent[],
+  events: CalendarEvent[],
   start: Date,
   dayCount: number,
 ): AgendaDay[] {
-  const vides = (): AgendaDay[] =>
+  const emptyOnes = (): AgendaDay[] =>
     Array.from({ length: dayCount }, (_, i) => ({
       date: isoDay(shiftBy(start, i)),
       rows: [],
-      evenements: [],
+      events: [],
     }))
 
-  const days = vides()
+  const days = emptyOnes()
   const par = new Map(days.map((j) => [j.date, j]))
 
   for (const e of entities) {
@@ -187,13 +187,13 @@ export function byDay(
     }
   }
 
-  for (const ev of evenements) {
-    par.get(ev.start.slice(0, 10))?.evenements.push(ev)
+  for (const ev of events) {
+    par.get(ev.start.slice(0, 10))?.events.push(ev)
   }
 
   for (const j of days) {
     j.rows.sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
-    j.evenements.sort((a, b) => a.start.localeCompare(b.start))
+    j.events.sort((a, b) => a.start.localeCompare(b.start))
   }
   return days
 }
@@ -205,8 +205,8 @@ export function byDay(
  * makes the layout jump from one month to the next.
  */
 export function monthGrid(anchor: Date): { start: Date; dayCount: number } {
-  const premier = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
-  return { start: mondayOf(premier), dayCount: 42 }
+  const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
+  return { start: mondayOf(first), dayCount: 42 }
 }
 
 export interface DecisionMonth {
@@ -255,24 +255,24 @@ export interface Signal {
  */
 export function resume(
   entities: Entity[],
-  maintenant = Date.now(),
+  now = Date.now(),
   dormantThreshold = 30,
   seuilInbox = 3,
 ): Signal[] {
-  const ouvertes = entities.filter(isAction).filter(isActionOpen)
+  const openOnes = entities.filter(isAction).filter(isActionOpen)
   const byBucket = (t: DueBucket) =>
-    ouvertes.filter((a) => bucket(a.due, maintenant) === t)
+    openOnes.filter((a) => bucket(a.due, now) === t)
 
-  const retard = byBucket('retard')
+  const overdue = byBucket('retard')
   const aujourdhui = byBucket('aujourdhui')
   const week = byBucket('semaine')
-  const dormants = dormantProjects(entities, dormantThreshold, maintenant)
+  const dormantOnes = dormantProjects(entities, dormantThreshold, now)
   const meetingsToday = entities
     .filter(isMeeting)
-    .filter((r) => bucket(r.date, maintenant) === 'aujourdhui')
+    .filter((r) => bucket(r.date, now) === 'aujourdhui')
   const attente = entities.filter(isAction).filter((a) => a.status === 'en-attente')
   const captures = entities.filter(isCapture)
-  const languishing = languishingCaptures(entities, seuilInbox, maintenant)
+  const languishing = languishingCaptures(entities, seuilInbox, now)
   const noProject = entities.filter(isProject).length === 0
 
   // A signal carries its key and its parameters; agreement and language are
@@ -281,8 +281,8 @@ export function resume(
     {
       key: 'retard',
       gravite: 'alerte',
-      nombre: retard.length,
-      params: { n: retard.length },
+      nombre: overdue.length,
+      params: { n: overdue.length },
     },
     {
       key: 'aujourdhui',
@@ -305,8 +305,8 @@ export function resume(
     {
       key: 'dormants',
       gravite: 'alerte',
-      nombre: dormants.length,
-      params: { n: dormants.length, jours: dormantThreshold },
+      nombre: dormantOnes.length,
+      params: { n: dormantOnes.length, dayCount: dormantThreshold },
     },
     /*
      * The inbox gets worse with time: yesterday's capture is normal, last

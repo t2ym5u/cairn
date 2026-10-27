@@ -30,7 +30,7 @@ export interface GridDay {
   /** `YYYY-MM-DD`. */
   date: string
   /** Whether the day belongs to the anchor's month, or pads the grid. */
-  horsMois: boolean
+  outsideMonth: boolean
   entities: Entity[]
 }
 
@@ -40,13 +40,13 @@ export interface GridDay {
  * Always whole weeks, so the grid is rectangular: a month starting on a
  * Saturday would otherwise leave a ragged first row.
  */
-export function grille(entities: Entity[], anchor: Date): GridDay[] {
-  const premier = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
+export function grid(entities: Entity[], anchor: Date): GridDay[] {
+  const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
   // `getDay()` counts from Sunday; we count from Monday.
-  const depuis = shiftBy(premier, -((premier.getDay() + 6) % 7))
+  const depuis = shiftBy(first, -((first.getDay() + 6) % 7))
 
-  const dernier = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0)
-  const jusqu = shiftBy(dernier, 6 - ((dernier.getDay() + 6) % 7))
+  const latest = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0)
+  const jusqu = shiftBy(latest, 6 - ((latest.getDay() + 6) % 7))
 
   const dayCount = Math.round((jusqu.getTime() - depuis.getTime()) / 86_400_000) + 1
 
@@ -57,11 +57,11 @@ export function grille(entities: Entity[], anchor: Date): GridDay[] {
   }
 
   return Array.from({ length: dayCount }, (_, i) => {
-    const jour = shiftBy(depuis, i)
-    const date = isoDay(jour)
+    const day = shiftBy(depuis, i)
+    const date = isoDay(day)
     return {
       date,
-      horsMois: jour.getMonth() !== anchor.getMonth(),
+      outsideMonth: day.getMonth() !== anchor.getMonth(),
       entities: (par.get(date) ?? []).sort((a, b) =>
         a.title.localeCompare(b.title, 'fr'),
       ),
@@ -73,43 +73,43 @@ export function grille(entities: Entity[], anchor: Date): GridDay[] {
 
 export interface Column {
   /** The field value, or `''` for the entities that have none. */
-  valeur: string
+  value: string
   entities: Entity[]
 }
 
 /**
  * Groups entities into columns by one field.
  *
- * `ordre` fixes the column order — a status board where « fait » drifts left
+ * `order` fixes the column order — a status board where « fait » drifts left
  * of « à faire » because the alphabet says so is worse than no board. Values
- * outside `ordre` follow, alphabetically; the entities with no value come
+ * outside `order` follow, alphabetically; the entities with no value come
  * last, in a column of their own rather than silently dropped.
  */
 export function colonnes(
   entities: Entity[],
   champ: string,
-  ordre: readonly string[] = [],
+  order: readonly string[] = [],
 ): Column[] {
   const par = new Map<string, Entity[]>()
   for (const e of entities) {
-    const brut = (e as unknown as Record<string, unknown>)[champ]
-    const valeur = brut === undefined || brut === null ? '' : String(brut)
-    par.set(valeur, [...(par.get(valeur) ?? []), e])
+    const raw = (e as unknown as Record<string, unknown>)[champ]
+    const value = raw === undefined || raw === null ? '' : String(raw)
+    par.set(value, [...(par.get(value) ?? []), e])
   }
 
-  const rang = (v: string) => {
+  const rank = (v: string) => {
     if (v === '') return Number.MAX_SAFE_INTEGER
-    const i = ordre.indexOf(v)
-    return i >= 0 ? i : ordre.length
+    const i = order.indexOf(v)
+    return i >= 0 ? i : order.length
   }
 
   return [...par]
-    .map(([valeur, liste]) => ({
-      valeur,
+    .map(([value, liste]) => ({
+      value,
       entities: liste.sort((a, b) => a.title.localeCompare(b.title, 'fr')),
     }))
     .sort(
-      (a, b) => rang(a.valeur) - rang(b.valeur) || a.valeur.localeCompare(b.valeur, 'fr'),
+      (a, b) => rank(a.value) - rank(b.value) || a.value.localeCompare(b.value, 'fr'),
     )
 }
 
@@ -117,7 +117,7 @@ export function colonnes(
 
 export interface Moment {
   /** `YYYY-MM`. */
-  mois: string
+  monthOf: string
   entities: Entity[]
 }
 
@@ -132,13 +132,13 @@ export function timeline(entities: Entity[]): Moment[] {
   for (const e of entities) {
     const d = calendarDate(e)
     if (!d) continue
-    const mois = d.slice(0, 7)
-    par.set(mois, [...(par.get(mois) ?? []), e])
+    const monthOf = d.slice(0, 7)
+    par.set(monthOf, [...(par.get(monthOf) ?? []), e])
   }
   return [...par]
     .sort((a, b) => b[0].localeCompare(a[0]))
-    .map(([mois, liste]) => ({
-      mois,
+    .map(([monthOf, liste]) => ({
+      monthOf,
       entities: liste.sort((a, b) =>
         (calendarDate(b) ?? '').localeCompare(calendarDate(a) ?? ''),
       ),

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { isAggregate, COLUMN_ORDER, type HubBlock } from '../domain/hub'
-import { timeline, colonnes, grille } from '../domain/views'
+import { timeline, colonnes, grid } from '../domain/views'
 import { FIELD_TO_CODE, readField } from '../../../domain/fields'
 import { bcp47Tag } from '../../../domain/i18n'
 import type { Entity } from '../../../domain/types'
@@ -18,12 +18,12 @@ const emit = defineEmits<{ choose: [id: string] }>()
 const entities = ref<Entity[]>([])
 const groupes = ref<Group[]>([])
 const error = ref<string>()
-const chargement = ref(true)
+const loading = ref(true)
 
 watch(
   () => props.block,
   async (block) => {
-    chargement.value = true
+    loading.value = true
     error.value = undefined
     try {
       if (isAggregate(block.criterion)) {
@@ -38,7 +38,7 @@ watch(
     } catch (e) {
       error.value = e instanceof Error ? e.message : String(e)
     } finally {
-      chargement.value = false
+      loading.value = false
     }
   },
   { immediate: true, deep: true },
@@ -52,13 +52,13 @@ watch(
  * the Gantt view to explore.
  */
 const BLOCK_SCALE = { weeks: 14, width: 10 }
-const maintenant = new Date()
+const now = new Date()
 
 /* ------------------------------------------------------- dispositions */
 
 const JOURS = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim']
 
-const jours = computed(() => grille(entities.value, maintenant))
+const dayCount = computed(() => grid(entities.value, now))
 
 const planches = computed(() =>
   colonnes(
@@ -72,8 +72,8 @@ const moments = computed(() => timeline(entities.value))
 
 const dayNumber = (date: string) => Number(date.slice(8, 10))
 
-const longMonth = (mois: string) =>
-  new Date(`${mois}-01T12:00:00`).toLocaleDateString(bcp47Tag(locale.value), {
+const longMonth = (monthOf: string) =>
+  new Date(`${monthOf}-01T12:00:00`).toLocaleDateString(bcp47Tag(locale.value), {
     month: 'long',
     year: 'numeric',
   })
@@ -106,7 +106,7 @@ const part = (v: number): number => {
       {{ block.title }}
     </figcaption>
 
-    <p v-if="chargement" class="px-4 py-3 text-sm text-doux">…</p>
+    <p v-if="loading" class="px-4 py-3 text-sm text-doux">…</p>
 
     <p v-else-if="error" class="px-4 py-3 text-sm text-alerte">{{ error }}</p>
 
@@ -159,10 +159,10 @@ const part = (v: number): number => {
       </div>
       <div class="grid grid-cols-7 gap-1">
         <section
-          v-for="j in jours"
+          v-for="j in dayCount"
           :key="j.date"
           class="min-h-16 rounded border border-bordure p-1"
-          :class="j.horsMois ? 'opacity-40' : ''"
+          :class="j.outsideMonth ? 'opacity-40' : ''"
         >
           <span class="mb-0.5 block text-xs tabular-nums text-doux">
             {{ dayNumber(j.date) }}
@@ -188,14 +188,14 @@ const part = (v: number): number => {
       <div v-else class="flex min-w-max gap-2">
         <section
           v-for="c in planches"
-          :key="c.valeur || '__sans__'"
+          :key="c.value || '__sans__'"
           class="w-48 shrink-0 rounded-lg border border-bordure p-2"
         >
           <h4
             class="mb-1.5 flex items-baseline gap-1.5 text-xs font-semibold uppercase tracking-wide text-doux"
           >
             <span class="min-w-0 flex-1 truncate">{{
-              c.valeur || t('hub.sansValeur')
+              c.value || t('hub.sansValeur')
             }}</span>
             <span class="font-normal tabular-nums text-faible">{{
               c.entities.length
@@ -219,11 +219,11 @@ const part = (v: number): number => {
       <p v-if="!moments.length" class="px-2 py-2 text-sm text-doux">
         {{ t('hub.aucunResultat') }}
       </p>
-      <section v-for="m in moments" :key="m.mois" class="mb-3 last:mb-0">
+      <section v-for="m in moments" :key="m.monthOf" class="mb-3 last:mb-0">
         <h4
           class="mb-1 text-xs font-semibold uppercase tracking-wide text-faible first-letter:uppercase"
         >
-          {{ longMonth(m.mois) }}
+          {{ longMonth(m.monthOf) }}
         </h4>
         <ul class="border-l border-bordure pl-3">
           <li v-for="e in m.entities" :key="e.id">
@@ -248,7 +248,7 @@ const part = (v: number): number => {
         v-else
         :entities="entities"
         :echelle="BLOCK_SCALE"
-        :anchor="maintenant"
+        :anchor="now"
         @choose="emit('choose', $event)"
       />
     </div>

@@ -16,7 +16,7 @@ import type { Entity } from '../../domain/types'
 
 /* ------------------------------- `plugin-sql` au-dessus de `node:sqlite` */
 
-let brute: DatabaseSync
+let rawOne: DatabaseSync
 
 /**
  * `plugin-sql` numbers its parameters (`$1`), `node:sqlite` wants them
@@ -32,7 +32,7 @@ function place(sql: string, params: unknown[]): [string, unknown[]] {
   return [out, ordered]
 }
 
-const lisible = (v: unknown) =>
+const readable = (v: unknown) =>
   v instanceof Uint8Array ? [...v] : v === undefined ? null : v
 
 vi.mock('@tauri-apps/plugin-sql', () => ({
@@ -40,15 +40,15 @@ vi.mock('@tauri-apps/plugin-sql', () => ({
     load: async () => ({
       execute: async (sql: string, params: unknown[] = []) => {
         const [q, p] = place(sql, params)
-        brute.prepare(q).run(...(p.map(toSql) as never[]))
+        rawOne.prepare(q).run(...(p.map(toSql) as never[]))
       },
       select: async (sql: string, params: unknown[] = []) => {
         const [q, p] = place(sql, params)
-        return brute
+        return rawOne
           .prepare(q)
           .all(...(p.map(toSql) as never[]))
           .map((r: Record<string, unknown>) =>
-            Object.fromEntries(Object.entries(r).map(([k, v]) => [k, lisible(v)])),
+            Object.fromEntries(Object.entries(r).map(([k, v]) => [k, readable(v)])),
           )
       },
     }),
@@ -72,13 +72,13 @@ async function index(entities: Entity[]) {
 }
 
 beforeEach(() => {
-  brute = new DatabaseSync(':memory:')
+  rawOne = new DatabaseSync(':memory:')
 })
 
 /* ------------------------------------------------------------------ tests */
 
 describe('recherche plein texte', () => {
-  const coffre = [
+  const vault = [
     note(
       'a.md',
       'type: action\ntitre: Préparer la réunion\nstatut: a-faire',
@@ -88,7 +88,7 @@ describe('recherche plein texte', () => {
   ]
 
   it('finds by title and by body', async () => {
-    const i = await index(coffre)
+    const i = await index(vault)
     expect((await i.chercher({ text: 'réunion' })).map((r) => r.entity.id)).toEqual([
       'a.md',
     ])
@@ -102,7 +102,7 @@ describe('recherche plein texte', () => {
    * The kind of setting one believes is set, and is not.
    */
   it('ignores accents, in both directions', async () => {
-    const i = await index(coffre)
+    const i = await index(vault)
     expect((await i.chercher({ text: 'reunion' })).map((r) => r.entity.id)).toEqual([
       'a.md',
     ])
@@ -120,14 +120,14 @@ describe('recherche plein texte', () => {
 })
 
 describe('filtres', () => {
-  const coffre = [
+  const vault = [
     note('a.md', 'type: action\ntitre: A\nstatut: a-faire\nprojet: p.md'),
     note('b.md', 'type: action\ntitre: B\nstatut: fait\nprojet: p.md'),
     note('p.md', 'type: projet\ntitre: P\nstatut: actif'),
   ]
 
   it('filters by type and by status', async () => {
-    const i = await index(coffre)
+    const i = await index(vault)
     expect(
       (await i.chercher({ types: ['action'] })).map((r) => r.entity.id).sort(),
     ).toEqual(['a.md', 'b.md'])
@@ -139,7 +139,7 @@ describe('filtres', () => {
   })
 
   it('filters by project', async () => {
-    const i = await index(coffre)
+    const i = await index(vault)
     expect(
       (await i.chercher({ project: 'p.md' })).map((r) => r.entity.id).sort(),
     ).toEqual(['a.md', 'b.md'])
@@ -154,7 +154,7 @@ describe('backlinks', () => {
       note('y.md', 'type: note\ntitre: Y', 'voir [[cible.md]]'),
       note('z.md', 'type: note\ntitre: Z', 'rien'),
     ])
-    expect((await i.retroliens('cible.md')).map((e) => e.id).sort()).toEqual([
+    expect((await i.backlinks('cible.md')).map((e) => e.id).sort()).toEqual([
       'x.md',
       'y.md',
     ])
@@ -185,7 +185,7 @@ describe('incremental update', () => {
     ])
     await i.without('a.md')
     expect(await i.chercher({ types: ['note'] })).toHaveLength(1)
-    expect(await i.retroliens('b.md')).toEqual([])
+    expect(await i.backlinks('b.md')).toEqual([])
   })
 })
 
@@ -215,7 +215,7 @@ describe('embeddings', () => {
     const i = await index([note('a.md', 'type: note\ntitre: A')])
     await i.majEmbedding('a.md', v(0.5, -0.25), 'm', '2026-03-01')
     expect(await i.etatEmbeddings()).toEqual({
-      'a.md': { modele: 'm', maj: '2026-03-01' },
+      'a.md': { model: 'm', maj: '2026-03-01' },
     })
   })
 
@@ -224,7 +224,7 @@ describe('embeddings', () => {
     await i.majEmbedding('a.md', v(1, 0), 'm', '2026-03-01')
     await i.majEmbedding('a.md', v(0, 1), 'm2', '2026-03-02')
     expect(await i.etatEmbeddings()).toEqual({
-      'a.md': { modele: 'm2', maj: '2026-03-02' },
+      'a.md': { model: 'm2', maj: '2026-03-02' },
     })
   })
 

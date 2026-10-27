@@ -50,7 +50,7 @@ async function run() {
       data,
       mergeVariables(props.vaultVariables, props.noteVariables),
     )
-    const r = await props.runner.run(prelude + props.cell.code, props.cell.langage)
+    const r = await props.runner.run(prelude + props.cell.code, props.cell.lang)
     result.value = r
 
     const text = [r.stdout, r.stderr]
@@ -72,7 +72,7 @@ async function run() {
       class="flex items-center gap-2 border-b border-bordure bg-survol px-3 py-1.5"
     >
       <span class="font-mono text-xs text-doux">
-        {{ cell.langage === 'javascript' ? 'js' : 'ts' }}
+        {{ cell.lang === 'javascript' ? 'js' : 'ts' }}
       </span>
       <span v-if="Object.keys(cell.queries).length" class="font-mono text-xs text-faible"
         >hub: {{ Object.keys(cell.queries).join(', ') }}</span

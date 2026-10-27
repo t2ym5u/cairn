@@ -44,13 +44,13 @@ export class FileJournal implements JournalPort {
   async readEntries(): Promise<Entry[]> {
     try {
       if (!(await exists(FILE, DANS))) return []
-      const entrees = parse(await readTextFile(FILE, DANS))
-      const gardees = prune(entrees)
+      const entryList = parse(await readTextFile(FILE, DANS))
+      const kept = prune(entryList)
       // Rewriting only once the cap is exceeded keeps reads cheap.
-      if (gardees.length < entrees.length) {
-        await writeTextFile(FILE, gardees.map(serialise).join(''), DANS)
+      if (kept.length < entryList.length) {
+        await writeTextFile(FILE, kept.map(serialise).join(''), DANS)
       }
-      return gardees
+      return kept
     } catch {
       return []
     }

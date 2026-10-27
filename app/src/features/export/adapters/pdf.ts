@@ -24,22 +24,22 @@ import { toHtml } from '../domain/print'
  */
 export function print(doc: ExportDocument, base?: string): Promise<void> {
   return new Promise((resolve, rejeter) => {
-    const cadre = document.createElement('iframe')
-    cadre.setAttribute('aria-hidden', 'true')
+    const frame = document.createElement('iframe')
+    frame.setAttribute('aria-hidden', 'true')
     // Off-screen rather than `display: none`: a hidden frame does not lay its
     // fonts out, and the document would come out without its typography.
-    cadre.style.cssText =
+    frame.style.cssText =
       'position:fixed;right:0;bottom:0;width:21cm;height:29.7cm;border:0;opacity:0;pointer-events:none'
-    document.body.appendChild(cadre)
+    document.body.appendChild(frame)
 
     const clean = () => {
       // After the dialog: removing it too early cancels the print.
-      setTimeout(() => cadre.remove(), 1000)
+      setTimeout(() => frame.remove(), 1000)
     }
 
-    cadre.onload = () => {
+    frame.onload = () => {
       try {
-        const vue = cadre.contentWindow
+        const vue = frame.contentWindow
         if (!vue) throw new Error('iframe sans fenêtre')
         vue.focus()
         vue.print()
@@ -52,6 +52,6 @@ export function print(doc: ExportDocument, base?: string): Promise<void> {
     }
 
     const html = toHtml(doc, base)
-    cadre.srcdoc = html
+    frame.srcdoc = html
   })
 }

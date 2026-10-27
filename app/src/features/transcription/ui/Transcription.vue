@@ -27,7 +27,7 @@ const busy = ref(false)
 const avancement = ref(0)
 const error = ref<string>()
 const settings = useSettings()
-const langue = ref<string>(settings.value.langueTranscription)
+const spokenLang = ref<string>(settings.value.langueTranscription)
 
 /* ------------------------------------------------------------ diarisation */
 
@@ -35,7 +35,7 @@ const langue = ref<string>(settings.value.langueTranscription)
  * Speaker identification, offered only when it can actually be delivered.
  *
  * Two ONNX models are needed and nothing ships them, so the control appears
- * only once `disponible()` says yes — a checkbox that always fails is worse
+ * only once `available()` says yes — a checkbox that always fails is worse
  * than no checkbox.
  */
 const diarisable = ref(false)
@@ -43,10 +43,10 @@ const separateSpeakers = ref(settings.value.diarisation)
 /** Phase shown while running: the two tools run one after the other. */
 const phase = ref<'transcription' | 'diarisation'>('transcription')
 /** Speakers found by the last run, for the « who is who » mapping. */
-const voix = ref<string[]>([])
+const voices = ref<string[]>([])
 
 onMounted(async () => {
-  if (settings.value.transcription) diarisable.value = await props.diarizer.disponible()
+  if (settings.value.transcription) diarisable.value = await props.diarizer.available()
 })
 
 async function transcribe() {
@@ -57,7 +57,7 @@ async function transcribe() {
   try {
     phase.value = 'transcription'
     const segments = await props.transcriber.transcribe(props.meeting.audio, {
-      langue: langue.value,
+      spokenLang: spokenLang.value,
       progression: (p) => (avancement.value = p),
     })
     if (!segments.length) {
@@ -66,7 +66,7 @@ async function transcribe() {
     }
 
     if (!(diarisable.value && separateSpeakers.value)) {
-      voix.value = []
+      voices.value = []
       emit('transcribed', toMarkdown(segments))
       return
     }
@@ -74,13 +74,13 @@ async function transcribe() {
     // A failing diarisation must not cost the transcription that succeeded.
     phase.value = 'diarisation'
     try {
-      const tours = await props.diarizer.segmenter(props.meeting.audio)
-      const attribues = attribute(segments, tours)
-      voix.value = speakers(attribues)
-      const noms = Object.fromEntries(voix.value.map((v) => [v, speakerLabel(v)]))
-      emit('transcribed', toAttributedMarkdown(attribues, noms))
+      const turns = await props.diarizer.segmenter(props.meeting.audio)
+      const attribues = attribute(segments, turns)
+      voices.value = speakers(attribues)
+      const names = Object.fromEntries(voices.value.map((v) => [v, speakerLabel(v)]))
+      emit('transcribed', toAttributedMarkdown(attribues, names))
     } catch (e) {
-      voix.value = []
+      voices.value = []
       error.value = t('transcription.diarisationEchouee', {
         erreur: messageOf(e, t),
       })
@@ -106,7 +106,7 @@ async function transcribe() {
       </button>
 
       <select
-        v-model="langue"
+        v-model="spokenLang"
         class="ml-auto rounded-md border border-forte bg-transparent px-1.5 py-1 text-xs outline-none"
         :disabled="busy"
       >
@@ -140,8 +140,8 @@ async function transcribe() {
       </button>
     </div>
 
-    <p v-if="voix.length" class="mt-2 text-xs text-doux">
-      {{ t('transcription.voixDistinguees', { n: voix.length }) }}
+    <p v-if="voices.length" class="mt-2 text-xs text-doux">
+      {{ t('transcription.voixDistinguees', { n: voices.length }) }}
     </p>
 
     <div v-if="busy" class="mt-3">

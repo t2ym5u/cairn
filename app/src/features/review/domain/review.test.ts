@@ -13,13 +13,13 @@ import {
 } from './review'
 
 const NOW = Date.parse('2026-10-27T12:00:00')
-const ilYA = (jours: number) =>
-  new Date(NOW - jours * 86_400_000).toISOString().slice(0, 10)
+const ilYA = (dayCount: number) =>
+  new Date(NOW - dayCount * 86_400_000).toISOString().slice(0, 10)
 
 const n = (id: string, front: string): Entity =>
   toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
 
-const CTX = { dormantThreshold: 30, projectLimit: 5, maintenant: NOW }
+const CTX = { dormantThreshold: 30, projectLimit: 5, now: NOW }
 
 describe('isCapture', () => {
   it('recognises an untriaged capture', () => {
@@ -33,7 +33,7 @@ describe('isCapture', () => {
 })
 
 describe('review', () => {
-  const coffre = [
+  const vault = [
     n('inbox/c1.md', 'type: note\ntags: [capture]'),
     n('notes/libre.md', 'type: note'),
     n('notes/rattachee.md', 'type: note\nprojet: p1.md'),
@@ -46,7 +46,7 @@ describe('review', () => {
   ]
 
   it('returns the steps in order, from what scatters most', () => {
-    expect(review(coffre, CTX).map((g) => g.etape)).toEqual([
+    expect(review(vault, CTX).map((g) => g.step)).toEqual([
       'inbox',
       'orphans',
       'sansEcheance',
@@ -58,26 +58,26 @@ describe('review', () => {
   /** « 0 orphan notes » rewards nobody and lengthens a list whose shortness
    * is the whole point. */
   it('drops the empty steps', () => {
-    const propre = [n('p.md', `type: projet\nstatut: actif\nmodifie: ${ilYA(1)}`)]
-    expect(review(propre, CTX)).toEqual([])
-    expect(toSettle(review(propre, CTX))).toBe(0)
+    const cleaned = [n('p.md', `type: projet\nstatut: actif\nmodifie: ${ilYA(1)}`)]
+    expect(review(cleaned, CTX)).toEqual([])
+    expect(toSettle(review(cleaned, CTX))).toBe(0)
   })
 
   it('does not count a capture twice', () => {
-    const g = review(coffre, CTX)
-    const orphans = g.find((x) => x.etape === 'orphans')!.entities.map((e) => e.id)
+    const g = review(vault, CTX)
+    const orphans = g.find((x) => x.step === 'orphans')!.entities.map((e) => e.id)
     expect(orphans).toEqual(['notes/libre.md'])
   })
 
   it('keeps only open actions with no due date', () => {
-    const ids = review(coffre, CTX)
-      .find((g) => g.etape === 'sansEcheance')!
+    const ids = review(vault, CTX)
+      .find((g) => g.step === 'sansEcheance')!
       .entities.map((e) => e.id)
     expect(ids).toEqual(['a1.md'])
   })
 
   it('counts what is left to settle', () => {
-    expect(toSettle(review(coffre, CTX))).toBe(5)
+    expect(toSettle(review(vault, CTX))).toBe(5)
   })
 })
 
@@ -102,8 +102,8 @@ describe('projectsBeyond', () => {
   })
 
   it('ignores projects that are not active', () => {
-    const coffre = [...actifs(3), n('x.md', 'type: projet\nstatut: en-pause')]
-    expect(projectsBeyond(coffre, 2)).toHaveLength(1)
+    const vault = [...actifs(3), n('x.md', 'type: projet\nstatut: en-pause')]
+    expect(projectsBeyond(vault, 2)).toHaveLength(1)
   })
 })
 
@@ -136,13 +136,13 @@ describe('the cadence', () => {
 
 describe('stalledActions', () => {
   it('picks up what has been sitting too long, oldest first', () => {
-    const coffre = [
+    const vault = [
       n('vieille.md', `type: action\nstatut: a-faire\ncree: ${ilYA(300)}`),
       n('ancienne.md', `type: action\nstatut: en-cours\ncree: ${ilYA(120)}`),
       n('fraiche.md', `type: action\nstatut: a-faire\ncree: ${ilYA(10)}`),
       n('faite.md', `type: action\nstatut: fait\ncree: ${ilYA(300)}`),
     ]
-    expect(stalledActions(coffre, 90, NOW).map((a) => a.id)).toEqual([
+    expect(stalledActions(vault, 90, NOW).map((a) => a.id)).toEqual([
       'vieille.md',
       'ancienne.md',
     ])
@@ -150,14 +150,14 @@ describe('stalledActions', () => {
 })
 
 describe('languishingCaptures', () => {
-  const coffre = [
+  const vault = [
     n('inbox/vieille.md', `type: note\ntags: [capture]\ncree: ${ilYA(10)}`),
     n('inbox/hier.md', `type: note\ntags: [capture]\ncree: ${ilYA(1)}`),
     n('notes/triee.md', `type: note\ncree: ${ilYA(10)}`),
   ]
 
   it('keeps only what is sitting, oldest first', () => {
-    expect(languishingCaptures(coffre, 3, NOW).map((e) => e.id)).toEqual([
+    expect(languishingCaptures(vault, 3, NOW).map((e) => e.id)).toEqual([
       'inbox/vieille.md',
     ])
   })
@@ -168,13 +168,13 @@ describe('languishingCaptures', () => {
    * something down is how the idea gets lost.
    */
   it('lets through what has just been captured', () => {
-    expect(languishingCaptures(coffre, 3, NOW).map((e) => e.id)).not.toContain(
+    expect(languishingCaptures(vault, 3, NOW).map((e) => e.id)).not.toContain(
       'inbox/hier.md',
     )
   })
 
   it('does not count a note already triaged', () => {
-    expect(languishingCaptures(coffre, 3, NOW).map((e) => e.id)).not.toContain(
+    expect(languishingCaptures(vault, 3, NOW).map((e) => e.id)).not.toContain(
       'notes/triee.md',
     )
   })

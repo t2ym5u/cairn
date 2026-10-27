@@ -14,44 +14,44 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 /* --------------------------------------------- an in-memory file system */
 
 interface Fake {
-  fichiers: Map<string, string | Uint8Array>
-  dossiers: Set<string>
+  fileList: Map<string, string | Uint8Array>
+  folders: Set<string>
 }
-const fs: Fake = { fichiers: new Map(), dossiers: new Set() }
+const fs: Fake = { fileList: new Map(), folders: new Set() }
 
 const parent = (p: string) => p.split('/').slice(0, -1).join('/')
 
 vi.mock('@tauri-apps/plugin-fs', () => ({
-  exists: async (p: string) => fs.fichiers.has(p) || fs.dossiers.has(p),
+  exists: async (p: string) => fs.fileList.has(p) || fs.folders.has(p),
   mkdir: async (p: string) => {
     // `recursive`: every segment counts as created.
     const parts = p.split('/')
-    for (let i = 1; i <= parts.length; i++) fs.dossiers.add(parts.slice(0, i).join('/'))
+    for (let i = 1; i <= parts.length; i++) fs.folders.add(parts.slice(0, i).join('/'))
   },
   readTextFile: async (p: string) => {
-    const v = fs.fichiers.get(p)
+    const v = fs.fileList.get(p)
     if (typeof v !== 'string') throw new Error(`ENOENT: ${p}`)
     return v
   },
   writeTextFile: async (p: string, c: string) => {
-    fs.dossiers.add(parent(p))
-    fs.fichiers.set(p, c)
+    fs.folders.add(parent(p))
+    fs.fileList.set(p, c)
   },
-  readFile: async (p: string) => fs.fichiers.get(p) as Uint8Array,
+  readFile: async (p: string) => fs.fileList.get(p) as Uint8Array,
   writeFile: async (p: string, o: Uint8Array) => {
-    fs.fichiers.set(p, o)
+    fs.fileList.set(p, o)
   },
   remove: async (p: string) => {
-    fs.fichiers.delete(p)
+    fs.fileList.delete(p)
   },
   readDir: async (p: string) => {
-    if (!fs.dossiers.has(p)) throw new Error(`ENOENT: ${p}`)
+    if (!fs.folders.has(p)) throw new Error(`ENOENT: ${p}`)
     const enfants = new Map<string, boolean>()
-    for (const chemin of [...fs.fichiers.keys(), ...fs.dossiers]) {
-      if (!chemin.startsWith(`${p}/`)) continue
-      const reste = chemin.slice(p.length + 1)
-      const nom = reste.split('/')[0]
-      enfants.set(nom, enfants.get(nom) || reste.includes('/'))
+    for (const path of [...fs.fileList.keys(), ...fs.folders]) {
+      if (!path.startsWith(`${p}/`)) continue
+      const remainder = path.slice(p.length + 1)
+      const name = remainder.split('/')[0]
+      enfants.set(name, enfants.get(name) || remainder.includes('/'))
     }
     return [...enfants].map(([name, isDirectory]) => ({ name, isDirectory }))
   },
@@ -72,22 +72,22 @@ const { TauriVault } = await import('./vault')
 
 const ROOT = '/coffre'
 
-const writeFile = (chemin: string, contenu: string) => {
-  const parts = chemin.split('/')
-  for (let i = 1; i < parts.length; i++) fs.dossiers.add(parts.slice(0, i).join('/'))
-  fs.fichiers.set(chemin, contenu)
+const writeFile = (path: string, content: string) => {
+  const parts = path.split('/')
+  for (let i = 1; i < parts.length; i++) fs.folders.add(parts.slice(0, i).join('/'))
+  fs.fileList.set(path, content)
 }
 
-async function coffre() {
+async function vault() {
   const v = new TauriVault()
-  fs.dossiers.add(ROOT)
+  fs.folders.add(ROOT)
   await v.open(ROOT)
   return v
 }
 
 beforeEach(() => {
-  fs.fichiers.clear()
-  fs.dossiers.clear()
+  fs.fileList.clear()
+  fs.folders.clear()
   ecouteur = null
   localStorage.clear()
 })
@@ -105,29 +105,29 @@ describe('ouverture', () => {
    * irreversible once committed.
    */
   it('completes the `.gitignore` on opening', async () => {
-    await coffre()
-    expect(fs.fichiers.get('/coffre/.gitignore')).toContain('_audio/')
+    await vault()
+    expect(fs.fileList.get('/coffre/.gitignore')).toContain('_audio/')
   })
 
   it('does not complete it twice', async () => {
-    await coffre()
-    const premier = fs.fichiers.get('/coffre/.gitignore') as string
+    await vault()
+    const first = fs.fileList.get('/coffre/.gitignore') as string
     const v = new TauriVault()
     await v.open(ROOT)
-    expect(fs.fichiers.get('/coffre/.gitignore')).toBe(premier)
+    expect(fs.fileList.get('/coffre/.gitignore')).toBe(first)
   })
 
   it('stays openable even when the `.gitignore` cannot be written', async () => {
     const v = new TauriVault()
-    fs.dossiers.add(ROOT)
-    fs.fichiers.set('/coffre/.gitignore', new Uint8Array([1]) as never)
+    fs.folders.add(ROOT)
+    fs.fileList.set('/coffre/.gitignore', new Uint8Array([1]) as never)
     await expect(v.open(ROOT)).resolves.toBe(ROOT)
   })
 })
 
 describe('writing', () => {
   it('writes at the entity’s path, and creates the missing folder', async () => {
-    const v = await coffre()
+    const v = await vault()
     await v.write({
       id: 'projets/refonte.md',
       type: 'note',
@@ -138,13 +138,13 @@ describe('writing', () => {
       links: [],
       tags: [],
     })
-    expect(fs.dossiers.has('/coffre/projets')).toBe(true)
-    expect(fs.fichiers.get('/coffre/projets/refonte.md')).toContain('titre: Refonte')
+    expect(fs.folders.has('/coffre/projets')).toBe(true)
+    expect(fs.fileList.get('/coffre/projets/refonte.md')).toContain('titre: Refonte')
   })
 
   it('round-trips: what is written reads back', async () => {
-    const v = await coffre()
-    const ecrite = await v.write({
+    const v = await vault()
+    const written = await v.write({
       id: 'a.md',
       type: 'note',
       title: 'A',
@@ -154,15 +154,15 @@ describe('writing', () => {
       links: [],
       tags: ['veille'],
     })
-    const relue = await v.read('a.md')
-    expect(relue).toMatchObject({ id: 'a.md', title: 'A', tags: ['veille'] })
-    expect(relue!.content).toBe('# A\n')
+    const rereadOne = await v.read('a.md')
+    expect(rereadOne).toMatchObject({ id: 'a.md', title: 'A', tags: ['veille'] })
+    expect(rereadOne!.content).toBe('# A\n')
     // `modifie` is stamped on write, not taken from the entry.
-    expect(ecrite.modified).not.toBe('2026-01-01')
+    expect(written.modified).not.toBe('2026-01-01')
   })
 
   it('returns null for a missing note, rather than throwing', async () => {
-    const v = await coffre()
+    const v = await vault()
     await expect(v.read('absente.md')).resolves.toBeNull()
   })
 
@@ -174,7 +174,7 @@ describe('writing', () => {
 
 describe('lister', () => {
   it('returns `.md` files only, and walks into subfolders', async () => {
-    const v = await coffre()
+    const v = await vault()
     writeFile('/coffre/a.md', '---\ntitre: A\n---\n')
     writeFile('/coffre/projets/b.md', '---\ntitre: B\n---\n')
     writeFile('/coffre/image.png', 'x')
@@ -183,7 +183,7 @@ describe('lister', () => {
 
   /** An Obsidian vault opened as it stands must not drag its configuration in. */
   it('skips `.obsidian`, `.git`, `.trash` and `node_modules`', async () => {
-    const v = await coffre()
+    const v = await vault()
     writeFile('/coffre/.obsidian/plugins/x.md', 'x')
     writeFile('/coffre/.git/note.md', 'x')
     writeFile('/coffre/.trash/vieille.md', 'x')
@@ -200,7 +200,7 @@ describe('inspect', () => {
   })
 
   it('marks folders with a slash, and filters nothing', async () => {
-    const v = await coffre()
+    const v = await vault()
     writeFile('/coffre/notes/a.md', 'x')
     writeFile('/coffre/b.md', 'x')
     // `inspect` serves the welcome screen: it returns what is there, as it is —
@@ -210,17 +210,17 @@ describe('inspect', () => {
 })
 
 describe('the watcher', () => {
-  const emitEvents = (paths: string[], suppression = false) =>
-    ecouteur!({ type: suppression ? { remove: {} } : 'any', paths })
+  const emitEvents = (paths: string[], removal = false) =>
+    ecouteur!({ type: removal ? { remove: {} } : 'any', paths })
 
   /**
    * The filtering of our own writes: without it, every save triggered a
    * reload of what we had just written.
    */
   it('does not listen to what we have just written', async () => {
-    const v = await coffre()
-    const vus: unknown[] = []
-    await v.watch((e) => vus.push(...e))
+    const v = await vault()
+    const seen: unknown[] = []
+    await v.watch((e) => seen.push(...e))
 
     await v.write({
       id: 'a.md',
@@ -233,44 +233,44 @@ describe('the watcher', () => {
       tags: [],
     })
     emitEvents(['/coffre/a.md'])
-    expect(vus).toEqual([])
+    expect(seen).toEqual([])
   })
 
   it('listens to a change that came from elsewhere', async () => {
-    const v = await coffre()
-    const vus: unknown[] = []
-    await v.watch((e) => vus.push(...e))
+    const v = await vault()
+    const seen: unknown[] = []
+    await v.watch((e) => seen.push(...e))
     emitEvents(['/coffre/externe.md'])
-    expect(vus).toEqual([{ id: 'externe.md', genre: 'maj' }])
+    expect(seen).toEqual([{ id: 'externe.md', genre: 'maj' }])
   })
 
   it('tells a deletion apart', async () => {
-    const v = await coffre()
-    const vus: unknown[] = []
-    await v.watch((e) => vus.push(...e))
+    const v = await vault()
+    const seen: unknown[] = []
+    await v.watch((e) => seen.push(...e))
     emitEvents(['/coffre/partie.md'], true)
-    expect(vus).toEqual([{ id: 'partie.md', genre: 'suppression' }])
+    expect(seen).toEqual([{ id: 'partie.md', genre: 'suppression' }])
   })
 
   it('drops what is not a note of the vault', async () => {
-    const v = await coffre()
-    const vus: unknown[] = []
-    await v.watch((e) => vus.push(...e))
+    const v = await vault()
+    const seen: unknown[] = []
+    await v.watch((e) => seen.push(...e))
     emitEvents([
       '/coffre/image.png',
       '/coffre/.obsidian/workspace.md',
       '/ailleurs/note.md',
       '/coffre/.caché.md',
     ])
-    expect(vus).toEqual([])
+    expect(seen).toEqual([])
   })
 
   it('listens again to a file once the write window has passed', async () => {
     vi.useFakeTimers()
     try {
-      const v = await coffre()
-      const vus: unknown[] = []
-      await v.watch((e) => vus.push(...e))
+      const v = await vault()
+      const seen: unknown[] = []
+      await v.watch((e) => seen.push(...e))
       await v.write({
         id: 'a.md',
         type: 'note',
@@ -283,7 +283,7 @@ describe('the watcher', () => {
       })
       vi.advanceTimersByTime(3000)
       emitEvents(['/coffre/a.md'])
-      expect(vus).toEqual([{ id: 'a.md', genre: 'maj' }])
+      expect(seen).toEqual([{ id: 'a.md', genre: 'maj' }])
     } finally {
       vi.useRealTimers()
     }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
-import { timeline, colonnes, calendarDate, grille } from './views'
+import { timeline, colonnes, calendarDate, grid } from './views'
 
 const e = (id: string, front: string): Entity =>
   toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
@@ -33,7 +33,7 @@ describe('calendarDate', () => {
 
 describe('grille', () => {
   // March 2026 starts on a Sunday and ends on a Tuesday.
-  const g = grille(ACTIONS, new Date('2026-03-15T12:00:00'))
+  const g = grid(ACTIONS, new Date('2026-03-15T12:00:00'))
 
   it('returns whole weeks, so the grid stays rectangular', () => {
     expect(g.length % 7).toBe(0)
@@ -43,13 +43,13 @@ describe('grille', () => {
   it('covers the whole month and marks the overflow', () => {
     expect(g.some((j) => j.date === '2026-03-01')).toBe(true)
     expect(g.some((j) => j.date === '2026-03-31')).toBe(true)
-    expect(g.find((j) => j.date === '2026-02-23')?.horsMois).toBe(true)
-    expect(g.find((j) => j.date === '2026-03-15')?.horsMois).toBe(false)
+    expect(g.find((j) => j.date === '2026-02-23')?.outsideMonth).toBe(true)
+    expect(g.find((j) => j.date === '2026-03-15')?.outsideMonth).toBe(false)
   })
 
   it('puts every entity on its day, in alphabetical order', () => {
-    const jour = g.find((j) => j.date === '2026-03-10')!
-    expect(jour.entities.map((x) => x.title)).toEqual(['Alpha', 'Bêta'])
+    const day = g.find((j) => j.date === '2026-03-10')!
+    expect(day.entities.map((x) => x.title)).toEqual(['Alpha', 'Bêta'])
   })
 
   it('leaves aside what has no date', () => {
@@ -62,18 +62,18 @@ describe('colonnes', () => {
 
   it('honours the given order, not the alphabet', () => {
     const c = colonnes(ACTIONS, 'status', ORDER)
-    expect(c.map((x) => x.valeur)).toEqual(['a-faire', 'fait'])
+    expect(c.map((x) => x.value)).toEqual(['a-faire', 'fait'])
   })
 
   it('puts last what has no value, losing nothing', () => {
     const c = colonnes(ACTIONS, 'due', [])
-    expect(c.at(-1)!.valeur).toBe('')
+    expect(c.at(-1)!.value).toBe('')
     expect(c.flatMap((x) => x.entities)).toHaveLength(3)
   })
 
   it('places the values it does not know after the known order', () => {
-    const avec = [...ACTIONS, e('a4.md', 'type: action\ntitre: Delta\nstatut: inconnu')]
-    expect(colonnes(avec, 'status', ORDER).map((x) => x.valeur)).toEqual([
+    const withIt = [...ACTIONS, e('a4.md', 'type: action\ntitre: Delta\nstatut: inconnu')]
+    expect(colonnes(withIt, 'status', ORDER).map((x) => x.value)).toEqual([
       'a-faire',
       'fait',
       'inconnu',
@@ -82,7 +82,7 @@ describe('colonnes', () => {
 })
 
 describe('timeline', () => {
-  const entites = [
+  const entityList = [
     e('r1.md', 'type: reunion\ntitre: Janvier\ndate: 2026-01-10'),
     e('r2.md', 'type: reunion\ntitre: Mars\ndate: 2026-03-02'),
     e('r3.md', 'type: reunion\ntitre: Mars bis\ndate: 2026-03-20'),
@@ -90,11 +90,11 @@ describe('timeline', () => {
   ]
 
   it('groups by month, newest to oldest', () => {
-    expect(timeline(entites).map((m) => m.mois)).toEqual(['2026-03', '2026-01'])
+    expect(timeline(entityList).map((m) => m.monthOf)).toEqual(['2026-03', '2026-01'])
   })
 
   it('orders each month newest to oldest', () => {
-    expect(timeline(entites)[0].entities.map((x) => x.title)).toEqual([
+    expect(timeline(entityList)[0].entities.map((x) => x.title)).toEqual([
       'Mars bis',
       'Mars',
     ])
@@ -102,7 +102,7 @@ describe('timeline', () => {
 
   it('drops what has no date: an undated entry has no place', () => {
     expect(
-      timeline(entites)
+      timeline(entityList)
         .flatMap((m) => m.entities)
         .map((x) => x.title),
     ).not.toContain('Sans date')

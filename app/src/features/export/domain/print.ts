@@ -110,10 +110,10 @@ const escape = (s: string): string =>
  * document one has handed over is not a thing one can take back.
  */
 export function toHtml(doc: ExportDocument, base?: string): string {
-  const entrees = doc.sections.filter((s) => s.id)
+  const entryList = doc.sections.filter((s) => s.id)
   const summary =
-    entrees.length >= 2
-      ? `<nav class="summary"><h2>Sommaire</h2><ol>${entrees
+    entryList.length >= 2
+      ? `<nav class="summary"><h2>Sommaire</h2><ol>${entryList
           .map((s) => `<li>${escape(s.titre)}</li>`)
           .join('')}</ol></nav>`
       : ''
@@ -121,11 +121,11 @@ export function toHtml(doc: ExportDocument, base?: string): string {
   const corps = doc.sections
     .map((s) => {
       if (!s.id) return `<section><h1 class="groupe">${escape(s.titre)}</h1></section>`
-      const titre = `<h${s.niveau} class="note">${escape(s.titre)}</h${s.niveau}>`
-      const rendu = s.corps.trim()
+      const titre = `<h${s.level} class="note">${escape(s.titre)}</h${s.level}>`
+      const rendered = s.corps.trim()
         ? `<div class="corps">${render(s.corps, base)}</div>`
         : ''
-      return `<section>${titre}${rendu}</section>`
+      return `<section>${titre}${rendered}</section>`
     })
     .join('\n')
 

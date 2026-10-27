@@ -105,33 +105,33 @@ class MockIndex implements IndexPort {
   /** The mock vault's vectors, in memory: no SQLite to simulate. */
   readonly vectors = new Map<
     string,
-    { vecteur: Float32Array; modele: string; maj: string }
+    { vecteur: Float32Array; model: string; maj: string }
   >()
 
-  async majEmbedding(id: string, vecteur: Float32Array, modele: string, maj: string) {
-    this.vectors.set(id, { vecteur, modele, maj })
+  async majEmbedding(id: string, vecteur: Float32Array, model: string, maj: string) {
+    this.vectors.set(id, { vecteur, model, maj })
   }
 
   async etatEmbeddings() {
     return Object.fromEntries(
-      [...this.vectors].map(([id, v]) => [id, { modele: v.modele, maj: v.maj }]),
+      [...this.vectors].map(([id, v]) => [id, { model: v.model, maj: v.maj }]),
     )
   }
 
   async chercherSemantique(vecteur: Float32Array, limite = 20): Promise<SearchHit[]> {
-    const voisins = nearest(
+    const neighbours = nearest(
       vecteur,
       [...this.vectors].map(([id, v]) => ({ id, vecteur: v.vecteur })),
       limite,
     )
     const out: SearchHit[] = []
-    for (const v of voisins) {
+    for (const v of neighbours) {
       const entity = this.#entities.find((e) => e.id === v.id)
       if (entity) out.push({ entity, score: v.score })
     }
     return out
   }
-  async retroliens(id: string) {
+  async backlinks(id: string) {
     const nu = id.replace(/\.md$/i, '')
     return this.#entities.filter((e) => e.links.some((l) => l === id || l === nu))
   }
@@ -170,7 +170,7 @@ export function createMockPlatform(): Platform {
     index: new MockIndex(),
     // Capture works in a browser too — only writing the file fails, and it must
     // fail loudly.
-    audio: new AudioCapture((path, octets) => vault.ecrireBinaire(path, octets)),
+    audio: new AudioCapture((path, bytes) => vault.ecrireBinaire(path, bytes)),
     transcriber: mockTranscriber,
     extractor: mockExtractor,
     shell: mockShell,

@@ -23,7 +23,7 @@ function build(block: Insertion['block'], schema: Schema): Node | null {
     case 'titre':
       return n.heading?.create({ level: block.level }) ?? null
     case 'code':
-      return n.code_block?.create({ language: block.langage, meta: block.meta }) ?? null
+      return n.code_block?.create({ language: block.lang, meta: block.meta }) ?? null
     case 'citation': {
       const p = paragraph()
       return p && n.blockquote ? n.blockquote.create(null, p) : null
@@ -68,8 +68,8 @@ export function insert(
   }
   if (!remplacement) return false
 
-  const curseur = view.state.selection.from
-  let tr = view.state.tr.delete(depuis, curseur)
+  const caret = view.state.selection.from
+  let tr = view.state.tr.delete(depuis, caret)
 
   const $pos = tr.selection.$from
   const start = $pos.before($pos.depth)
@@ -77,8 +77,8 @@ export function insert(
   tr = tr.replaceWith(start, end, remplacement)
 
   // Put the caret inside the new block rather than after it.
-  const cible = tr.doc.resolve(Math.min(start + 1, tr.doc.content.size))
-  tr = tr.setSelection(TextSelection.near(cible))
+  const target = tr.doc.resolve(Math.min(start + 1, tr.doc.content.size))
+  tr = tr.setSelection(TextSelection.near(target))
 
   view.dispatch(tr.scrollIntoView())
   view.focus()

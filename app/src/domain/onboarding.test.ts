@@ -55,14 +55,14 @@ describe('seedFiles', () => {
 
   /** The example note must point only at what is seeded alongside it. */
   it('contains no dead link', () => {
-    const semes = new Set(files.map((f) => f.path.replace(/\.md$/, '')))
+    const seeded = new Set(files.map((f) => f.path.replace(/\.md$/, '')))
     for (const f of files) {
       // Code is not prose: a `[[…]]` quoted as an example is not a link, and
       // counting it would make a permanent false positive.
       const prose = f.content.replace(/```[\s\S]*?```/g, '').replace(/`[^`]*`/g, '')
       for (const m of prose.matchAll(/\[\[([^\]|#]+)/g)) {
-        expect({ lien: m[1].trim(), exists: semes.has(m[1].trim()) }).toEqual({
-          lien: m[1].trim(),
+        expect({ link: m[1].trim(), exists: seeded.has(m[1].trim()) }).toEqual({
+          link: m[1].trim(),
           exists: true,
         })
       }
@@ -87,22 +87,22 @@ describe('seedFiles', () => {
 describe('seedFiles, per language', () => {
   it('translates the prose and leaves the format in place', () => {
     const en = seedFiles(new Date('2026-10-21'), 'en')
-    const exemple = en.find((f) => f.path.endsWith('block-examples.md'))!
+    const example = en.find((f) => f.path.endsWith('block-examples.md'))!
 
-    // La prose suit la langue…
-    expect(exemple.content).toContain('Query block')
+    // La prose suit la spokenLang…
+    expect(example.content).toContain('Query block')
     // …but the frontmatter keys and the `hub` grammar stay the format.
-    expect(exemple.content).toContain('titre: Block examples')
-    expect(exemple.content).toContain('vue: table')
-    expect(exemple.content).toContain('statuts: [a-faire, en-cours]')
+    expect(example.content).toContain('titre: Block examples')
+    expect(example.content).toContain('vue: table')
+    expect(example.content).toContain('statuts: [a-faire, en-cours]')
   })
 
   it('keeps the `_modeles/` folder, which the application looks up by name', () => {
     for (const locale of ['fr', 'en'] as const) {
-      const modeles = seedFiles(new Date('2026-10-21'), locale).filter((f) =>
+      const models = seedFiles(new Date('2026-10-21'), locale).filter((f) =>
         f.path.startsWith('_modeles/'),
       )
-      expect(modeles).toHaveLength(2)
+      expect(models).toHaveLength(2)
     }
   })
 

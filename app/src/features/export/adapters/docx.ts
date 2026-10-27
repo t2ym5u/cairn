@@ -28,11 +28,11 @@ import { toBlocks, toFragments, type Block, type Fragment } from '../domain/docx
 
 const PALETTE = { encre: '111111', doux: '666666', trait: 'DDDDDD', fond: 'F7F7F7' }
 
-const runs = (texte: string, extra: Partial<Fragment> = {}): TextRun[] =>
-  toFragments(texte).map(
+const runs = (textOf: string, extra: Partial<Fragment> = {}): TextRun[] =>
+  toFragments(textOf).map(
     (f) =>
       new TextRun({
-        text: f.texte,
+        text: f.textOf,
         bold: f.gras ?? extra.gras,
         italics: f.italique ?? extra.italique,
         font: f.mono ? 'Menlo' : undefined,
@@ -54,8 +54,8 @@ function toParagraphs(bloc: Block): (Paragraph | Table)[] {
     case 'titre':
       return [
         new Paragraph({
-          children: runs(bloc.texte),
-          heading: LEVELS[Math.min(bloc.niveau, 6) - 1],
+          children: runs(bloc.textOf),
+          heading: LEVELS[Math.min(bloc.level, 6) - 1],
           spacing: { before: 240, after: 120 },
           // A lone heading in a footer is the mark of a document
           // que personne n'a mis en forme.
@@ -63,19 +63,19 @@ function toParagraphs(bloc: Block): (Paragraph | Table)[] {
         }),
       ]
     case 'paragraphe':
-      return [new Paragraph({ children: runs(bloc.texte), spacing: { after: 120 } })]
+      return [new Paragraph({ children: runs(bloc.textOf), spacing: { after: 120 } })]
     case 'puce':
       return [
         new Paragraph({
-          children: runs(bloc.texte),
-          bullet: { level: bloc.niveau },
+          children: runs(bloc.textOf),
+          bullet: { level: bloc.level },
           spacing: { after: 40 },
         }),
       ]
     case 'numero':
       return [
         new Paragraph({
-          children: runs(bloc.texte),
+          children: runs(bloc.textOf),
           numbering: { reference: 'ordonnee', level: 0 },
           spacing: { after: 40 },
         }),
@@ -87,7 +87,7 @@ function toParagraphs(bloc: Block): (Paragraph | Table)[] {
         new Paragraph({
           children: [
             new TextRun({ text: bloc.fait ? '☑  ' : '☐  ' }),
-            ...runs(bloc.texte),
+            ...runs(bloc.textOf),
           ],
           spacing: { after: 40 },
         }),
@@ -95,7 +95,7 @@ function toParagraphs(bloc: Block): (Paragraph | Table)[] {
     case 'citation':
       return [
         new Paragraph({
-          children: runs(bloc.texte, { italique: true }),
+          children: runs(bloc.textOf, { italique: true }),
           indent: { left: 360 },
           border: {
             left: { style: BorderStyle.SINGLE, size: 12, space: 8, color: PALETTE.trait },
@@ -104,10 +104,10 @@ function toParagraphs(bloc: Block): (Paragraph | Table)[] {
         }),
       ]
     case 'code':
-      return bloc.texte.split('\n').map(
-        (ligne) =>
+      return bloc.textOf.split('\n').map(
+        (line) =>
           new Paragraph({
-            children: [new TextRun({ text: ligne || ' ', font: 'Menlo', size: 18 })],
+            children: [new TextRun({ text: line || ' ', font: 'Menlo', size: 18 })],
             shading: { fill: PALETTE.fond },
             spacing: { after: 0 },
           }),
@@ -128,10 +128,10 @@ function toParagraphs(bloc: Block): (Paragraph | Table)[] {
         }),
       ]
     case 'tableau': {
-      const [header, ...corps] = bloc.lignes
-      const ligne = (cellules: string[], gras: boolean) =>
+      const [header, ...corps] = bloc.lines
+      const line = (cells: string[], gras: boolean) =>
         new TableRow({
-          children: cellules.map(
+          children: cells.map(
             (c) =>
               new TableCell({
                 children: [new Paragraph({ children: runs(c, { gras }) })],
@@ -143,7 +143,7 @@ function toParagraphs(bloc: Block): (Paragraph | Table)[] {
       return [
         new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
-          rows: [ligne(header, true), ...corps.map((l) => ligne(l, false))],
+          rows: [line(header, true), ...corps.map((l) => line(l, false))],
         }),
       ]
     }
@@ -188,7 +188,7 @@ export async function toDocx(doc: ExportDocument): Promise<Uint8Array> {
     enfants.push(
       new Paragraph({
         children: runs(s.titre),
-        heading: LEVELS[Math.min(s.niveau, 6) - 1],
+        heading: LEVELS[Math.min(s.level, 6) - 1],
         spacing: { before: 280, after: 120 },
         keepNext: true,
       }),

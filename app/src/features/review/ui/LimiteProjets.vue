@@ -12,7 +12,7 @@
 import type { Refusal } from '../../../domain/creation'
 import { useT } from '../../../ui/i18n-context'
 
-defineProps<{ refus: Refusal }>()
+defineProps<{ refusal: Refusal }>()
 const emit = defineEmits<{
   /** Pause this project, then carry on with what was refused. */
   liberer: [id: string]
@@ -30,7 +30,7 @@ const t = useT()
       <h2 class="text-sm font-semibold">{{ t('review.limite.titre') }}</h2>
       <p class="mt-1 text-sm text-doux">
         {{
-          t('review.limite.explication', { actifs: refus.actifs, limite: refus.limite })
+          t('review.limite.explication', { actifs: refusal.actifs, limite: refusal.limite })
         }}
       </p>
       <p class="mt-2 text-xs text-doux">{{ t('review.limite.pourquoi') }}</p>
@@ -41,7 +41,7 @@ const t = useT()
       <ul
         class="mb-4 max-h-64 divide-y divide-douce overflow-y-auto rounded-lg border border-bordure"
       >
-        <li v-for="p in refus.aLiberer" :key="p.id">
+        <li v-for="p in refusal.aLiberer" :key="p.id">
           <button
             class="flex w-full items-baseline gap-3 px-3 py-2 text-left hover:bg-survol"
             @click="emit('liberer', p.id)"

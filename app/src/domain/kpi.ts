@@ -20,8 +20,8 @@ import {
 
 const JOUR = 86_400_000
 
-const days = (depuis: string, maintenant: number): number =>
-  Math.floor((maintenant - Date.parse(depuis)) / JOUR)
+const days = (depuis: string, now: number): number =>
+  Math.floor((now - Date.parse(depuis)) / JOUR)
 
 export interface Progress {
   project: Project
@@ -54,20 +54,20 @@ export const actionsWithoutDue = (entities: Entity[]): Action[] =>
   entities.filter(isAction).filter((a) => isActionOpen(a) && !a.due)
 
 /** Open actions whose due date has passed. */
-export const overdueActions = (entities: Entity[], maintenant = Date.now()): Action[] =>
+export const overdueActions = (entities: Entity[], now = Date.now()): Action[] =>
   entities
     .filter(isAction)
-    .filter((a) => isActionOpen(a) && !!a.due && Date.parse(a.due) < maintenant)
+    .filter((a) => isActionOpen(a) && !!a.due && Date.parse(a.due) < now)
 
 /** Mean age of open actions, in days. `null` when there are none. */
 export function meanAgeOfOpenActions(
   entities: Entity[],
-  maintenant = Date.now(),
+  now = Date.now(),
 ): number | null {
-  const ouvertes = entities.filter(isAction).filter(isActionOpen)
-  if (!ouvertes.length) return null
-  const total = ouvertes.reduce((somme, a) => somme + days(a.created, maintenant), 0)
-  return Math.round(total / ouvertes.length)
+  const openOnes = entities.filter(isAction).filter(isActionOpen)
+  if (!openOnes.length) return null
+  const total = openOnes.reduce((somme, a) => somme + days(a.created, now), 0)
+  return Math.round(total / openOnes.length)
 }
 
 /**
@@ -78,7 +78,7 @@ export function meanAgeOfOpenActions(
 export function dormantProjects(
   entities: Entity[],
   seuilJours = 30,
-  maintenant = Date.now(),
+  now = Date.now(),
 ): { project: Project; days: number }[] {
   const attachedTo = (e: Entity): string | undefined =>
     isAction(e) || isNote(e) || isDecision(e)
@@ -92,11 +92,11 @@ export function dormantProjects(
     .filter((p) => p.status === 'actif')
     .map((project) => {
       const liees = entities.filter((e) => attachedTo(e) === project.id)
-      const dernier = Math.max(
+      const latest = Math.max(
         Date.parse(project.modified),
         ...liees.map((e) => Date.parse(e.modified)),
       )
-      return { project, days: Math.floor((maintenant - dernier) / JOUR) }
+      return { project, days: Math.floor((now - latest) / JOUR) }
     })
     .filter((p) => p.days >= seuilJours)
     .sort((a, b) => b.days - a.days)
@@ -109,12 +109,12 @@ export const orphanNotes = (entities: Entity[]): Entity[] =>
 export interface Weekly {
   /** Monday of the week, `YYYY-MM-DD`. */
   week: string
-  ouvertes: number
+  openOnes: number
   fermees: number
   reunions: number
 }
 
-const lundi = (ms: number): string => {
+const monday = (ms: number): string => {
   const d = new Date(ms)
   d.setHours(0, 0, 0, 0)
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
@@ -136,23 +136,23 @@ const weeksBack = (ms: number, n: number): number => {
 }
 
 /** Weekly flow over the last `semaines` weeks, oldest first. */
-export function flux(entities: Entity[], weeks = 12, maintenant = Date.now()): Weekly[] {
+export function stream(entities: Entity[], weeks = 12, now = Date.now()): Weekly[] {
   const buckets = new Map<string, Weekly>()
   for (let i = weeks - 1; i >= 0; i--) {
-    const s = lundi(weeksBack(maintenant, i))
-    buckets.set(s, { week: s, ouvertes: 0, fermees: 0, reunions: 0 })
+    const s = monday(weeksBack(now, i))
+    buckets.set(s, { week: s, openOnes: 0, fermees: 0, reunions: 0 })
   }
-  const dans = (iso: string): Weekly | undefined => buckets.get(lundi(Date.parse(iso)))
+  const dans = (iso: string): Weekly | undefined => buckets.get(monday(Date.parse(iso)))
 
   for (const e of entities) {
     if (isAction(e)) {
       // `dans()` is called once per reading: writing it twice inside an `&&`
       // made it look the bucket up twice for nothing.
-      const ouverte = dans(e.created)
-      if (ouverte) ouverte.ouvertes++
+      const openOne = dans(e.created)
+      if (openOne) openOne.openOnes++
       if (e.status === 'fait') {
-        const fermee = dans(e.modified)
-        if (fermee) fermee.fermees++
+        const closed = dans(e.modified)
+        if (closed) closed.fermees++
       }
     } else if (isMeeting(e)) {
       const reunion = dans(e.date)
@@ -187,7 +187,7 @@ export interface Board {
  * blocked.
  */
 export function actionableActions(entities: Entity[]): Action[] {
-  const dormants = new Set(
+  const dormantOnes = new Set(
     entities
       .filter(isProject)
       .filter((p) => p.status !== 'actif')
@@ -196,7 +196,7 @@ export function actionableActions(entities: Entity[]): Action[] {
   return entities
     .filter(isAction)
     .filter(isActionnable)
-    .filter((a) => !a.project || !dormants.has(a.project))
+    .filter((a) => !a.project || !dormantOnes.has(a.project))
 }
 
 /** Open actions blocked on someone else, grouped by who. */
@@ -220,18 +220,18 @@ export function enAttente(entities: Entity[]): { qui: string; actions: Action[] 
   )
 }
 
-export function tableau(
+export function board(
   entities: Entity[],
-  maintenant = Date.now(),
+  now = Date.now(),
   dormantThreshold = 30,
 ): Board {
   return {
     projetsActifs: entities.filter(isProject).filter((p) => p.status === 'actif').length,
     actionsOuvertes: entities.filter(isAction).filter(isActionOpen).length,
     actionsWithoutDue: actionsWithoutDue(entities).length,
-    overdueActions: overdueActions(entities, maintenant).length,
-    meanAgeOfOpenActions: meanAgeOfOpenActions(entities, maintenant),
-    dormantProjects: dormantProjects(entities, dormantThreshold, maintenant).length,
+    overdueActions: overdueActions(entities, now).length,
+    meanAgeOfOpenActions: meanAgeOfOpenActions(entities, now),
+    dormantProjects: dormantProjects(entities, dormantThreshold, now).length,
     orphanNotes: orphanNotes(entities).length,
     decisions: entities.filter(isDecision).length,
     actionableActions: actionableActions(entities).length,

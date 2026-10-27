@@ -30,8 +30,8 @@ const SCHEMA: Record<CodeEditor, string | null> = {
  * path directly. Each segment is encoded separately: encoding the whole path
  * would escape the separators.
  */
-export function editorUrl(editeur: CodeEditor, cheminAbsolu: string): string | null {
-  const schema = SCHEMA[editeur]
+export function editorUrl(editor: CodeEditor, cheminAbsolu: string): string | null {
+  const schema = SCHEMA[editor]
   if (!schema) return null
   const segments = cheminAbsolu.split('/').filter(Boolean).map(encodeURIComponent)
   return `${schema}://file/${segments.join('/')}`

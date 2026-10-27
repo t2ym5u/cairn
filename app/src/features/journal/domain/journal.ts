@@ -29,8 +29,8 @@ export type Operation =
   | { kind: 'create'; id: string; from?: string }
   | { kind: 'rename'; id: string; to: string; links: string[] }
   | { kind: 'move'; id: string; to: string; links: string[] }
-  /** `contenu` is what the note held, so a deletion can be undone. */
-  | { kind: 'delete'; id: string; contenu?: string }
+  /** `content` is what the note held, so a deletion can be undone. */
+  | { kind: 'delete'; id: string; content?: string }
   | { kind: 'tag-rename'; from: string; to: string; notes: string[] }
   | { kind: 'tag-delete'; from: string; notes: string[] }
   | { kind: 'extract'; meeting: string; created: string[] }
@@ -50,9 +50,9 @@ export interface Entry {
   op: Operation
 }
 
-const nom = (id: string): string => id.split('/').pop()?.replace(/\.md$/i, '') ?? id
+const name = (id: string): string => id.split('/').pop()?.replace(/\.md$/i, '') ?? id
 
-/** The containing folder of an identifier, « la racine » when there is none. */
+/** The containing folder of an identifier, « la root » when there is none. */
 export const folderOf = (id: string): string =>
   id.includes('/') ? id.slice(0, id.lastIndexOf('/')) : ''
 
@@ -63,25 +63,25 @@ export function describeOperation(op: Operation): string {
   switch (op.kind) {
     case 'create':
       return op.from
-        ? `Note « ${nom(op.id)} » créée depuis « ${nom(op.from)} »`
-        : `Note « ${nom(op.id)} » créée`
+        ? `Note « ${name(op.id)} » créée depuis « ${name(op.from)} »`
+        : `Note « ${name(op.id)} » créée`
     case 'rename':
-      return `Note « ${nom(op.id)} » renommée en « ${nom(op.to)} »${
+      return `Note « ${name(op.id)} » renommée en « ${name(op.to)} »${
         op.links.length ? `, ${notes(op.links.length)} réécrites` : ''
       }`
     case 'move':
-      return `Note « ${nom(op.id)} » déplacée vers ${folderOf(op.to) || 'la racine'}${
+      return `Note « ${name(op.id)} » déplacée vers ${folderOf(op.to) || 'la racine'}${
         op.links.length ? `, ${notes(op.links.length)} réécrites` : ''
       }`
     case 'delete':
-      return `Note « ${nom(op.id)} » supprimée`
+      return `Note « ${name(op.id)} » supprimée`
     case 'tag-rename':
       return `Tag #${op.from} renommé en #${op.to} dans ${notes(op.notes.length)}`
     case 'tag-delete':
       return `Tag #${op.from} retiré de ${notes(op.notes.length)}`
     case 'extract': {
       const n = op.created.length
-      return `${n} entité${n > 1 ? 's' : ''} créée${n > 1 ? 's' : ''} depuis « ${nom(
+      return `${n} entité${n > 1 ? 's' : ''} créée${n > 1 ? 's' : ''} depuis « ${name(
         op.meeting,
       )} »`
     }
@@ -108,13 +108,13 @@ export const touchesSeveralNotes = (op: Operation): boolean =>
  */
 export function parse(raw: string): Entry[] {
   const output: Entry[] = []
-  for (const ligne of raw.split('\n')) {
-    if (!ligne.trim()) continue
+  for (const line of raw.split('\n')) {
+    if (!line.trim()) continue
     try {
-      const e = JSON.parse(ligne) as Entry
+      const e = JSON.parse(line) as Entry
       if (typeof e?.at === 'string' && typeof e?.op?.kind === 'string') output.push(e)
     } catch {
-      // Row illisible : on garde le reste.
+      // Row illisible : on garde le remainder.
     }
   }
   return output
@@ -131,5 +131,5 @@ export const serialise = (e: Entry): string => `${JSON.stringify(e)}\n`
  */
 export const MAX_ENTRIES = 2000
 
-export const prune = (entrees: Entry[], max = MAX_ENTRIES): Entry[] =>
-  entrees.length <= max ? entrees : entrees.slice(entrees.length - max)
+export const prune = (entryList: Entry[], max = MAX_ENTRIES): Entry[] =>
+  entryList.length <= max ? entryList : entryList.slice(entryList.length - max)

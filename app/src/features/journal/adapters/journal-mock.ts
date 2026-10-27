@@ -3,14 +3,14 @@ import type { Entry, Operation } from '../domain/journal'
 import type { JournalPort } from '../../../ports'
 
 export class MockJournal implements JournalPort {
-  private readonly entrees: Entry[] = []
+  private readonly entryList: Entry[] = []
 
   async consigner(op: Operation): Promise<void> {
-    this.entrees.push({ at: new Date().toISOString(), op })
+    this.entryList.push({ at: new Date().toISOString(), op })
   }
 
   async readEntries(): Promise<Entry[]> {
-    return [...this.entrees]
+    return [...this.entryList]
   }
 
   async reveal(): Promise<void> {

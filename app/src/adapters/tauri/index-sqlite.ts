@@ -97,8 +97,8 @@ const field = (e: Entity, champ: QueryField): string | null => {
 }
 
 /** A link may target `notes/x.md` or `notes/x`: both forms are indexed. */
-const linkTargets = (lien: string): string[] =>
-  lien.endsWith('.md') ? [lien, lien.slice(0, -3)] : [lien, `${lien}.md`]
+const linkTargets = (link: string): string[] =>
+  link.endsWith('.md') ? [link, link.slice(0, -3)] : [link, `${link}.md`]
 
 export class SqliteIndex implements IndexPort {
   #db?: Database
@@ -129,8 +129,8 @@ export class SqliteIndex implements IndexPort {
 
     if (row?.n !== SCHEMA_VERSION) {
       for (const table of ['entites', 'entites_fts', 'liens', 'embeddings']) {
-        const mot = table === 'entites_fts' ? 'TABLE' : 'TABLE'
-        await db.execute(`DROP ${mot} IF EXISTS ${table}`)
+        const word = table === 'entites_fts' ? 'TABLE' : 'TABLE'
+        await db.execute(`DROP ${word} IF EXISTS ${table}`)
       }
       await db.execute('DELETE FROM version')
       await db.execute('INSERT INTO version (n) VALUES ($1)', [SCHEMA_VERSION])
@@ -161,9 +161,9 @@ export class SqliteIndex implements IndexPort {
     await db.execute('DELETE FROM embeddings WHERE id NOT IN (SELECT id FROM entites)')
   }
 
-  async #insererLot(db: Database, lot: Entity[]) {
+  async #insererLot(db: Database, batch: Entity[]) {
     const params: unknown[] = []
-    const rows = lot.map((e) => {
+    const rows = batch.map((e) => {
       const base = params.length
       params.push(
         e.id,
@@ -191,7 +191,7 @@ export class SqliteIndex implements IndexPort {
     )
 
     const ftsParams: unknown[] = []
-    const ftsRows = lot.map((e) => {
+    const ftsRows = batch.map((e) => {
       const base = ftsParams.length
       ftsParams.push(e.id, e.title, e.content, e.tags.join(' '))
       return `($${base + 1},$${base + 2},$${base + 3},$${base + 4})`
@@ -201,12 +201,12 @@ export class SqliteIndex implements IndexPort {
       ftsParams,
     )
 
-    for (const e of lot) {
-      for (const lien of e.links) {
-        for (const cible of linkTargets(lien)) {
+    for (const e of batch) {
+      for (const link of e.links) {
+        for (const target of linkTargets(link)) {
           await db.execute('INSERT OR IGNORE INTO liens (source,cible) VALUES ($1,$2)', [
             e.id,
-            cible,
+            target,
           ])
         }
       }
@@ -258,7 +258,7 @@ export class SqliteIndex implements IndexPort {
     return rows.map((l) => ({ key: l.key, value: Number(l.value) }))
   }
 
-  async retroliens(id: string): Promise<Entity[]> {
+  async backlinks(id: string): Promise<Entity[]> {
     const db = await this.#base()
     const rows = await db.select<{ data: string }[]>(
       `SELECT e.donnees AS data FROM liens l
@@ -272,23 +272,23 @@ export class SqliteIndex implements IndexPort {
   async majEmbedding(
     id: string,
     vecteur: Float32Array,
-    modele: string,
+    model: string,
     maj: string,
   ): Promise<void> {
     const db = await this.#base()
     await db.execute(
       `INSERT INTO embeddings (id, modele, vecteur, maj) VALUES ($1, $2, $3, $4)
        ON CONFLICT(id) DO UPDATE SET modele = $2, vecteur = $3, maj = $4`,
-      [id, modele, toBytes(vecteur), maj],
+      [id, model, toBytes(vecteur), maj],
     )
   }
 
-  async etatEmbeddings(): Promise<Record<string, { modele: string; maj: string }>> {
+  async etatEmbeddings(): Promise<Record<string, { model: string; maj: string }>> {
     const db = await this.#base()
-    const rows = await db.select<{ id: string; modele: string; maj: string }[]>(
-      'SELECT id, modele, maj FROM embeddings',
+    const rows = await db.select<{ id: string; model: string; maj: string }[]>(
+      'SELECT id, modele AS model, maj FROM embeddings',
     )
-    return Object.fromEntries(rows.map((r) => [r.id, { modele: r.modele, maj: r.maj }]))
+    return Object.fromEntries(rows.map((r) => [r.id, { model: r.model, maj: r.maj }]))
   }
 
   // The order comes from the score, not from SQL: `IN` does not preserve it.
@@ -299,24 +299,24 @@ export class SqliteIndex implements IndexPort {
     )
     if (!rows.length) throw new DisplayableError('erreur.aucunEmbedding')
 
-    const voisins = nearest(
+    const neighbours = nearest(
       vecteur,
       rows.map((r) => ({ id: r.id, vecteur: toVector(r.vecteur) })),
       limite,
     )
-    if (!voisins.length) return []
+    if (!neighbours.length) return []
 
-    const trous = voisins.map((_, i) => `$${i + 1}`).join(', ')
+    const gaps = neighbours.map((_, i) => `$${i + 1}`).join(', ')
     const notes = await db.select<{ id: string; data: string }[]>(
-      `SELECT id, donnees AS data FROM entites WHERE id IN (${trous})`,
-      voisins.map((v) => v.id),
+      `SELECT id, donnees AS data FROM entites WHERE id IN (${gaps})`,
+      neighbours.map((v) => v.id),
     )
     const par = new Map(notes.map((n) => [n.id, JSON.parse(n.data) as Entity]))
 
     // And a note gone from the index meanwhile is skipped, not returned empty.
-    // note disparue de l'index entre-temps est ignorée plutôt que rendue vide.
+    // note disparue de l'index entre-temps est ignorée plutôt que rendue isEmpty.
     const out: SearchHit[] = []
-    for (const v of voisins) {
+    for (const v of neighbours) {
       const entity = par.get(v.id)
       if (entity) out.push({ entity, score: v.score })
     }

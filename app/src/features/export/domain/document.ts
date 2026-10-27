@@ -15,7 +15,7 @@ import type { Entity } from '../../../domain/types'
 
 export interface ExportSection {
   /** Heading level, 1 for a note's title. */
-  niveau: number
+  level: number
   titre: string
   /** Markdown body, already resolved. Empty for a pure heading. */
   corps: string
@@ -38,7 +38,7 @@ export interface ExportOptions {
   locale: Locale
   /** Group by entity type and insert a heading per group. */
   groupBy?: boolean
-  maintenant?: Date
+  now?: Date
   /** Human description of what was selected. */
   selection?: string
 }
@@ -51,8 +51,8 @@ export interface ExportOptions {
  * a Gantt's rows in Gantt order, say.
  */
 export function build(notes: Entity[], o: ExportOptions): ExportDocument {
-  const maintenant = o.maintenant ?? new Date()
-  const jour = formatDate(maintenant.toISOString(), o.locale, {
+  const now = o.now ?? new Date()
+  const day = formatDate(now.toISOString(), o.locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -67,20 +67,20 @@ export function build(notes: Entity[], o: ExportOptions): ExportDocument {
       (a, b) => ORDER.indexOf(a) - ORDER.indexOf(b) || a.localeCompare(b),
     )
     for (const type of types) {
-      sections.push({ niveau: 1, titre: type, corps: '' })
+      sections.push({ level: 1, titre: type, corps: '' })
       for (const n of par.get(type)!) {
-        sections.push({ niveau: 2, titre: n.title, corps: n.content, id: n.id })
+        sections.push({ level: 2, titre: n.title, corps: n.content, id: n.id })
       }
     }
   } else {
     for (const n of notes) {
-      sections.push({ niveau: 1, titre: n.title, corps: n.content, id: n.id })
+      sections.push({ level: 1, titre: n.title, corps: n.content, id: n.id })
     }
   }
 
   return {
     titre: o.titre,
-    provenance: o.selection ? `${jour} — ${o.selection}` : jour,
+    provenance: o.selection ? `${day} — ${o.selection}` : day,
     sections,
   }
 }

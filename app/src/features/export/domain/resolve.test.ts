@@ -57,8 +57,8 @@ describe('resolveBlocks', () => {
    * a document where the error is visible.
    */
   it('leaves an unreadable block as it stands, rather than spiriting it away', async () => {
-    const casse = '```hub\nvue: inexistante\n```'
-    expect(await resolveBlocks(casse, resolver)).toBe(casse)
+    const casing = '```hub\nvue: inexistante\n```'
+    expect(await resolveBlocks(casing, resolver)).toBe(casing)
   })
 
   it('does not touch a note with no block', async () => {
@@ -72,10 +72,10 @@ describe('resolveBlocks', () => {
   })
 
   it('escapes a pipe, which would break the table', async () => {
-    const avecBarre = {
+    const withBar = {
       ...resolver,
       chercher: async () => [{ entity: n('x.md', 'type: action\ntitre: "a | b"') }],
     }
-    expect(await resolveBlocks(BLOC, avecBarre)).toContain('a \\| b')
+    expect(await resolveBlocks(BLOC, withBar)).toContain('a \\| b')
   })
 })

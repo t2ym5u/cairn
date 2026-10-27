@@ -39,17 +39,17 @@ export function next(iso: string, cadence: Cadence): string {
 
   switch (cadence) {
     case 'quotidien':
-      return jour(shiftBy(d, 1))
+      return day(shiftBy(d, 1))
     case 'hebdomadaire':
-      return jour(shiftBy(d, 7))
+      return day(shiftBy(d, 7))
     case 'bimensuel':
-      return jour(shiftBy(d, 14))
+      return day(shiftBy(d, 14))
     case 'mensuel':
-      return jour(mois(d, 1))
+      return day(monthOf(d, 1))
     case 'trimestriel':
-      return jour(mois(d, 3))
+      return day(monthOf(d, 3))
     case 'annuel':
-      return jour(mois(d, 12))
+      return day(monthOf(d, 12))
   }
 }
 
@@ -60,17 +60,17 @@ export function next(iso: string, cadence: Cadence): string {
  * next month — a monthly action on the 31st would skip February entirely and
  * come back on the 3rd of March.
  */
-function mois(d: Date, n: number): Date {
+function monthOf(d: Date, n: number): Date {
   const dayOfMonth = d.getDate()
   const out = new Date(d)
   out.setDate(1)
   out.setMonth(out.getMonth() + n)
-  const dernier = new Date(out.getFullYear(), out.getMonth() + 1, 0).getDate()
-  out.setDate(Math.min(dayOfMonth, dernier))
+  const latest = new Date(out.getFullYear(), out.getMonth() + 1, 0).getDate()
+  out.setDate(Math.min(dayOfMonth, latest))
   return out
 }
 
-const jour = (d: Date): string =>
+const day = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
     d.getDate(),
   ).padStart(2, '0')}`

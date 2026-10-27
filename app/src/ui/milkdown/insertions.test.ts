@@ -7,7 +7,7 @@ describe('filtrer', () => {
   })
 
   it('ignores accents and case', () => {
-    // One types « requete » unaccented; the label carries the accent.
+    // One types « query » unaccented; the label carries the accent.
     expect(filter('requete').map((i) => i.key)).toContain('hub')
     expect(filter('TITRE').length).toBeGreaterThan(0)
   })
@@ -22,6 +22,6 @@ describe('filtrer', () => {
 
   it('offers the runnable cells with their meta', () => {
     const ts = INSERTIONS.find((i) => i.key === 'ts')!
-    expect(ts.block).toEqual({ genre: 'code', langage: 'ts', meta: 'run' })
+    expect(ts.block).toEqual({ genre: 'code', lang: 'ts', meta: 'run' })
   })
 })

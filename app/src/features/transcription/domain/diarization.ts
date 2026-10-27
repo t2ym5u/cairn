@@ -38,16 +38,16 @@ export interface AttributedSegment extends Segment {
 const LIGNE = /^\s*(\d+(?:\.\d+)?)\s*-{1,2}>?\s*(\d+(?:\.\d+)?)\s+(\S+)\s*$/
 
 export function parseDiarization(output: string): SpeakerTurn[] {
-  const tours: SpeakerTurn[] = []
-  for (const ligne of output.split(/\r?\n/)) {
-    const m = ligne.match(LIGNE)
+  const turns: SpeakerTurn[] = []
+  for (const line of output.split(/\r?\n/)) {
+    const m = line.match(LIGNE)
     if (!m) continue
     const start = Number(m[1])
     const end = Number(m[2])
     if (!(end > start)) continue
-    tours.push({ start, end, speaker: m[3] })
+    turns.push({ start, end, speaker: m[3] })
   }
-  return tours.sort((a, b) => a.start - b.start)
+  return turns.sort((a, b) => a.start - b.start)
 }
 
 /** Seconds shared by two intervals. */
@@ -66,12 +66,12 @@ const overlap = (a: Segment | SpeakerTurn, b: SpeakerTurn): number =>
  */
 export function attribute(
   segments: Segment[],
-  tours: SpeakerTurn[],
+  turns: SpeakerTurn[],
 ): AttributedSegment[] {
   return segments.map((s) => {
     let best: string | undefined
     let max = 0
-    for (const t of tours) {
+    for (const t of turns) {
       // The turns are sorted: past this point no overlap is possible.
       if (t.start >= s.end) break
       const part = overlap(s, t)
@@ -86,11 +86,11 @@ export function attribute(
 
 /** Speakers actually present, in order of first appearance. */
 export function speakers(segments: AttributedSegment[]): string[] {
-  const vus: string[] = []
+  const seen: string[] = []
   for (const s of segments) {
-    if (s.speaker && !vus.includes(s.speaker)) vus.push(s.speaker)
+    if (s.speaker && !seen.includes(s.speaker)) seen.push(s.speaker)
   }
-  return vus
+  return seen
 }
 
 /**
@@ -100,25 +100,25 @@ export function speakers(segments: AttributedSegment[]): string[] {
  * one line per whisper segment would cut a sentence into three, and the point
  * of knowing the speaker is being able to read the exchange.
  *
- * `noms` maps a tool label to a real name, when the user has supplied one.
+ * `names` maps a tool label to a real name, when the user has supplied one.
  */
 export function toAttributedMarkdown(
   segments: AttributedSegment[],
-  noms: Record<string, string> = {},
+  names: Record<string, string> = {},
 ): string {
   const mmss = (s: number) =>
     `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-  const blocs: { speaker?: string; start: number; parts: string[] }[] = []
+  const blocks: { speaker?: string; start: number; parts: string[] }[] = []
   for (const s of segments) {
-    const dernier = blocs.at(-1)
-    if (dernier && dernier.speaker === s.speaker) dernier.parts.push(s.text)
-    else blocs.push({ speaker: s.speaker, start: s.start, parts: [s.text] })
+    const latest = blocks.at(-1)
+    if (latest && latest.speaker === s.speaker) latest.parts.push(s.text)
+    else blocks.push({ speaker: s.speaker, start: s.start, parts: [s.text] })
   }
 
-  return blocs
+  return blocks
     .map((b) => {
-      const qui = b.speaker ? (noms[b.speaker] ?? b.speaker) : 'Inconnu'
+      const qui = b.speaker ? (names[b.speaker] ?? b.speaker) : 'Inconnu'
       return `**${qui}** *[${mmss(b.start)}]*\n${b.parts.join(' ')}`
     })
     .join('\n\n')
