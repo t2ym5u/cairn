@@ -7,12 +7,23 @@ dans `ADR/` — ce document ne recense que ce qui reste ouvert.
 
 ## Prochain
 
-### Tests des adaptateurs Tauri
+### Mesurer la lecture du disque
 
-`TauriVault` et `SqliteIndex` — le seul code qui **écrit dans le coffre** — ne
-sont couverts par aucun test, quand le domaine l'est par plus de quatre cents.
-C'est l'inverse du risque réel. Un système de fichiers en mémoire derrière les
-appels `plugin-fs` suffirait à les tester sans Tauri.
+L'index est mesuré (`echelle.bench.test.ts`, 5 000 notes) et le pari
+d'ADR-0005 tient largement :
+
+| Opération | 5 000 notes |
+|---|---|
+| Reconstruction complète de l'index | ~220 ms |
+| Recherche plein texte | ~11 ms |
+| Filtre type + statut | ~1 ms |
+| Rétroliens, agrégat | < 1 ms |
+| Cosinus sur 5 000 vecteurs de 768 | ~9 ms |
+
+**Ce qui n'est pas mesuré, et ne peut pas l'être d'ici : la lecture des
+fichiers.** `lister()` ouvre cinq mille fichiers par `plugin-fs`, et c'est là
+que se trouve le vrai coût au démarrage — pas dans SQLite. Il faut pointer
+l'application sur un coffre réel pour le savoir.
 
 ---
 
