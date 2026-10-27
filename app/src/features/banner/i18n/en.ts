@@ -13,12 +13,12 @@ const en: Messages = {
   'banner.overdue': '{n} day overdue | {n} days overdue',
   'banner.noDueDate': 'no due date',
   'banner.stuck': 'open for {n} days',
-  'banner.noProject': 'attached to no project',
+  'banner.noProject': 'attached to no topic',
   'banner.progress':
     '{faites} action done out of {total} | {faites} actions done out of {total}',
   'banner.projectWaiting':
     '{n} action waiting on someone | {n} actions waiting on someone',
-  'banner.noAction': 'no action: an intention, not yet a project',
+  'banner.noAction': 'no action: an intention, not yet a topic',
   'banner.dormant': 'no activity for {n} days',
   'banner.notTranscribed': 'recording not transcribed yet',
   'banner.actionsBorn': '{n} action came out of it | {n} actions came out of it',
@@ -26,7 +26,7 @@ const en: Messages = {
   'banner.fromMeeting': 'came out of a meeting',
   'banner.noConsequences': 'consequences not written',
   'banner.unsortedCapture': 'capture to sort',
-  'banner.orphanNote': 'attached to no project',
+  'banner.orphanNote': 'attached to no topic',
 }
 
 export default en

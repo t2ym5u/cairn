@@ -18,12 +18,12 @@ const fr: Messages = {
   'banner.overdue': 'en retard d’{n} jour | en retard de {n} jours',
   'banner.noDueDate': 'sans échéance',
   'banner.stuck': 'ouverte depuis {n} jours',
-  'banner.noProject': 'rattachée à aucun projet',
+  'banner.noProject': 'rattachée à aucun sujet',
   'banner.progress':
     '{faites} action faite sur {total} | {faites} actions faites sur {total}',
   'banner.projectWaiting':
     '{n} action attend quelqu’un | {n} actions attendent quelqu’un',
-  'banner.noAction': 'aucune action : une intention, pas encore un projet',
+  'banner.noAction': 'aucune action : une intention, pas encore un sujet',
   'banner.dormant': 'sans activité depuis {n} jours',
   'banner.notTranscribed': 'enregistrement pas encore transcrit',
   'banner.actionsBorn': '{n} action en est née | {n} actions en sont nées',
@@ -31,7 +31,7 @@ const fr: Messages = {
   'banner.fromMeeting': 'issue d’une réunion',
   'banner.noConsequences': 'conséquences non écrites',
   'banner.unsortedCapture': 'capture à trier',
-  'banner.orphanNote': 'rattachée à aucun projet',
+  'banner.orphanNote': 'rattachée à aucun sujet',
 }
 
 export default fr

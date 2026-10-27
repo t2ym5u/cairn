@@ -16,7 +16,7 @@ const fr: Messages = {
     'Des propositions, jamais des gestes faits tout seuls. Archiver déplace des fichiers, supprimer les retire : ce sont les deux opérations qu’il serait le plus grave de se tromper en silence.',
   'housekeeping.toArchive': 'À ranger',
   'housekeeping.toArchiveHint':
-    'Projets et actions réglés, et sans modification depuis {jours} jours. Archiver déplace la note sous `archive/` — Obsidian la voit toujours, Git la suit toujours.',
+    'Sujets et actions réglés, et sans modification depuis {jours} jours. Archiver déplace la note sous `archive/` — Obsidian la voit toujours, Git la suit toujours.',
   'housekeeping.nothingToArchive':
     'Rien à ranger : tout ce qui est réglé est encore récent.',
   'housekeeping.keepAll': 'tout retenir',

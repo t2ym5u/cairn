@@ -14,7 +14,7 @@ const en: Messages = {
   'review.leftToSettle': '{n} to settle | {n} to settle',
   'review.nothingToSettle': 'Nothing to settle.',
   'review.nothingToSettleHint':
-    'No capture waiting, no loose note, no action without a date, no sleeping project.',
+    'No capture waiting, no loose note, no action without a date, no sleeping topic.',
   'review.finish': 'Finish the review',
   'review.next': 'Next',
   'review.previous': 'Previous',
@@ -23,10 +23,10 @@ const en: Messages = {
   'review.etape.orphans': 'Notes attached to nothing',
   'review.etape.sansEcheance': 'Actions with no date',
   'review.etape.attente': 'Waiting on someone',
-  'review.etape.dormants': 'Sleeping projects',
-  'review.etape.tropDeProjets': 'Too many open projects',
+  'review.etape.dormants': 'Sleeping topics',
+  'review.etape.tropDeProjets': 'Too many open topics',
   'review.aide.inbox':
-    'A capture is an idea caught on the fly. It becomes an action, or a note attached to a project — but it does not stay here.',
+    'A capture is an idea caught on the fly. It becomes an action, or a note attached to a topic — but it does not stay here.',
   'review.aide.orphans':
     'A note attached to nothing is the most direct measure of the catch-all. Attach it, or own it as reference.',
   'review.aide.sansEcheance':
@@ -51,18 +51,18 @@ const en: Messages = {
   'review.due': 'Review due',
   'review.dueSince': 'Last review {n} day ago | Last review {n} days ago',
   'review.never': 'No review done yet',
-  'review.limit.title': 'One project too many',
+  'review.limit.title': 'One topic too many',
   'review.limit.explanation':
-    'You already have {actifs} active projects, and you set yourself a limit of {limite}.',
+    'You already have {actifs} active topics, and you set yourself a limit of {limite}.',
   'review.limit.why':
     'Choosing now which one stops costs a few seconds. Finding out in a year that twelve are half-done costs the year.',
   'review.limit.allAreas':
-    'The limit counts every area: some of these projects are not in the one you are looking at.',
+    'The limit counts every area: some of these topics are not in the one you are looking at.',
   'review.limit.whichToFree': 'Which one to pause?',
   'review.limit.cancel': 'Actually, no',
-  'review.limit.setting': 'Active projects at most',
+  'review.limit.setting': 'Active topics at most',
   'review.limit.settingHint':
-    'Beyond that, opening a project requires pausing one. The number is adjustable; its existence is not.',
+    'Beyond that, opening a topic requires pausing one. The number is adjustable; its existence is not.',
   'review.limit.cadence': 'Review every',
   'review.limit.days': 'days',
 }

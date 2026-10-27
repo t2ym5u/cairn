@@ -12,7 +12,7 @@ const en: Messages = {
     'Proposals, never actions taken on their own. Archiving moves files and deleting removes them: the two operations it would be worst to get wrong silently.',
   'housekeeping.toArchive': 'To put away',
   'housekeeping.toArchiveHint':
-    'Settled projects and actions, untouched for {jours} days. Archiving moves the note under `archive/` — Obsidian still sees it, Git still tracks it.',
+    'Settled topics and actions, untouched for {jours} days. Archiving moves the note under `archive/` — Obsidian still sees it, Git still tracks it.',
   'housekeeping.nothingToArchive':
     'Nothing to put away: everything settled is still recent.',
   'housekeeping.keepAll': 'select all',

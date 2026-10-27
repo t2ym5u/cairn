@@ -18,7 +18,7 @@ const fr: Messages = {
   'review.leftToSettle': '{n} à régler | {n} à régler',
   'review.nothingToSettle': 'Rien à régler.',
   'review.nothingToSettleHint':
-    'Pas de capture en attente, pas de note en vrac, pas d’action sans date, pas de projet qui dort.',
+    'Pas de capture en attente, pas de note en vrac, pas d’action sans date, pas de sujet qui dort.',
   'review.finish': 'Terminer la revue',
   'review.next': 'Suivant',
   'review.previous': 'Précédent',
@@ -27,10 +27,10 @@ const fr: Messages = {
   'review.etape.orphans': 'Notes rattachées à rien',
   'review.etape.sansEcheance': 'Actions sans date',
   'review.etape.attente': 'En attente de quelqu’un',
-  'review.etape.dormants': 'Projets qui dorment',
-  'review.etape.tropDeProjets': 'Trop de projets ouverts',
+  'review.etape.dormants': 'Sujets qui dorment',
+  'review.etape.tropDeProjets': 'Trop de sujets ouverts',
   'review.aide.inbox':
-    'Une capture est une idée attrapée au vol. Elle devient une action, ou une note rattachée à un projet — mais elle ne reste pas là.',
+    'Une capture est une idée attrapée au vol. Elle devient une action, ou une note rattachée à un sujet — mais elle ne reste pas là.',
   'review.aide.orphans':
     'Une note qui ne se rattache à rien est la mesure la plus directe du fourre-tout. Rattache-la, ou assume-la comme référence.',
   'review.aide.sansEcheance':
@@ -55,18 +55,18 @@ const fr: Messages = {
   'review.due': 'Revue à faire',
   'review.dueSince': 'Dernière revue il y a {n} jour | Dernière revue il y a {n} jours',
   'review.never': 'Aucune revue encore faite',
-  'review.limit.title': 'Un projet de trop',
+  'review.limit.title': 'Un sujet de trop',
   'review.limit.explanation':
-    'Tu as déjà {actifs} projets actifs, et tu t’es donné une limite de {limite}.',
+    'Tu as déjà {actifs} sujets actifs, et tu t’es donné une limite de {limite}.',
   'review.limit.why':
     'Choisir maintenant lequel s’arrête coûte quelques secondes. Découvrir dans un an que douze sont à moitié faits coûte l’année.',
   'review.limit.allAreas':
-    'La limite compte tous domaines confondus : certains de ces projets ne sont pas dans celui que tu regardes.',
+    'La limite compte tous domaines confondus : certains de ces sujets ne sont pas dans celui que tu regardes.',
   'review.limit.whichToFree': 'Lequel mettre en pause ?',
   'review.limit.cancel': 'Finalement, non',
-  'review.limit.setting': 'Projets actifs au maximum',
+  'review.limit.setting': 'Sujets actifs au maximum',
   'review.limit.settingHint':
-    'Au-delà, ouvrir un projet exige d’en mettre un en pause. Le nombre se règle ; son existence, non.',
+    'Au-delà, ouvrir un sujet exige d’en mettre un en pause. Le nombre se règle ; son existence, non.',
   'review.limit.cadence': 'Revue tous les',
   'review.limit.days': 'jours',
 }
