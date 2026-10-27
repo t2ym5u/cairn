@@ -5,11 +5,26 @@ Tauri v2 + Vue 3 + TypeScript + Tailwind v4.
 ## Lancer
 
 ```bash
-pnpm dev          # interface seule, dans le navigateur, sur l'adaptateur factice
-pnpm tauri dev    # application native, adaptateur Tauri
-pnpm test         # vitest
-pnpm typecheck    # vue-tsc
+pnpm dev           # interface seule, dans le navigateur, sur l'adaptateur factice
+pnpm tauri dev     # application native, adaptateur Tauri
+pnpm test          # vitest
+pnpm typecheck     # vue-tsc
+pnpm lint          # eslint   (--fix pour corriger)
+pnpm format        # prettier (format:check pour vérifier)
 ```
+
+**Trois filets, trois rôles.** Prettier range, ESLint signale ce qui est faux,
+et les règles **propres au produit** restent des tests : `architecture.test.ts`
+tient les couches, `i18n/i18n.test.ts` tient la traduction. Un test échoue avec
+une explication ; une règle ESLint maison se contourne d'un commentaire.
+
+Deux conventions valent d'être connues :
+
+- `vue/no-v-html` est **active**, pas désactivée. Chaque usage porte sa
+  justification écrite — c'est l'intérêt de la règle.
+- **Pas d'expression à plusieurs instructions dans un gabarit.** Prettier
+  répartit `a(); b = false` sur deux lignes sans le point-virgule, et Vue
+  refuse l'expression. Ces gestes vont dans une fonction nommée.
 
 `pnpm dev` ne demande **ni Rust ni compilation** : hors contexte Tauri,
 `src/adapters/index.ts` retombe sur l'adaptateur factice, amorcé avec un jeu de
