@@ -1,0 +1,26 @@
+/**
+ * Messages de « export », en français.
+ */
+import type { Messages } from '../../../domain/i18n'
+
+const fr: Messages = {
+  'export.label': 'Export',
+  'export.description':
+    'Sort une note ou un ensemble de notes en PDF ou en Word, avec une mise en page faite pour le papier.',
+  'export.titre': 'Exporter',
+  'export.combien': '{n} note | {n} notes',
+  'export.nom': 'Titre du document',
+  'export.grouper': 'Grouper par type',
+  'export.resoudre': 'Remplacer les blocs de requête par leur résultat',
+  'export.resoudreAide':
+    'Sinon le document porte la requête, ce qui ne se lit pas. Les cellules de code, elles, sortent toujours en code : le papier n’exécute rien.',
+  'export.pdf': 'PDF',
+  'export.docx': 'Word (.docx)',
+  'export.annuler': 'Annuler',
+  'export.pdfAide':
+    'Le PDF passe par le dialogue d’impression du système — « Enregistrer au format PDF ». Le .docx est écrit dans `_exports/` du coffre.',
+  'export.exporter': 'Exporter…',
+  'export.ecrit': 'Écrit dans {chemin}',
+}
+
+export default fr

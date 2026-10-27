@@ -15,6 +15,7 @@ import { banner } from './banner/feature'
 import { calendar } from './calendar/feature'
 import { cells } from './cells/feature'
 import { diagrams } from './diagrams/feature'
+import { exporter } from './export/feature'
 import { extraction } from './extraction/feature'
 import { formatting } from './formatting/feature'
 import { housekeeping } from './housekeeping/feature'
@@ -33,6 +34,7 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
   audio,
   transcription,
   extraction,
+  exporter,
   cells,
   calendar,
   journal,

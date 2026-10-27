@@ -59,6 +59,7 @@ const emit = defineEmits<{
   actionDepuisSelection: [passage: string]
   attach: [files: File[], inserer: (markdown: string) => void]
   creerDepuisExtraction: [meeting: Meeting, drafts: Esquisse[]]
+  exporter: []
 }>()
 
 type Mode = 'apercu' | 'edition' | 'source'
@@ -226,6 +227,11 @@ function basculerUneTache(ligne: number) {
  * Une expression à plusieurs instructions n'y survit pas au formatage, et le
  * nom dit mieux ce que fait le bouton que sa mécanique.
  */
+function demanderExport() {
+  emit('exporter')
+  menu.value = false
+}
+
 function revelerDansLeFinder() {
   void props.platform.shell.reveler(props.entity.id)
   menu.value = false
@@ -335,6 +341,12 @@ const apports = computed(() =>
                 @click="ouvrirRenommage"
               >
                 {{ t('noteView.renommerOuDeplacer') }}
+              </button>
+              <button
+                class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
+                @click="demanderExport"
+              >
+                {{ t('export.exporter') }}
               </button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"

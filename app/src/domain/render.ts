@@ -279,6 +279,32 @@ const FENCE_SORTIE = /^[ \t]*```sortie[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*$\r?\n?
  * so it is visible in Obsidian too. A previous output in the same place is
  * replaced, never stacked.
  */
+/**
+ * The whole document as static HTML — for print and for export.
+ *
+ * Fences that would run on screen (`hub`, `ts run`, `mermaid`) are drawn as
+ * code here: paper executes nothing. A caller that wants a query's *result*
+ * on paper resolves it before calling, which `features/export` does.
+ */
+export function rendre(content: string, base?: string): string {
+  return decouperRendu(content, base)
+    .map((s) => {
+      if (s.genre === 'markdown') return s.html
+      if (s.genre === 'cellule')
+        return `<pre><code>${echapperHtml(s.cell.code)}</code></pre>`
+      if (s.genre === 'mermaid')
+        return `<pre><code>${echapperHtml(s.source)}</code></pre>`
+      if (s.genre === 'hub') {
+        return `<pre><code>${echapperHtml(JSON.stringify(s.block.critere, null, 2))}</code></pre>`
+      }
+      return `<pre><code>${echapperHtml(s.source)}</code></pre>`
+    })
+    .join('\n')
+}
+
+const echapperHtml = (s: string): string =>
+  s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c)
+
 export function insererSortie(content: string, end: number, output: string): string {
   const before = content.slice(0, end)
   let after = content.slice(end)

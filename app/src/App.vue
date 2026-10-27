@@ -70,6 +70,7 @@ import Entretien from './features/housekeeping/ui/Housekeeping.vue'
 import Revue from './features/review/ui/Review.vue'
 import { peutOuvrirProjet, type Refus } from './domain/creation'
 import LimiteProjets from './features/review/ui/LimiteProjets.vue'
+import ExportPanneau from './features/export/ui/Export.vue'
 
 const t = useT()
 
@@ -114,6 +115,8 @@ const natif = ref(false)
 const root = ref<string | null>(null)
 const entities = ref<Entity[]>([])
 const error = ref<string>()
+/** A one-off confirmation — an export written, say. Cleared on the next action. */
+const message = ref<string>()
 
 /** Identifiers of the open notes, in tab order. */
 const openIds = ref<string[]>([])
@@ -717,6 +720,24 @@ async function annulerDerniere(): Promise<string | null> {
 
 const nomDeFichier = (id: string) => id.split('/').pop()!.replace(/\.md$/i, '')
 
+/* ---------------------------------------------------------------- export */
+
+/** Notes about to be exported, or `null`. */
+const aExporter = ref<Entity[] | null>(null)
+
+const selectionExport = computed(() =>
+  aExporter.value?.length === 1
+    ? aExporter.value[0].title
+    : `${aExporter.value?.length ?? 0} notes`,
+)
+
+function surExport(chemin: string) {
+  // Le fichier est dans le coffre : le surveillant ne le verra pas, il n'est
+  // pas en `.md`. On le dit donc explicitement.
+  error.value = undefined
+  message.value = i18n.value.t('export.ecrit', { chemin })
+}
+
 /* --------------------------------------------------- la limite de projets */
 
 /**
@@ -1122,6 +1143,14 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         {{ error }}
       </p>
 
+      <button
+        v-else-if="message"
+        class="shrink-0 border-b border-bordure px-4 py-2 text-left text-sm text-doux hover:bg-survol"
+        @click="message = undefined"
+      >
+        {{ message }}
+      </button>
+
       <main class="min-h-0 flex-1 overflow-y-auto">
         <NoteVue
           v-if="currentNote"
@@ -1135,6 +1164,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           @choose="choose"
           @attach="joindreFichiers"
           @create-depuis-extraction="creerDepuisExtraction"
+          @exporter="aExporter = currentNote ? [currentNote] : []"
           @save="save"
           @rename="(t, d) => renommerNote(currentNote!, t, d)"
           @remove="supprimerNote(currentNote!.id)"
@@ -1167,7 +1197,18 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :entities="entitesVisibles"
           @choose="choose"
         />
-        <LimiteProjets
+        <ExportPanneau
+      v-if="aExporter"
+      :notes="aExporter"
+      :selection="selectionExport"
+      :index="platform!.index"
+      :vault="platform!.vault"
+      :base="baseCoffre"
+      @fermer="aExporter = null"
+      @ecrit="surExport"
+    />
+
+    <LimiteProjets
           v-if="refusProjet"
           :refus="refusProjet.refus"
           @liberer="libererProjet"
