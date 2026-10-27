@@ -9,10 +9,11 @@
  * The projects are offered least recently touched first, because that is the
  * recommendation and not merely a list.
  */
+import { computed } from 'vue'
 import type { Refusal } from '../../../domain/creation'
 import { useT } from '../../../ui/i18n-context'
 
-defineProps<{ refusal: Refusal }>()
+const props = defineProps<{ refusal: Refusal }>()
 const emit = defineEmits<{
   /** Pause this project, then carry on with what was refused. */
   liberer: [id: string]
@@ -20,6 +21,18 @@ const emit = defineEmits<{
 }>()
 
 const t = useT()
+
+/**
+ * Whether the refusal reaches past the area currently on screen.
+ *
+ * The limit counts the whole vault while every view is filtered, so the
+ * refusal can name five projects when the board shows two. Said plainly it
+ * is a rule; left unsaid it reads as a bug.
+ */
+const acrossAreas = computed(() => {
+  const areas = new Set(props.refusal.aLiberer.map((p) => p.area ?? ''))
+  return areas.size > 1
+})
 </script>
 
 <template>
@@ -32,6 +45,9 @@ const t = useT()
         {{
           t('review.limite.explication', { actifs: refusal.actifs, limite: refusal.limite })
         }}
+      </p>
+      <p v-if="acrossAreas" class="mt-2 text-xs text-doux">
+        {{ t('review.limite.tousDomaines') }}
       </p>
       <p class="mt-2 text-xs text-doux">{{ t('review.limite.pourquoi') }}</p>
 
@@ -47,6 +63,12 @@ const t = useT()
             @click="emit('liberer', p.id)"
           >
             <span class="min-w-0 flex-1 truncate text-sm">{{ p.title }}</span>
+            <span
+              v-if="p.area"
+              class="shrink-0 rounded-full bg-survol px-2 py-0.5 text-xs text-doux"
+            >
+              {{ p.area }}
+            </span>
             <span class="shrink-0 font-mono text-xs text-faible">
               {{ p.modified.slice(0, 10) }}
             </span>

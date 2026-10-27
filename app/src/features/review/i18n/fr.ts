@@ -60,6 +60,8 @@ const fr: Messages = {
     'Tu as déjà {actifs} projets actifs, et tu t’es donné une limite de {limite}.',
   'review.limite.pourquoi':
     'Choisir maintenant lequel s’arrête coûte quelques secondes. Découvrir dans un an que douze sont à moitié faits coûte l’année.',
+  'review.limite.tousDomaines':
+    'La limite compte tous domaines confondus : certains de ces projets ne sont pas dans celui que tu regardes.',
   'review.limite.quelLiberer': 'Lequel mettre en pause ?',
   'review.limite.renoncer': 'Finalement, non',
   'review.limite.reglage': 'Projets actifs au maximum',

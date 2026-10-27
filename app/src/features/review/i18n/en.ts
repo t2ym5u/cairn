@@ -56,6 +56,8 @@ const en: Messages = {
     'You already have {actifs} active projects, and you set yourself a limit of {limite}.',
   'review.limite.pourquoi':
     'Choosing now which one stops costs a few seconds. Finding out in a year that twelve are half-done costs the year.',
+  'review.limite.tousDomaines':
+    'The limit counts every area: some of these projects are not in the one you are looking at.',
   'review.limite.quelLiberer': 'Which one to pause?',
   'review.limite.renoncer': 'Actually, no',
   'review.limite.reglage': 'Active projects at most',
