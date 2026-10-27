@@ -9,6 +9,7 @@
  * controls emit is applied to the entity, and the translation to disk happens
  * once, in `frontmatter.ts`. `champsCouvrentLesEntites` guards the rule.
  */
+import { CADENCES } from '../features/recurrence/domain/recurrence'
 import type { Champ } from '../ports'
 import type { EntityType, Milestone } from './types'
 
@@ -33,6 +34,14 @@ export interface ChampEditable {
   controle: Controle
   /** Allowed values for a `select`. */
   options?: readonly string[]
+  /**
+   * Translation prefix for the options, as `<prefixe>.<valeur>`.
+   *
+   * The stored value never moves — `a-faire` stays `a-faire` on disk, it is
+   * the file format (ADR-0012). Only what is shown follows the language,
+   * which is what kept an English interface displaying French slugs.
+   */
+  optionsPrefixe?: string
   /** Entity type targeted by a `reference` or `references`. */
   cible?: EntityType
 }
@@ -54,19 +63,44 @@ const COMMUNS: ChampEditable[] = [
 
 const PROPRES: Record<EntityType, ChampEditable[]> = {
   projet: [
-    { key: 'status', label: 'field.status', controle: 'select', options: STATUT_PROJET },
+    {
+      key: 'status',
+      label: 'field.status',
+      controle: 'select',
+      options: STATUT_PROJET,
+      optionsPrefixe: 'statut',
+    },
     { key: 'start', label: 'field.start', controle: 'date' },
     { key: 'due', label: 'field.due', controle: 'date' },
     { key: 'milestones', label: 'field.milestones', controle: 'jalons' },
     { key: 'repo', label: 'field.repo', controle: 'texte' },
   ],
   action: [
-    { key: 'status', label: 'field.status', controle: 'select', options: STATUT_ACTION },
+    {
+      key: 'status',
+      label: 'field.status',
+      controle: 'select',
+      options: STATUT_ACTION,
+      optionsPrefixe: 'statut',
+    },
     { key: 'project', label: 'field.project', controle: 'reference', cible: 'projet' },
     { key: 'start', label: 'field.start', controle: 'date' },
     { key: 'due', label: 'field.due', controle: 'date' },
-    { key: 'origin', label: 'field.origin', controle: 'select', options: ORIGINE },
+    {
+      key: 'origin',
+      label: 'field.origin',
+      controle: 'select',
+      options: ORIGINE,
+      optionsPrefixe: 'origine',
+    },
     { key: 'attendDe', label: 'field.attendDe', controle: 'texte' },
+    {
+      key: 'recurrence',
+      label: 'field.recurrence',
+      controle: 'select',
+      options: CADENCES,
+      optionsPrefixe: 'recurrence',
+    },
     { key: 'meeting', label: 'field.meeting', controle: 'reference', cible: 'reunion' },
   ],
   reunion: [

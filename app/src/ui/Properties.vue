@@ -165,7 +165,9 @@ const classeChamp =
           @change="set(c.key, ($event.target as HTMLSelectElement).value)"
         >
           <option value="">—</option>
-          <option v-for="o in c.options" :key="o" :value="o">{{ o }}</option>
+          <option v-for="o in c.options" :key="o" :value="o">
+            {{ c.optionsPrefixe ? t(`${c.optionsPrefixe}.${o}`) : o }}
+          </option>
         </select>
 
         <input

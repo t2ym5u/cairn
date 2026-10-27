@@ -63,6 +63,7 @@ import { formater } from './features/formatting/domain/format'
 import fr from './i18n/fr'
 import { messageDe } from './domain/errors'
 import { estRefus, reparation } from './features/journal/domain/undo'
+import { relancer, type Recurrente } from './features/recurrence/domain/recurrence'
 
 const t = useT()
 
@@ -293,7 +294,16 @@ async function save(entity: Entity) {
     const propre = settings.value.formatageAuto
       ? { ...entity, content: formater(entity.content, settings.value.reglesFormat) }
       : entity
-    const ecrite = await platform.value!.vault.write(propre)
+    /*
+     * Une note récurrente réglée **repart** à sa date suivante au lieu de
+     * disparaître. Fait ici, sur le chemin unique de l'écriture : cocher
+     * depuis l'aperçu ou changer le statut dans les propriétés doivent avoir
+     * le même effet.
+     */
+    const suite = relancer(propre as unknown as Recurrente)
+    const ecrite = await platform.value!.vault.write(
+      suite ? ({ ...propre, ...suite } as Entity) : propre,
+    )
     await platform.value!.index.majEntite(ecrite)
     // Local update rather than a full re-read: the vault watcher is about to
     // fire, so there is no point reloading twice.

@@ -20,6 +20,7 @@ import { hub } from './hub/feature'
 import { journal } from './journal/feature'
 import { semantic } from './semantic/feature'
 import { quickCapture } from './quick-capture/feature'
+import { recurrence } from './recurrence/feature'
 import { transcription } from './transcription/feature'
 import type { Fonctionnalite } from './types'
 
@@ -35,6 +36,7 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
   formatting,
   hub,
   quickCapture,
+  recurrence,
   semantic,
 ]
 

@@ -405,6 +405,19 @@ const fr: Messages = {
     'Ollama ne répond pas. Vérifier qu’il tourne (ollama serve). ({detail})',
   'erreur.lotIncomplet':
     'Ollama a rendu {recu} vecteurs pour {attendu} notes. Indexation interrompue plutôt que désalignée.',
+  'field.recurrence': 'Récurrence',
+  'statut.actif': 'actif',
+  'statut.en-pause': 'en pause',
+  'statut.termine': 'terminé',
+  'statut.abandonne': 'abandonné',
+  'statut.a-faire': 'à faire',
+  'statut.en-cours': 'en cours',
+  'statut.en-attente': 'en attente',
+  'statut.fait': 'fait',
+  'statut.annule': 'annulé',
+  'origine.manuel': 'manuel',
+  'origine.reunion': 'réunion',
+  'origine.note': 'note',
 }
 
 export default fr

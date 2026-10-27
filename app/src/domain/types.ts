@@ -97,6 +97,11 @@ export interface Action extends Base {
    * state would stop meaning anything.
    */
   attendDe?: string
+  /**
+   * Cadence of repetition. A settled recurring action moves to its next date
+   * rather than spawning a new note — see `features/recurrence`.
+   */
+  recurrence?: string
   /** Meeting the action came out of, when `origin === 'reunion'`. */
   meeting?: string
 }
@@ -109,6 +114,8 @@ export interface Meeting extends Base {
   projects: string[]
   /** Path of the recording inside the vault, if one was captured. */
   audio?: string
+  /** Cadence of repetition, as on an action. */
+  recurrence?: string
   /** When the transcript was produced. The text itself lives in the body. */
   transcribedAt?: IsoDate
   summary?: string

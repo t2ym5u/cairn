@@ -400,6 +400,19 @@ const en: Messages = {
     'Ollama is not answering. Check it is running (ollama serve). ({detail})',
   'erreur.lotIncomplet':
     'Ollama returned {recu} vectors for {attendu} notes. Indexing stopped rather than misaligned.',
+  'field.recurrence': 'Recurrence',
+  'statut.actif': 'active',
+  'statut.en-pause': 'paused',
+  'statut.termine': 'done',
+  'statut.abandonne': 'dropped',
+  'statut.a-faire': 'to do',
+  'statut.en-cours': 'in progress',
+  'statut.en-attente': 'waiting',
+  'statut.fait': 'done',
+  'statut.annule': 'cancelled',
+  'origine.manuel': 'manual',
+  'origine.reunion': 'meeting',
+  'origine.note': 'note',
 }
 
 export default en

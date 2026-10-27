@@ -81,6 +81,9 @@ describe('les catalogues', () => {
       // littéral gabarit — un « s » — devenait un préfixe qui validait tout.
       for (const m of texte.matchAll(/`([a-z][\w-]*(?:\.[\w-]+)*\.)\$\{/g))
         appels.add(m[1])
+      // Les options d'un `select` sont traduites sous leur préfixe, par une
+      // clé entièrement construite : `${c.optionsPrefixe}.${o}`.
+      for (const m of texte.matchAll(/optionsPrefixe: '(\w+)'/g)) appels.add(`${m[1]}.`)
     }
     const vivante = (c: string) =>
       appels.has(c) || [...appels].some((a) => a && c.startsWith(a))

@@ -33,6 +33,7 @@ const VERS_DISQUE: Record<string, string> = {
   meeting: 'reunion',
   transcribedAt: 'transcrit',
   attendDe: 'attendDe',
+  recurrence: 'recurrence',
   summary: 'compteRendu',
   context: 'contexte',
   choice: 'choix',
@@ -163,6 +164,7 @@ export function versEntite(id: string, raw: string, horodatage: string): Entity 
         due: text(d.due),
         origin: (d.origin as never) ?? 'manuel',
         attendDe: text(d.attendDe)?.trim() || undefined,
+        recurrence: text(d.recurrence)?.trim() || undefined,
         meeting: text(d.meeting),
       }
     case 'reunion':
@@ -173,6 +175,7 @@ export function versEntite(id: string, raw: string, horodatage: string): Entity 
         participants: tableau(d.participants),
         projects: tableau(d.projects),
         audio: text(d.audio),
+        recurrence: text(d.recurrence)?.trim() || undefined,
         transcribedAt: text(d.transcribedAt),
         summary: text(d.summary),
       }
