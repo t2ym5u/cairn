@@ -92,10 +92,16 @@ export function split(raw: string): SplitFile {
   }
 }
 
-/** Recomposes a file. An empty frontmatter is not written out. */
+/**
+ * Recomposes a file. An empty frontmatter is not written out.
+ *
+ * `undefined` means « this field is absent » and is dropped. `null` does not:
+ * it is what YAML reads from `attente_de:` with nothing after it, a key its
+ * author typed and left empty. Dropping it would quietly edit their note.
+ */
 export function recompose(data: Record<string, unknown>, content: string): string {
   const ownFields = Object.fromEntries(
-    Object.entries(data).filter(([, v]) => v !== undefined && v !== null),
+    Object.entries(data).filter(([, v]) => v !== undefined),
   )
   if (Object.keys(ownFields).length === 0) return content
   return `---\n${stringifyYaml(ownFields).trimEnd()}\n---\n${content}`
@@ -116,6 +122,30 @@ const text = (v: unknown): string | undefined =>
 export function toEntity(id: string, raw: string, timestamp: string): Entity {
   const { data: disk, content } = split(raw)
   const d = translate(disk, TO_CODE)
+  const typed = build(id, d, content, timestamp)
+  return { ...typed, extra: unknownKeys(disk, typed) } as Entity
+}
+
+/** Disk keys no field of the built entity accounts for, in their own spelling. */
+function unknownKeys(
+  disk: Record<string, unknown>,
+  typed: Entity,
+): Record<string, unknown> | undefined {
+  const known = new Set<string>()
+  for (const k of Object.keys(typed)) {
+    known.add(k)
+    known.add(TO_DISK[k] ?? k)
+  }
+  const rest = Object.entries(disk).filter(([k]) => !known.has(k))
+  return rest.length ? Object.fromEntries(rest) : undefined
+}
+
+function build(
+  id: string,
+  d: Record<string, unknown>,
+  content: string,
+  timestamp: string,
+): Entity {
 
   const rawType = String(d.type ?? 'note')
   const type: EntityType = (TYPES as readonly string[]).includes(rawType)
@@ -199,12 +229,14 @@ export function toEntity(id: string, raw: string, timestamp: string): Entity {
 
 /** Serialises an entity to file format. `content` and derived fields excluded. */
 export function toFile(e: Entity): string {
-  const { id: _id, content, links: _links, ...remainder } = e
+  const { id: _id, content, links: _links, extra, ...remainder } = e
   const disk = translate(remainder, TO_DISK)
   if (Array.isArray(disk.jalons)) {
     disk.jalons = disk.jalons.map((j) => translate(j, MILESTONE_TO_DISK))
   }
-  return recompose(disk, content)
+  // The fields we own win: an entity edited in Cairn is the authority on them.
+  // Everything else is given back exactly as it was read.
+  return recompose({ ...extra, ...disk }, content)
 }
 
 const fileName = (path: string): string =>

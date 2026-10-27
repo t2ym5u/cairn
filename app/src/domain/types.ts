@@ -61,6 +61,16 @@ export interface Base {
    * under Git. A real secret belongs in the Keychain.
    */
   variables?: Record<string, unknown>
+  /**
+   * Frontmatter keys Cairn knows nothing about, kept verbatim.
+   *
+   * The vault is not ours (ADR-0001). A note may carry fields from Obsidian,
+   * from one of its plugins, or simply from the way its author works. Writing
+   * a note back from its typed fields alone would drop them on the first save
+   * — a silent migration, which is exactly what the vault format promises not
+   * to do.
+   */
+  extra?: Record<string, unknown>
 }
 
 /** A dated step inside a project. `reached` is the only state it carries. */
