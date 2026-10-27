@@ -46,7 +46,10 @@ const jours = computed(() => {
 })
 
 const heure = (at: string) =>
-  new Date(at).toLocaleTimeString(etiquetteBcp47(locale.value), { hour: '2-digit', minute: '2-digit' })
+  new Date(at).toLocaleTimeString(etiquetteBcp47(locale.value), {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 </script>
 
 <template>
@@ -56,12 +59,16 @@ const heure = (at: string) =>
       <button
         class="ml-auto rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
         @click="recharger"
-      >{{ t('journal.recharger') }}</button>
+      >
+        {{ t('journal.recharger') }}
+      </button>
       <button
         class="rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
         :title="t('journal.ouvrirLeFichierDansLe')"
         @click="journal.reveler()"
-      >{{ t('journal.revelerLeFichier') }}</button>
+      >
+        {{ t('journal.revelerLeFichier') }}
+      </button>
     </div>
 
     <p class="mb-3 text-xs text-doux">
@@ -77,12 +84,10 @@ const heure = (at: string) =>
         {{ j.label }}
       </h3>
       <ul class="space-y-0.5">
-        <li
-          v-for="(e, i) in j.lignes"
-          :key="i"
-          class="flex items-baseline gap-2 text-sm"
-        >
-          <span class="w-10 shrink-0 text-xs tabular-nums text-faible">{{ heure(e.at) }}</span>
+        <li v-for="(e, i) in j.lignes" :key="i" class="flex items-baseline gap-2 text-sm">
+          <span class="w-10 shrink-0 text-xs tabular-nums text-faible">{{
+            heure(e.at)
+          }}</span>
           <span :class="touchePlusieursNotes(e.op) ? '' : 'text-doux'">
             {{ decrire(e.op) }}
           </span>

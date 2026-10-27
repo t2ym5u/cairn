@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CHOIX, citerFamille, PERSONNALISE, pileDe } from './fonts'
 
 describe('citerFamille', () => {
-  it('laisse un nom d\'un seul mot sans guillemets', () => {
+  it("laisse un nom d'un seul mot sans guillemets", () => {
     expect(citerFamille('Menlo')).toBe('Menlo')
   })
 
@@ -10,7 +10,7 @@ describe('citerFamille', () => {
     expect(citerFamille('Berkeley Mono')).toBe('"Berkeley Mono"')
   })
 
-  it('neutralise une tentative d\'injection CSS', () => {
+  it("neutralise une tentative d'injection CSS", () => {
     // Without this scrubbing, a typed name could close the declaration and open
     // another one.
     expect(citerFamille('a; color: red')).toBe('"a color red"')

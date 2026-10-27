@@ -34,7 +34,13 @@ async function open() {
 function valider() {
   const t = title.value.trim()
   if (!t) return
-  emit('create', type.value, t, folder.value.trim() || undefined, template.value || undefined)
+  emit(
+    'create',
+    type.value,
+    t,
+    folder.value.trim() || undefined,
+    template.value || undefined,
+  )
   ouvert.value = false
 }
 </script>
@@ -45,7 +51,9 @@ function valider() {
       class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
       :title="t('newNote.nouvelleNote')"
       @click="ouvert ? (ouvert = false) : open()"
-    >{{ t('newNote.nouvelle') }}</button>
+    >
+      {{ t('newNote.nouvelle') }}
+    </button>
 
     <div
       v-if="ouvert"
@@ -57,12 +65,12 @@ function valider() {
           :key="ty"
           class="rounded px-2 py-0.5 text-xs"
           :class="
-            type === ty
-              ? 'bg-inverse text-sur-inverse'
-              : 'bg-survol hover:bg-actif'
+            type === ty ? 'bg-inverse text-sur-inverse' : 'bg-survol hover:bg-actif'
           "
           @click="type = ty"
-        >{{ t(LIBELLE[ty]) }}</button>
+        >
+          {{ t(LIBELLE[ty]) }}
+        </button>
       </div>
 
       <input
@@ -105,7 +113,9 @@ function valider() {
         class="mt-2 w-full rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
         :disabled="!title.trim()"
         @click="valider"
-      >{{ t('newNote.creer') }}</button>
+      >
+        {{ t('newNote.creer') }}
+      </button>
     </div>
   </div>
 </template>

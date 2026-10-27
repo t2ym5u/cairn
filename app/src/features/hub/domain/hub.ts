@@ -43,12 +43,29 @@ export interface BlocHub {
 
 /** Column order per field, so a board does not sort « fait » before « à faire ». */
 export const ORDRE_COLONNES: Record<string, readonly string[]> = {
-  statut: ['a-faire', 'en-cours', 'fait', 'annule', 'actif', 'en-pause', 'termine', 'abandonne'],
+  statut: [
+    'a-faire',
+    'en-cours',
+    'fait',
+    'annule',
+    'actif',
+    'en-pause',
+    'termine',
+    'abandonne',
+  ],
   origine: ['manuel', 'reunion', 'note'],
 }
 
 const CLES_CRITERE = new Set([
-  'texte', 'types', 'projet', 'statuts', 'tags', 'depuis', 'jusqu', 'trier', 'limite',
+  'texte',
+  'types',
+  'projet',
+  'statuts',
+  'tags',
+  'depuis',
+  'jusqu',
+  'trier',
+  'limite',
 ])
 const CLES_AGREGE = new Set(['grouperPar', 'agregat', 'sur'])
 const CLES_BLOC = new Set(['titre', 'vue', 'colonnes', 'colonnesPar'])
@@ -56,11 +73,14 @@ const AGREGATS = new Set(['compte', 'somme', 'moyenne', 'min', 'max'])
 
 export class ErreurBloc extends Error {}
 
-const estChamp = (v: unknown): v is Champ => (CHAMPS as readonly string[]).includes(String(v))
+const estChamp = (v: unknown): v is Champ =>
+  (CHAMPS as readonly string[]).includes(String(v))
 
 const field = (v: unknown, ou: string): Champ => {
   if (!estChamp(v)) {
-    throw new ErreurBloc(`${ou} : champ inconnu « ${String(v)} ». Attendus : ${CHAMPS.join(', ')}.`)
+    throw new ErreurBloc(
+      `${ou} : champ inconnu « ${String(v)} ». Attendus : ${CHAMPS.join(', ')}.`,
+    )
   }
   return v
 }
@@ -114,7 +134,9 @@ export function analyserBloc(yaml: string): BlocHub {
 
   const view = (o.vue ?? 'table') as View
   if (!VUES.includes(view)) {
-    throw new ErreurBloc(`Vue inconnue « ${String(o.vue)} ». Attendues : ${VUES.join(', ')}.`)
+    throw new ErreurBloc(
+      `Vue inconnue « ${String(o.vue)} ». Attendues : ${VUES.join(', ')}.`,
+    )
   }
 
   const critere = batirCritere(o) as Record<string, unknown>
@@ -133,9 +155,7 @@ export function analyserBloc(yaml: string): BlocHub {
     view,
     columns,
     colonnesPar:
-      view === 'kanban'
-        ? field(o.colonnesPar ?? 'statut', 'colonnesPar')
-        : undefined,
+      view === 'kanban' ? field(o.colonnesPar ?? 'statut', 'colonnesPar') : undefined,
     critere: critere as Critere | CritereAgrege,
   }
 }
@@ -150,7 +170,8 @@ function batirCritere(o: Record<string, unknown>): Critere | CritereAgrege {
   if (o.jusqu !== undefined) critere.jusqu = borne(o.jusqu, 'jusqu')
   if (o.limite !== undefined) {
     const n = Number(o.limite)
-    if (!Number.isInteger(n) || n < 1) throw new ErreurBloc('« limite » attend un entier positif.')
+    if (!Number.isInteger(n) || n < 1)
+      throw new ErreurBloc('« limite » attend un entier positif.')
     critere.limite = n
   }
 
@@ -179,7 +200,9 @@ function batirCritere(o: Record<string, unknown>): Critere | CritereAgrege {
   if (o.grouperPar !== undefined) {
     const agregat = String(o.agregat ?? 'compte')
     if (!AGREGATS.has(agregat)) {
-      throw new ErreurBloc(`Agrégat inconnu « ${agregat} ». Attendus : ${[...AGREGATS].join(', ')}.`)
+      throw new ErreurBloc(
+        `Agrégat inconnu « ${agregat} ». Attendus : ${[...AGREGATS].join(', ')}.`,
+      )
     }
     if (agregat !== 'compte' && o.sur === undefined) {
       throw new ErreurBloc(`L'agrégat « ${agregat} » exige un champ « sur ».`)

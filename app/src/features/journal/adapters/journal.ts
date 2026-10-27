@@ -7,7 +7,13 @@
  */
 import { revealItemInDir } from '@tauri-apps/plugin-opener'
 import { appDataDir } from '@tauri-apps/api/path'
-import { BaseDirectory, exists, mkdir, readTextFile, writeTextFile } from '@tauri-apps/plugin-fs'
+import {
+  BaseDirectory,
+  exists,
+  mkdir,
+  readTextFile,
+  writeTextFile,
+} from '@tauri-apps/plugin-fs'
 import {
   analyser,
   elaguer,

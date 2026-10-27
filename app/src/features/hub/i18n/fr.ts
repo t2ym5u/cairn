@@ -11,7 +11,8 @@ const fr: Messages = {
   'hub.aucunResultat': 'Aucun résultat.',
   'hub.nonRenseigne': 'non renseigné',
   'hub.label': 'Blocs de requête',
-  'hub.description': 'Exécute les blocs ```hub d’une note : tables, listes, compteurs et barres calculés sur le coffre.',
+  'hub.description':
+    'Exécute les blocs ```hub d’une note : tables, listes, compteurs et barres calculés sur le coffre.',
   'hub.sansValeur': 'sans valeur',
 }
 

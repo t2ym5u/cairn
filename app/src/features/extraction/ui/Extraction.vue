@@ -66,7 +66,8 @@ async function extraire() {
 
 function toggle(i: number) {
   const s = new Set(selected.value)
-  s.has(i) ? s.delete(i) : s.add(i)
+  if (s.has(i)) s.delete(i)
+  else s.add(i)
   selected.value = s
 }
 
@@ -97,18 +98,21 @@ function create() {
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol disabled:opacity-50"
         :disabled="busy || !moteurs.length"
         @click="extraire"
-      >{{ busy ? 'Extraction…' : 'Extraire' }}</button>
+      >
+        {{ busy ? 'Extraction…' : 'Extraire' }}
+      </button>
     </div>
 
     <p v-if="!moteurs.length" class="mt-2 text-xs text-doux">
       <!-- Le balisage fait partie du message : une phrase ne se traduit pas en morceaux. -->
+      <!-- eslint-disable-next-line vue/no-v-html -- message du catalogue : notre texte -->
       <span v-html="t('extraction.aucunMoteurDisponible')" />
     </p>
 
     <pre
       v-if="error"
       class="mt-3 whitespace-pre-wrap rounded-md bg-alerte-fond p-3 font-sans text-xs text-alerte"
-    >{{ error }}</pre>
+      >{{ error }}</pre>
 
     <div v-if="drafts.length" class="mt-4 border-t border-bordure pt-3">
       <p class="mb-2 text-xs text-doux">
@@ -117,7 +121,9 @@ function create() {
 
       <ul class="mb-3 space-y-1">
         <li v-for="(e, i) in drafts" :key="i">
-          <label class="flex cursor-pointer items-start gap-2 rounded px-1 py-1 hover:bg-survol">
+          <label
+            class="flex cursor-pointer items-start gap-2 rounded px-1 py-1 hover:bg-survol"
+          >
             <input
               type="checkbox"
               class="mt-1 shrink-0"
@@ -127,13 +133,13 @@ function create() {
             <span class="min-w-0 flex-1">
               <span class="block text-sm">{{ e.title }}</span>
               <span class="block text-xs text-faible">
-                {{ t(e.genre === 'action' ? 'extraction.action' : 'extraction.decision') }}
+                {{
+                  t(e.genre === 'action' ? 'extraction.action' : 'extraction.decision')
+                }}
                 <template v-if="e.genre === 'action' && e.assigneA">
                   · {{ e.assigneA }}
                 </template>
-                <template v-if="e.genre === 'action' && e.due">
-                  · {{ e.due }}
-                </template>
+                <template v-if="e.genre === 'action' && e.due"> · {{ e.due }} </template>
                 <template v-if="e.genre === 'decision' && e.choice">
                   · {{ e.choice }}
                 </template>
@@ -149,11 +155,15 @@ function create() {
           class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
           :disabled="!nbRetenues"
           @click="create"
-        >{{ t('extraction.creerEntites', { n: nbRetenues }) }}</button>
+        >
+          {{ t('extraction.creerEntites', { n: nbRetenues }) }}
+        </button>
         <button
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
           @click="drafts = []"
-        >{{ t('extraction.ignorer') }}</button>
+        >
+          {{ t('extraction.ignorer') }}
+        </button>
       </div>
     </div>
   </section>

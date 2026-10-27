@@ -56,8 +56,17 @@ export interface VaultPort {
  * user's notes, no arbitrary column name may ever reach the SQL (ADR-0006).
  */
 export const CHAMPS = [
-  'type', 'titre', 'statut', 'projet', 'origine', 'contexte',
-  'debut', 'echeance', 'date', 'cree', 'modifie',
+  'type',
+  'titre',
+  'statut',
+  'projet',
+  'origine',
+  'contexte',
+  'debut',
+  'echeance',
+  'date',
+  'cree',
+  'modifie',
 ] as const
 export type Champ = (typeof CHAMPS)[number]
 

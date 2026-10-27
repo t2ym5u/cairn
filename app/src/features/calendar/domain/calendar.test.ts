@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { analyserIcs, doitRafraichir } from './calendar'
 
 const ics = (...rows: string[]) =>
-  ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//test//FR', ...rows, 'END:VCALENDAR'].join('\r\n')
+  ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//test//FR', ...rows, 'END:VCALENDAR'].join(
+    '\r\n',
+  )
 
 const vevent = (...rows: string[]) => ['BEGIN:VEVENT', ...rows, 'END:VEVENT']
 
@@ -28,7 +30,9 @@ describe('analyserIcs', () => {
   })
 
   it('reconnaît une journée entière', () => {
-    const flux = ics(...vevent('UID:b@test', 'SUMMARY:Congé', 'DTSTART;VALUE=DATE:20261023'))
+    const flux = ics(
+      ...vevent('UID:b@test', 'SUMMARY:Congé', 'DTSTART;VALUE=DATE:20261023'),
+    )
     const [e] = analyserIcs(flux, 'Perso', DEPUIS, JUSQU)
     expect(e.journeeEntiere).toBe(true)
     expect(e.start).toBe('2026-10-23')
@@ -62,9 +66,16 @@ describe('analyserIcs', () => {
 
   it('donne un identifiant distinct à chaque occurrence', () => {
     const flux = ics(
-      ...vevent('UID:f@test', 'SUMMARY:Hebdo', 'DTSTART:20261005T100000Z', 'RRULE:FREQ=WEEKLY'),
+      ...vevent(
+        'UID:f@test',
+        'SUMMARY:Hebdo',
+        'DTSTART:20261005T100000Z',
+        'RRULE:FREQ=WEEKLY',
+      ),
     )
-    const ids = analyserIcs(flux, 'Pro', DEPUIS, new Date('2026-10-31T00:00:00Z')).map((e) => e.id)
+    const ids = analyserIcs(flux, 'Pro', DEPUIS, new Date('2026-10-31T00:00:00Z')).map(
+      (e) => e.id,
+    )
     expect(new Set(ids).size).toBe(ids.length)
   })
 

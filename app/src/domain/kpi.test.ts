@@ -14,21 +14,37 @@ const days = (n: number): string =>
   new Date(MAINTENANT - n * 86_400_000).toISOString().slice(0, 10)
 
 const base = (id: string, modified = days(0)) => ({
-  id, title: id, created: days(60), modified, content: '', links: [], tags: [],
+  id,
+  title: id,
+  created: days(60),
+  modified,
+  content: '',
+  links: [],
+  tags: [],
 })
 
 const project = (id: string, p: Partial<Project> = {}): Project => ({
-  ...base(id), type: 'projet', status: 'actif', milestones: [], ...p,
+  ...base(id),
+  type: 'projet',
+  status: 'actif',
+  milestones: [],
+  ...p,
 })
 const action = (id: string, p: Partial<Action> = {}): Action => ({
-  ...base(id), type: 'action', status: 'a-faire', origin: 'manuel', ...p,
+  ...base(id),
+  type: 'action',
+  status: 'a-faire',
+  origin: 'manuel',
+  ...p,
 })
 const note = (id: string, p: Partial<Note> = {}): Note => ({
-  ...base(id), type: 'note', ...p,
+  ...base(id),
+  type: 'note',
+  ...p,
 })
 
 describe('avancementParProjet', () => {
-  it('rend un ratio nul plutôt que zéro quand le projet n\'a aucune action', () => {
+  it("rend un ratio nul plutôt que zéro quand le projet n'a aucune action", () => {
     const [a] = avancementParProjet([project('p')])
     // Telling « not started » from « not measurable »: zero would be a lie.
     expect(a.ratio).toBeNull()
@@ -72,7 +88,7 @@ describe('actionsEnRetard', () => {
 })
 
 describe('projetsDormants', () => {
-  it('compte l\'activité des entités rattachées, pas seulement celle du projet', () => {
+  it("compte l'activité des entités rattachées, pas seulement celle du projet", () => {
     const entities: Entity[] = [
       project('p', { modified: days(90) }),
       action('a', { project: 'p', modified: days(2) }),
@@ -104,7 +120,7 @@ describe('notesOrphelines', () => {
 })
 
 describe('tableau', () => {
-  it('rend un âge moyen nul quand aucune action n\'est ouverte', () => {
+  it("rend un âge moyen nul quand aucune action n'est ouverte", () => {
     expect(tableau([project('p')], MAINTENANT).ageMoyenActionsOuvertes).toBeNull()
   })
 })

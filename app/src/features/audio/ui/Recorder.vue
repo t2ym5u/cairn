@@ -97,30 +97,32 @@ onBeforeUnmount(() => clearInterval(pouls))
         :key="p.id"
         class="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-survol"
       >
-        <input
-          type="checkbox"
-          :checked="chosen.includes(p.id)"
-          @change="toggle(p.id)"
-        />
+        <input type="checkbox" :checked="chosen.includes(p.id)" @change="toggle(p.id)" />
         <span class="min-w-0 flex-1 truncate">{{ p.name }}</span>
         <span
           v-if="p.sonSysteme"
           class="shrink-0 rounded bg-actif px-1.5 py-0.5 text-xs text-doux"
-        >{{ t('audio.sonSysteme') }}</span>
+          >{{ t('audio.sonSysteme') }}</span
+        >
       </label>
 
       <button
         class="mt-3 w-full rounded-md bg-erreur-plein px-3 py-1.5 text-sm font-medium text-sur-plein hover:opacity-90 disabled:opacity-50"
         :disabled="!chosen.length"
         @click="demarrer"
-      >{{ t('audio.demarrerLEnregistrement') }}</button>
+      >
+        {{ t('audio.demarrerLEnregistrement') }}
+      </button>
     </div>
 
     <div
       v-if="etat.enCours"
       class="absolute right-0 z-20 mt-1 w-40 rounded-lg border border-bordure bg-surface p-2 shadow-lg"
     >
-      <div class="h-1.5 overflow-hidden rounded-full" :style="{ background: 'var(--viz-piste)' }">
+      <div
+        class="h-1.5 overflow-hidden rounded-full"
+        :style="{ background: 'var(--viz-piste)' }"
+      >
         <div
           class="h-full rounded-r-[4px] transition-[width] duration-75"
           :style="{ width: `${etat.level * 100}%`, background: 'var(--viz-serie-1)' }"

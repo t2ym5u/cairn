@@ -128,7 +128,8 @@ async function reveler(id: string) {
   search.value = ''
   const entity = props.entities.find((e) => e.id === id)
   if (!entity) return
-  const key = view.value === 'type' ? entity.type : id.split('/').slice(0, -1).join('/') || '/'
+  const key =
+    view.value === 'type' ? entity.type : id.split('/').slice(0, -1).join('/') || '/'
   const s = new Set(replies.value)
   s.delete(key)
   replies.value = s
@@ -143,15 +144,14 @@ defineExpose({ reveler })
 
 const toggle = (key: string) => {
   const s = new Set(replies.value)
-  s.has(key) ? s.delete(key) : s.add(key)
+  if (s.has(key)) s.delete(key)
+  else s.add(key)
   replies.value = s
 }
 </script>
 
 <template>
-  <aside
-    class="flex h-full w-72 shrink-0 flex-col border-r border-bordure bg-surface"
-  >
+  <aside class="flex h-full w-72 shrink-0 flex-col border-r border-bordure bg-surface">
     <div class="border-b border-bordure p-3">
       <button
         v-for="v in VUES"
@@ -159,7 +159,9 @@ const toggle = (key: string) => {
         class="mb-0.5 w-full rounded-md px-2 py-1 text-left text-sm hover:bg-survol"
         :class="!selected && vueActive === v.key ? 'bg-survol font-medium' : ''"
         @click="emit('navigate', v.key)"
-      >{{ t(v.label) }}</button>
+      >
+        {{ t(v.label) }}
+      </button>
       <div class="mb-2" />
       <input
         v-model="search"
@@ -170,16 +172,14 @@ const toggle = (key: string) => {
 
       <div class="mt-2 flex rounded-md border border-forte">
         <button
-          v-for="v in (['type', 'dossier'] as const)"
+          v-for="v in ['type', 'dossier'] as const"
           :key="v"
           class="flex-1 py-1 text-xs first:rounded-l-md last:rounded-r-md"
-          :class="
- view === v
- ? 'bg-actif'
-              : 'hover:bg-survol'
-          "
+          :class="view === v ? 'bg-actif' : 'hover:bg-survol'"
           @click="view = v"
-        >{{ v === 'type' ? 'Par type' : 'Par dossier' }}</button>
+        >
+          {{ v === 'type' ? 'Par type' : 'Par dossier' }}
+        </button>
       </div>
 
       <div class="mt-2 flex items-center gap-1">
@@ -195,7 +195,9 @@ const toggle = (key: string) => {
           :disabled="tri === 'titre'"
           :title="t(descendant ? 'sidebar.plusRecentDAbord' : 'sidebar.plusAncienDAbord')"
           @click="descendant = !descendant"
-        >{{ descendant ? '↓' : '↑' }}</button>
+        >
+          {{ descendant ? '↓' : '↑' }}
+        </button>
       </div>
     </div>
 
@@ -212,7 +214,9 @@ const toggle = (key: string) => {
           <button
             class="text-xs text-lien underline-offset-2 hover:underline"
             @click="emit('navigate', 'recherche')"
-          >{{ t('sidebar.toutVoir') }}</button>
+          >
+            {{ t('sidebar.toutVoir') }}
+          </button>
         </div>
         <button
           v-for="e in results"
@@ -232,7 +236,9 @@ const toggle = (key: string) => {
             class="flex w-full items-center gap-1 rounded px-2 py-1 text-left text-xs font-semibold text-doux hover:bg-survol"
             @click="toggle(g.key)"
           >
-            <span class="inline-block w-3 shrink-0">{{ replies.has(g.key) ? '›' : '⌄' }}</span>
+            <span class="inline-block w-3 shrink-0">{{
+              replies.has(g.key) ? '›' : '⌄'
+            }}</span>
             <span class="min-w-0 flex-1 truncate font-mono">{{ g.label }}</span>
             <span class="shrink-0 tabular-nums text-faible">{{ g.entities.length }}</span>
           </button>
@@ -248,7 +254,8 @@ const toggle = (key: string) => {
             <span
               v-if="tri !== 'titre'"
               class="shrink-0 font-mono text-[10px] text-faible"
-            >{{ String((e as never)[tri] ?? '—').slice(0, 10) }}</span>
+              >{{ String((e as never)[tri] ?? '—').slice(0, 10) }}</span
+            >
           </button>
         </section>
       </template>

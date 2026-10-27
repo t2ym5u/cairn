@@ -13,12 +13,7 @@
  * importing them here would close an import cycle through the register.
  */
 import { computed, inject, provide, type InjectionKey, type Ref } from 'vue'
-import {
-  LOCALE_SECOURS,
-  traducteur,
-  type Locale,
-  type Traducteur,
-} from '../domain/i18n'
+import { LOCALE_SECOURS, traducteur, type Locale, type Traducteur } from '../domain/i18n'
 import fr from '../i18n/fr'
 
 export interface ContexteI18n {

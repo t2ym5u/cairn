@@ -22,7 +22,8 @@ export type VaultShape = 'empty' | 'obsidian' | 'markdown'
  * has been keeping for years, without touching anything in it.
  */
 export function shapeOf(entries: string[]): VaultShape {
-  if (entries.some((e) => e.startsWith('.obsidian/') || e === '.obsidian')) return 'obsidian'
+  if (entries.some((e) => e.startsWith('.obsidian/') || e === '.obsidian'))
+    return 'obsidian'
   return entries.some((e) => e.toLowerCase().endsWith('.md')) ? 'markdown' : 'empty'
 }
 
@@ -55,22 +56,49 @@ const today = (now: Date) => now.toISOString().slice(0, 10)
  * per user would make the vault unportable (ADR-0001, ADR-0012). The English
  * example note says so where a reader will wonder.
  */
-const SEMENCES: Record<Locale, { chemin: string; titre: string; extra: string; corps: string }[]> = {
+const SEMENCES: Record<
+  Locale,
+  { chemin: string; titre: string; extra: string; corps: string }[]
+> = {
   fr: [
-    { chemin: '_modeles/compte-rendu.md', titre: 'Compte rendu de réunion',
-      extra: 'pourType: reunion\n', corps: templateMeeting },
-    { chemin: '_modeles/checklist.md', titre: 'Checklist',
-      extra: 'bloc: true\n', corps: templateChecklist },
-    { chemin: 'notes/exemples-de-blocs.md', titre: 'Exemples de blocs',
-      extra: 'tags: [documentation]\n', corps: examples },
+    {
+      chemin: '_modeles/compte-rendu.md',
+      titre: 'Compte rendu de réunion',
+      extra: 'pourType: reunion\n',
+      corps: templateMeeting,
+    },
+    {
+      chemin: '_modeles/checklist.md',
+      titre: 'Checklist',
+      extra: 'bloc: true\n',
+      corps: templateChecklist,
+    },
+    {
+      chemin: 'notes/exemples-de-blocs.md',
+      titre: 'Exemples de blocs',
+      extra: 'tags: [documentation]\n',
+      corps: examples,
+    },
   ],
   en: [
-    { chemin: '_modeles/meeting-notes.md', titre: 'Meeting notes',
-      extra: 'pourType: reunion\n', corps: templateMeetingEn },
-    { chemin: '_modeles/checklist.md', titre: 'Checklist',
-      extra: 'bloc: true\n', corps: templateChecklistEn },
-    { chemin: 'notes/block-examples.md', titre: 'Block examples',
-      extra: 'tags: [documentation]\n', corps: examplesEn },
+    {
+      chemin: '_modeles/meeting-notes.md',
+      titre: 'Meeting notes',
+      extra: 'pourType: reunion\n',
+      corps: templateMeetingEn,
+    },
+    {
+      chemin: '_modeles/checklist.md',
+      titre: 'Checklist',
+      extra: 'bloc: true\n',
+      corps: templateChecklistEn,
+    },
+    {
+      chemin: 'notes/block-examples.md',
+      titre: 'Block examples',
+      extra: 'tags: [documentation]\n',
+      corps: examplesEn,
+    },
   ],
 }
 

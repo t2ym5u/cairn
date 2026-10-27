@@ -17,23 +17,23 @@ const emit = defineEmits<{ activate: [id: string]; close: [id: string] }>()
       v-for="o in tabs"
       :key="o.id"
       class="group flex max-w-52 shrink-0 items-center gap-1 border-r border-bordure"
-      :class="
- o.id === active
- ? 'bg-surface'
-          : 'bg-survol hover:bg-survol'
-      "
+      :class="o.id === active ? 'bg-surface' : 'bg-survol hover:bg-survol'"
     >
       <button
         class="min-w-0 flex-1 truncate py-1.5 pl-3 text-left text-sm"
         :title="o.id"
         @click="emit('activate', o.id)"
-      >{{ o.title }}</button>
+      >
+        {{ o.title }}
+      </button>
       <button
         class="mr-1.5 rounded px-1 text-xs text-faible opacity-0 hover:bg-actif hover:text-texte focus:opacity-100 group-hover:opacity-100"
         :class="o.id === active ? 'opacity-100' : ''"
         :title="t('tabs.fermer')"
         @click.stop="emit('close', o.id)"
-      >✕</button>
+      >
+        ✕
+      </button>
     </div>
   </div>
 </template>

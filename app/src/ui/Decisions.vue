@@ -19,7 +19,9 @@ const projects = computed(() =>
     .sort((a, b) => a.title.localeCompare(b.title, 'fr')),
 )
 
-const months = computed(() => journalDecisions(props.entities, project.value || undefined))
+const months = computed(() =>
+  journalDecisions(props.entities, project.value || undefined),
+)
 
 const libelleMois = (key: string) =>
   new Date(`${key}-01T12:00:00`).toLocaleDateString(etiquetteBcp47(locale.value), {
@@ -47,7 +49,9 @@ const titreProjet = (id?: string) =>
       {{ t('decisions.ceQuiAEteTranche') }}
     </p>
 
-    <p v-if="!months.length" class="text-sm text-doux">{{ t('decisions.aucuneDecisionEnregistree') }}</p>
+    <p v-if="!months.length" class="text-sm text-doux">
+      {{ t('decisions.aucuneDecisionEnregistree') }}
+    </p>
 
     <section v-for="m in months" :key="m.key" class="mb-6">
       <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-doux">
@@ -63,7 +67,9 @@ const titreProjet = (id?: string) =>
           <button
             class="min-w-0 flex-1 text-left text-sm font-medium hover:underline"
             @click="emit('choose', d.id)"
-          >{{ d.title }}</button>
+          >
+            {{ d.title }}
+          </button>
           <span class="shrink-0 text-xs tabular-nums text-faible">{{ d.date }}</span>
         </div>
 
@@ -81,7 +87,9 @@ const titreProjet = (id?: string) =>
             <dd class="min-w-0 font-medium">{{ d.choice }}</dd>
           </div>
           <div v-if="d.consequences" class="flex gap-2">
-            <dt class="w-24 shrink-0 text-xs text-doux">{{ t('decisions.consequences') }}</dt>
+            <dt class="w-24 shrink-0 text-xs text-doux">
+              {{ t('decisions.consequences') }}
+            </dt>
             <dd class="min-w-0">{{ d.consequences }}</dd>
           </div>
         </dl>

@@ -27,7 +27,13 @@ describe('listerTaches', () => {
   })
 
   it('lit l’état, majuscule comprise', () => {
-    expect(listerTaches(NOTE).map((t) => t.fait)).toEqual([false, true, false, false, true])
+    expect(listerTaches(NOTE).map((t) => t.fait)).toEqual([
+      false,
+      true,
+      false,
+      false,
+      true,
+    ])
   })
 
   it('ignore ce qui est dans une clôture de code', () => {

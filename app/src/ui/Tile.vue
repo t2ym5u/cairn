@@ -12,9 +12,7 @@ defineProps<{
   <div
     class="rounded-lg border px-4 py-3"
     :class="
- warning
- ? 'border-alerte-bordure bg-alerte-fond'
-        : 'border-bordure bg-surface'
+      warning ? 'border-alerte-bordure bg-alerte-fond' : 'border-bordure bg-surface'
     "
   >
     <div class="text-xs font-medium text-doux">{{ label }}</div>
@@ -22,7 +20,8 @@ defineProps<{
       <span
         class="text-2xl font-semibold tabular-nums"
         :class="warning ? 'text-alerte' : ''"
-      >{{ value ?? '—' }}</span>
+        >{{ value ?? '—' }}</span
+      >
       <span v-if="unit && value !== null" class="text-xs text-doux">{{ unit }}</span>
     </div>
   </div>

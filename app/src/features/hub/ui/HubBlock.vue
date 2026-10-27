@@ -96,26 +96,29 @@ const part = (v: number): number => {
 </script>
 
 <template>
-  <figure
-    class="my-4 rounded-lg border border-bordure bg-surface"
-  >
+  <figure class="my-4 rounded-lg border border-bordure bg-surface">
     <figcaption
       v-if="block.title"
       class="border-b border-bordure px-4 py-2 text-sm font-semibold"
-    >{{ block.title }}</figcaption>
+    >
+      {{ block.title }}
+    </figcaption>
 
     <p v-if="chargement" class="px-4 py-3 text-sm text-doux">…</p>
 
-    <p
-      v-else-if="error"
-      class="px-4 py-3 text-sm text-alerte"
-    >{{ error }}</p>
+    <p v-else-if="error" class="px-4 py-3 text-sm text-alerte">{{ error }}</p>
 
     <!-- compteur : un seul nombre, pas de graphique -->
     <p
       v-else-if="block.view === 'compteur'"
       class="px-4 py-4 text-3xl font-semibold tabular-nums"
-    >{{ estAgrege(block.critere) ? groupes.reduce((s, g) => s + g.value, 0) : entities.length }}</p>
+    >
+      {{
+        estAgrege(block.critere)
+          ? groupes.reduce((s, g) => s + g.value, 0)
+          : entities.length
+      }}
+    </p>
 
     <!-- barres : une seule série, donc pas de légende — le title la nomme -->
     <div v-else-if="block.view === 'barres'" class="space-y-[2px] p-4">
@@ -132,7 +135,10 @@ const part = (v: number): number => {
         <span class="h-2 rounded-sm" :style="{ background: 'var(--viz-piste)' }">
           <span
             class="block h-full rounded-r-[4px]"
-            :style="{ width: `${part(g.value) * 100}%`, background: 'var(--viz-serie-1)' }"
+            :style="{
+              width: `${part(g.value) * 100}%`,
+              background: 'var(--viz-serie-1)',
+            }"
           />
         </span>
         <span class="text-right text-xs tabular-nums text-doux">{{ g.value }}</span>
@@ -146,7 +152,8 @@ const part = (v: number): number => {
           v-for="(n, i) in JOURS"
           :key="n"
           class="px-1 text-xs font-medium uppercase text-doux"
-        >{{ t(`jour.${i}`) }}</span>
+          >{{ t(`jour.${i}`) }}</span
+        >
       </div>
       <div class="grid grid-cols-7 gap-1">
         <section
@@ -164,23 +171,33 @@ const part = (v: number): number => {
             class="block w-full truncate rounded px-1 text-left text-xs hover:bg-survol"
             :title="e.title"
             @click="emit('choose', e.id)"
-          >{{ e.title }}</button>
+          >
+            {{ e.title }}
+          </button>
         </section>
       </div>
     </div>
 
     <!-- kanban -->
     <div v-else-if="block.view === 'kanban'" class="overflow-x-auto p-2">
-      <p v-if="!entities.length" class="px-2 py-2 text-sm text-doux">{{ t('hub.aucunResultat') }}</p>
+      <p v-if="!entities.length" class="px-2 py-2 text-sm text-doux">
+        {{ t('hub.aucunResultat') }}
+      </p>
       <div v-else class="flex min-w-max gap-2">
         <section
           v-for="c in planches"
           :key="c.valeur || '__sans__'"
           class="w-48 shrink-0 rounded-lg border border-bordure p-2"
         >
-          <h4 class="mb-1.5 flex items-baseline gap-1.5 text-xs font-semibold uppercase tracking-wide text-doux">
-            <span class="min-w-0 flex-1 truncate">{{ c.valeur || t('hub.sansValeur') }}</span>
-            <span class="font-normal tabular-nums text-faible">{{ c.entities.length }}</span>
+          <h4
+            class="mb-1.5 flex items-baseline gap-1.5 text-xs font-semibold uppercase tracking-wide text-doux"
+          >
+            <span class="min-w-0 flex-1 truncate">{{
+              c.valeur || t('hub.sansValeur')
+            }}</span>
+            <span class="font-normal tabular-nums text-faible">{{
+              c.entities.length
+            }}</span>
           </h4>
           <button
             v-for="e in c.entities"
@@ -188,16 +205,22 @@ const part = (v: number): number => {
             class="mb-1 block w-full truncate rounded bg-survol px-1.5 py-1 text-left text-xs hover:bg-actif"
             :title="e.title"
             @click="emit('choose', e.id)"
-          >{{ e.title }}</button>
+          >
+            {{ e.title }}
+          </button>
         </section>
       </div>
     </div>
 
     <!-- chronologie -->
     <div v-else-if="block.view === 'chronologie'" class="p-2">
-      <p v-if="!moments.length" class="px-2 py-2 text-sm text-doux">{{ t('hub.aucunResultat') }}</p>
+      <p v-if="!moments.length" class="px-2 py-2 text-sm text-doux">
+        {{ t('hub.aucunResultat') }}
+      </p>
       <section v-for="m in moments" :key="m.mois" class="mb-3 last:mb-0">
-        <h4 class="mb-1 text-xs font-semibold uppercase tracking-wide text-faible first-letter:uppercase">
+        <h4
+          class="mb-1 text-xs font-semibold uppercase tracking-wide text-faible first-letter:uppercase"
+        >
           {{ moisLong(m.mois) }}
         </h4>
         <ul class="border-l border-bordure pl-3">
@@ -206,7 +229,9 @@ const part = (v: number): number => {
               class="block w-full truncate rounded px-1 py-0.5 text-left text-sm hover:bg-survol"
               :title="e.title"
               @click="emit('choose', e.id)"
-            >{{ e.title }}</button>
+            >
+              {{ e.title }}
+            </button>
           </li>
         </ul>
       </section>
@@ -214,7 +239,9 @@ const part = (v: number): number => {
 
     <!-- gantt -->
     <div v-else-if="block.view === 'gantt'" class="p-2">
-      <p v-if="!entities.length" class="px-2 py-2 text-sm text-doux">{{ t('hub.aucunResultat') }}</p>
+      <p v-if="!entities.length" class="px-2 py-2 text-sm text-doux">
+        {{ t('hub.aucunResultat') }}
+      </p>
       <GanttChart
         v-else
         :entities="entities"
@@ -225,22 +252,25 @@ const part = (v: number): number => {
     </div>
 
     <!-- liste -->
-    <ul
-      v-else-if="block.view === 'liste'"
-      class="divide-y divide-douce"
-    >
-      <li v-if="!entities.length" class="px-4 py-3 text-sm text-doux">{{ t('hub.aucunResultat') }}</li>
+    <ul v-else-if="block.view === 'liste'" class="divide-y divide-douce">
+      <li v-if="!entities.length" class="px-4 py-3 text-sm text-doux">
+        {{ t('hub.aucunResultat') }}
+      </li>
       <li v-for="e in entities" :key="e.id">
         <button
           class="block w-full px-4 py-1.5 text-left text-sm hover:bg-survol"
           @click="emit('choose', e.id)"
-        >{{ e.title }}</button>
+        >
+          {{ e.title }}
+        </button>
       </li>
     </ul>
 
     <!-- table -->
     <div v-else class="overflow-x-auto">
-      <p v-if="!entities.length" class="px-4 py-3 text-sm text-doux">{{ t('hub.aucunResultat') }}</p>
+      <p v-if="!entities.length" class="px-4 py-3 text-sm text-doux">
+        {{ t('hub.aucunResultat') }}
+      </p>
       <table v-else class="w-full text-left text-sm">
         <thead>
           <tr class="border-b border-bordure">
@@ -248,7 +278,9 @@ const part = (v: number): number => {
               v-for="c in block.columns"
               :key="c"
               class="px-4 py-1.5 text-xs font-medium text-doux"
-            >{{ c }}</th>
+            >
+              {{ c }}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -258,7 +290,9 @@ const part = (v: number): number => {
             class="cursor-pointer border-b border-douce last:border-0 hover:bg-survol"
             @click="emit('choose', e.id)"
           >
-            <td v-for="c in block.columns" :key="c" class="px-4 py-1.5">{{ cell(e, c) }}</td>
+            <td v-for="c in block.columns" :key="c" class="px-4 py-1.5">
+              {{ cell(e, c) }}
+            </td>
           </tr>
         </tbody>
       </table>

@@ -10,6 +10,18 @@ const emit = defineEmits<{ open: [id: string]; add: [] }>()
 
 const deplie = ref(false)
 
+/* Le menu se referme en même temps qu'il agit : nommer les deux gestes évite
+ * une expression à plusieurs instructions dans le gabarit. */
+function ouvrir(id: string) {
+  emit('open', id)
+  deplie.value = false
+}
+
+function ajouter() {
+  emit('add')
+  deplie.value = false
+}
+
 const current = computed(() => props.vaults.find((c) => c.id === props.active))
 </script>
 
@@ -33,7 +45,7 @@ const current = computed(() => props.vaults.find((c) => c.id === props.active))
         :key="c.id"
         class="block w-full rounded px-2 py-1.5 text-left hover:bg-survol"
         :class="c.id === active ? 'bg-survol' : ''"
-        @click="emit('open', c.id); deplie = false"
+        @click="ouvrir(c.id)"
       >
         <span class="block truncate text-sm">{{ c.name }}</span>
         <span class="block truncate font-mono text-xs text-faible">{{ c.path }}</span>
@@ -48,8 +60,10 @@ const current = computed(() => props.vaults.find((c) => c.id === props.active))
 
       <button
         class="mt-2 w-full rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol"
-        @click="emit('add'); deplie = false"
-      >{{ t('vaults.ouvrirUnAutreCoffre') }}</button>
+        @click="ajouter"
+      >
+        {{ t('vaults.ouvrirUnAutreCoffre') }}
+      </button>
     </div>
   </div>
 </template>

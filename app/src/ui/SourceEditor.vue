@@ -25,7 +25,11 @@ const theme = EditorView.theme({
     fontSize: 'var(--taille-note, 0.875rem)',
   },
   '&.cm-focused': { outline: 'none' },
-  '.cm-content': { fontFamily: 'var(--police-code)', padding: '0', caretColor: 'currentColor' },
+  '.cm-content': {
+    fontFamily: 'var(--police-code)',
+    padding: '0',
+    caretColor: 'currentColor',
+  },
   '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'currentColor' },
   '.cm-gutters': { display: 'none' },
   '.cm-activeLine': { backgroundColor: 'transparent' },

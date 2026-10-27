@@ -219,6 +219,26 @@ function basculerUneTache(ligne: number) {
   emit('save', { ...props.entity, content: corps } as Entity)
 }
 
+/*
+ * Gestes du menu : des fonctions nommées, pas des expressions dans le gabarit.
+ * Une expression à plusieurs instructions n'y survit pas au formatage, et le
+ * nom dit mieux ce que fait le bouton que sa mécanique.
+ */
+function revelerDansLeFinder() {
+  void props.platform.shell.reveler(props.entity.id)
+  menu.value = false
+}
+
+function demanderSuppression() {
+  confirmation.value = true
+  menu.value = false
+}
+
+function confirmerSuppression() {
+  emit('remove')
+  confirmation.value = false
+}
+
 function surExtraction(markdown: string) {
   const corps = remplacerSection(brouillon.value, 'Compte rendu', markdown)
   brouillon.value = corps
@@ -257,7 +277,6 @@ const apports = computed(() =>
     },
   }),
 )
-
 </script>
 
 <template>
@@ -273,20 +292,23 @@ const apports = computed(() =>
             class="mt-1 font-mono text-xs text-faible underline-offset-2 hover:underline"
             :title="t('noteView.ouvrirDansLApplicationPar')"
             @click="platform.shell.ouvrirChemin(entity.id)"
-          >{{ entity.id }}</button>
+          >
+            {{ entity.id }}
+          </button>
         </div>
 
         <div class="flex shrink-0 items-center gap-2">
-          <span
-            class="text-xs"
-            :class="enregistre ? 'text-faible' : 'text-alerte'"
-          >{{ t(enregistre ? 'noteView.enregistre' : 'noteView.modificationEnCours') }}</span>
+          <span class="text-xs" :class="enregistre ? 'text-faible' : 'text-alerte'">{{
+            t(enregistre ? 'noteView.enregistre' : 'noteView.modificationEnCours')
+          }}</span>
           <div class="relative">
             <button
               class="rounded px-2 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
               :title="t('noteView.actionsSurLaNote')"
               @click="menu = !menu"
-            >⋯</button>
+            >
+              ⋯
+            </button>
             <div
               v-if="menu"
               class="absolute right-0 z-20 mt-1 w-56 rounded-lg border border-bordure bg-surface py-1 shadow-lg"
@@ -294,15 +316,21 @@ const apports = computed(() =>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
                 @click="ouvrirRenommage"
-              >{{ t('noteView.renommerOuDeplacer') }}</button>
+              >
+                {{ t('noteView.renommerOuDeplacer') }}
+              </button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
-                @click="platform.shell.reveler(entity.id); menu = false"
-              >{{ t('noteView.revelerDansLeFinder') }}</button>
+                @click="revelerDansLeFinder"
+              >
+                {{ t('noteView.revelerDansLeFinder') }}
+              </button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm text-erreur hover:bg-erreur-fond"
-                @click="confirmation = true; menu = false"
-              >{{ t('noteView.supprimer') }}</button>
+                @click="demanderSuppression"
+              >
+                {{ t('noteView.supprimer') }}
+              </button>
             </div>
           </div>
 
@@ -311,22 +339,17 @@ const apports = computed(() =>
               v-for="m in MODES"
               :key="m.key"
               class="px-2.5 py-1 text-sm first:rounded-l-md last:rounded-r-md"
-              :class="
- mode === m.key
- ? 'bg-actif'
-                  : 'hover:bg-survol'
-              "
+              :class="mode === m.key ? 'bg-actif' : 'hover:bg-survol'"
               @click="mode = m.key"
-            >{{ t(m.label) }}</button>
+            >
+              {{ t(m.label) }}
+            </button>
           </div>
         </div>
       </div>
     </header>
 
-    <div
-      v-if="renommage"
-      class="mb-5 rounded-lg border border-bordure bg-surface p-4"
-    >
+    <div v-if="renommage" class="mb-5 rounded-lg border border-bordure bg-surface p-4">
       <p class="mb-2 text-sm font-medium">{{ t('noteView.renommerOuDeplacer2') }}</p>
       <label class="mb-1 block text-xs text-doux">{{ t('noteView.titre') }}</label>
       <input
@@ -352,11 +375,15 @@ const apports = computed(() =>
           class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
           :disabled="!nouveauTitre.trim()"
           @click="validerRenommage"
-        >{{ t('noteView.appliquer') }}</button>
+        >
+          {{ t('noteView.appliquer') }}
+        </button>
         <button
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
           @click="renommage = false"
-        >{{ t('noteView.annuler') }}</button>
+        >
+          {{ t('noteView.annuler') }}
+        </button>
       </div>
     </div>
 
@@ -373,12 +400,16 @@ const apports = computed(() =>
       <div class="mt-3 flex gap-2">
         <button
           class="rounded-md bg-erreur-plein px-3 py-1.5 text-sm font-medium text-sur-plein hover:opacity-90"
-          @click="emit('remove'); confirmation = false"
-        >{{ t('noteView.supprimer2') }}</button>
+          @click="confirmerSuppression"
+        >
+          {{ t('noteView.supprimer2') }}
+        </button>
         <button
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
           @click="confirmation = false"
-        >{{ t('noteView.annuler') }}</button>
+        >
+          {{ t('noteView.annuler') }}
+        </button>
       </div>
     </div>
 
@@ -392,23 +423,22 @@ const apports = computed(() =>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
         @click="platform.shell.ouvrirProjet(projetAvecDepot!.repo!, settings.editeurCode)"
-      >{{ t('noteView.ouvrirLeDepot') }}</button>
+      >
+        {{ t('noteView.ouvrirLeDepot') }}
+      </button>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
         @click="platform.shell.reveler(projetAvecDepot!.repo!)"
-      >{{ t('noteView.finder') }}</button>
+      >
+        {{ t('noteView.finder') }}
+      </button>
     </section>
 
     <!--
       Les sections apportées par les fonctionnalités. Cette vue ne connaît
       aucune d'entre elles par son nom : elle rend le registre.
     -->
-    <component
-      v-for="a in apports"
-      :key="a.id"
-      :is="a.composant"
-      v-bind="a.props"
-    />
+    <component :is="a.composant" v-for="a in apports" :key="a.id" v-bind="a.props" />
 
     <div
       v-if="selected"
@@ -418,7 +448,9 @@ const apports = computed(() =>
       <button
         class="rounded-md border border-bordure bg-surface px-2.5 py-1 text-xs shadow-lg hover:bg-survol"
         @click="creerAction"
-      >{{ t('noteView.nouvelleAction') }}</button>
+      >
+        {{ t('noteView.nouvelleAction') }}
+      </button>
     </div>
 
     <Proprietes
@@ -443,35 +475,36 @@ const apports = computed(() =>
       <p
         v-if="survolDepot"
         class="pointer-events-none absolute inset-x-0 top-2 text-center text-xs text-lien"
-      >{{ t('noteView.deposerPourJoindreAuCoffre') }}</p>
-    <EditeurBloc
-      v-if="mode === 'edition'"
-      :content="brouillon"
-      :note-id="entity.id"
-      :base="base"
-      :blocks="blocks"
-      @update="surSaisie"
-      @choose="emit('choose', $event)"
-    />
-    <Editeur
-      v-else-if="mode === 'source'"
-      :content="brouillon"
-      :note-id="entity.id"
-      @update="surSaisie"
-    />
-    <Apercu
-      v-else-if="mode === 'apercu'"
-      :content="brouillon"
-      :index="platform.index"
-      :runner="platform.runner"
-      @tache="basculerUneTache"
-      :variables-coffre="settings.variables"
-      :variables-note="entity.variables"
-      :base="base"
-      @choose="emit('choose', $event)"
-      @output="surSortie"
-    />
-
+      >
+        {{ t('noteView.deposerPourJoindreAuCoffre') }}
+      </p>
+      <EditeurBloc
+        v-if="mode === 'edition'"
+        :content="brouillon"
+        :note-id="entity.id"
+        :base="base"
+        :blocks="blocks"
+        @update="surSaisie"
+        @choose="emit('choose', $event)"
+      />
+      <Editeur
+        v-else-if="mode === 'source'"
+        :content="brouillon"
+        :note-id="entity.id"
+        @update="surSaisie"
+      />
+      <Apercu
+        v-else-if="mode === 'apercu'"
+        :content="brouillon"
+        :index="platform.index"
+        :runner="platform.runner"
+        :variables-coffre="settings.variables"
+        :variables-note="entity.variables"
+        :base="base"
+        @tache="basculerUneTache"
+        @choose="emit('choose', $event)"
+        @output="surSortie"
+      />
     </div>
 
     <section class="mt-8 border-t border-bordure pt-4">
@@ -489,7 +522,9 @@ const apports = computed(() =>
           <button
             class="text-sm text-lien underline underline-offset-2"
             @click="emit('choose', r.id)"
-          >{{ r.title }}</button>
+          >
+            {{ r.title }}
+          </button>
         </li>
       </ul>
     </section>

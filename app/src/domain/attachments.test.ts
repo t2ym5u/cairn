@@ -21,7 +21,7 @@ describe('extension', () => {
 
 describe('nomSur', () => {
   it('retire accents, extension et ponctuation', () => {
-    expect(nomSur('Schéma d\'architecture (v2).png')).toBe('schema-d-architecture-v2')
+    expect(nomSur("Schéma d'architecture (v2).png")).toBe('schema-d-architecture-v2')
   })
 
   it('ne rend jamais une chaîne vide', () => {
@@ -30,17 +30,17 @@ describe('nomSur', () => {
 })
 
 describe('cheminJoint', () => {
-  it('préfixe par l\'horodatage pour un tri chronologique', () => {
+  it("préfixe par l'horodatage pour un tri chronologique", () => {
     expect(cheminJoint('image/png', 'Photo.PNG', [], QUAND)).toBe(
       '_fichiers/2026-10-21-09-05-30-photo.png',
     )
   })
 
-  it('nomme « colle » un contenu sans nom d\'origine', () => {
+  it("nomme « colle » un contenu sans nom d'origine", () => {
     expect(cheminJoint('image/png', undefined, [], QUAND)).toContain('-colle.png')
   })
 
-  it('suffixe plutôt que d\'écraser', () => {
+  it("suffixe plutôt que d'écraser", () => {
     const pris = ['_fichiers/2026-10-21-09-05-30-a.png']
     expect(cheminJoint('image/png', 'a.png', pris, QUAND)).toBe(
       '_fichiers/2026-10-21-09-05-30-a-2.png',
@@ -50,7 +50,9 @@ describe('cheminJoint', () => {
 
 describe('markdownJoint', () => {
   it('affiche une image et lie le reste', () => {
-    expect(markdownJoint('_fichiers/a.png', 'image/png', 'a.png')).toBe('![a](_fichiers/a.png)')
+    expect(markdownJoint('_fichiers/a.png', 'image/png', 'a.png')).toBe(
+      '![a](_fichiers/a.png)',
+    )
     expect(markdownJoint('_fichiers/a.pdf', 'application/pdf', 'a.pdf')).toBe(
       '[a](_fichiers/a.pdf)',
     )

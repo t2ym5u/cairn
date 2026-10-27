@@ -8,7 +8,11 @@ import {
   traduire,
 } from './i18n'
 
-const FR = { bonjour: 'Bonjour', notes: '{n} note | {n} notes', seulFr: 'propre au français' }
+const FR = {
+  bonjour: 'Bonjour',
+  notes: '{n} note | {n} notes',
+  seulFr: 'propre au français',
+}
 const EN = { bonjour: 'Hello', notes: '{n} note | {n} notes' }
 
 describe('resoudreLocale', () => {

@@ -25,7 +25,7 @@ describe('identifiant', () => {
     expect(identifiant('decision', 'Cadrage', [])).toBe('decisions/cadrage.md')
   })
 
-  it('suffixe plutôt que d\'écraser un fichier existant', () => {
+  it("suffixe plutôt que d'écraser un fichier existant", () => {
     const pris = ['notes/idee.md', 'notes/idee-2.md']
     expect(identifiant('note', 'Idée', pris)).toBe('notes/idee-3.md')
   })
@@ -46,7 +46,8 @@ describe('dossiers personnalisés', () => {
 
   it('relève les dossiers déjà présents dans le coffre', () => {
     expect(dossiersExistants(['notes/a.md', 'clients/acme/b.md', 'c.md'])).toEqual([
-      'clients/acme', 'notes',
+      'clients/acme',
+      'notes',
     ])
   })
 })
@@ -56,19 +57,30 @@ describe('nouvelleEntite', () => {
 
   it('renseigne les champs obligatoires du type', () => {
     expect(nouvelleEntite('projet', 'P', [], undefined, day)).toMatchObject({
-      type: 'projet', status: 'actif', milestones: [],
+      type: 'projet',
+      status: 'actif',
+      milestones: [],
     })
     expect(nouvelleEntite('action', 'A', [], undefined, day)).toMatchObject({
-      type: 'action', status: 'a-faire', origin: 'manuel',
+      type: 'action',
+      status: 'a-faire',
+      origin: 'manuel',
     })
     expect(nouvelleEntite('reunion', 'R', [], undefined, day)).toMatchObject({
-      type: 'reunion', date: '2026-10-21', participants: [],
+      type: 'reunion',
+      date: '2026-10-21',
+      participants: [],
     })
   })
 })
 
 describe('actionDepuisNote', () => {
-  const note = { id: 'notes/a.md', title: 'A', type: 'note' as const, project: 'projets/p.md' }
+  const note = {
+    id: 'notes/a.md',
+    title: 'A',
+    type: 'note' as const,
+    project: 'projets/p.md',
+  }
 
   it('prend la première phrase comme titre et garde tout dans le corps', () => {
     const r = actionDepuisNote(

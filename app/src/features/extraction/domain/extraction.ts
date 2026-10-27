@@ -19,8 +19,10 @@ export const SchemaExtraction = z.object({
         title: z.string().describe("Formulation à l'infinitif, une seule action."),
         due: z
           .string()
-          .describe("Date AAAA-MM-JJ si elle est dite explicitement, chaîne vide sinon."),
-        assigneA: z.string().describe("Nom de la personne responsable, chaîne vide si non dit."),
+          .describe('Date AAAA-MM-JJ si elle est dite explicitement, chaîne vide sinon.'),
+        assigneA: z
+          .string()
+          .describe('Nom de la personne responsable, chaîne vide si non dit.'),
       }),
     )
     .describe('Engagements concrets pris pendant la réunion.'),
@@ -30,7 +32,9 @@ export const SchemaExtraction = z.object({
         title: z.string().describe('La décision en une phrase.'),
         context: z.string().describe('Pourquoi la question se posait.'),
         choice: z.string().describe('Ce qui a été retenu.'),
-        consequences: z.string().describe('Ce que cela implique, chaîne vide si non dit.'),
+        consequences: z
+          .string()
+          .describe('Ce que cela implique, chaîne vide si non dit.'),
       }),
     )
     .describe('Arbitrages tranchés pendant la réunion.'),

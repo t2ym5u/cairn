@@ -35,9 +35,15 @@ describe('decrire', () => {
 describe('touchePlusieursNotes', () => {
   it("distingue ce qui déborde de sa cible — c'est ce qu'on cherche dans un journal", () => {
     expect(touchePlusieursNotes({ kind: 'delete', id: 'a.md' })).toBe(false)
-    expect(touchePlusieursNotes({ kind: 'rename', id: 'a.md', to: 'b.md', links: 0 })).toBe(false)
-    expect(touchePlusieursNotes({ kind: 'rename', id: 'a.md', to: 'b.md', links: 3 })).toBe(true)
-    expect(touchePlusieursNotes({ kind: 'extract', meeting: 'r.md', created: 4 })).toBe(true)
+    expect(
+      touchePlusieursNotes({ kind: 'rename', id: 'a.md', to: 'b.md', links: 0 }),
+    ).toBe(false)
+    expect(
+      touchePlusieursNotes({ kind: 'rename', id: 'a.md', to: 'b.md', links: 3 }),
+    ).toBe(true)
+    expect(touchePlusieursNotes({ kind: 'extract', meeting: 'r.md', created: 4 })).toBe(
+      true,
+    )
   })
 })
 
@@ -48,7 +54,7 @@ describe('analyser', () => {
     expect(analyser(serialiser(e))).toEqual([e])
   })
 
-  it("survit à une dernière ligne tronquée par un arrêt brutal", () => {
+  it('survit à une dernière ligne tronquée par un arrêt brutal', () => {
     expect(analyser(`${serialiser(e)}{"at":"2026-`)).toEqual([e])
   })
 

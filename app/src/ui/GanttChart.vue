@@ -30,7 +30,9 @@ const emit = defineEmits<{ choose: [id: string] }>()
 const fenetre = computed(() => fenetreDepuis(props.anchor, props.echelle.weeks))
 
 const diagramme = computed(() =>
-  gantt(props.entities, fenetre.value.start, fenetre.value.nbJours, { tout: props.tout ?? false }),
+  gantt(props.entities, fenetre.value.start, fenetre.value.nbJours, {
+    tout: props.tout ?? false,
+  }),
 )
 
 const aujourdhui = computed(() => {
@@ -53,7 +55,10 @@ const months = computed(() => {
     else {
       blocks.push({
         key,
-        label: d.toLocaleDateString(etiquetteBcp47(locale.value), { month: 'long', year: '2-digit' }),
+        label: d.toLocaleDateString(etiquetteBcp47(locale.value), {
+          month: 'long',
+          year: '2-digit',
+        }),
         days: 1,
       })
     }
@@ -70,9 +75,7 @@ const lundis = computed(() => {
   return out
 })
 
-const largeurTotale = computed(
-  () => `${diagramme.value.nbJours * props.echelle.width}px`,
-)
+const largeurTotale = computed(() => `${diagramme.value.nbJours * props.echelle.width}px`)
 
 const dateDe = (i: number) => jourIso(decaler(fenetre.value.start, i))
 
@@ -86,6 +89,7 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
 <template>
   <div>
     <p v-if="!diagramme.rows.length" class="text-sm text-doux">
+      <!-- eslint-disable-next-line vue/no-v-html -- message du catalogue : notre texte, jamais une saisie -->
       <span v-html="t('gantt.rienAAfficher')" />
     </p>
 
@@ -105,7 +109,9 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
               class="overflow-hidden border-r border-bordure px-1.5 py-1.5 last:border-r-0"
               :style="{ width: `${m.days * props.echelle.width}px` }"
             >
-              <span class="whitespace-nowrap font-mono text-xs text-doux first-letter:uppercase">
+              <span
+                class="whitespace-nowrap font-mono text-xs text-doux first-letter:uppercase"
+              >
                 {{ m.label }}
               </span>
             </div>
@@ -130,7 +136,8 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
                 l.level === 0 ? 'font-medium' : 'text-doux',
                 l.finished ? 'line-through opacity-60' : '',
               ]"
-            >{{ l.entity.title }}</span>
+              >{{ l.entity.title }}</span
+            >
           </button>
 
           <!-- piste -->
@@ -213,13 +220,18 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
 
     <p v-if="diagramme.rows.length" class="mt-3 flex flex-wrap gap-4 text-xs text-doux">
       <span class="flex items-center gap-1.5">
-        <span class="h-2.5 w-5 rounded-sm" :style="{ background: 'var(--viz-serie-1)' }" />
+        <span
+          class="h-2.5 w-5 rounded-sm"
+          :style="{ background: 'var(--viz-serie-1)' }"
+        />
         {{ t('gantt.project') }}
       </span>
       <span class="flex items-center gap-1.5">
         <span
           class="h-2 w-5 rounded-sm"
-          :style="{ background: 'color-mix(in oklab, var(--viz-serie-1) 45%, var(--th-surface))' }"
+          :style="{
+            background: 'color-mix(in oklab, var(--viz-serie-1) 45%, var(--th-surface))',
+          }"
         />
         {{ t('gantt.action') }}
       </span>
@@ -235,7 +247,9 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
         {{ t('gantt.aujourdHui2') }}
       </span>
       <span class="flex items-center gap-1.5">
-        <span class="font-mono">{{ dateDe(0) }} → {{ dateDe(diagramme.nbJours - 1) }}</span>
+        <span class="font-mono"
+          >{{ dateDe(0) }} → {{ dateDe(diagramme.nbJours - 1) }}</span
+        >
       </span>
     </p>
   </div>

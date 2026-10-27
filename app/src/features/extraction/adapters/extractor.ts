@@ -34,7 +34,12 @@ export const modeleOllama = (): string => load().modeleOllama
 export async function cleTrousseau(): Promise<string | null> {
   try {
     const r = await Command.create('security', [
-      'find-generic-password', '-s', SERVICE_TROUSSEAU, '-a', COMPTE_TROUSSEAU, '-w',
+      'find-generic-password',
+      '-s',
+      SERVICE_TROUSSEAU,
+      '-a',
+      COMPTE_TROUSSEAU,
+      '-w',
     ]).execute()
     const key = r.stdout.trim()
     return r.code === 0 && key ? key : null

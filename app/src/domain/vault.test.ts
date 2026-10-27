@@ -3,8 +3,14 @@ import { fusionner, reconcilierOnglets, without } from './vault'
 import type { Entity } from './types'
 
 const note = (id: string, title = id): Entity => ({
-  id, type: 'note', title, created: '2026-01-01', modified: '2026-01-01',
-  content: '', links: [], tags: [],
+  id,
+  type: 'note',
+  title,
+  created: '2026-01-01',
+  modified: '2026-01-01',
+  content: '',
+  links: [],
+  tags: [],
 })
 
 describe('fusionner', () => {
@@ -19,7 +25,7 @@ describe('fusionner', () => {
     expect(fusionner([note('a')], note('b')).map((e) => e.id)).toEqual(['a', 'b'])
   })
 
-  it('ne modifie pas la liste d\'origine', () => {
+  it("ne modifie pas la liste d'origine", () => {
     const list = [note('a')]
     fusionner(list, note('b'))
     expect(list).toHaveLength(1)
@@ -33,19 +39,21 @@ describe('retirer', () => {
 })
 
 describe('reconcilierOnglets', () => {
-  it('laisse l\'actif en place tant qu\'il existe', () => {
+  it("laisse l'actif en place tant qu'il existe", () => {
     expect(reconcilierOnglets(['a', 'b'], 'a', ['a', 'b'])).toEqual({
-      openIds: ['a', 'b'], active: 'a',
+      openIds: ['a', 'b'],
+      active: 'a',
     })
   })
 
   it('ferme les onglets dont la note a disparu', () => {
     expect(reconcilierOnglets(['a', 'b', 'c'], 'b', ['a', 'c'])).toEqual({
-      openIds: ['a', 'c'], active: 'c',
+      openIds: ['a', 'c'],
+      active: 'c',
     })
   })
 
-  it('rend l\'actif indéfini quand plus rien ne reste', () => {
+  it("rend l'actif indéfini quand plus rien ne reste", () => {
     expect(reconcilierOnglets(['a'], 'a', [])).toEqual({ openIds: [], active: undefined })
   })
 })

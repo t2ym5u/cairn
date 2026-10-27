@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /*
  * Mode sombre à trois états : « système » ne pose aucun attribut et laisse
@@ -7,11 +7,11 @@
  */
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) & {
+    :root:not([data-theme='light']) & {
       @slot;
     }
   }
-  :root[data-theme="dark"] & {
+  :root[data-theme='dark'] & {
     @slot;
   }
 }
@@ -73,7 +73,7 @@
 :root {
   --police-interface: ui-sans-serif, system-ui, -apple-system, sans-serif;
   --police-notes: ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --police-code: ui-monospace, "SF Mono", Menlo, monospace;
+  --police-code: ui-monospace, 'SF Mono', Menlo, monospace;
 
   --th-fond: #fafaf9;
   --th-surface: #ffffff;
@@ -119,7 +119,7 @@
  * une inversion automatique de la palette claire.
  */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme='light']) {
     --th-fond: #0c0a09;
     --th-surface: #1c1917;
     --th-survol: #292524;
@@ -156,7 +156,7 @@
   }
 }
 
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   --th-fond: #0c0a09;
   --th-surface: #1c1917;
   --th-survol: #292524;
@@ -270,28 +270,64 @@ body {
   /* Le réglage ne porte que sur le texte des notes — voir `apply()`. */
   font-size: var(--taille-note, 0.875rem);
 }
-.prose-note h1 { @apply mb-2 mt-6 text-xl font-semibold first:mt-0; }
-.prose-note h2 { @apply mb-2 mt-5 text-lg font-semibold first:mt-0; }
-.prose-note h3 { @apply mb-1 mt-4 font-semibold first:mt-0; }
-.prose-note p { @apply my-2; }
-.prose-note ul { @apply my-2 list-disc pl-5; }
-.prose-note ol { @apply my-2 list-decimal pl-5; }
-.prose-note li { @apply my-0.5; }
+.prose-note h1 {
+  @apply mb-2 mt-6 text-xl font-semibold first:mt-0;
+}
+.prose-note h2 {
+  @apply mb-2 mt-5 text-lg font-semibold first:mt-0;
+}
+.prose-note h3 {
+  @apply mb-1 mt-4 font-semibold first:mt-0;
+}
+.prose-note p {
+  @apply my-2;
+}
+.prose-note ul {
+  @apply my-2 list-disc pl-5;
+}
+.prose-note ol {
+  @apply my-2 list-decimal pl-5;
+}
+.prose-note li {
+  @apply my-0.5;
+}
 /* Tâches : la puce disparaît, la case la remplace. */
-.prose-note li.tache-item { @apply list-none -ml-5 flex items-baseline gap-2; }
-.prose-note input.tache { @apply mt-0.5 shrink-0 cursor-pointer; }
-.prose-note blockquote { @apply my-2 border-l-2 border-forte pl-3 text-doux; }
-.prose-note code { @apply rounded bg-survol px-1 py-0.5 font-mono text-xs; }
-.prose-note pre { @apply my-3 overflow-x-auto rounded-lg bg-survol p-3; }
-.prose-note pre code { @apply bg-transparent p-0; }
-.prose-note table { @apply my-3 w-full border-collapse text-left; }
+.prose-note li.tache-item {
+  @apply list-none -ml-5 flex items-baseline gap-2;
+}
+.prose-note input.tache {
+  @apply mt-0.5 shrink-0 cursor-pointer;
+}
+.prose-note blockquote {
+  @apply my-2 border-l-2 border-forte pl-3 text-doux;
+}
+.prose-note code {
+  @apply rounded bg-survol px-1 py-0.5 font-mono text-xs;
+}
+.prose-note pre {
+  @apply my-3 overflow-x-auto rounded-lg bg-survol p-3;
+}
+.prose-note pre code {
+  @apply bg-transparent p-0;
+}
+.prose-note table {
+  @apply my-3 w-full border-collapse text-left;
+}
 .prose-note th,
-.prose-note td { @apply border-b border-bordure px-2 py-1; }
-.prose-note hr { @apply my-5 border-bordure; }
-.prose-note a { @apply text-lien underline underline-offset-2; }
-.prose-note .wikilink { @apply cursor-pointer; }
+.prose-note td {
+  @apply border-b border-bordure px-2 py-1;
+}
+.prose-note hr {
+  @apply my-5 border-bordure;
+}
+.prose-note a {
+  @apply text-lien underline underline-offset-2;
+}
+.prose-note .wikilink {
+  @apply cursor-pointer;
+}
 
 /* Logo Cairn dans la barre : prend la couleur du texte environnant. */
-[title="Cairn"] svg {
+[title='Cairn'] svg {
   @apply h-4 w-4;
 }

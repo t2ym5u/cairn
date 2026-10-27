@@ -18,7 +18,10 @@ describe('decouperRendu', () => {
       'Après',
     ].join('\n\n')
     expect(decouperRendu(content).map((s) => s.genre)).toEqual([
-      'markdown', 'hub', 'cellule', 'markdown',
+      'markdown',
+      'hub',
+      'cellule',
+      'markdown',
     ])
   })
 
@@ -28,7 +31,8 @@ describe('decouperRendu', () => {
   })
 
   it('analyse les requêtes déclarées en tête de cellule', () => {
-    const corps = '/* hub\nouvertes: {types: [action], statuts: [a-faire]}\n*/\nconsole.log(1)'
+    const corps =
+      '/* hub\nouvertes: {types: [action], statuts: [a-faire]}\n*/\nconsole.log(1)'
     const [s] = decouperRendu(cloture('ts run', corps))
     expect(s.genre === 'cellule' && s.cell.requetes).toMatchObject({
       ouvertes: { types: ['action'], statuts: ['a-faire'] },
@@ -51,7 +55,7 @@ describe('insererSortie', () => {
     expect(r.indexOf('```sortie')).toBeGreaterThan(r.indexOf('console.log'))
   })
 
-  it('remplace une sortie précédente au lieu de l\'empiler', () => {
+  it("remplace une sortie précédente au lieu de l'empiler", () => {
     const avec = insererSortie(cell, cell.length, 'ancien')
     const after = insererSortie(avec, cell.length, 'nouveau')
     expect(after).toContain('nouveau')
@@ -80,7 +84,9 @@ describe('images relatives', () => {
 
   it('laisse intactes les URL absolues et les données embarquées', () => {
     const base = 'asset://localhost/coffre'
-    expect(html('![a](https://exemple.fr/a.png)', base)).toContain('https://exemple.fr/a.png')
+    expect(html('![a](https://exemple.fr/a.png)', base)).toContain(
+      'https://exemple.fr/a.png',
+    )
     expect(html('![a](data:image/png;base64,AAA)', base)).toContain('data:image/png')
   })
 
@@ -103,12 +109,14 @@ describe('clôtures mermaid', () => {
     expect(s[0].genre === 'mermaid' && s[0].source).toContain('flowchart LR')
   })
 
-  it('reconnaît la casse de l\'information de clôture', () => {
+  it("reconnaît la casse de l'information de clôture", () => {
     expect(decouperRendu(cloture('Mermaid', 'graph TD'))[0].genre).toBe('mermaid')
   })
 
-  it('n\'avale pas une clôture voisine', () => {
-    const content = [cloture('mermaid', 'graph TD'), 'Texte.', cloture('js', 'x')].join('\n\n')
+  it("n'avale pas une clôture voisine", () => {
+    const content = [cloture('mermaid', 'graph TD'), 'Texte.', cloture('js', 'x')].join(
+      '\n\n',
+    )
     expect(decouperRendu(content).map((s) => s.genre)).toEqual(['mermaid', 'markdown'])
   })
 })

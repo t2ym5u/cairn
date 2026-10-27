@@ -85,18 +85,18 @@ describe('apportsNote', () => {
 
   it('n’affiche l’extraction qu’une fois la transcription écrite', () => {
     const sans = apportsNote(FONCTIONNALITES, contexte()).map((a) => a.id)
-    const avec = apportsNote(FONCTIONNALITES, contexte({ transcription: 'du texte' })).map(
-      (a) => a.id,
-    )
+    const avec = apportsNote(
+      FONCTIONNALITES,
+      contexte({ transcription: 'du texte' }),
+    ).map((a) => a.id)
     expect(sans).not.toContain('extraction')
     expect(avec).toContain('extraction')
   })
 
   it('respecte l’ordre du registre : transcrire avant d’extraire', () => {
-    const ids = apportsNote(
-      FONCTIONNALITES,
-      contexte({ transcription: 'du texte' }),
-    ).map((a) => a.id)
+    const ids = apportsNote(FONCTIONNALITES, contexte({ transcription: 'du texte' })).map(
+      (a) => a.id,
+    )
     expect(ids).toEqual(['transcription', 'extraction'])
   })
 

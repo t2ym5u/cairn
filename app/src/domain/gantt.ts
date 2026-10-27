@@ -143,8 +143,14 @@ export function gantt(
         ...pos,
         milestones: project.milestones
           .map((j) => ({ title: j.title, iso: day(j.due), reached: j.reached }))
-          .filter((j): j is { title: string; iso: string; reached: boolean } => j.iso !== null)
-          .map((j) => ({ title: j.title, index: ecart(fenetre, j.iso), reached: j.reached }))
+          .filter(
+            (j): j is { title: string; iso: string; reached: boolean } => j.iso !== null,
+          )
+          .map((j) => ({
+            title: j.title,
+            index: ecart(fenetre, j.iso),
+            reached: j.reached,
+          }))
           .filter((j) => j.index >= 0 && j.index < nbJours),
         avancement: avancements.get(project.id) ?? null,
         finished: project.status === 'termine' || project.status === 'abandonne',
@@ -155,14 +161,19 @@ export function gantt(
     siennes.forEach(ajouterAction)
   }
 
-  const orphelines = actions.filter((a) => !a.project || !projects.some((p) => p.id === a.project))
+  const orphelines = actions.filter(
+    (a) => !a.project || !projects.some((p) => p.id === a.project),
+  )
   orphelines.forEach(ajouterAction)
 
   return { start: fenetre, nbJours, rows }
 }
 
 /** Default window: the Monday a fortnight ago, spanning `semaines` weeks. */
-export function fenetreDepuis(anchor: Date, weeks: number): { start: Date; nbJours: number } {
+export function fenetreDepuis(
+  anchor: Date,
+  weeks: number,
+): { start: Date; nbJours: number } {
   const d = new Date(anchor)
   d.setHours(0, 0, 0, 0)
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7))

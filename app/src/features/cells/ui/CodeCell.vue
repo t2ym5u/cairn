@@ -53,7 +53,10 @@ async function executer() {
     const r = await props.runner.executer(prelude + props.cell.code, props.cell.langage)
     result.value = r
 
-    const text = [r.stdout, r.stderr].filter((x) => x.trim()).join('\n').trim()
+    const text = [r.stdout, r.stderr]
+      .filter((x) => x.trim())
+      .join('\n')
+      .trim()
     if (text) emit('output', props.cell.end, text)
   } catch (e) {
     error.value = messageDe(e, t)
@@ -64,49 +67,50 @@ async function executer() {
 </script>
 
 <template>
-  <figure
-    class="my-4 overflow-hidden rounded-lg border border-bordure"
-  >
+  <figure class="my-4 overflow-hidden rounded-lg border border-bordure">
     <figcaption
       class="flex items-center gap-2 border-b border-bordure bg-survol px-3 py-1.5"
     >
       <span class="font-mono text-xs text-doux">
         {{ cell.langage === 'javascript' ? 'js' : 'ts' }}
       </span>
-      <span
-        v-if="Object.keys(cell.requetes).length"
-        class="font-mono text-xs text-faible"
-      >hub: {{ Object.keys(cell.requetes).join(', ') }}</span>
+      <span v-if="Object.keys(cell.requetes).length" class="font-mono text-xs text-faible"
+        >hub: {{ Object.keys(cell.requetes).join(', ') }}</span
+      >
       <span
         v-if="Object.keys(variables).length"
         class="font-mono text-xs text-faible"
         :title="t('cells.variablesDisponibles')"
-      >vars: {{ Object.keys(variables).join(', ') }}</span>
+        >vars: {{ Object.keys(variables).join(', ') }}</span
+      >
       <button
         class="ml-auto rounded border border-forte px-2 py-0.5 text-xs hover:bg-survol disabled:opacity-50"
         :disabled="busy"
         @click="executer"
-      >{{ t(busy ? 'cells.execution' : 'cells.executer') }}</button>
+      >
+        {{ t(busy ? 'cells.execution' : 'cells.executer') }}
+      </button>
     </figcaption>
 
-    <pre
-      class="overflow-x-auto bg-survol p-3 font-mono text-xs"
-    >{{ cell.code.trim() }}</pre>
+    <pre class="overflow-x-auto bg-survol p-3 font-mono text-xs">{{
+      cell.code.trim()
+    }}</pre>
 
     <div
       v-if="error"
       class="border-t border-alerte-bordure bg-alerte-fond p-3 text-xs text-alerte"
-    >{{ error }}</div>
+    >
+      {{ error }}
+    </div>
 
     <div v-else-if="result" class="border-t border-bordure">
-      <pre
-        v-if="result.stdout.trim()"
-        class="overflow-x-auto p-3 font-mono text-xs"
-      >{{ result.stdout.trim() }}</pre>
+      <pre v-if="result.stdout.trim()" class="overflow-x-auto p-3 font-mono text-xs">{{
+        result.stdout.trim()
+      }}</pre>
       <pre
         v-if="result.stderr.trim()"
         class="overflow-x-auto p-3 font-mono text-xs text-erreur"
-      >{{ result.stderr.trim() }}</pre>
+        >{{ result.stderr.trim() }}</pre>
       <p class="px-3 pb-2 text-xs text-faible">
         code {{ result.code }} · {{ result.duree }} ms
       </p>

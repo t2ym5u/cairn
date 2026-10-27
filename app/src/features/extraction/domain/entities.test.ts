@@ -4,9 +4,17 @@ import type { Action, Decision, Entity, Meeting } from '../../../domain/types'
 import type { Extraction } from '../../../ports'
 
 const meeting: Meeting = {
-  id: 'reunions/cadrage.md', type: 'reunion', title: 'Cadrage', date: '2026-10-21',
-  created: '2026-10-21', modified: '2026-10-21', content: '', links: [], tags: [],
-  participants: [], projects: [],
+  id: 'reunions/cadrage.md',
+  type: 'reunion',
+  title: 'Cadrage',
+  date: '2026-10-21',
+  created: '2026-10-21',
+  modified: '2026-10-21',
+  content: '',
+  links: [],
+  tags: [],
+  participants: [],
+  projects: [],
 }
 
 const extraction: Extraction = {
@@ -24,15 +32,34 @@ const extraction: Extraction = {
 
 const action = (title: string, p: Partial<Action> = {}): Entity =>
   ({
-    id: `actions/${title}.md`, type: 'action', title, status: 'a-faire', origin: 'reunion',
-    created: '2026-10-21', modified: '2026-10-21', content: '', links: [], tags: [], ...p,
+    id: `actions/${title}.md`,
+    type: 'action',
+    title,
+    status: 'a-faire',
+    origin: 'reunion',
+    created: '2026-10-21',
+    modified: '2026-10-21',
+    content: '',
+    links: [],
+    tags: [],
+    ...p,
   }) as Action
 
 const decision = (title: string, p: Partial<Decision> = {}): Entity =>
   ({
-    id: `decisions/${title}.md`, type: 'decision', title, date: '2026-10-21',
-    context: '', choice: '', consequences: '',
-    created: '2026-10-21', modified: '2026-10-21', content: '', links: [], tags: [], ...p,
+    id: `decisions/${title}.md`,
+    type: 'decision',
+    title,
+    date: '2026-10-21',
+    context: '',
+    choice: '',
+    consequences: '',
+    created: '2026-10-21',
+    modified: '2026-10-21',
+    content: '',
+    links: [],
+    tags: [],
+    ...p,
   }) as Decision
 
 describe('normaliserTitre', () => {
@@ -48,7 +75,9 @@ describe('proposer', () => {
 
   it('rend actions puis décisions', () => {
     expect(propose(extraction, meeting, []).map((e) => e.genre)).toEqual([
-      'action', 'action', 'decision',
+      'action',
+      'action',
+      'decision',
     ])
   })
 
@@ -62,7 +91,7 @@ describe('proposer', () => {
     expect(p[1].deja).toBe(false)
   })
 
-  it('ne confond pas une action d\'une autre réunion', () => {
+  it("ne confond pas une action d'une autre réunion", () => {
     const vault = [action('Installer BlackHole', { meeting: 'reunions/autre.md' })]
     expect(propose(extraction, meeting, vault)[0].deja).toBe(false)
   })
@@ -89,7 +118,7 @@ describe('corpsAction', () => {
     expect(corpsAction(a as never, meeting)).toContain('Assigné à : Alice')
   })
 
-  it('omet la ligne quand personne n\'est assigné', () => {
+  it("omet la ligne quand personne n'est assigné", () => {
     const [, b] = propose(extraction, meeting, [])
     expect(corpsAction(b as never, meeting)).not.toContain('Assigné à')
   })

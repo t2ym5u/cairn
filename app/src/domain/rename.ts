@@ -29,7 +29,10 @@ export function remplacerLiens(content: string, ancien: string, nouveau: string)
 
     const garderExtension = /\.md$/i.test(cible.trim())
     const remplacement = garderExtension ? nouveau : sansExtension(nouveau)
-    const suite = [anchor !== undefined ? `#${anchor}` : '', alias !== undefined ? `|${alias}` : '']
+    const suite = [
+      anchor !== undefined ? `#${anchor}` : '',
+      alias !== undefined ? `|${alias}` : '',
+    ]
     return `[[${remplacement}${suite.join('')}]]`
   })
 }

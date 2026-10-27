@@ -74,7 +74,10 @@ export class SherpaDiarizer implements DiarizerPort {
       ['empreinte vocale', m.empreinte],
     ] as const) {
       if (!(await exists(chemin))) {
-        throw new ErreurAffichable('erreur.modeleDiarisationIntrouvable', { modele: label, chemin })
+        throw new ErreurAffichable('erreur.modeleDiarisationIntrouvable', {
+          modele: label,
+          chemin,
+        })
       }
     }
 
@@ -104,9 +107,7 @@ export class SherpaDiarizer implements DiarizerPort {
     const code = await new Promise<number>((resolve, rejeter) => {
       commande.on('close', (d: { code: number | null }) => resolve(d.code ?? -1))
       commande.on('error', (e: string) =>
-        rejeter(
-          new ErreurAffichable('erreur.sherpaIntrouvable', { detail: String(e) }),
-        ),
+        rejeter(new ErreurAffichable('erreur.sherpaIntrouvable', { detail: String(e) })),
       )
       commande.spawn().catch(rejeter)
     })
@@ -114,7 +115,10 @@ export class SherpaDiarizer implements DiarizerPort {
     // The tool prints its turns on stdout and its progress on stderr; a
     // non-zero code with usable output is still a failure worth reporting.
     if (code !== 0) {
-      throw new ErreurAffichable('erreur.diarisationEchec', { code, detail: erreurs.trim() })
+      throw new ErreurAffichable('erreur.diarisationEchec', {
+        code,
+        detail: erreurs.trim(),
+      })
     }
     return analyserDiarisation(sortie)
   }

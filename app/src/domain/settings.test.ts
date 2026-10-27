@@ -12,7 +12,7 @@ describe('normaliser', () => {
     expect(normalise({ moteurExtraction: 'gpt' }).moteurExtraction).toBe('ollama')
   })
 
-  it('rejette une couleur qui n\'est pas un hexadécimal à six chiffres', () => {
+  it("rejette une couleur qui n'est pas un hexadécimal à six chiffres", () => {
     expect(normalise({ accent: 'red' }).accent).toBe(DEFAUTS.accent)
     expect(normalise({ accent: '#abc' }).accent).toBe(DEFAUTS.accent)
     expect(normalise({ accent: '#A1B2C3' }).accent).toBe('#A1B2C3')
@@ -29,7 +29,7 @@ describe('normaliser', () => {
     expect(normalise({ largeurTexte: 0 }).largeurTexte).toBe(0)
   })
 
-  it('survit à n\'importe quelle entrée', () => {
+  it("survit à n'importe quelle entrée", () => {
     // A corrupted configuration must never keep the app from starting.
     expect(normalise(null)).toEqual(DEFAUTS)
     expect(normalise('nimporte quoi')).toEqual(DEFAUTS)
@@ -42,7 +42,7 @@ describe('normaliser', () => {
 })
 
 describe('appliquer', () => {
-  it('retire data-theme en mode système pour laisser décider l\'OS', () => {
+  it("retire data-theme en mode système pour laisser décider l'OS", () => {
     const el = document.createElement('html')
     el.setAttribute('data-theme', 'dark')
     apply({ ...DEFAUTS, theme: 'systeme' }, el)
@@ -57,7 +57,7 @@ describe('appliquer', () => {
     expect(el.getAttribute('data-theme')).toBe('light')
   })
 
-  it('expose l\'accent en variable CSS', () => {
+  it("expose l'accent en variable CSS", () => {
     const el = document.createElement('html')
     apply({ ...DEFAUTS, accent: '#112233' }, el)
     expect(el.style.getPropertyValue('--th-accent')).toBe('#112233')
@@ -93,10 +93,15 @@ describe('calendriers', () => {
     const [c] = normalise({
       calendriers: [{ id: '1', url: 'https://a/b.ics' }],
     }).calendriers
-    expect(c).toEqual({ id: '1', name: 'Calendrier', url: 'https://a/b.ics', active: true })
+    expect(c).toEqual({
+      id: '1',
+      name: 'Calendrier',
+      url: 'https://a/b.ics',
+      active: true,
+    })
   })
 
-  it('rend une liste vide sur une valeur qui n\'est pas un tableau', () => {
+  it("rend une liste vide sur une valeur qui n'est pas un tableau", () => {
     expect(normalise({ calendriers: 'oups' }).calendriers).toEqual([])
   })
 })
@@ -114,7 +119,7 @@ describe('thème personnalisé', () => {
     expect(el.style.getPropertyValue('--th-surface')).toBe('')
   })
 
-  it('nettoie les jetons d\'un thème précédent', () => {
+  it("nettoie les jetons d'un thème précédent", () => {
     // Without this cleanup, removing a colour would leave it stuck on the document.
     const el = document.createElement('html')
     apply({ ...DEFAUTS, theme: 'custom', palette: { fond: '#101010' } }, el)
@@ -123,7 +128,9 @@ describe('thème personnalisé', () => {
   })
 
   it('ignore un jeton inconnu ou mal formé', () => {
-    const r = normalise({ palette: { fond: '#aabbcc', surface: 'bleu', inconnu: '#fff000' } })
+    const r = normalise({
+      palette: { fond: '#aabbcc', surface: 'bleu', inconnu: '#fff000' },
+    })
     expect(r.palette).toEqual({ fond: '#aabbcc' })
   })
 })
@@ -140,7 +147,7 @@ describe('coffres', () => {
     expect(r.vaults.map((c) => c.id)).toEqual(['pro'])
   })
 
-  it('nettoie l\'identifiant : il sert de nom de fichier d\'index', () => {
+  it("nettoie l'identifiant : il sert de nom de fichier d'index", () => {
     const [c] = normalise({ vaults: [{ id: '../pro!', path: '/x' }] }).vaults
     expect(c.id).toBe('pro')
   })
@@ -170,8 +177,14 @@ describe('apply, les encadrés', () => {
     const root = document.createElement('div')
     document.head.innerHTML = ''
 
-    apply({ ...DEFAUTS, encadres: [{ type: 'rituel', couleur: '#0a0', icone: '☕' }] }, root)
-    apply({ ...DEFAUTS, encadres: [{ type: 'rituel', couleur: '#00f', icone: '☕' }] }, root)
+    apply(
+      { ...DEFAUTS, encadres: [{ type: 'rituel', couleur: '#0a0', icone: '☕' }] },
+      root,
+    )
+    apply(
+      { ...DEFAUTS, encadres: [{ type: 'rituel', couleur: '#00f', icone: '☕' }] },
+      root,
+    )
 
     const feuilles = document.head.querySelectorAll('style#encadres-perso')
     expect(feuilles).toHaveLength(1)

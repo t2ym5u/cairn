@@ -10,7 +10,8 @@ const fr: Messages = {
   'cells.execution': 'Exécution…',
   'cells.executer': 'Exécuter',
   'cells.label': 'Cellules de code',
-  'cells.description': 'Exécute les blocs ```ts run et ```js run par Deno, permissions refusées par défaut, et réécrit la sortie dans la note.',
+  'cells.description':
+    'Exécute les blocs ```ts run et ```js run par Deno, permissions refusées par défaut, et réécrit la sortie dans la note.',
   'cells.variablesDisponibles': 'Valeurs disponibles dans `vars`',
 }
 

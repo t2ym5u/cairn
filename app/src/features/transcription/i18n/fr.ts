@@ -15,14 +15,18 @@ const fr: Messages = {
   'transcription.francais': 'français',
   'transcription.identificationDesIntervenants': 'Identification des intervenants…',
   'transcription.intervenants': 'intervenants',
-  'transcription.ouvrirLEnregistrementDansL': 'Ouvrir l\'enregistrement dans l\'application par défaut',
+  'transcription.ouvrirLEnregistrementDansL':
+    "Ouvrir l'enregistrement dans l'application par défaut",
   'transcription.transcrire': 'Transcrire',
   'transcription.retranscrire': 'Retranscrire',
-  'transcription.voixDistinguees': '{n} intervenant distingué. Les noms sont génériques : remplace-les dans la note, et ajoute les participants dans les propriétés de la réunion. | {n} intervenants distingués. Les noms sont génériques : remplace-les dans la note, et ajoute les participants dans les propriétés de la réunion.',
-  'transcription.aucuneParoleDetectee': 'Aucune parole détectée dans l\'enregistrement.',
-  'transcription.diarisationEchouee': 'Transcription réussie, diarisation échouée : {erreur}',
+  'transcription.voixDistinguees':
+    '{n} intervenant distingué. Les noms sont génériques : remplace-les dans la note, et ajoute les participants dans les propriétés de la réunion. | {n} intervenants distingués. Les noms sont génériques : remplace-les dans la note, et ajoute les participants dans les propriétés de la réunion.',
+  'transcription.aucuneParoleDetectee': "Aucune parole détectée dans l'enregistrement.",
+  'transcription.diarisationEchouee':
+    'Transcription réussie, diarisation échouée : {erreur}',
   'transcription.label': 'Transcription',
-  'transcription.description': 'Transcrit l’enregistrement d’une réunion par whisper.cpp, en local. Peut aussi identifier les intervenants.',
+  'transcription.description':
+    'Transcrit l’enregistrement d’une réunion par whisper.cpp, en local. Peut aussi identifier les intervenants.',
 }
 
 export default fr

@@ -109,8 +109,7 @@ export function colonnes(
       entities: liste.sort((a, b) => a.title.localeCompare(b.title, 'fr')),
     }))
     .sort(
-      (a, b) =>
-        rang(a.valeur) - rang(b.valeur) || a.valeur.localeCompare(b.valeur, 'fr'),
+      (a, b) => rang(a.valeur) - rang(b.valeur) || a.valeur.localeCompare(b.valeur, 'fr'),
     )
 }
 
@@ -140,8 +139,8 @@ export function chronologie(entities: Entity[]): Moment[] {
     .sort((a, b) => b[0].localeCompare(a[0]))
     .map(([mois, liste]) => ({
       mois,
-      entities: liste.sort(
-        (a, b) => (dateCalendaire(b) ?? '').localeCompare(dateCalendaire(a) ?? ''),
+      entities: liste.sort((a, b) =>
+        (dateCalendaire(b) ?? '').localeCompare(dateCalendaire(a) ?? ''),
       ),
     }))
 }

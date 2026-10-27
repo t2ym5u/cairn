@@ -2,7 +2,20 @@ import { CHAMPS } from '../ports'
 import { versEntite, versFichier } from './frontmatter'
 import { TYPES, type Entity } from './types'
 import { describe, expect, it } from 'vitest'
-import { CHAMP_VERS_CODE, ajouterJalon, champsEditables, inventaireDomaines, inventaireTags, lireChamp, majJalon, nettoyerJalons, normaliserTag, renommerTag, retirerJalon, trierJalons } from './fields'
+import {
+  CHAMP_VERS_CODE,
+  ajouterJalon,
+  champsEditables,
+  inventaireDomaines,
+  inventaireTags,
+  lireChamp,
+  majJalon,
+  nettoyerJalons,
+  normaliserTag,
+  renommerTag,
+  retirerJalon,
+  trierJalons,
+} from './fields'
 
 describe('champsEditables', () => {
   it('expose les champs propres au type puis les communs', () => {
@@ -11,7 +24,7 @@ describe('champsEditables', () => {
     expect(keys).toContain('tags')
   })
 
-  it('rend « modifie » non modifiable : il est posé à l\'écriture', () => {
+  it("rend « modifie » non modifiable : il est posé à l'écriture", () => {
     const modified = champsEditables('note').find((c) => c.key === 'modified')
     expect(modified?.controle).toBe('lecture')
   })
@@ -59,8 +72,11 @@ describe('renommerTag', () => {
 describe('inventaireDomaines', () => {
   it('compte et classe par fréquence', () => {
     const e = [
-      { area: 'interne' }, { area: 'dev' }, { area: 'interne' },
-      { area: '  ' }, {},
+      { area: 'interne' },
+      { area: 'dev' },
+      { area: 'interne' },
+      { area: '  ' },
+      {},
     ]
     expect(inventaireDomaines(e)).toEqual([
       { area: 'interne', nombre: 2 },

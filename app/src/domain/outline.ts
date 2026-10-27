@@ -55,7 +55,12 @@ export function decouperSections(markdown: string): SectionNote[] {
   const lignes = markdown.split('\n')
   const sections: SectionNote[] = []
   let courante: SectionNote = {
-    id: 'preambule', level: 0, entete: '', corps: '', decalage: 0, ligneDebut: 0,
+    id: 'preambule',
+    level: 0,
+    entete: '',
+    corps: '',
+    decalage: 0,
+    ligneDebut: 0,
   }
   const corps: string[] = []
   let cloture: string | null = null
@@ -100,7 +105,10 @@ export function decouperSections(markdown: string): SectionNote[] {
     }
     fermer()
     courante = {
-      id: `l${i}`, level: m[1].length, entete: ligne, corps: '',
+      id: `l${i}`,
+      level: m[1].length,
+      entete: ligne,
+      corps: '',
       decalage: debutLigne + ligne.length + 1,
       ligneDebut: i + 1,
     }
@@ -133,8 +141,7 @@ export function sectionsVisibles(
 }
 
 /** The heading text, stripped of its `#` marks — for a title attribute. */
-export const titreDe = (s: SectionNote): string =>
-  s.entete.replace(TITRE, '$2').trim()
+export const titreDe = (s: SectionNote): string => s.entete.replace(TITRE, '$2').trim()
 
 /** Every foldable section. The preamble has no heading to click. */
 export const pliables = (sections: SectionNote[]): SectionNote[] =>

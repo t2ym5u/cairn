@@ -12,7 +12,7 @@ describe('completer', () => {
     expect(completer(REGLES.join('\n'))).toBeNull()
   })
 
-  it('n\'ajoute que ce qui manque', () => {
+  it("n'ajoute que ce qui manque", () => {
     const r = completer('_audio/\n')!
     expect(r).toContain('.DS_Store')
     expect(r.match(/_audio\//g)).toHaveLength(1)
@@ -24,7 +24,7 @@ describe('completer', () => {
     expect(r).toContain('*.log')
   })
 
-  it('ignore les espaces autour d\'une règle existante', () => {
+  it("ignore les espaces autour d'une règle existante", () => {
     expect(completer('  _audio/  \n.DS_Store')).toBeNull()
   })
 })

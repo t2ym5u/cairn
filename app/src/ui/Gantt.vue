@@ -33,17 +33,23 @@ function move(sens: -1 | 1) {
       <h1 class="text-xl font-semibold">{{ t('gantt.gantt') }}</h1>
 
       <label class="flex items-center gap-1.5 text-xs text-doux">
-        <input type="checkbox" v-model="tout" />
+        <input v-model="tout" type="checkbox" />
         {{ t('gantt.projetsClos') }}
       </label>
 
       <div class="ml-auto flex items-center gap-2">
-        <button class="rounded px-2 py-1 text-sm hover:bg-survol" @click="move(-1)">‹</button>
-        <button class="rounded px-2 py-1 text-sm hover:bg-survol" @click="move(1)">›</button>
+        <button class="rounded px-2 py-1 text-sm hover:bg-survol" @click="move(-1)">
+          ‹
+        </button>
+        <button class="rounded px-2 py-1 text-sm hover:bg-survol" @click="move(1)">
+          ›
+        </button>
         <button
           class="rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
           @click="anchor = new Date()"
-        >{{ t('gantt.aujourdHui') }}</button>
+        >
+          {{ t('gantt.aujourdHui') }}
+        </button>
 
         <div class="flex rounded-md border border-forte">
           <button
@@ -52,11 +58,12 @@ function move(sens: -1 | 1) {
             class="px-2.5 py-1 text-sm first:rounded-l-md last:rounded-r-md"
             :class="echelle.key === e.key ? 'bg-actif' : 'hover:bg-survol'"
             @click="echelle = e"
-          >{{ t(e.label) }}</button>
+          >
+            {{ t(e.label) }}
+          </button>
         </div>
       </div>
     </div>
-
 
     <GanttChart
       :entities="entities"

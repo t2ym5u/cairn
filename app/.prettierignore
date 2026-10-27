@@ -1,0 +1,7 @@
+dist
+src-tauri/target
+src-tauri/gen
+pnpm-lock.yaml
+# Les notes d'amorçage sont du Markdown destiné au coffre, pas du code :
+# Prettier y réécrirait les listes et les clôtures, qui sont du format.
+src/seed

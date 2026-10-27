@@ -12,12 +12,12 @@ describe('analyserBloc', () => {
     expect(parse('types: action').critere).toMatchObject({ types: ['action'] })
   })
 
-  it('rejette une clé inconnue plutôt que de l\'ignorer', () => {
+  it("rejette une clé inconnue plutôt que de l'ignorer", () => {
     // A typo must be visible, not produce a silently wrong result.
     expect(() => parse('limites: 5')).toThrow(/Clé inconnue/)
   })
 
-  it('rejette un type d\'entité inconnu', () => {
+  it("rejette un type d'entité inconnu", () => {
     expect(() => parse('types: [tache]')).toThrow(/Type inconnu/)
   })
 
@@ -49,7 +49,7 @@ describe('analyserBloc', () => {
     expect(() => parse('titre: [non fermé')).toThrow(ErreurBloc)
   })
 
-  it('rejette autre chose qu\'un objet', () => {
+  it("rejette autre chose qu'un objet", () => {
     expect(() => parse('- a\n- b')).toThrow(/objet YAML/)
   })
 

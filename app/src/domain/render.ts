@@ -8,7 +8,12 @@
 import MarkdownIt from 'markdown-it'
 import { parse as parseYaml } from 'yaml'
 import type { Critere, CritereAgrege } from '../ports'
-import { analyserBloc, construireCritere, ErreurBloc, type BlocHub } from '../features/hub/domain/hub'
+import {
+  analyserBloc,
+  construireCritere,
+  ErreurBloc,
+  type BlocHub,
+} from '../features/hub/domain/hub'
 
 export type Langage = 'typescript' | 'javascript'
 
@@ -161,7 +166,8 @@ md.renderer.rules.image = (jetons, i, options, env, self) => {
 // view intercepts through click delegation.
 md.inline.ruler.before('link', 'wikilink', (state, silent) => {
   const src = state.src
-  if (src.charCodeAt(state.pos) !== 0x5b || src.charCodeAt(state.pos + 1) !== 0x5b) return false
+  if (src.charCodeAt(state.pos) !== 0x5b || src.charCodeAt(state.pos + 1) !== 0x5b)
+    return false
   const end = src.indexOf(']]', state.pos + 2)
   if (end < 0) return false
 
@@ -187,7 +193,8 @@ md.inline.ruler.before('link', 'wikilink', (state, silent) => {
 
 function analyserCellule(info: string, corps: string, end: number): Cellule {
   const mot = info.trim().split(/\s+/)[0].toLowerCase()
-  const langage: Langage = mot === 'js' || mot === 'javascript' ? 'javascript' : 'typescript'
+  const langage: Langage =
+    mot === 'js' || mot === 'javascript' ? 'javascript' : 'typescript'
 
   const entete = corps.match(ENTETE_HUB)
   if (!entete) return { code: corps, langage, requetes: {}, end }
@@ -196,7 +203,9 @@ function analyserCellule(info: string, corps: string, end: number): Cellule {
   try {
     raw = parseYaml(entete[1]) ?? {}
   } catch (e) {
-    throw new ErreurBloc(`En-tête hub invalide : ${e instanceof Error ? e.message : String(e)}`)
+    throw new ErreurBloc(
+      `En-tête hub invalide : ${e instanceof Error ? e.message : String(e)}`,
+    )
   }
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     throw new ErreurBloc("L'en-tête hub attend un objet « nom: critère ».")
@@ -224,7 +233,8 @@ export function decouperRendu(content: string, base?: string): Segment[] {
 
   const pousserMarkdown = (jusqua: number) => {
     const before = content.slice(dernier, jusqua)
-    if (before.trim()) segments.push({ genre: 'markdown', html: md.render(before, { base }) })
+    if (before.trim())
+      segments.push({ genre: 'markdown', html: md.render(before, { base }) })
   }
 
   FENCE.lastIndex = 0

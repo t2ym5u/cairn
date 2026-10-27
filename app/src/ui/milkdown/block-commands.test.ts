@@ -30,7 +30,9 @@ async function executer(commande: Command, block: number): Promise<string> {
     view.state.doc.forEach((_noeud, decalage, index) => {
       if (index === block) pos = decalage + 1
     })
-    view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(pos))))
+    view.dispatch(
+      view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(pos))),
+    )
     commande(view.state, view.dispatch, view)
   })
 
@@ -39,31 +41,43 @@ async function executer(commande: Command, block: number): Promise<string> {
   return output
 }
 
-const blocks = (md: string) => md.trim().split(/\n{2,}/).map((b) => b.trim())
+const blocks = (md: string) =>
+  md
+    .trim()
+    .split(/\n{2,}/)
+    .map((b) => b.trim())
 
 describe('deplacerBloc', () => {
   it('échange le bloc courant avec celui du dessus', async () => {
     expect(blocks(await executer(deplacerBloc(-1), 1))).toEqual([
-      'Deuxième', 'Premier', 'Troisième',
+      'Deuxième',
+      'Premier',
+      'Troisième',
     ])
   }, 30_000)
 
   it('échange le bloc courant avec celui du dessous', async () => {
     expect(blocks(await executer(deplacerBloc(1), 1))).toEqual([
-      'Premier', 'Troisième', 'Deuxième',
+      'Premier',
+      'Troisième',
+      'Deuxième',
     ])
   }, 30_000)
 
   it('reste inerte au sommet du document', async () => {
     // Without this guard the key would swallow the event and do nothing.
     expect(blocks(await executer(deplacerBloc(-1), 0))).toEqual([
-      'Premier', 'Deuxième', 'Troisième',
+      'Premier',
+      'Deuxième',
+      'Troisième',
     ])
   }, 30_000)
 
   it('reste inerte au pied du document', async () => {
     expect(blocks(await executer(deplacerBloc(1), 2))).toEqual([
-      'Premier', 'Deuxième', 'Troisième',
+      'Premier',
+      'Deuxième',
+      'Troisième',
     ])
   }, 30_000)
 })
@@ -71,7 +85,10 @@ describe('deplacerBloc', () => {
 describe('dupliquerBloc', () => {
   it('insère la copie juste en dessous', async () => {
     expect(blocks(await executer(dupliquerBloc, 1))).toEqual([
-      'Premier', 'Deuxième', 'Deuxième', 'Troisième',
+      'Premier',
+      'Deuxième',
+      'Deuxième',
+      'Troisième',
     ])
   }, 30_000)
 })

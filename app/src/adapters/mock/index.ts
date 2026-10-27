@@ -50,8 +50,10 @@ class MockIndex implements IndexPort {
     const q = critere.text?.toLowerCase().trim()
     let r = this.#entities
     if (critere.types?.length) r = r.filter((e) => critere.types!.includes(e.type))
-    if (critere.project) r = r.filter((e) => (e as { project?: string }).project === critere.project)
-    if (critere.tags?.length) r = r.filter((e) => critere.tags!.some((t) => e.tags.includes(t)))
+    if (critere.project)
+      r = r.filter((e) => (e as { project?: string }).project === critere.project)
+    if (critere.tags?.length)
+      r = r.filter((e) => critere.tags!.some((t) => e.tags.includes(t)))
     if (q) {
       // Titre, content **et** tags, comme l'index FTS5.
       r = r.filter(
@@ -66,7 +68,9 @@ class MockIndex implements IndexPort {
       .map((entity) => ({ entity, score: entity.title.toLowerCase() === q ? 1 : 0.5 }))
   }
   async agreger(critere: CritereAgrege): Promise<Groupe[]> {
-    const rows = (await this.chercher({ ...critere, limite: 10_000 })).map((r) => r.entity)
+    const rows = (await this.chercher({ ...critere, limite: 10_000 })).map(
+      (r) => r.entity,
+    )
     const seaux = new Map<string | null, number[]>()
     for (const e of rows) {
       const key = (e as unknown as Record<string, unknown>)[critere.grouperPar]
@@ -78,11 +82,16 @@ class MockIndex implements IndexPort {
     }
     const reduire = (v: number[]): number => {
       switch (critere.agregat ?? 'compte') {
-        case 'somme': return v.reduce((a, b) => a + b, 0)
-        case 'moyenne': return v.reduce((a, b) => a + b, 0) / v.length
-        case 'min': return Math.min(...v)
-        case 'max': return Math.max(...v)
-        default: return v.length
+        case 'somme':
+          return v.reduce((a, b) => a + b, 0)
+        case 'moyenne':
+          return v.reduce((a, b) => a + b, 0) / v.length
+        case 'min':
+          return Math.min(...v)
+        case 'max':
+          return Math.max(...v)
+        default:
+          return v.length
       }
     }
     return [...seaux]

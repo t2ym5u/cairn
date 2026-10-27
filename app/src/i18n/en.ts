@@ -12,14 +12,16 @@
 import type { Messages } from '../domain/i18n'
 
 const en: Messages = {
-  'agenda.actionsOuvertesEtReunionsA': 'Open actions and upcoming meetings. What is done does not appear here.',
+  'agenda.actionsOuvertesEtReunionsA':
+    'Open actions and upcoming meetings. What is done does not appear here.',
   'agenda.agenda': 'Agenda',
   'agenda.aujourdHui': 'Today',
   'agenda.periodePrecedente': 'Previous period',
   'agenda.periodeSuivante': 'Next period',
   'agenda.rafraichirLesCalendriers': 'Refresh calendars',
   'agenda.reessayer': 'Retry',
-  'agenda.rienALHorizonAucune': 'Nothing on the horizon — no open action, no upcoming meeting.',
+  'agenda.rienALHorizonAucune':
+    'Nothing on the horizon — no open action, no upcoming meeting.',
   'app.afficherLaNoteCouranteDans': 'Reveal the current note in the sidebar',
   'app.cairn': 'Cairn',
   'app.reglages': 'Settings',
@@ -50,7 +52,8 @@ const en: Messages = {
   'gantt.jalonReached': 'milestone reached',
   'gantt.project': 'project',
   'gantt.projetsClos': 'closed projects',
-  'newNote.champsObligatoiresPreRemplisUn': 'Required fields are pre-filled. A folder that does not exist is created.',
+  'newNote.champsObligatoiresPreRemplisUn':
+    'Required fields are pre-filled. A folder that does not exist is created.',
   'newNote.creer': 'Create',
   'newNote.nouvelle': '+ New',
   'newNote.nouvelleNote': 'New note',
@@ -63,7 +66,8 @@ const en: Messages = {
   'noteView.deposerPourJoindreAuCoffre': 'Drop to attach to the vault',
   'noteView.dossier': 'Folder',
   'noteView.finder': 'Finder',
-  'noteView.lesLiensQuiLaVisent': 'The links pointing at it will not be rewritten and will dangle.',
+  'noteView.lesLiensQuiLaVisent':
+    'The links pointing at it will not be rewritten and will dangle.',
   'noteView.nouvelleAction': '→ New action',
   'noteView.ouvrirDansLApplicationPar': 'Open in the default application',
   'noteView.ouvrirLeDepot': 'Open repository',
@@ -71,7 +75,8 @@ const en: Messages = {
   'noteView.renommerOuDeplacer2': 'Rename or move',
   'noteView.retroliens': 'Backlinks',
   'noteView.revelerDansLeFinder': 'Reveal in Finder',
-  'noteView.siLeCheminChangeLes': 'If the path changes, every link pointing at this note is rewritten.',
+  'noteView.siLeCheminChangeLes':
+    'If the path changes, every link pointing at this note is rewritten.',
   'noteView.supprimer': 'Delete…',
   'noteView.supprimer2': 'Delete',
   'noteView.titre': 'Title',
@@ -92,7 +97,8 @@ const en: Messages = {
   'search.type': 'Type',
   'settings.ajouterUnCalendrier': '+ Add a calendar',
   'settings.apparence': 'Appearance',
-  'settings.aussiAuRetourSurL': 'Also when you come back to the application, and on demand from the agenda.',
+  'settings.aussiAuRetourSurL':
+    'Also when you come back to the application, and on demand from the agenda.',
   'settings.barresJaugesEtSelection': 'Bars, gauges and selection.',
   'settings.cacheSherpaEmbeddingOnnx': '~/.cache/sherpa/embedding.onnx',
   'settings.cacheSherpaSegmentationOnnx': '~/.cache/sherpa/segmentation.onnx',
@@ -102,16 +108,19 @@ const en: Messages = {
   'settings.defaut': 'default',
   'settings.deplacerEtDupliquerDesLignes': 'Move and duplicate lines or blocks, ⌘D, ⌘/…',
   'settings.editeurDeCode': 'Code editor',
-  'settings.embeddingsOllamaPasEncoreCablee': 'Ollama embeddings. Not wired yet — see ROADMAP.',
+  'settings.embeddingsOllamaPasEncoreCablee':
+    'Ollama embeddings. Not wired yet — see ROADMAP.',
   'settings.fonctionnalites': 'Features',
   'settings.full': 'full',
   'settings.general': 'General',
-  'settings.httpsCalendarGoogleComCalendar': 'https://calendar.google.com/calendar/ical/…/basic.ics',
+  'settings.httpsCalendarGoogleComCalendar':
+    'https://calendar.google.com/calendar/ical/…/basic.ics',
   'settings.identifierLesIntervenants': 'Identify speakers',
   'settings.jours': 'days',
   'settings.langue': 'Language',
   'settings.largeurDesNotes': 'Note width',
-  'settings.lesCouleursNonRedefiniesCi': 'Colours not redefined below come from this base.',
+  'settings.lesCouleursNonRedefiniesCi':
+    'Colours not redefined below come from this base.',
   'settings.modeDOuvertureDUne': 'How a note opens',
   'settings.modeleDEmpreinteVocale': 'Speaker-embedding model',
   'settings.modeleDeSegmentation': 'Segmentation model',
@@ -136,14 +145,17 @@ const en: Messages = {
   'settings.tailleDuTexte': 'Note text size',
   'settings.theme': 'Theme',
   'settings.toutReinitialiser': 'Reset everything',
-  'settings.uniquementCeQueLeSysteme': 'Only what the system provides: nothing is loaded from the network. « Custom » takes the exact name of a font installed on the machine.',
-  'settings.urlIcalSecreteDUn': 'The secret iCal URL of a Google or Outlook calendar. Read-only, no account and no permission to request. This URL is a secret: whoever holds it reads your agenda.',
+  'settings.uniquementCeQueLeSysteme':
+    'Only what the system provides: nothing is loaded from the network. « Custom » takes the exact name of a font installed on the machine.',
+  'settings.urlIcalSecreteDUn':
+    'The secret iCal URL of a Google or Outlook calendar. Read-only, no account and no permission to request. This URL is a secret: whoever holds it reads your agenda.',
   'sidebar.filtrer': 'Filter…',
   'sidebar.toutVoir': 'show all',
   'sidebar.trierPar': 'Sort by',
   'tabs.fermer': 'Close',
   'tagManager.aucunTagDansLeCoffre': 'No tag in the vault.',
-  'tagManager.renommerVersUnTagExistant': 'Renaming onto an existing tag merges them. Every affected note is rewritten.',
+  'tagManager.renommerVersUnTagExistant':
+    'Renaming onto an existing tag merges them. Every affected note is rewritten.',
   'tagManager.retirerCeTagDeToutes': 'Remove this tag from every note',
   'tagManager.supprimer': 'Delete',
   'tagManager.tags': 'Tags',
@@ -151,20 +163,26 @@ const en: Messages = {
   'tags.retirer': 'Remove',
   'tags.tag': '+ tag',
   'vaults.changerDeCoffre': 'Switch vault',
-  'vaults.lesIndicateursPortentSurLe': 'Indicators cover the open vault. What lives in another vault is not counted here.',
+  'vaults.lesIndicateursPortentSurLe':
+    'Indicators cover the open vault. What lives in another vault is not counted here.',
   'vaults.ouvrirUnAutreCoffre': '+ Open another vault…',
-  'welcome.cairnEcritDansTonCoffre': 'Cairn writes into your vault. That is deliberate — it is what avoids two copies drifting apart — but you should know what:',
+  'welcome.cairnEcritDansTonCoffre':
+    'Cairn writes into your vault. That is deliberate — it is what avoids two copies drifting apart — but you should know what:',
   'welcome.choisisUnCoffrePourCommencer': 'Choose a vault to get started',
   'welcome.creerUnCoffre': 'Create a vault',
-  'welcome.dansUnDossierVideCairn': 'In an empty folder. Cairn drops two templates and one example note — no invented projects or actions.',
+  'welcome.dansUnDossierVideCairn':
+    'In an empty folder. Cairn drops two templates and one example note — no invented projects or actions.',
   'welcome.leFrontmatterDesNotesQue': '— the frontmatter of the notes you edit;',
   'welcome.lesLiensEntrantsDUne': '— the inbound links of a note you rename or move;',
   'welcome.ouvrirUnCoffreExistant': 'Open an existing vault',
   'welcome.toutesLesNotesPortantUn': '— every note carrying a tag you rename or merge;',
-  'welcome.unCoffreEstUnSimple': 'A vault is simply a folder of Markdown files. Cairn adds structure and indicators on top; Obsidian keeps opening it as before.',
-  'welcome.unCoffreObsidianOuN': 'An Obsidian vault, or any folder of Markdown notes. Nothing in it is changed on opening.',
+  'welcome.unCoffreEstUnSimple':
+    'A vault is simply a folder of Markdown files. Cairn adds structure and indicators on top; Obsidian keeps opening it as before.',
+  'welcome.unCoffreObsidianOuN':
+    'An Obsidian vault, or any folder of Markdown notes. Nothing in it is changed on opening.',
   'settings.langueDeLInterface': 'Interface language',
-  'settings.seulsLesTextesAffichesSuivent': 'Only displayed text follows. The note format stays identical.',
+  'settings.seulsLesTextesAffichesSuivent':
+    'Only displayed text follows. The note format stays identical.',
   'settings.langue.fr': 'French',
   'settings.langue.en': 'English',
   'settings.langue.de': 'German',
@@ -183,14 +201,21 @@ const en: Messages = {
   'dashboard.toutesLesNotesSontRattachees': 'Every note is attached.',
   'sidebar.resultats': '{n} result | {n} results',
   'agenda.calendriersA': 'calendars at {heure}',
-  'gantt.rienAAfficher': 'Nothing to show over this period. A project appears here only with a <strong>start</strong> or a due date — both give a bar, one alone gives a milestone.',
+  'gantt.rienAAfficher':
+    'Nothing to show over this period. A project appears here only with a <strong>start</strong> or a due date — both give a bar, one alone gives a milestone.',
   'noteView.supprimerNote': 'Delete « {titre} »? The file is removed from the vault.',
-  'search.grammaire': 'Several words: all required. <code>"in quotes"</code>: exact phrase. <code>-word</code>: exclude. Title, content and tags are indexed.',
-  'settings.diarisationExplication': 'Attributes each passage to a voice, through <code>sherpa-onnx</code>. Requires two ONNX models to download: segmentation (pyannote) and speaker embedding. Without them the checkbox stays hidden in the meeting.',
-  'settings.cleApiClaude': 'Claude API key: <code>security add-generic-password -s personal-hub -a anthropic -w &lt;key&gt;</code>',
-  'welcome.leGitignore': '— <code>.gitignore</code>, topped up to exclude the audio recordings;',
-  'welcome.lesDossiersDePiecesJointes': '— <code>_fichiers/</code> and <code>_audio/</code>, for attachments.',
-  'welcome.gitEstLeFilet': '<strong class="text-texte">Keep your vault under Git.</strong> That is what makes these operations reversible, and the reason Cairn works on your notes rather than on a copy: a copy is two truths that end up drifting apart.',
+  'search.grammaire':
+    'Several words: all required. <code>"in quotes"</code>: exact phrase. <code>-word</code>: exclude. Title, content and tags are indexed.',
+  'settings.diarisationExplication':
+    'Attributes each passage to a voice, through <code>sherpa-onnx</code>. Requires two ONNX models to download: segmentation (pyannote) and speaker embedding. Without them the checkbox stays hidden in the meeting.',
+  'settings.cleApiClaude':
+    'Claude API key: <code>security add-generic-password -s personal-hub -a anthropic -w &lt;key&gt;</code>',
+  'welcome.leGitignore':
+    '— <code>.gitignore</code>, topped up to exclude the audio recordings;',
+  'welcome.lesDossiersDePiecesJointes':
+    '— <code>_fichiers/</code> and <code>_audio/</code>, for attachments.',
+  'welcome.gitEstLeFilet':
+    '<strong class="text-texte">Keep your vault under Git.</strong> That is what makes these operations reversible, and the reason Cairn works on your notes rather than on a copy: a copy is two truths that end up drifting apart.',
   'field.area': 'Area',
   'field.title': 'Title',
   'field.tags': 'Tags',
@@ -221,7 +246,8 @@ const en: Messages = {
   'signal.aujourdhui': '{n} action due today | {n} actions due today',
   'signal.reunions': '{n} meeting today | {n} meetings today',
   'signal.semaine': '{n} action this week | {n} actions this week',
-  'signal.dormants': '{n} project with no activity for {jours} days | {n} projects with no activity for {jours} days',
+  'signal.dormants':
+    '{n} project with no activity for {jours} days | {n} projects with no activity for {jours} days',
   'type.projet': 'Project',
   'type.action': 'Action',
   'type.reunion': 'Meeting',
@@ -275,7 +301,8 @@ const en: Messages = {
   'noteView.modificationEnCours': 'unsaved changes…',
   'properties.franchi': 'Reached',
   'properties.aFranchir': 'Not reached',
-  'blockEditor.echecDemarrage': 'The block editor failed to start. Switch to « Source » in the meantime.',
+  'blockEditor.echecDemarrage':
+    'The block editor failed to start. Switch to « Source » in the meantime.',
   'welcome.masquer': 'Hide',
   'welcome.queVaEcrireCairn': 'What will Cairn write into my vault?',
   'agenda.journee': 'all day',
@@ -286,7 +313,8 @@ const en: Messages = {
   'theme.sombre': 'Dark',
   'theme.custom': 'Custom',
   'erreur.codeLangueInvalide': 'Invalid language code: {langue}',
-  'erreur.mediaRecorderIndisponible': 'MediaRecorder is not available in this environment.',
+  'erreur.mediaRecorderIndisponible':
+    'MediaRecorder is not available in this environment.',
   'erreur.aucunFormatAudio': 'No recording format supported by this webview.',
   'erreur.enregistrementDejaEnCours': 'A recording is already running.',
   'erreur.aucunPeripherique': 'No device selected.',
@@ -299,28 +327,43 @@ const en: Messages = {
   'erreur.agregatSansSur': 'The « {agregat} » aggregate requires a « sur » field.',
   'erreur.modeleDiarisationIntrouvable': '{modele} model not found: {chemin}',
   'erreur.diarisationEchec': 'Diarisation failed (code {code}).\n{detail}',
-  'erreur.modeleWhisperIntrouvable': 'whisper model not found: {chemin}\nDownload a ggml model and set its path in the settings. For French, ggml-large-v3-turbo gives the best results.',
-  'erreur.whisperIntrouvable': 'whisper-cli not found or not executable. Install whisper.cpp (brew install whisper.cpp). ({detail})',
+  'erreur.modeleWhisperIntrouvable':
+    'whisper model not found: {chemin}\nDownload a ggml model and set its path in the settings. For French, ggml-large-v3-turbo gives the best results.',
+  'erreur.whisperIntrouvable':
+    'whisper-cli not found or not executable. Install whisper.cpp (brew install whisper.cpp). ({detail})',
   'erreur.whisperEchec': 'whisper-cli failed (code {code}).\n{detail}',
-  'erreur.diarisationNonConfiguree': 'Diarisation models are not configured. Set the paths of the segmentation and speaker-embedding models in the settings.',
-  'erreur.sherpaIntrouvable': 'sherpa-onnx-offline-speaker-diarization not found or not executable. Install sherpa-onnx and its two models. ({detail})',
+  'erreur.diarisationNonConfiguree':
+    'Diarisation models are not configured. Set the paths of the segmentation and speaker-embedding models in the settings.',
+  'erreur.sherpaIntrouvable':
+    'sherpa-onnx-offline-speaker-diarization not found or not executable. Install sherpa-onnx and its two models. ({detail})',
   'erreur.audioNonDecodable': 'Audio format the webview cannot decode: {detail}',
   'erreur.hoteNonAutorise': 'Host not allowed: {hote}.\nAllowed: {autorises}.',
-  'erreur.calendrierStatut': 'The calendar answered {statut}. Check the secret URL is still valid.',
-  'erreur.permissionsNonSupportees': 'Permissions not supported in v1: {permissions}. Cells run with no network and no disk access.',
-  'erreur.denoIntrouvable': 'Deno not found or not executable. Install Deno and make it reachable on the PATH. ({detail})',
-  'erreur.aucunEmbedding': 'No embedding computed. Semantic search requires Ollama, which is not wired yet.',
-  'erreur.embeddingsNonCables': 'Semantic search: embedding computation is not wired yet.',
+  'erreur.calendrierStatut':
+    'The calendar answered {statut}. Check the secret URL is still valid.',
+  'erreur.permissionsNonSupportees':
+    'Permissions not supported in v1: {permissions}. Cells run with no network and no disk access.',
+  'erreur.denoIntrouvable':
+    'Deno not found or not executable. Install Deno and make it reachable on the PATH. ({detail})',
+  'erreur.aucunEmbedding':
+    'No embedding computed. Semantic search requires Ollama, which is not wired yet.',
+  'erreur.embeddingsNonCables':
+    'Semantic search: embedding computation is not wired yet.',
   'erreur.coffreIntrouvable': 'Vault not found: {chemin}',
   'erreur.aucunCoffreOuvert': 'No vault open.',
   'erreur.ollamaStatut': 'Ollama answered {statut}. Check it is running (ollama serve).',
-  'erreur.jsonInexploitable': 'The « {modele} » model did not produce usable JSON. Try a larger model, or the Claude engine.',
-  'erreur.cleApiAbsente': 'API key missing from the Keychain. Add it with:\nsecurity add-generic-password -s {service} -a {compte} -w <key>',
-  'erreur.requeteDeclinee': 'The request was declined by the safety classifiers. The local Ollama engine is still usable.',
-  'erreur.reponseNonConforme': 'Claude\'s answer does not match the extraction schema.',
-  'erreur.indisponibleEnFactice': '{quoi}: not available in the fake adapter. Run the Tauri application.',
-  'erreur.ecritureBinaireFactice': 'Binary write ({chemin}): not available in the fake adapter. Run the Tauri application.',
-  'erreur.lectureBinaireFactice': 'Binary read ({chemin}): not available in the fake adapter.',
+  'erreur.jsonInexploitable':
+    'The « {modele} » model did not produce usable JSON. Try a larger model, or the Claude engine.',
+  'erreur.cleApiAbsente':
+    'API key missing from the Keychain. Add it with:\nsecurity add-generic-password -s {service} -a {compte} -w <key>',
+  'erreur.requeteDeclinee':
+    'The request was declined by the safety classifiers. The local Ollama engine is still usable.',
+  'erreur.reponseNonConforme': "Claude's answer does not match the extraction schema.",
+  'erreur.indisponibleEnFactice':
+    '{quoi}: not available in the fake adapter. Run the Tauri application.',
+  'erreur.ecritureBinaireFactice':
+    'Binary write ({chemin}): not available in the fake adapter. Run the Tauri application.',
+  'erreur.lectureBinaireFactice':
+    'Binary read ({chemin}): not available in the fake adapter.',
   'erreur.transcriptionVide': 'Empty transcript.',
   'settings.deplier': 'Expand',
   'settings.replier': 'Collapse',
@@ -333,7 +376,8 @@ const en: Messages = {
   'preview.toutReplier': 'collapse all',
   'preview.blocHubInvalide': 'Invalid hub block —',
   'settings.variables': 'Vault variables',
-  'settings.variablesAide': 'Handed to every code cell in the `vars` constant. A note can override them from its frontmatter. Outside Git, but stored in clear: a real secret belongs in the Keychain.',
+  'settings.variablesAide':
+    'Handed to every code cell in the `vars` constant. A note can override them from its frontmatter. Outside Git, but stored in clear: a real secret belongs in the Keychain.',
   'settings.ajouterUneVariable': '+ Add a variable',
   'jour.0': 'Mon',
   'jour.1': 'Tue',
@@ -343,7 +387,8 @@ const en: Messages = {
   'jour.5': 'Sat',
   'jour.6': 'Sun',
   'settings.encadres': 'Callouts',
-  'settings.encadresAide': 'Shipped types: note, info, tip, success, warning, danger, question, quote — in French and English alike. Add your own, or redefine one by reusing its name.',
+  'settings.encadresAide':
+    'Shipped types: note, info, tip, success, warning, danger, question, quote — in French and English alike. Add your own, or redefine one by reusing its name.',
   'settings.ajouterUnEncadre': '+ Add a callout',
 }
 

@@ -71,7 +71,7 @@ describe('aller-retour Milkdown', () => {
     expect(output).toContain('```hub')
   })
 
-  it('préserve le « meta » d\'une clôture — `ts run`, pas `ts`', () => {
+  it("préserve le « meta » d'une clôture — `ts run`, pas `ts`", () => {
     // This is the expected breaking point: mdast puts `run` into `meta`, which
     // the default ProseMirror schema does not carry.
     expect(output).toContain('```ts run')

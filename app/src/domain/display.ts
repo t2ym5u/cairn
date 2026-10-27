@@ -71,7 +71,10 @@ export function formaterChamp(value: unknown, t: Traducteur = (c) => c): Ligne[]
     }
     return value.map((v) =>
       estObjet(v)
-        ? { text: objetEnTexte(v, t), reached: typeof v.reached === 'boolean' ? v.reached : undefined }
+        ? {
+            text: objetEnTexte(v, t),
+            reached: typeof v.reached === 'boolean' ? v.reached : undefined,
+          }
         : { text: formaterScalaire(v, t) },
     )
   }

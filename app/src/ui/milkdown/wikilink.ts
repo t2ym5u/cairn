@@ -29,7 +29,11 @@ function split(text: string): MarkdownNode[] {
       output.push({ type: 'text', value: text.slice(dernier, i) } as MarkdownNode)
     }
     const [cible, alias] = m[1].split('|')
-    output.push({ type: 'wikilink', value: cible.trim(), alias: alias?.trim() } as NoeudWikilink)
+    output.push({
+      type: 'wikilink',
+      value: cible.trim(),
+      alias: alias?.trim(),
+    } as NoeudWikilink)
     dernier = i + m[0].length
   }
   if (!output.length) return []

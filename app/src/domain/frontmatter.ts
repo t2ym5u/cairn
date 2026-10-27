@@ -51,10 +51,16 @@ const JALON_VERS_CODE: Record<string, string> = Object.fromEntries(
   Object.entries(JALON_VERS_DISQUE).map(([code, disque]) => [disque, code]),
 )
 
-const translate = (o: unknown, table: Record<string, string>): Record<string, unknown> => {
+const translate = (
+  o: unknown,
+  table: Record<string, string>,
+): Record<string, unknown> => {
   if (typeof o !== 'object' || o === null) return {}
   return Object.fromEntries(
-    Object.entries(o as Record<string, unknown>).map(([key, v]) => [table[key] ?? key, v]),
+    Object.entries(o as Record<string, unknown>).map(([key, v]) => [
+      table[key] ?? key,
+      v,
+    ]),
   )
 }
 
@@ -126,7 +132,9 @@ export function versEntite(id: string, raw: string, horodatage: string): Entity 
     // `variables` keeps its name on disk: it is already the word one would
     // write, in either language.
     variables:
-      typeof d.variables === 'object' && d.variables !== null && !Array.isArray(d.variables)
+      typeof d.variables === 'object' &&
+      d.variables !== null &&
+      !Array.isArray(d.variables)
         ? (d.variables as Record<string, unknown>)
         : undefined,
   }

@@ -11,13 +11,16 @@ const fr: Messages = {
   'extraction.actionsEtDecisions': 'Actions et décisions',
   'extraction.dejaCreee': '· déjà créée',
   'extraction.ignorer': 'Ignorer',
-  'extraction.relisAvantDeCreerLes': 'Relis avant de créer. Les entités créées entrent dans les indicateurs et pointent vers cette réunion.',
+  'extraction.relisAvantDeCreerLes':
+    'Relis avant de créer. Les entités créées entrent dans les indicateurs et pointent vers cette réunion.',
   'extraction.creerEntites': 'Créer {n} entité | Créer {n} entités',
-  'extraction.aucunMoteurDisponible': 'Aucun moteur disponible. Démarrer Ollama (<code>ollama serve</code>), ou ajouter la clé d’API au Trousseau : <code>security add-generic-password -s personal-hub -a anthropic -w &lt;clé&gt;</code>',
+  'extraction.aucunMoteurDisponible':
+    'Aucun moteur disponible. Démarrer Ollama (<code>ollama serve</code>), ou ajouter la clé d’API au Trousseau : <code>security add-generic-password -s personal-hub -a anthropic -w &lt;clé&gt;</code>',
   'extraction.action': 'action',
   'extraction.decision': 'décision',
   'extraction.label': 'Extraction',
-  'extraction.description': 'Tire les actions et les décisions d’une transcription, par Ollama en local ou par l’API Claude, et les crée après relecture.',
+  'extraction.description':
+    'Tire les actions et les décisions d’une transcription, par Ollama en local ou par l’API Claude, et les crée après relecture.',
 }
 
 export default fr

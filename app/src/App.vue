@@ -1,9 +1,21 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue'
 import { creerPlatform } from './adapters'
 import { inventaireTags, renommerTag } from './domain/fields'
 import { fusionner, reconcilierOnglets, without } from './domain/vault'
-import { analyserIcs, doitRafraichir, type EvenementCalendrier } from './features/calendar/domain/calendar'
+import {
+  analyserIcs,
+  doitRafraichir,
+  type EvenementCalendrier,
+} from './features/calendar/domain/calendar'
 import { corpsAction, type Esquisse } from './features/extraction/domain/entities'
 import { cheminJoint, markdownJoint } from './domain/attachments'
 import { appliquerModele, templates as relever, modelesDeBloc } from './domain/templates'
@@ -68,11 +80,9 @@ const i18n = computed(() => {
 fournirI18n(i18n)
 
 // The document language, so the webview hyphenates and spell-checks correctly.
-watch(
-  i18n,
-  ({ locale }) => document.documentElement.setAttribute('lang', locale),
-  { immediate: true },
-)
+watch(i18n, ({ locale }) => document.documentElement.setAttribute('lang', locale), {
+  immediate: true,
+})
 
 // Applied at once and on every change: the theme must never wait for a
 // reload.
@@ -112,7 +122,8 @@ const entitesVisibles = computed(() => {
   return entities.value.filter((e) => e.area === contexteActif.value)
 })
 
-type VuePrincipale = 'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche' | 'reglages'
+type VuePrincipale =
+  'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche' | 'reglages'
 const vuePrincipale = ref<VuePrincipale>('tableau')
 
 function navigate(v: VuePrincipale) {
@@ -282,10 +293,22 @@ async function save(entity: Entity) {
   }
 }
 
-async function create(type: EntityType, title: string, folder?: string, templateId?: string) {
+async function create(
+  type: EntityType,
+  title: string,
+  folder?: string,
+  templateId?: string,
+) {
   try {
-    const base = nouvelleEntite(type, title, entities.value.map((e) => e.id), folder)
-    const template = templateId ? entities.value.find((e) => e.id === templateId) : undefined
+    const base = nouvelleEntite(
+      type,
+      title,
+      entities.value.map((e) => e.id),
+      folder,
+    )
+    const template = templateId
+      ? entities.value.find((e) => e.id === templateId)
+      : undefined
     const entity = template
       ? { ...base, content: appliquerModele(template.content, { title }) }
       : base
@@ -310,7 +333,11 @@ async function surEnregistrement(path: string) {
     const title = i18n.value.t('app.reunionDu', {
       date: new Date().toLocaleDateString(etiquetteBcp47(i18n.value.locale)),
     })
-    const base = nouvelleEntite('reunion', title, entities.value.map((e) => e.id))
+    const base = nouvelleEntite(
+      'reunion',
+      title,
+      entities.value.map((e) => e.id),
+    )
     const entity: Entity = { ...base, type: 'reunion', audio: path } as Entity
     const ecrite = await platform.value!.vault.write(entity)
     await platform.value!.index.majEntite(ecrite)
@@ -351,7 +378,8 @@ async function majRaccourciCapture() {
   const p = platform.value
   if (!p) return
   try {
-    if (settings.value.captureRapide) await p.capture.activate(settings.value.raccourciCapture)
+    if (settings.value.captureRapide)
+      await p.capture.activate(settings.value.raccourciCapture)
     else await p.capture.desactiver()
     error.value = undefined
   } catch (e) {
@@ -679,7 +707,9 @@ async function rafraichirCalendriers() {
   const erreurs: string[] = []
   for (const c of activeOnes) {
     try {
-      tous.push(...analyserIcs(await p.calendrier.recuperer(c.url), c.name, depuis, jusqu))
+      tous.push(
+        ...analyserIcs(await p.calendrier.recuperer(c.url), c.name, depuis, jusqu),
+      )
     } catch (e) {
       erreurs.push(`${c.name} : ${messageDe(e, t)}`)
     }
@@ -697,7 +727,9 @@ async function rafraichirCalendriers() {
  * meeting was moved, and the agenda should already know.
  */
 function peutEtreRafraichir() {
-  if (doitRafraichir(calendrierCharge.value, Date.now(), settings.value.calendrierMinutes)) {
+  if (
+    doitRafraichir(calendrierCharge.value, Date.now(), settings.value.calendrierMinutes)
+  ) {
     void rafraichirCalendriers()
   }
 }
@@ -722,7 +754,11 @@ watch(
 
 const allTemplates = computed(() => relever(entities.value))
 const templateBlocks = computed(() =>
-  modelesDeBloc(allTemplates.value).map((m) => ({ id: m.id, name: m.name, content: m.content })),
+  modelesDeBloc(allTemplates.value).map((m) => ({
+    id: m.id,
+    name: m.name,
+    content: m.content,
+  })),
 )
 
 const folders = computed(() => dossiersExistants(entities.value.map((e) => e.id)))
@@ -758,20 +794,23 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
     />
 
     <div class="flex min-w-0 flex-1 flex-col">
-      <header
-        class="flex shrink-0 items-center gap-3 border-b border-bordure px-4 py-2"
-      >
+      <header class="flex shrink-0 items-center gap-3 border-b border-bordure px-4 py-2">
         <button
           class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
           :title="`${settings.sidebarPliee ? 'Afficher' : 'Masquer'} le panneau latéral (⌘\\)`"
           @click="majReglages({ sidebarPliee: !settings.sidebarPliee })"
-        >{{ settings.sidebarPliee ? '▸' : '◂' }}</button>
+        >
+          {{ settings.sidebarPliee ? '▸' : '◂' }}
+        </button>
         <button
           v-if="active"
           class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
           :title="t('app.afficherLaNoteCouranteDans')"
           @click="revelerCourante"
-        >◎</button>
+        >
+          ◎
+        </button>
+        <!-- eslint-disable-next-line vue/no-v-html -- le logo, un SVG à nous, inclus à la compilation -->
         <span class="shrink-0 text-doux" :title="t('app.cairn')" v-html="logo" />
         <Coffres
           v-if="natif && settings.vaults.length"
@@ -800,29 +839,25 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
             class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
             :title="t('app.reglages')"
             @click="navigate('reglages')"
-          >⚙</button>
+          >
+            ⚙
+          </button>
         </div>
         <span
           class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
-          :class="
- natif
- ? 'bg-succes-fond text-succes'
-              : 'bg-actif text-texte'
-          "
-        >{{ natif ? 'Tauri' : 'adaptateur factice' }}</span>
+          :class="natif ? 'bg-succes-fond text-succes' : 'bg-actif text-texte'"
+          >{{ natif ? 'Tauri' : 'adaptateur factice' }}</span
+        >
       </header>
 
-      <Onglets
-        :tabs="tabs"
-        :active="active"
-        @activate="active = $event"
-        @close="close"
-      />
+      <Onglets :tabs="tabs" :active="active" @activate="active = $event" @close="close" />
 
       <p
         v-if="error"
         class="shrink-0 border-b border-erreur-bordure bg-erreur-fond px-4 py-2 text-sm text-erreur"
-      >{{ error }}</p>
+      >
+        {{ error }}
+      </p>
 
       <main class="min-h-0 flex-1 overflow-y-auto">
         <NoteVue
@@ -881,6 +916,5 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         </TableauDeBord>
       </main>
     </div>
-
   </div>
 </template>

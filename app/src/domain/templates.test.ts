@@ -5,8 +5,15 @@ import type { Entity } from './types'
 // Default title: the file name without extension, as `versEntite` does.
 const note = (id: string, extra: Record<string, unknown> = {}): Entity =>
   ({
-    id, type: 'note', title: id.split('/').pop()!.replace(/\.md$/, ''), created: '2026-01-01',
-    modified: '2026-01-01', content: 'corps', links: [], tags: [], ...extra,
+    id,
+    type: 'note',
+    title: id.split('/').pop()!.replace(/\.md$/, ''),
+    created: '2026-01-01',
+    modified: '2026-01-01',
+    content: 'corps',
+    links: [],
+    tags: [],
+    ...extra,
   }) as Entity
 
 describe('modeles', () => {
@@ -24,7 +31,10 @@ describe('modeles', () => {
 
   it('propose un modèle typé au seul type visé', () => {
     const tous = templates(vault)
-    expect(modelesDeNote(tous, 'reunion').map((m) => m.name)).toEqual(['libre', 'reunion-hebdo'])
+    expect(modelesDeNote(tous, 'reunion').map((m) => m.name)).toEqual([
+      'libre',
+      'reunion-hebdo',
+    ])
     expect(modelesDeNote(tous, 'action').map((m) => m.name)).toEqual(['libre'])
   })
 
@@ -40,18 +50,23 @@ describe('appliquerModele', () => {
 
   it('substitue date, heure et titre', () => {
     const r = appliquerModele('{{date}} {{heure}} — {{titre}}', {
-      title: 'Point hebdo', maintenant: quand,
+      title: 'Point hebdo',
+      maintenant: quand,
     })
     expect(r).toBe('2026-10-21 09:05 — Point hebdo')
   })
 
   it('accepte des variables libres', () => {
-    expect(appliquerModele('{{projet}}', { projet: 'Alpha', maintenant: quand })).toBe('Alpha')
+    expect(appliquerModele('{{projet}}', { projet: 'Alpha', maintenant: quand })).toBe(
+      'Alpha',
+    )
   })
 
   it('laisse une variable inconnue telle quelle', () => {
     // A typo should show up in the resulting note, not vanish.
-    expect(appliquerModele('{{inexistant}}', { maintenant: quand })).toBe('{{inexistant}}')
+    expect(appliquerModele('{{inexistant}}', { maintenant: quand })).toBe(
+      '{{inexistant}}',
+    )
   })
 
   it('tolère les espaces dans les accolades', () => {

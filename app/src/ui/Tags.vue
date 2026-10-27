@@ -13,9 +13,7 @@ const saisie = ref('')
 const suggestions = computed(() => {
   const q = normaliserTag(saisie.value)
   if (!q) return []
-  return props.connus
-    .filter((t) => t.includes(q) && !props.value.includes(t))
-    .slice(0, 6)
+  return props.connus.filter((t) => t.includes(q) && !props.value.includes(t)).slice(0, 6)
 })
 
 function add(raw: string) {
@@ -25,7 +23,11 @@ function add(raw: string) {
   saisie.value = ''
 }
 
-const without = (t: string) => emit('update', props.value.filter((x) => x !== t))
+const without = (t: string) =>
+  emit(
+    'update',
+    props.value.filter((x) => x !== t),
+  )
 
 /** Backspace on an empty field removes the last tag — the usual shortcut. */
 function surRetour() {
@@ -45,7 +47,9 @@ function surRetour() {
         class="text-faible hover:text-texte"
         :title="t('tags.retirer')"
         @click="without(tag)"
-      >✕</button>
+      >
+        ✕
+      </button>
     </span>
 
     <div class="relative min-w-24 flex-1">
@@ -66,7 +70,9 @@ function surRetour() {
           <button
             class="block w-full px-2 py-1 text-left text-xs hover:bg-survol"
             @click="add(s)"
-          >{{ s }}</button>
+          >
+            {{ s }}
+          </button>
         </li>
       </ul>
     </div>

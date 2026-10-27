@@ -20,7 +20,10 @@ const SOURCES = import.meta.glob(['../**/*.vue', '../**/*.ts'], {
 }) as Record<string, string>
 
 const camel = (id: string) =>
-  id.split('-').map((p, i) => (i ? p[0].toUpperCase() + p.slice(1) : p)).join('')
+  id
+    .split('-')
+    .map((p, i) => (i ? p[0].toUpperCase() + p.slice(1) : p))
+    .join('')
 
 describe('les catalogues', () => {
   it('couvrent les mêmes clés dans les deux langues', () => {
@@ -76,7 +79,8 @@ describe('les catalogues', () => {
       // Les clés construites, comme `settings.langue.${l}`. Le motif est
       // ancré sur le dos-d'accent : sans ancrage, un fragment quelconque de
       // littéral gabarit — un « s » — devenait un préfixe qui validait tout.
-      for (const m of texte.matchAll(/`([a-z][\w-]*(?:\.[\w-]+)*\.)\$\{/g)) appels.add(m[1])
+      for (const m of texte.matchAll(/`([a-z][\w-]*(?:\.[\w-]+)*\.)\$\{/g))
+        appels.add(m[1])
     }
     const vivante = (c: string) =>
       appels.has(c) || [...appels].some((a) => a && c.startsWith(a))

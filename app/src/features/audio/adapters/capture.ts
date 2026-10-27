@@ -15,7 +15,8 @@ import { ErreurAffichable } from '../../../domain/errors'
 export const DOSSIER_AUDIO = '_audio'
 
 /** Known drivers that expose system audio as an input. */
-const MOTIFS_SON_SYSTEME = /blackhole|soundflower|loopback|aggregate|agrégé|multi-?output/i
+const MOTIFS_SON_SYSTEME =
+  /blackhole|soundflower|loopback|aggregate|agrégé|multi-?output/i
 
 /** In order of preference. WKWebView only produces AAC in an MP4 container. */
 const FORMATS: { mime: string; ext: string }[] = [
@@ -121,7 +122,8 @@ export class CaptureAudio implements AudioPort {
     if (!enregistreur) throw new ErreurAffichable('erreur.aucunEnregistrementEnCours')
 
     const octets = await new Promise<Uint8Array>((resolve, rejeter) => {
-      enregistreur.onerror = () => rejeter(new ErreurAffichable('erreur.echecEnregistrement'))
+      enregistreur.onerror = () =>
+        rejeter(new ErreurAffichable('erreur.echecEnregistrement'))
       enregistreur.onstop = async () => {
         const blob = new Blob(this.#parts, { type: enregistreur.mimeType })
         resolve(new Uint8Array(await blob.arrayBuffer()))

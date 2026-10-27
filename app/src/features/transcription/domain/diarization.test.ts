@@ -10,11 +10,9 @@ import {
 describe('analyserDiarisation', () => {
   it('accepte les formes que sherpa-onnx a successivement imprimées', () => {
     const tours = analyserDiarisation(
-      [
-        '0.031 -- 1.743 speaker_00',
-        '1.800 --> 4.200 speaker_01',
-        '4.5 - 6.0 spk0',
-      ].join('\n'),
+      ['0.031 -- 1.743 speaker_00', '1.800 --> 4.200 speaker_01', '4.5 - 6.0 spk0'].join(
+        '\n',
+      ),
     )
     expect(tours.map((t) => t.speaker)).toEqual(['speaker_00', 'speaker_01', 'spk0'])
     expect(tours[0]).toEqual({ start: 0.031, end: 1.743, speaker: 'speaker_00' })
@@ -76,7 +74,9 @@ describe('versMarkdownAttribue', () => {
   })
 
   it('dit « Inconnu » plutôt que d’inventer', () => {
-    expect(versMarkdownAttribue([{ start: 0, end: 1, text: 'x' }])).toContain('**Inconnu**')
+    expect(versMarkdownAttribue([{ start: 0, end: 1, text: 'x' }])).toContain(
+      '**Inconnu**',
+    )
   })
 })
 

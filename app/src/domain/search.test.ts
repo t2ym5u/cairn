@@ -17,7 +17,10 @@ describe('decouperExtrait', () => {
 
   it('écarte les morceaux vides', () => {
     // A match at the very start produces an empty first part.
-    expect(decouperExtrait(`${D}debut${F} suite`)[0]).toEqual({ text: 'debut', trouve: true })
+    expect(decouperExtrait(`${D}debut${F} suite`)[0]).toEqual({
+      text: 'debut',
+      trouve: true,
+    })
   })
 
   it('rend un extrait sans marque tel quel', () => {

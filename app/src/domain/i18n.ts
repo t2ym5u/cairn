@@ -61,9 +61,7 @@ export const interpoler = (
   modele: string,
   params: Record<string, string | number> = {},
 ): string =>
-  modele.replace(PARAM, (brut, nom) =>
-    nom in params ? String(params[nom]) : brut,
-  )
+  modele.replace(PARAM, (brut, nom) => (nom in params ? String(params[nom]) : brut))
 
 /**
  * Translates one key.
@@ -91,10 +89,7 @@ export function traduire(
   return interpoler(choisi, params)
 }
 
-export type Traducteur = (
-  cle: string,
-  params?: Record<string, string | number>,
-) => string
+export type Traducteur = (cle: string, params?: Record<string, string | number>) => string
 
 /** Binds a catalogue into a `t()` ready to be handed to the components. */
 export const traducteur =
@@ -125,10 +120,7 @@ export const formaterDate = (
   options: Intl.DateTimeFormatOptions,
 ): string => jourSur(iso).toLocaleDateString(ETIQUETTE[locale], options)
 
-export const formaterHeure = (
-  date: Date | number,
-  locale: Locale,
-): string =>
+export const formaterHeure = (date: Date | number, locale: Locale): string =>
   new Date(date).toLocaleTimeString(ETIQUETTE[locale], {
     hour: '2-digit',
     minute: '2-digit',

@@ -25,8 +25,16 @@ const REPLI: Record<RolePolice, string> = {
 
 const SANS: Police[] = [
   { key: 'systeme', name: 'Système', pile: `ui-sans-serif, ${REPLI.interface}` },
-  { key: 'helvetica', name: 'Helvetica Neue', pile: `"Helvetica Neue", ${REPLI.interface}` },
-  { key: 'avenir', name: 'Avenir Next', pile: `"Avenir Next", Avenir, ${REPLI.interface}` },
+  {
+    key: 'helvetica',
+    name: 'Helvetica Neue',
+    pile: `"Helvetica Neue", ${REPLI.interface}`,
+  },
+  {
+    key: 'avenir',
+    name: 'Avenir Next',
+    pile: `"Avenir Next", Avenir, ${REPLI.interface}`,
+  },
   { key: 'optima', name: 'Optima', pile: `Optima, ${REPLI.interface}` },
   { key: 'futura', name: 'Futura', pile: `Futura, ${REPLI.interface}` },
 ]
@@ -34,7 +42,11 @@ const SANS: Police[] = [
 const SERIF: Police[] = [
   { key: 'newyork', name: 'New York', pile: `ui-serif, "New York", Georgia, serif` },
   { key: 'charter', name: 'Charter', pile: `Charter, Georgia, serif` },
-  { key: 'palatino', name: 'Palatino', pile: `Palatino, "Palatino Linotype", Georgia, serif` },
+  {
+    key: 'palatino',
+    name: 'Palatino',
+    pile: `Palatino, "Palatino Linotype", Georgia, serif`,
+  },
   { key: 'baskerville', name: 'Baskerville', pile: `Baskerville, Georgia, serif` },
   { key: 'georgia', name: 'Georgia', pile: `Georgia, serif` },
 ]

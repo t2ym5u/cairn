@@ -10,7 +10,12 @@ const raw = {
     { title: '   ', due: '', assigneA: '' },
   ],
   decisions: [
-    { title: 'Pas de React', context: 'Excalidraw est React', choice: 'Ouverture native', consequences: '' },
+    {
+      title: 'Pas de React',
+      context: 'Excalidraw est React',
+      choice: 'Ouverture native',
+      consequences: '',
+    },
   ],
 }
 
@@ -19,7 +24,11 @@ describe('normaliser', () => {
     // The model is forced to always emit the field; downstream, an empty due
     // date must become an absence again.
     const e = normalise(raw)
-    expect(e.actions[1]).toEqual({ title: 'Relire la spec', due: undefined, assigneA: undefined })
+    expect(e.actions[1]).toEqual({
+      title: 'Relire la spec',
+      due: undefined,
+      assigneA: undefined,
+    })
   })
 
   it('écarte les entrées sans titre et les participants vides', () => {

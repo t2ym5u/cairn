@@ -7,7 +7,14 @@
  * in `frontmatter.ts` (ADR-0012).
  */
 
-export const TYPES = ['projet', 'action', 'reunion', 'decision', 'note', 'personne'] as const
+export const TYPES = [
+  'projet',
+  'action',
+  'reunion',
+  'decision',
+  'note',
+  'personne',
+] as const
 export type EntityType = (typeof TYPES)[number]
 
 export type ProjectStatus = 'actif' | 'en-pause' | 'termine' | 'abandonne'

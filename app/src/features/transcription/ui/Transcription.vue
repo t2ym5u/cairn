@@ -77,9 +77,7 @@ async function transcrire() {
       const tours = await props.diarizer.segmenter(props.meeting.audio)
       const attribues = attribuer(segments, tours)
       voix.value = intervenants(attribues)
-      const noms = Object.fromEntries(
-        voix.value.map((v) => [v, libelleIntervenant(v)]),
-      )
+      const noms = Object.fromEntries(voix.value.map((v) => [v, libelleIntervenant(v)]))
       emit('transcribed', versMarkdownAttribue(attribues, noms))
     } catch (e) {
       voix.value = []
@@ -97,15 +95,15 @@ async function transcrire() {
 </script>
 
 <template>
-  <section
-    class="mb-6 rounded-lg border border-bordure p-4"
-  >
+  <section class="mb-6 rounded-lg border border-bordure p-4">
     <div class="flex flex-wrap items-center gap-3">
       <button
         class="font-mono text-xs text-doux underline-offset-2 hover:underline"
         :title="t('transcription.ouvrirLEnregistrementDansL')"
         @click="shell.ouvrirChemin(meeting.audio!)"
-      >{{ meeting.audio }}</button>
+      >
+        {{ meeting.audio }}
+      </button>
 
       <select
         v-model="langue"
@@ -123,7 +121,7 @@ async function transcrire() {
         class="flex items-center gap-1.5 text-xs text-doux"
         :title="t('transcription.attribuerChaquePassageAUn')"
       >
-        <input type="checkbox" v-model="separer" :disabled="busy" />
+        <input v-model="separer" type="checkbox" :disabled="busy" />
         {{ t('transcription.intervenants') }}
       </label>
 
@@ -131,7 +129,15 @@ async function transcrire() {
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol disabled:opacity-50"
         :disabled="busy"
         @click="transcrire"
-      >{{ t(meeting.transcribedAt ? 'transcription.retranscrire' : 'transcription.transcrire') }}</button>
+      >
+        {{
+          t(
+            meeting.transcribedAt
+              ? 'transcription.retranscrire'
+              : 'transcription.transcrire',
+          )
+        }}
+      </button>
     </div>
 
     <p v-if="voix.length" class="mt-2 text-xs text-doux">
@@ -140,7 +146,10 @@ async function transcrire() {
 
     <div v-if="busy" class="mt-3">
       <!-- La diarisation ne rend pas compte de son avancement : barre animée. -->
-      <div class="h-1.5 overflow-hidden rounded-full" :style="{ background: 'var(--viz-piste)' }">
+      <div
+        class="h-1.5 overflow-hidden rounded-full"
+        :style="{ background: 'var(--viz-piste)' }"
+      >
         <div
           class="h-full rounded-r-[4px] transition-[width]"
           :class="phase === 'diarisation' ? 'animate-pulse' : ''"
@@ -160,14 +169,13 @@ async function transcrire() {
       </p>
     </div>
 
-    <p
-      v-else-if="meeting.transcribedAt"
-      class="mt-2 text-xs text-doux"
-    >Transcrit le {{ meeting.transcribedAt.slice(0, 10) }}.</p>
+    <p v-else-if="meeting.transcribedAt" class="mt-2 text-xs text-doux">
+      Transcrit le {{ meeting.transcribedAt.slice(0, 10) }}.
+    </p>
 
     <pre
       v-if="error"
       class="mt-3 whitespace-pre-wrap rounded-md bg-alerte-fond p-3 font-sans text-xs text-alerte"
-    >{{ error }}</pre>
+      >{{ error }}</pre>
   </section>
 </template>

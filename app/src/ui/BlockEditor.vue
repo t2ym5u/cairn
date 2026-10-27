@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { defaultValueCtx, Editor, editorViewCtx, editorViewOptionsCtx, rootCtx } from '@milkdown/core'
+import {
+  defaultValueCtx,
+  Editor,
+  editorViewCtx,
+  editorViewOptionsCtx,
+  rootCtx,
+} from '@milkdown/core'
 import { block, BlockProvider } from '@milkdown/plugin-block'
 import { Plugin } from '@milkdown/prose/state'
 import { $prose } from '@milkdown/utils'
@@ -132,7 +138,9 @@ function choisirInsertion(indice: number) {
   const insertion = propositions.value[indice]
   const etat = etatSlash.value
   if (!insertion || !etat || !editeur.value) return
-  editeur.value.action((ctx) => inserer(ctx, ctx.get(editorViewCtx), insertion, etat.depuis))
+  editeur.value.action((ctx) =>
+    inserer(ctx, ctx.get(editorViewCtx), insertion, etat.depuis),
+  )
   etatSlash.value = null
 }
 
@@ -144,7 +152,8 @@ function surTouche(e: KeyboardEvent) {
     surligne.value = (surligne.value + 1) % propositions.value.length
   } else if (e.key === 'ArrowUp') {
     e.preventDefault()
-    surligne.value = (surligne.value - 1 + propositions.value.length) % propositions.value.length
+    surligne.value =
+      (surligne.value - 1 + propositions.value.length) % propositions.value.length
   } else if (e.key === 'Enter') {
     e.preventDefault()
     choisirInsertion(surligne.value)
@@ -223,7 +232,10 @@ onMounted(() => void monter(props.content))
 
 // Remount only when the note changes: remounting on every keystroke would
 // destroy the caret and the undo history.
-watch(() => props.noteId, () => void monter(props.content))
+watch(
+  () => props.noteId,
+  () => void monter(props.content),
+)
 
 onBeforeUnmount(() => {
   fournisseur?.destroy()
@@ -236,11 +248,13 @@ onBeforeUnmount(() => {
     <pre
       v-if="error"
       class="mb-3 overflow-x-auto whitespace-pre-wrap rounded-md border border-erreur-bordure bg-erreur-fond p-3 text-xs text-erreur"
-    >{{ t('blockEditor.echecDemarrage') }}
+      >{{ t('blockEditor.echecDemarrage') }}
 
 {{ error }}</pre>
 
-    <p v-else-if="!pret" class="py-4 text-sm text-doux">{{ t('blockEditor.chargementDeLEditeur') }}</p>
+    <p v-else-if="!pret" class="py-4 text-sm text-doux">
+      {{ t('blockEditor.chargementDeLEditeur') }}
+    </p>
 
     <div v-show="pret && !error" ref="hote" class="relative min-h-[50vh]" />
 
@@ -257,12 +271,15 @@ onBeforeUnmount(() => {
         class="rounded px-1 text-sm leading-none hover:bg-survol hover:text-texte"
         :title="t('blockEditor.insererUnBlocEnDessous')"
         @click="ajouterApres"
-      >+</button>
+      >
+        +
+      </button>
       <span
         draggable="true"
         class="cursor-grab rounded px-1 text-sm leading-none hover:bg-survol hover:text-texte active:cursor-grabbing"
         :title="t('blockEditor.deplacerLeBloc')"
-      >⠿</span>
+        >⠿</span
+      >
     </div>
 
     <ul
@@ -276,7 +293,9 @@ onBeforeUnmount(() => {
           :class="i === surligne ? 'bg-survol' : 'hover:bg-survol'"
           @mouseenter="surligne = i"
           @click="choisirInsertion(i)"
-        >{{ p.label }}</button>
+        >
+          {{ p.label }}
+        </button>
       </li>
     </ul>
   </div>

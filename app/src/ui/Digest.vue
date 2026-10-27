@@ -11,7 +11,9 @@ const props = defineProps<{ entities: Entity[] }>()
 const emit = defineEmits<{ agenda: [] }>()
 
 const settings = useReglages()
-const signaux = computed(() => resume(props.entities, Date.now(), settings.value.seuilDormant))
+const signaux = computed(() =>
+  resume(props.entities, Date.now(), settings.value.seuilDormant),
+)
 </script>
 
 <template>
@@ -24,7 +26,9 @@ const signaux = computed(() => resume(props.entities, Date.now(), settings.value
       <button
         class="text-xs text-lien underline-offset-2 hover:underline"
         @click="emit('agenda')"
-      >{{ t('digest.voirLAgenda') }}</button>
+      >
+        {{ t('digest.voirLAgenda') }}
+      </button>
     </div>
 
     <ul class="space-y-1">
@@ -33,7 +37,9 @@ const signaux = computed(() => resume(props.entities, Date.now(), settings.value
           class="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
           :class="s.gravite === 'alerte' ? 'bg-alerte' : 'bg-faible'"
         />
-        <span :class="s.gravite === 'alerte' ? 'text-alerte' : ''">{{ t(`signal.${s.key}`, s.params) }}</span>
+        <span :class="s.gravite === 'alerte' ? 'text-alerte' : ''">{{
+          t(`signal.${s.key}`, s.params)
+        }}</span>
       </li>
     </ul>
   </section>

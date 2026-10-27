@@ -58,12 +58,14 @@ const rendus = computed(() =>
 
 function basculer(id: string) {
   const s = new Set(plies.value)
-  s.has(id) ? s.delete(id) : s.add(id)
+  if (s.has(id)) s.delete(id)
+  else s.add(id)
   plies.value = s
 }
 
 const toutPlie = computed(
-  () => pliables(sections.value).length > 0 &&
+  () =>
+    pliables(sections.value).length > 0 &&
     pliables(sections.value).every((s) => plies.value.has(s.id)),
 )
 
@@ -110,7 +112,9 @@ function surClic(e: MouseEvent) {
       <button
         class="rounded px-1.5 py-0.5 text-xs text-faible hover:bg-survol hover:text-doux"
         @click="toutBasculer"
-      >{{ t(toutPlie ? 'preview.toutDeplier' : 'preview.toutReplier') }}</button>
+      >
+        {{ t(toutPlie ? 'preview.toutDeplier' : 'preview.toutReplier') }}
+      </button>
     </div>
 
     <template v-for="(r, k) in rendus" :key="r.section.id">
@@ -123,61 +127,66 @@ function surClic(e: MouseEvent) {
             :title="t(plies.has(r.section.id) ? 'preview.deplier' : 'preview.replier')"
             :aria-expanded="!plies.has(r.section.id)"
             @click="basculer(r.section.id)"
-          >{{ plies.has(r.section.id) ? '▸' : '▾' }}</button>
-          <!-- eslint-disable-next-line vue/no-v-html -- markdown-it, html désactivé -->
+          >
+            {{ plies.has(r.section.id) ? '▸' : '▾' }}
+          </button>
+          <!-- eslint-disable vue/no-v-html -- markdown-it, `html: false` -->
           <div
             class="prose-note min-w-0 flex-1 cursor-pointer"
             :title="libelle(r.section)"
             @click="basculer(r.section.id)"
             v-html="r.titre[0]?.genre === 'markdown' ? r.titre[0].html : ''"
           />
+          <!-- eslint-enable vue/no-v-html -->
         </div>
 
         <template v-if="!plies.has(r.section.id)">
-    <template v-for="(s, i) in r.segments" :key="i">
-      <!-- eslint-disable-next-line vue/no-v-html -- markdown-it, html désactivé -->
-      <div v-if="s.genre === 'markdown'" class="prose-note" v-html="s.html" />
-      <pre
-        v-else-if="s.genre === 'hub' && !settings.blocsHub"
-        class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
-      >{{ raw(JSON.stringify(s.block.critere, null, 2)) }}</pre>
-      <BlocHub
-        v-else-if="s.genre === 'hub'"
-        :block="s.block"
-        :index="index"
-        @choose="emit('choose', $event)"
-      />
-      <BlocMermaid
-        v-else-if="s.genre === 'mermaid' && settings.diagrammes"
-        :source="s.source"
-      />
-      <pre
-        v-else-if="s.genre === 'mermaid'"
-        class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
-      >{{ s.source.trim() }}</pre>
-      <pre
-        v-else-if="s.genre === 'cellule' && !settings.cells"
-        class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
-      >{{ s.cell.code.trim() }}</pre>
-      <CelluleCode
-        v-else-if="s.genre === 'cellule'"
-        :cell="s.cell"
-        :runner="runner"
-        :index="index"
-        :variables-coffre="variablesCoffre"
-        :variables-note="variablesNote"
-        @output="(end, text) => emit('output', end + r.section.decalage, text)"
-      />
-      <div
-        v-else
-        class="my-4 rounded-lg border border-alerte-bordure bg-alerte-fond p-3"
-      >
-        <p class="text-sm font-medium text-alerte">
-          {{ t('preview.blocHubInvalide') }} {{ s.message }}
-        </p>
-        <pre class="mt-2 overflow-x-auto font-mono text-xs text-alerte">{{ s.source }}</pre>
-      </div>
-    </template>
+          <template v-for="(s, i) in r.segments" :key="i">
+            <!-- eslint-disable-next-line vue/no-v-html -- markdown-it, html désactivé -->
+            <div v-if="s.genre === 'markdown'" class="prose-note" v-html="s.html" />
+            <pre
+              v-else-if="s.genre === 'hub' && !settings.blocsHub"
+              class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
+              >{{ raw(JSON.stringify(s.block.critere, null, 2)) }}</pre>
+            <BlocHub
+              v-else-if="s.genre === 'hub'"
+              :block="s.block"
+              :index="index"
+              @choose="emit('choose', $event)"
+            />
+            <BlocMermaid
+              v-else-if="s.genre === 'mermaid' && settings.diagrammes"
+              :source="s.source"
+            />
+            <pre
+              v-else-if="s.genre === 'mermaid'"
+              class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
+              >{{ s.source.trim() }}</pre>
+            <pre
+              v-else-if="s.genre === 'cellule' && !settings.cells"
+              class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
+              >{{ s.cell.code.trim() }}</pre>
+            <CelluleCode
+              v-else-if="s.genre === 'cellule'"
+              :cell="s.cell"
+              :runner="runner"
+              :index="index"
+              :variables-coffre="variablesCoffre"
+              :variables-note="variablesNote"
+              @output="(end, text) => emit('output', end + r.section.decalage, text)"
+            />
+            <div
+              v-else
+              class="my-4 rounded-lg border border-alerte-bordure bg-alerte-fond p-3"
+            >
+              <p class="text-sm font-medium text-alerte">
+                {{ t('preview.blocHubInvalide') }} {{ s.message }}
+              </p>
+              <pre class="mt-2 overflow-x-auto font-mono text-xs text-alerte">{{
+                s.source
+              }}</pre>
+            </div>
+          </template>
         </template>
       </div>
     </template>

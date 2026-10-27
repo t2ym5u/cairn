@@ -17,7 +17,7 @@ describe('formaterChamp', () => {
     expect(JSON.stringify(rows)).not.toContain('object Object')
   })
 
-  it('expose les champs annexes d\'un jalon', () => {
+  it("expose les champs annexes d'un jalon", () => {
     const jalon = [{ title: 'Recette', due: '2026-12-01', reached: false }]
 
     // Sans traducteur, la clé passe telle quelle : le domaine ne connaît

@@ -104,6 +104,7 @@ const field =
       class="w-full rounded-lg border border-forte bg-transparent px-3 py-2 outline-none placeholder:text-faible focus:border-focus"
     />
     <p class="mt-1 text-xs text-doux">
+      <!-- eslint-disable-next-line vue/no-v-html -- message du catalogue : notre texte, jamais une saisie -->
       <span v-html="t('search.grammaire')" />
     </p>
 
@@ -111,23 +112,35 @@ const field =
       <div class="mb-2 flex flex-wrap items-center gap-1">
         <span class="mr-1 text-xs text-doux">{{ t('search.type') }}</span>
         <button
-          v-for="t in TYPES"
-          :key="t"
+          v-for="ty in TYPES"
+          :key="ty"
           class="rounded px-2 py-0.5 text-xs"
-          :class="types.includes(t) ? 'bg-inverse text-sur-inverse' : 'bg-survol hover:bg-actif'"
-          @click="types = toggle(types, t)"
-        >{{ t }}</button>
+          :class="
+            types.includes(ty)
+              ? 'bg-inverse text-sur-inverse'
+              : 'bg-survol hover:bg-actif'
+          "
+          @click="types = toggle(types, ty)"
+        >
+          {{ t(`type.${ty}`) }}
+        </button>
       </div>
 
       <div v-if="tousTags.length" class="mb-2 flex flex-wrap items-center gap-1">
         <span class="mr-1 text-xs text-doux">{{ t('search.tag') }}</span>
         <button
-          v-for="t in tousTags.slice(0, 20)"
-          :key="t.tag"
+          v-for="e in tousTags.slice(0, 20)"
+          :key="e.tag"
           class="rounded px-2 py-0.5 text-xs"
-          :class="tags.includes(t.tag) ? 'bg-inverse text-sur-inverse' : 'bg-survol hover:bg-actif'"
-          @click="tags = toggle(tags, t.tag)"
-        >{{ t.tag }} <span class="text-faible">{{ t.nombre }}</span></button>
+          :class="
+            tags.includes(e.tag)
+              ? 'bg-inverse text-sur-inverse'
+              : 'bg-survol hover:bg-actif'
+          "
+          @click="tags = toggle(tags, e.tag)"
+        >
+          {{ e.tag }} <span class="text-faible">{{ e.nombre }}</span>
+        </button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -143,7 +156,9 @@ const field =
           v-if="active"
           class="ml-auto text-xs text-doux underline-offset-2 hover:underline"
           @click="reset"
-        >{{ t('search.toutEffacer') }}</button>
+        >
+          {{ t('search.toutEffacer') }}
+        </button>
       </div>
     </section>
 
@@ -174,10 +189,14 @@ const field =
             @click="emit('choose', r.entity.id)"
           >
             <span class="flex items-baseline gap-2">
-              <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ r.entity.title }}</span>
+              <span class="min-w-0 flex-1 truncate text-sm font-medium">{{
+                r.entity.title
+              }}</span>
               <span class="shrink-0 text-xs text-faible">{{ r.entity.type }}</span>
             </span>
-            <span class="mt-0.5 block font-mono text-xs text-faible">{{ r.entity.id }}</span>
+            <span class="mt-0.5 block font-mono text-xs text-faible">{{
+              r.entity.id
+            }}</span>
             <span v-if="r.extracted" class="mt-1 block text-xs leading-relaxed text-doux">
               <template v-for="(m, i) in decouperExtrait(r.extracted)" :key="i"
                 ><mark v-if="m.trouve" class="rounded bg-lien-fond px-0.5 text-lien">{{
@@ -188,10 +207,11 @@ const field =
             </span>
             <span v-if="r.entity.tags.length" class="mt-1 flex flex-wrap gap-1">
               <span
-                v-for="t in r.entity.tags"
-                :key="t"
+                v-for="tag in r.entity.tags"
+                :key="tag"
                 class="rounded bg-survol px-1.5 py-0.5 text-xs text-doux"
-              >{{ t }}</span>
+                >{{ tag }}</span
+              >
             </span>
           </button>
         </li>

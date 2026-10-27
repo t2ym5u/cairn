@@ -8,13 +8,7 @@
  */
 import Database from '@tauri-apps/plugin-sql'
 import type { Entity } from '../../domain/types'
-import type {
-  Critere,
-  CritereAgrege,
-  Groupe,
-  IndexPort,
-  Resultat,
-} from '../../ports'
+import type { Critere, CritereAgrege, Groupe, IndexPort, Resultat } from '../../ports'
 import { requeteAgregation, requeteRecherche } from './sql'
 import { ErreurAffichable } from '../../domain/errors'
 
@@ -138,9 +132,7 @@ export class SqliteIndex implements IndexPort {
     }
     // Embeddings survive a rebuild: only orphans are purged, since recomputing
     // a whole transcript is expensive.
-    await db.execute(
-      'DELETE FROM embeddings WHERE id NOT IN (SELECT id FROM entites)',
-    )
+    await db.execute('DELETE FROM embeddings WHERE id NOT IN (SELECT id FROM entites)')
   }
 
   async #insererLot(db: Database, lot: Entity[]) {
@@ -148,10 +140,21 @@ export class SqliteIndex implements IndexPort {
     const rows = lot.map((e) => {
       const base = params.length
       params.push(
-        e.id, e.type, e.title, e.created, e.modified,
-        field(e, 'projet'), field(e, 'statut'), field(e, 'debut'), field(e, 'echeance'),
-        field(e, 'origine'), field(e, 'date'), field(e, 'contexte'),
-        JSON.stringify(e.tags), e.content, JSON.stringify(e),
+        e.id,
+        e.type,
+        e.title,
+        e.created,
+        e.modified,
+        field(e, 'projet'),
+        field(e, 'statut'),
+        field(e, 'debut'),
+        field(e, 'echeance'),
+        field(e, 'origine'),
+        field(e, 'date'),
+        field(e, 'contexte'),
+        JSON.stringify(e.tags),
+        e.content,
+        JSON.stringify(e),
       )
       return `(${Array.from({ length: 15 }, (_, k) => `$${base + k + 1}`).join(',')})`
     })
@@ -175,10 +178,10 @@ export class SqliteIndex implements IndexPort {
     for (const e of lot) {
       for (const lien of e.links) {
         for (const cible of ciblesLien(lien)) {
-          await db.execute(
-            'INSERT OR IGNORE INTO liens (source,cible) VALUES ($1,$2)',
-            [e.id, cible],
-          )
+          await db.execute('INSERT OR IGNORE INTO liens (source,cible) VALUES ($1,$2)', [
+            e.id,
+            cible,
+          ])
         }
       }
     }
@@ -245,7 +248,9 @@ export class SqliteIndex implements IndexPort {
     void text
     void limite
     const db = await this.#base()
-    const [{ n }] = await db.select<{ n: number }[]>('SELECT COUNT(*) AS n FROM embeddings')
+    const [{ n }] = await db.select<{ n: number }[]>(
+      'SELECT COUNT(*) AS n FROM embeddings',
+    )
     if (!n) {
       throw new ErreurAffichable('erreur.aucunEmbedding')
     }

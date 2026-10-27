@@ -48,7 +48,9 @@ function remove(tag: string) {
       class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
       :title="t('tagManager.unifierLesTagsDuCoffre')"
       @click="ouvert = !ouvert"
-    >{{ t('tagManager.tags') }}</button>
+    >
+      {{ t('tagManager.tags') }}
+    </button>
 
     <div
       v-if="ouvert"
@@ -58,9 +60,15 @@ function remove(tag: string) {
         {{ t('tagManager.renommerVersUnTagExistant') }}
       </p>
 
-      <p v-if="!tags.length" class="text-sm text-doux">{{ t('tagManager.aucunTagDansLeCoffre') }}</p>
+      <p v-if="!tags.length" class="text-sm text-doux">
+        {{ t('tagManager.aucunTagDansLeCoffre') }}
+      </p>
 
-      <div v-for="e in tags" :key="e.tag" class="border-b border-douce py-1 last:border-0">
+      <div
+        v-for="e in tags"
+        :key="e.tag"
+        class="border-b border-douce py-1 last:border-0"
+      >
         <div v-if="edite === e.tag" class="flex items-center gap-1">
           <input
             v-model="saisie"
@@ -69,15 +77,16 @@ function remove(tag: string) {
             @keydown.enter="valider"
             @keydown.esc="edite = undefined"
           />
-          <button
-            class="rounded px-1.5 py-1 text-xs hover:bg-survol"
-            @click="valider"
-          >{{ fusionne ? 'Fusionner' : 'Renommer' }}</button>
+          <button class="rounded px-1.5 py-1 text-xs hover:bg-survol" @click="valider">
+            {{ fusionne ? 'Fusionner' : 'Renommer' }}
+          </button>
           <button
             class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
             :title="t('tagManager.retirerCeTagDeToutes')"
             @click="remove(e.tag)"
-          >{{ t('tagManager.supprimer') }}</button>
+          >
+            {{ t('tagManager.supprimer') }}
+          </button>
         </div>
 
         <button

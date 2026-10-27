@@ -15,12 +15,18 @@ const ACTIONS = [
 describe('dateCalendaire', () => {
   it('prend l’échéance d’une action ou d’un projet', () => {
     expect(dateCalendaire(ACTIONS[0])).toBe('2026-03-10')
-    expect(dateCalendaire(e('p.md', 'type: projet\necheance: 2026-05-01'))).toBe('2026-05-01')
+    expect(dateCalendaire(e('p.md', 'type: projet\necheance: 2026-05-01'))).toBe(
+      '2026-05-01',
+    )
   })
 
   it('prend la date d’une réunion ou d’une décision', () => {
-    expect(dateCalendaire(e('r.md', 'type: reunion\ndate: 2026-02-02'))).toBe('2026-02-02')
-    expect(dateCalendaire(e('d.md', 'type: decision\ndate: 2026-02-03'))).toBe('2026-02-03')
+    expect(dateCalendaire(e('r.md', 'type: reunion\ndate: 2026-02-02'))).toBe(
+      '2026-02-02',
+    )
+    expect(dateCalendaire(e('d.md', 'type: decision\ndate: 2026-02-03'))).toBe(
+      '2026-02-03',
+    )
   })
 
   it('rend undefined pour ce qui n’a pas sa place sur un calendrier', () => {
@@ -99,7 +105,10 @@ describe('chronologie', () => {
   })
 
   it('écarte ce qui n’a pas de date : une entrée sans date n’a pas de place', () => {
-    expect(chronologie(entites).flatMap((m) => m.entities).map((x) => x.title))
-      .not.toContain('Sans date')
+    expect(
+      chronologie(entites)
+        .flatMap((m) => m.entities)
+        .map((x) => x.title),
+    ).not.toContain('Sans date')
   })
 })

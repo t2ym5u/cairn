@@ -34,7 +34,12 @@ function build(block: Insertion['block'], schema: Schema): Node | null {
     case 'taches': {
       const p = paragraph()
       const item = n.list_item
-      const list = block.genre === 'taches' ? n.bullet_list : block.ordonnee ? n.ordered_list : n.bullet_list
+      const list =
+        block.genre === 'taches'
+          ? n.bullet_list
+          : block.ordonnee
+            ? n.ordered_list
+            : n.bullet_list
       if (!p || !item || !list) return null
       // In GFM a checkbox is a list item carrying `checked`.
       const attrs = block.genre === 'taches' ? { checked: false } : null

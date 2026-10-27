@@ -46,7 +46,8 @@ export class TauriVault implements VaultPort {
       path ??
       (await open({ directory: true, multiple: false, title: 'Choisir le coffre' }))
     if (typeof chosen !== 'string') return null
-    if (!(await exists(chosen))) throw new ErreurAffichable('erreur.coffreIntrouvable', { chemin: chosen })
+    if (!(await exists(chosen)))
+      throw new ErreurAffichable('erreur.coffreIntrouvable', { chemin: chosen })
     this.#root = chosen
     localStorage.setItem(CLE_RACINE, chosen)
     await this.#ensureGitignore()
@@ -169,7 +170,8 @@ export class TauriVault implements VaultPort {
     for (const e of entrees) {
       if (e.name.startsWith('.') || IGNORES.has(e.name)) continue
       const relative = prefixe ? `${prefixe}/${e.name}` : e.name
-      if (e.isDirectory) sorties.push(...(await this.#walk(`${absolu}/${e.name}`, relative)))
+      if (e.isDirectory)
+        sorties.push(...(await this.#walk(`${absolu}/${e.name}`, relative)))
       else if (e.name.toLowerCase().endsWith('.md')) sorties.push(relative)
     }
     return sorties

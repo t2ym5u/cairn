@@ -70,7 +70,12 @@ const PROPRES: Record<EntityType, ChampEditable[]> = {
   ],
   reunion: [
     { key: 'date', label: 'field.date', controle: 'date' },
-    { key: 'participants', label: 'field.participants', controle: 'references', cible: 'personne' },
+    {
+      key: 'participants',
+      label: 'field.participants',
+      controle: 'references',
+      cible: 'personne',
+    },
     { key: 'projects', label: 'field.projects', controle: 'references', cible: 'projet' },
     { key: 'transcribedAt', label: 'field.transcribedAt', controle: 'lecture' },
     { key: 'audio', label: 'field.audio', controle: 'lecture' },
@@ -82,7 +87,9 @@ const PROPRES: Record<EntityType, ChampEditable[]> = {
     { key: 'choice', label: 'field.choice', controle: 'texte' },
     { key: 'consequences', label: 'field.consequences', controle: 'texte' },
   ],
-  note: [{ key: 'project', label: 'field.project', controle: 'reference', cible: 'projet' }],
+  note: [
+    { key: 'project', label: 'field.project', controle: 'reference', cible: 'projet' },
+  ],
   personne: [{ key: 'email', label: 'field.email', controle: 'texte' }],
 }
 

@@ -16,7 +16,9 @@ describe('analyserLigne', () => {
   })
 
   it('ignore les lignes de journal et les bannières', () => {
-    expect(analyserLigne('whisper_init_from_file_with_params_no_state: loading')).toBeNull()
+    expect(
+      analyserLigne('whisper_init_from_file_with_params_no_state: loading'),
+    ).toBeNull()
     expect(analyserLigne('')).toBeNull()
   })
 
@@ -28,7 +30,7 @@ describe('analyserLigne', () => {
 })
 
 describe('ligne réelle de whisper-cli 1.9.5', () => {
-  it('analyse la sortie capturée sur l\'échantillon jfk.wav', () => {
+  it("analyse la sortie capturée sur l'échantillon jfk.wav", () => {
     // Line captured verbatim on 2026-10-21, to pin down the expected format.
     const brute =
       '[00:00:00.000 --> 00:00:10.500]   And so, my fellow Americans, ask not ' +
@@ -56,15 +58,16 @@ describe('analyserSortie', () => {
 
 describe('versMarkdown', () => {
   it('horodate chaque segment en minutes et secondes', () => {
-    expect(versMarkdown([{ start: 65, end: 70, text: 'Salut' }])).toBe('**[01:05]** Salut')
+    expect(versMarkdown([{ start: 65, end: 70, text: 'Salut' }])).toBe(
+      '**[01:05]** Salut',
+    )
   })
 })
 
 describe('encoderWav', () => {
   it('produit un en-tête RIFF/WAVE conforme', () => {
     const wav = encoderWav(new Float32Array([0, 0.5, -0.5]))
-    const text = (d: number, n: number) =>
-      String.fromCharCode(...wav.slice(d, d + n))
+    const text = (d: number, n: number) => String.fromCharCode(...wav.slice(d, d + n))
     expect(text(0, 4)).toBe('RIFF')
     expect(text(8, 4)).toBe('WAVE')
     expect(text(36, 4)).toBe('data')

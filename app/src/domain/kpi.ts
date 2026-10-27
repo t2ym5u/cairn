@@ -59,7 +59,10 @@ export const actionsEnRetard = (entities: Entity[], maintenant = Date.now()): Ac
     .filter((a) => isActionOpen(a) && !!a.due && Date.parse(a.due) < maintenant)
 
 /** Mean age of open actions, in days. `null` when there are none. */
-export function ageMoyenActionsOuvertes(entities: Entity[], maintenant = Date.now()): number | null {
+export function ageMoyenActionsOuvertes(
+  entities: Entity[],
+  maintenant = Date.now(),
+): number | null {
   const ouvertes = entities.filter(isAction).filter(isActionOpen)
   if (!ouvertes.length) return null
   const total = ouvertes.reduce((somme, a) => somme + days(a.created, maintenant), 0)
@@ -142,10 +145,17 @@ export function flux(entities: Entity[], weeks = 12, maintenant = Date.now()): H
 
   for (const e of entities) {
     if (isAction(e)) {
-      dans(e.created) && dans(e.created)!.ouvertes++
-      if (e.status === 'fait') dans(e.modified) && dans(e.modified)!.fermees++
+      // `dans()` n'est appelée qu'une fois par relevé : l'écrire deux fois
+      // dans un `&&` la faisait chercher le seau deux fois pour rien.
+      const ouverte = dans(e.created)
+      if (ouverte) ouverte.ouvertes++
+      if (e.status === 'fait') {
+        const fermee = dans(e.modified)
+        if (fermee) fermee.fermees++
+      }
     } else if (isMeeting(e)) {
-      dans(e.date) && dans(e.date)!.reunions++
+      const reunion = dans(e.date)
+      if (reunion) reunion.reunions++
     }
   }
   return [...seaux.values()]

@@ -54,7 +54,11 @@ describe('les couches', () => {
         const autre = spec[1].match(/(?:^|\/)features\/([^/]+)\//)
         // Une dépendance assumée : la transcription réutilise la conversion
         // audio plutôt que d'en garder une seconde copie.
-        if (autre && autre[1] !== m[1] && !(m[1] === 'transcription' && autre[1] === 'audio')) {
+        if (
+          autre &&
+          autre[1] !== m[1] &&
+          !(m[1] === 'transcription' && autre[1] === 'audio')
+        ) {
           fautifs.push(`${f.rel} → ${spec[1]}`)
         }
       }

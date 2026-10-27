@@ -76,12 +76,16 @@ function surTouche(e: KeyboardEvent) {
       <span class="text-xs text-faible">
         {{ error ? '' : `Rangé dans ${DOSSIER}/ et marqué « capture »` }}
       </span>
-      <span v-if="error" class="min-w-0 flex-1 truncate text-xs text-erreur">{{ error }}</span>
+      <span v-if="error" class="min-w-0 flex-1 truncate text-xs text-erreur">{{
+        error
+      }}</span>
       <button
         class="ml-auto rounded-md bg-inverse px-3 py-1 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
         :disabled="!text.trim() || busy"
         @click="capturer"
-      >{{ t('quickCapture.capturer') }}</button>
+      >
+        {{ t('quickCapture.capturer') }}
+      </button>
     </div>
   </div>
 </template>

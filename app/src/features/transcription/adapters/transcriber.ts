@@ -26,9 +26,7 @@ export type LecteurAudio = (path: string) => Promise<Uint8Array>
 export async function cheminModele(): Promise<string> {
   const chosen = load().modeleWhisper.trim()
   if (chosen) {
-    return chosen.startsWith('~/')
-      ? join(await homeDir(), chosen.slice(2))
-      : chosen
+    return chosen.startsWith('~/') ? join(await homeDir(), chosen.slice(2)) : chosen
   }
   return join(await homeDir(), '.cache', 'whisper', 'ggml-tiny.bin')
 }
@@ -58,7 +56,8 @@ export class WhisperTranscriber implements TranscriberPort {
     const langue = options.langue ?? 'fr'
     // The language code reaches the arguments, so it is validated here too,
     // not solely relying on the capabilities' own validation.
-    if (!/^[a-z]{2}$/.test(langue)) throw new ErreurAffichable('erreur.codeLangueInvalide', { langue })
+    if (!/^[a-z]{2}$/.test(langue))
+      throw new ErreurAffichable('erreur.codeLangueInvalide', { langue })
 
     const template = await cheminModele()
     if (!(await exists(template))) {
@@ -97,9 +96,7 @@ export class WhisperTranscriber implements TranscriberPort {
     const code = await new Promise<number>((resolve, rejeter) => {
       commande.on('close', (d: { code: number | null }) => resolve(d.code ?? -1))
       commande.on('error', (e: string) =>
-        rejeter(
-          new ErreurAffichable('erreur.whisperIntrouvable', { detail: String(e) }),
-        ),
+        rejeter(new ErreurAffichable('erreur.whisperIntrouvable', { detail: String(e) })),
       )
       commande.spawn().catch(rejeter)
     })

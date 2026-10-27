@@ -98,7 +98,8 @@ function retirerVariable(nom: string) {
 
 function basculer(id: string) {
   const s = new Set(deplie.value)
-  s.has(id) ? s.delete(id) : s.add(id)
+  if (s.has(id)) s.delete(id)
+  else s.add(id)
   deplie.value = s
 }
 
@@ -122,8 +123,7 @@ const LIBELLE_THEME: Record<(typeof THEMES)[number], string> = {
   custom: 'theme.custom',
 }
 /** Transcription languages, translated like any other displayed label. */
-const libelleLangue = (l: (typeof LANGUES)[number]): string =>
-  t(`settings.langue.${l}`)
+const libelleLangue = (l: (typeof LANGUES)[number]): string => t(`settings.langue.${l}`)
 const LIBELLE_MOTEUR: Record<(typeof MOTEURS)[number], string> = {
   ollama: 'Ollama (local)',
   claude: 'Claude (API)',
@@ -189,7 +189,9 @@ const ajouterCalendrier = () =>
 
 const majCalendrier = (id: string, patch: Partial<Calendrier>) =>
   emit('update', {
-    calendriers: props.settings.calendriers.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+    calendriers: props.settings.calendriers.map((c) =>
+      c.id === id ? { ...c, ...patch } : c,
+    ),
   })
 
 const retirerCalendrier = (id: string) =>
@@ -213,7 +215,9 @@ const field =
 
       <!-- ====================================================== apparence -->
       <section class="mb-5 rounded-lg border border-bordure p-4">
-        <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-doux">{{ t('settings.apparence') }}</h3>
+        <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-doux">
+          {{ t('settings.apparence') }}
+        </h3>
 
         <div class="mb-3 flex items-center justify-between gap-4">
           <label class="text-sm">{{ t('settings.theme') }}</label>
@@ -224,28 +228,39 @@ const field =
               class="px-3 py-1 text-sm first:rounded-l-md last:rounded-r-md"
               :class="settings.theme === th ? 'bg-actif' : 'hover:bg-survol'"
               @click="set('theme', th)"
-            >{{ t(LIBELLE_THEME[th]) }}</button>
+            >
+              {{ t(LIBELLE_THEME[th]) }}
+            </button>
           </div>
         </div>
 
-        <div v-if="settings.theme === 'custom'" class="mb-3 rounded-lg border border-bordure p-3">
+        <div
+          v-if="settings.theme === 'custom'"
+          class="mb-3 rounded-lg border border-bordure p-3"
+        >
           <div class="mb-2 flex items-center justify-between gap-4">
             <label class="text-sm">{{ t('settings.paletteDeDepart') }}</label>
             <div class="flex rounded-md border border-forte">
               <button
-                v-for="b in (['clair', 'sombre'] as const)"
+                v-for="b in ['clair', 'sombre'] as const"
                 :key="b"
                 class="px-3 py-1 text-sm first:rounded-l-md last:rounded-r-md"
                 :class="settings.baseCustom === b ? 'bg-actif' : 'hover:bg-survol'"
                 @click="set('baseCustom', b)"
-              >{{ b === 'clair' ? 'Claire' : 'Sombre' }}</button>
+              >
+                {{ b === 'clair' ? 'Claire' : 'Sombre' }}
+              </button>
             </div>
           </div>
           <p class="mb-2 text-xs text-doux">
             {{ t('settings.lesCouleursNonRedefiniesCi') }}
           </p>
 
-          <div v-for="j in JETONS" :key="j" class="flex items-center justify-between gap-3 py-0.5">
+          <div
+            v-for="j in JETONS"
+            :key="j"
+            class="flex items-center justify-between gap-3 py-0.5"
+          >
             <span class="text-sm">{{ t(LIBELLE_JETON[j]) }}</span>
             <div class="flex items-center gap-2">
               <input
@@ -258,7 +273,9 @@ const field =
                 class="w-12 text-right text-xs text-doux underline-offset-2 hover:underline disabled:opacity-0"
                 :disabled="!settings.palette[j]"
                 @click="retirerJeton(j)"
-              >{{ t('settings.defaut') }}</button>
+              >
+                {{ t('settings.defaut') }}
+              </button>
             </div>
           </div>
         </div>
@@ -278,7 +295,9 @@ const field =
             <button
               class="text-xs text-doux underline-offset-2 hover:underline"
               @click="set('accent', DEFAUTS.accent)"
-            >{{ t('settings.defaut') }}</button>
+            >
+              {{ t('settings.defaut') }}
+            </button>
           </div>
         </div>
 
@@ -286,7 +305,11 @@ const field =
           <p class="mb-2 text-sm font-medium">{{ t('settings.encadres') }}</p>
           <p class="mb-2 text-xs text-doux">{{ t('settings.encadresAide') }}</p>
 
-          <div v-for="(e, i) in settings.encadres" :key="i" class="mb-1 flex items-center gap-2">
+          <div
+            v-for="(e, i) in settings.encadres"
+            :key="i"
+            class="mb-1 flex items-center gap-2"
+          >
             <input
               type="text"
               :value="e.type"
@@ -298,7 +321,9 @@ const field =
               type="color"
               :value="couleurLisible(e.couleur)"
               class="h-7 w-10 shrink-0 cursor-pointer rounded border border-forte bg-transparent"
-              @input="majEncadre(i, { couleur: ($event.target as HTMLInputElement).value })"
+              @input="
+                majEncadre(i, { couleur: ($event.target as HTMLInputElement).value })
+              "
             />
             <input
               type="text"
@@ -306,7 +331,9 @@ const field =
               maxlength="2"
               placeholder="☕"
               :class="`${field} w-14 text-center`"
-              @change="majEncadre(i, { icone: ($event.target as HTMLInputElement).value })"
+              @change="
+                majEncadre(i, { icone: ($event.target as HTMLInputElement).value })
+              "
             />
             <span class="min-w-0 flex-1 truncate font-mono text-xs text-faible">
               &gt; [!{{ e.type || '…' }}]
@@ -315,13 +342,17 @@ const field =
               class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
               :title="t('settings.retirer')"
               @click="retirerEncadre(i)"
-            >✕</button>
+            >
+              ✕
+            </button>
           </div>
 
           <button
             class="mb-4 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
             @click="ajouterEncadre"
-          >{{ t('settings.ajouterUnEncadre') }}</button>
+          >
+            {{ t('settings.ajouterUnEncadre') }}
+          </button>
 
           <p class="mb-2 text-sm font-medium">{{ t('settings.polices') }}</p>
           <p class="mb-3 text-xs text-doux">
@@ -365,7 +396,9 @@ const field =
               min="11"
               max="24"
               :value="settings.tailleTexte"
-              @input="set('tailleTexte', Number(($event.target as HTMLInputElement).value))"
+              @input="
+                set('tailleTexte', Number(($event.target as HTMLInputElement).value))
+              "
             />
             <span class="w-14 text-right text-sm tabular-nums text-doux">
               {{ settings.tailleTexte }}px
@@ -387,14 +420,20 @@ const field =
               :value="settings.largeurTexte || DEFAUTS.largeurTexte"
               :disabled="!settings.largeurTexte"
               class="disabled:opacity-40"
-              @input="set('largeurTexte', Number(($event.target as HTMLInputElement).value))"
+              @input="
+                set('largeurTexte', Number(($event.target as HTMLInputElement).value))
+              "
             />
             <button
               class="rounded-md border border-forte px-2 py-0.5 text-xs"
               :class="!settings.largeurTexte ? 'bg-actif' : 'hover:bg-survol'"
               :title="t('settings.occuperTouteLaLargeurDisponible')"
-              @click="set('largeurTexte', settings.largeurTexte ? 0 : DEFAUTS.largeurTexte)"
-            >{{ t('settings.full') }}</button>
+              @click="
+                set('largeurTexte', settings.largeurTexte ? 0 : DEFAUTS.largeurTexte)
+              "
+            >
+              {{ t('settings.full') }}
+            </button>
             <span class="w-14 text-right text-sm tabular-nums text-doux">
               {{ settings.largeurTexte ? `${settings.largeurTexte}px` : '100 %' }}
             </span>
@@ -402,7 +441,7 @@ const field =
         </div>
       </section>
 
-            <!-- =================================================== fonctionnalités -->
+      <!-- =================================================== fonctionnalités -->
       <!--
         Une fonctionnalité par bloc, pliée par défaut : l'en-tête et la bascule
         viennent du registre, seuls les réglages propres restent écrits ici.
@@ -425,7 +464,9 @@ const field =
               :title="t(deplie.has(f.id) ? 'settings.replier' : 'settings.deplier')"
               :aria-expanded="deplie.has(f.id)"
               @click="basculer(f.id)"
-            >{{ deplie.has(f.id) ? '▾' : '▸' }}</button>
+            >
+              {{ deplie.has(f.id) ? '▾' : '▸' }}
+            </button>
 
             <button class="min-w-0 flex-1 text-left" @click="basculer(f.id)">
               <span class="block text-sm font-medium">{{ t(f.label) }}</span>
@@ -444,7 +485,8 @@ const field =
               v-else
               class="mt-0.5 shrink-0 text-xs text-faible"
               :title="t('settings.toujoursActive')"
-            >—</span>
+              >—</span
+            >
           </div>
 
           <div v-if="deplie.has(f.id)" class="border-t border-bordure px-3 pb-3">
@@ -452,208 +494,281 @@ const field =
               {{ t('settings.permissions') }} <code>{{ f.permissions.join(', ') }}</code>
             </p>
 
-          <template v-if="f.id === 'cells'">
-            <div class="mt-3 border-t border-bordure pt-3">
-              <label class="block text-sm">{{ t('settings.variables') }}</label>
-              <p class="mb-2 text-xs text-doux">{{ t('settings.variablesAide') }}</p>
+            <template v-if="f.id === 'cells'">
+              <div class="mt-3 border-t border-bordure pt-3">
+                <label class="block text-sm">{{ t('settings.variables') }}</label>
+                <p class="mb-2 text-xs text-doux">{{ t('settings.variablesAide') }}</p>
 
-              <div v-for="(v, nom) in settings.variables" :key="nom" class="mb-1 flex gap-2">
-                <input
-                  type="text"
-                  :value="nom"
-                  :class="`${field} w-40 font-mono text-xs`"
-                  @change="renommerVariable(String(nom), ($event.target as HTMLInputElement).value)"
-                />
-                <input
-                  type="text"
-                  :value="v"
-                  :class="`${field} min-w-0 flex-1 font-mono text-xs`"
-                  @change="majVariable(String(nom), ($event.target as HTMLInputElement).value)"
-                />
+                <div
+                  v-for="(v, nom) in settings.variables"
+                  :key="nom"
+                  class="mb-1 flex gap-2"
+                >
+                  <input
+                    type="text"
+                    :value="nom"
+                    :class="`${field} w-40 font-mono text-xs`"
+                    @change="
+                      renommerVariable(
+                        String(nom),
+                        ($event.target as HTMLInputElement).value,
+                      )
+                    "
+                  />
+                  <input
+                    type="text"
+                    :value="v"
+                    :class="`${field} min-w-0 flex-1 font-mono text-xs`"
+                    @change="
+                      majVariable(String(nom), ($event.target as HTMLInputElement).value)
+                    "
+                  />
+                  <button
+                    class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
+                    :title="t('settings.retirer')"
+                    @click="retirerVariable(String(nom))"
+                  >
+                    ✕
+                  </button>
+                </div>
+
                 <button
-                  class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
-                  :title="t('settings.retirer')"
-                  @click="retirerVariable(String(nom))"
-                >✕</button>
+                  class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
+                  @click="ajouterVariable"
+                >
+                  {{ t('settings.ajouterUneVariable') }}
+                </button>
+              </div>
+            </template>
+
+            <template v-if="f.id === 'transcription'">
+              <div class="mt-3 border-t border-bordure pt-3">
+                <div class="mb-2 flex items-center justify-between gap-4">
+                  <label class="text-sm">{{ t('settings.langue') }}</label>
+                  <select
+                    :class="field"
+                    :value="settings.langueTranscription"
+                    @change="
+                      set(
+                        'langueTranscription',
+                        ($event.target as HTMLSelectElement).value,
+                      )
+                    "
+                  >
+                    <option v-for="l in LANGUES" :key="l" :value="l">
+                      {{ libelleLangue(l) }}
+                    </option>
+                  </select>
+                </div>
+                <label class="mb-1 block text-sm">{{
+                  t('settings.modeleWhisper')
+                }}</label>
+                <input
+                  type="text"
+                  :class="`${field} w-full font-mono text-xs`"
+                  :value="settings.modeleWhisper"
+                  :placeholder="t('settings.cacheWhisperGgmlLargeV3')"
+                  @change="
+                    set('modeleWhisper', ($event.target as HTMLInputElement).value)
+                  "
+                />
+                <p class="mt-1 text-xs text-doux">
+                  Vide : <code>~/.cache/whisper/ggml-tiny.bin</code>
+                </p>
+              </div>
+
+              <div class="mt-3 border-t border-bordure pt-3">
+                <label class="flex cursor-pointer items-start justify-between gap-4">
+                  <span class="min-w-0">
+                    <span class="block text-sm">{{
+                      t('settings.identifierLesIntervenants')
+                    }}</span>
+                    <!-- eslint-disable vue/no-v-html -- message du catalogue : notre texte -->
+                    <span
+                      class="block text-xs text-doux"
+                      v-html="t('settings.diarisationExplication')"
+                    />
+                    <!-- eslint-enable vue/no-v-html -->
+                  </span>
+                  <input
+                    type="checkbox"
+                    class="mt-1 shrink-0"
+                    :checked="settings.diarisation"
+                    @change="
+                      set('diarisation', ($event.target as HTMLInputElement).checked)
+                    "
+                  />
+                </label>
+
+                <div v-if="settings.diarisation" class="mt-2 space-y-2">
+                  <div>
+                    <label class="block text-xs text-doux">{{
+                      t('settings.modeleDeSegmentation')
+                    }}</label>
+                    <input
+                      type="text"
+                      :class="`${field} w-full font-mono text-xs`"
+                      :value="settings.modeleSegmentation"
+                      :placeholder="t('settings.cacheSherpaSegmentationOnnx')"
+                      @change="
+                        set(
+                          'modeleSegmentation',
+                          ($event.target as HTMLInputElement).value,
+                        )
+                      "
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-doux">{{
+                      t('settings.modeleDEmpreinteVocale')
+                    }}</label>
+                    <input
+                      type="text"
+                      :class="`${field} w-full font-mono text-xs`"
+                      :value="settings.modeleEmpreinte"
+                      :placeholder="t('settings.cacheSherpaEmbeddingOnnx')"
+                      @change="
+                        set('modeleEmpreinte', ($event.target as HTMLInputElement).value)
+                      "
+                    />
+                  </div>
+                </div>
+              </div>
+            </template>
+
+            <template v-if="f.id === 'extraction'">
+              <div class="mt-3 border-t border-bordure pt-3">
+                <div class="mb-2 flex items-center justify-between gap-4">
+                  <label class="text-sm">{{ t('settings.moteurParDefaut') }}</label>
+                  <select
+                    :class="field"
+                    :value="settings.moteurExtraction"
+                    @change="
+                      set('moteurExtraction', ($event.target as HTMLSelectElement).value)
+                    "
+                  >
+                    <option v-for="m in MOTEURS" :key="m" :value="m">
+                      {{ LIBELLE_MOTEUR[m] }}
+                    </option>
+                  </select>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                  <label class="text-sm">{{ t('settings.modeleOllama') }}</label>
+                  <input
+                    type="text"
+                    :class="`${field} w-44 font-mono text-xs`"
+                    :value="settings.modeleOllama"
+                    @change="
+                      set('modeleOllama', ($event.target as HTMLInputElement).value)
+                    "
+                  />
+                </div>
+                <!-- eslint-disable-next-line vue/no-v-html -- message du catalogue : notre texte, jamais une saisie -->
+                <p class="mt-2 text-xs text-doux" v-html="t('settings.cleApiClaude')" />
+              </div>
+            </template>
+
+            <template v-if="f.id === 'quick-capture'">
+              <div
+                v-if="settings.captureRapide"
+                class="mt-3 flex items-center justify-between gap-4 border-t border-bordure pt-3"
+              >
+                <div>
+                  <label class="text-sm">{{ t('settings.raccourci') }}</label>
+                  <p class="text-xs text-doux">
+                    Format Tauri, par exemple <code>Alt+Space</code>.
+                  </p>
+                </div>
+                <input
+                  type="text"
+                  :class="`${field} w-56 font-mono text-xs`"
+                  :value="settings.raccourciCapture"
+                  @change="
+                    set('raccourciCapture', ($event.target as HTMLInputElement).value)
+                  "
+                />
+              </div>
+            </template>
+
+            <template v-if="f.id === 'calendar'">
+              <p class="mb-3 text-xs text-doux">
+                {{ t('settings.urlIcalSecreteDUn') }}
+              </p>
+
+              <div v-for="c in settings.calendriers" :key="c.id" class="mb-2">
+                <div class="mb-1 flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    :checked="c.active"
+                    :title="t(c.active ? 'settings.affiche' : 'settings.masque')"
+                    @change="
+                      majCalendrier(c.id, {
+                        active: ($event.target as HTMLInputElement).checked,
+                      })
+                    "
+                  />
+                  <input
+                    type="text"
+                    :value="c.name"
+                    :placeholder="t('settings.nom')"
+                    :class="`${field} min-w-0 flex-1`"
+                    @change="
+                      majCalendrier(c.id, {
+                        name: ($event.target as HTMLInputElement).value,
+                      })
+                    "
+                  />
+                  <button
+                    class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
+                    :title="t('settings.retirer')"
+                    @click="retirerCalendrier(c.id)"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <input
+                  type="url"
+                  :value="c.url"
+                  :placeholder="t('settings.httpsCalendarGoogleComCalendar')"
+                  :class="`${field} w-full font-mono text-xs`"
+                  @change="
+                    majCalendrier(c.id, {
+                      url: ($event.target as HTMLInputElement).value,
+                    })
+                  "
+                />
               </div>
 
               <button
                 class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-                @click="ajouterVariable"
-              >{{ t('settings.ajouterUneVariable') }}</button>
-            </div>
-          </template>
-
-          <template v-if="f.id === 'transcription'">
-          <div class="mt-3 border-t border-bordure pt-3">
-            <div class="mb-2 flex items-center justify-between gap-4">
-              <label class="text-sm">{{ t('settings.langue') }}</label>
-              <select
-                :class="field"
-                :value="settings.langueTranscription"
-                @change="set('langueTranscription', ($event.target as HTMLSelectElement).value)"
+                @click="ajouterCalendrier"
               >
-                <option v-for="l in LANGUES" :key="l" :value="l">{{ libelleLangue(l) }}</option>
-              </select>
-            </div>
-            <label class="mb-1 block text-sm">{{ t('settings.modeleWhisper') }}</label>
-            <input
-              type="text"
-              :class="`${field} w-full font-mono text-xs`"
-              :value="settings.modeleWhisper"
-              :placeholder="t('settings.cacheWhisperGgmlLargeV3')"
-              @change="set('modeleWhisper', ($event.target as HTMLInputElement).value)"
-            />
-            <p class="mt-1 text-xs text-doux">
-              Vide : <code>~/.cache/whisper/ggml-tiny.bin</code>
-            </p>
-          </div>
+                {{ t('settings.ajouterUnCalendrier') }}
+              </button>
 
-          <div class="mt-3 border-t border-bordure pt-3">
-            <label class="flex cursor-pointer items-start justify-between gap-4">
-              <span class="min-w-0">
-                <span class="block text-sm">{{ t('settings.identifierLesIntervenants') }}</span>
-                <span class="block text-xs text-doux" v-html="t('settings.diarisationExplication')" />
-              </span>
-              <input
-                type="checkbox"
-                class="mt-1 shrink-0"
-                :checked="settings.diarisation"
-                @change="set('diarisation', ($event.target as HTMLInputElement).checked)"
-              />
-            </label>
-
-            <div v-if="settings.diarisation" class="mt-2 space-y-2">
-              <div>
-                <label class="block text-xs text-doux">{{ t('settings.modeleDeSegmentation') }}</label>
-                <input
-                  type="text"
-                  :class="`${field} w-full font-mono text-xs`"
-                  :value="settings.modeleSegmentation"
-                  :placeholder="t('settings.cacheSherpaSegmentationOnnx')"
-                  @change="set('modeleSegmentation', ($event.target as HTMLInputElement).value)"
-                />
-              </div>
-              <div>
-                <label class="block text-xs text-doux">{{ t('settings.modeleDEmpreinteVocale') }}</label>
-                <input
-                  type="text"
-                  :class="`${field} w-full font-mono text-xs`"
-                  :value="settings.modeleEmpreinte"
-                  :placeholder="t('settings.cacheSherpaEmbeddingOnnx')"
-                  @change="set('modeleEmpreinte', ($event.target as HTMLInputElement).value)"
-                />
-              </div>
-            </div>
-          </div>
-        
-          </template>
-
-          <template v-if="f.id === 'extraction'">
-          <div class="mt-3 border-t border-bordure pt-3">
-            <div class="mb-2 flex items-center justify-between gap-4">
-              <label class="text-sm">{{ t('settings.moteurParDefaut') }}</label>
-              <select
-                :class="field"
-                :value="settings.moteurExtraction"
-                @change="set('moteurExtraction', ($event.target as HTMLSelectElement).value)"
+              <label
+                class="mt-3 flex items-center gap-2 border-t border-bordure pt-3 text-sm"
               >
-                <option v-for="m in MOTEURS" :key="m" :value="m">{{ LIBELLE_MOTEUR[m] }}</option>
-              </select>
-            </div>
-            <div class="flex items-center justify-between gap-4">
-              <label class="text-sm">{{ t('settings.modeleOllama') }}</label>
-              <input
-                type="text"
-                :class="`${field} w-44 font-mono text-xs`"
-                :value="settings.modeleOllama"
-                @change="set('modeleOllama', ($event.target as HTMLInputElement).value)"
-              />
-            </div>
-            <p class="mt-2 text-xs text-doux" v-html="t('settings.cleApiClaude')" />
-          </div>
-        
-          </template>
-
-          <template v-if="f.id === 'quick-capture'">
-          <div
-            v-if="settings.captureRapide"
-            class="mt-3 flex items-center justify-between gap-4 border-t border-bordure pt-3"
-          >
-            <div>
-              <label class="text-sm">{{ t('settings.raccourci') }}</label>
-              <p class="text-xs text-doux">Format Tauri, par exemple <code>Alt+Space</code>.</p>
-            </div>
-            <input
-              type="text"
-              :class="`${field} w-56 font-mono text-xs`"
-              :value="settings.raccourciCapture"
-              @change="set('raccourciCapture', ($event.target as HTMLInputElement).value)"
-            />
-          </div>
-        
-          </template>
-
-          <template v-if="f.id === 'calendar'">
-          <p class="mb-3 text-xs text-doux">
-            {{ t('settings.urlIcalSecreteDUn') }}
-          </p>
-
-          <div v-for="c in settings.calendriers" :key="c.id" class="mb-2">
-            <div class="mb-1 flex items-center gap-2">
-              <input
-                type="checkbox"
-                :checked="c.active"
-                :title="t(c.active ? 'settings.affiche' : 'settings.masque')"
-                @change="majCalendrier(c.id, { active: ($event.target as HTMLInputElement).checked })"
-              />
-              <input
-                type="text"
-                :value="c.name"
-                :placeholder="t('settings.nom')"
-                :class="`${field} min-w-0 flex-1`"
-                @change="majCalendrier(c.id, { name: ($event.target as HTMLInputElement).value })"
-              />
-              <button
-                class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
-                :title="t('settings.retirer')"
-                @click="retirerCalendrier(c.id)"
-              >✕</button>
-            </div>
-            <input
-              type="url"
-              :value="c.url"
-              :placeholder="t('settings.httpsCalendarGoogleComCalendar')"
-              :class="`${field} w-full font-mono text-xs`"
-              @change="majCalendrier(c.id, { url: ($event.target as HTMLInputElement).value })"
-            />
-          </div>
-
-          <button
-            class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-            @click="ajouterCalendrier"
-          >{{ t('settings.ajouterUnCalendrier') }}</button>
-
-          <label class="mt-3 flex items-center gap-2 border-t border-bordure pt-3 text-sm">
-            <span class="flex-1">{{ t('settings.rafraichirAutomatiquement') }}</span>
-            <select
-              :value="settings.calendrierMinutes"
-              :class="field"
-              @change="set('calendrierMinutes', Number(($event.target as HTMLSelectElement).value))"
-            >
-              <option
-                v-for="o in INTERVALLES"
-                :key="o.minutes"
-                :value="o.minutes"
-              >{{ t(o.label) }}</option>
-            </select>
-          </label>
-          <p class="mt-1 text-xs text-doux">
-            {{ t('settings.aussiAuRetourSurL') }}
-          </p>
-        
-          </template>
-
+                <span class="flex-1">{{ t('settings.rafraichirAutomatiquement') }}</span>
+                <select
+                  :value="settings.calendrierMinutes"
+                  :class="field"
+                  @change="
+                    set(
+                      'calendrierMinutes',
+                      Number(($event.target as HTMLSelectElement).value),
+                    )
+                  "
+                >
+                  <option v-for="o in INTERVALLES" :key="o.minutes" :value="o.minutes">
+                    {{ t(o.label) }}
+                  </option>
+                </select>
+              </label>
+              <p class="mt-1 text-xs text-doux">
+                {{ t('settings.aussiAuRetourSurL') }}
+              </p>
+            </template>
           </div>
         </div>
 
@@ -661,7 +776,9 @@ const field =
         <div class="mb-2 rounded-lg border border-bordure p-3">
           <label class="flex cursor-pointer items-start justify-between gap-4">
             <span class="min-w-0">
-              <span class="block text-sm font-medium">{{ t('settings.rechercheSemantique') }}</span>
+              <span class="block text-sm font-medium">{{
+                t('settings.rechercheSemantique')
+              }}</span>
               <span class="block text-xs text-alerte">
                 {{ t('settings.embeddingsOllamaPasEncoreCablee') }}
               </span>
@@ -670,7 +787,9 @@ const field =
               type="checkbox"
               class="mt-1 shrink-0"
               :checked="settings.rechercheSemantique"
-              @change="set('rechercheSemantique', ($event.target as HTMLInputElement).checked)"
+              @change="
+                set('rechercheSemantique', ($event.target as HTMLInputElement).checked)
+              "
             />
           </label>
         </div>
@@ -679,7 +798,9 @@ const field =
         <div class="mb-2 rounded-lg border border-bordure p-3">
           <label class="flex cursor-pointer items-start justify-between gap-4">
             <span class="min-w-0">
-              <span class="block text-sm font-medium">{{ t('settings.raccourcisVsCode') }}</span>
+              <span class="block text-sm font-medium">{{
+                t('settings.raccourcisVsCode')
+              }}</span>
               <span class="block text-xs text-doux">
                 {{ t('settings.deplacerEtDupliquerDesLignes') }}
               </span>
@@ -688,28 +809,35 @@ const field =
               type="checkbox"
               class="mt-1 shrink-0"
               :checked="settings.raccourcisVscode"
-              @change="set('raccourcisVscode', ($event.target as HTMLInputElement).checked)"
+              @change="
+                set('raccourcisVscode', ($event.target as HTMLInputElement).checked)
+              "
             />
           </label>
         </div>
-
       </section>
 
       <!-- ======================================================== général -->
       <section class="mb-5 rounded-lg border border-bordure p-4">
-        <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-doux">{{ t('settings.general') }}</h3>
+        <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-doux">
+          {{ t('settings.general') }}
+        </h3>
 
         <div class="mb-3 flex items-center justify-between gap-4">
           <div>
             <label class="text-sm">{{ t('settings.langueDeLInterface') }}</label>
-            <p class="text-xs text-doux">{{ t('settings.seulsLesTextesAffichesSuivent') }}</p>
+            <p class="text-xs text-doux">
+              {{ t('settings.seulsLesTextesAffichesSuivent') }}
+            </p>
           </div>
           <select
             :class="field"
             :value="settings.langueUI"
             @change="set('langueUI', ($event.target as HTMLSelectElement).value)"
           >
-            <option v-for="l in LANGUES_UI" :key="l" :value="l">{{ LIBELLE_LANGUE_UI[l] }}</option>
+            <option v-for="l in LANGUES_UI" :key="l" :value="l">
+              {{ LIBELLE_LANGUE_UI[l] }}
+            </option>
           </select>
         </div>
 
@@ -720,7 +848,9 @@ const field =
             :value="settings.modeNoteDefaut"
             @change="set('modeNoteDefaut', ($event.target as HTMLSelectElement).value)"
           >
-            <option v-for="m in MODES_NOTE" :key="m" :value="m">{{ t(`noteView.${m}`) }}</option>
+            <option v-for="m in MODES_NOTE" :key="m" :value="m">
+              {{ t(`noteView.${m}`) }}
+            </option>
           </select>
         </div>
 
@@ -734,7 +864,9 @@ const field =
             :value="settings.editeurCode"
             @change="set('editeurCode', ($event.target as HTMLSelectElement).value)"
           >
-            <option v-for="e in EDITEURS" :key="e" :value="e">{{ t(LIBELLE_EDITEUR[e]) }}</option>
+            <option v-for="e in EDITEURS" :key="e" :value="e">
+              {{ t(LIBELLE_EDITEUR[e]) }}
+            </option>
           </select>
         </div>
 
@@ -750,7 +882,9 @@ const field =
               max="365"
               :class="`${field} w-20`"
               :value="settings.seuilDormant"
-              @change="set('seuilDormant', Number(($event.target as HTMLInputElement).value))"
+              @change="
+                set('seuilDormant', Number(($event.target as HTMLInputElement).value))
+              "
             />
             <span class="text-sm text-doux">{{ t('settings.jours') }}</span>
           </div>
@@ -764,7 +898,9 @@ const field =
         <button
           class="text-sm text-doux underline-offset-2 hover:underline"
           @click="emit('reset')"
-        >{{ t('settings.toutReinitialiser') }}</button>
+        >
+          {{ t('settings.toutReinitialiser') }}
+        </button>
       </footer>
     </div>
   </div>

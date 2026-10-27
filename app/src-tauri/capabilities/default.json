@@ -2,10 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Permissions de la fenetre principale",
-  "windows": [
-    "main",
-    "capture"
-  ],
+  "windows": ["main", "capture"],
   "permissions": [
     "core:default",
     "opener:default",
@@ -83,14 +80,7 @@
         {
           "name": "security",
           "cmd": "security",
-          "args": [
-            "find-generic-password",
-            "-s",
-            "personal-hub",
-            "-a",
-            "anthropic",
-            "-w"
-          ]
+          "args": ["find-generic-password", "-s", "personal-hub", "-a", "anthropic", "-w"]
         }
       ]
     },

@@ -35,7 +35,7 @@ export async function versMono16k(octets: Uint8Array): Promise<AudioDecode> {
   }
   await context.close()
 
-  const longueur = Math.ceil((decode.duration * TAUX_WHISPER))
+  const longueur = Math.ceil(decode.duration * TAUX_WHISPER)
   if (!longueur) throw new ErreurAffichable('erreur.enregistrementVide')
 
   const hors = new OfflineAudioContext(1, longueur, TAUX_WHISPER)

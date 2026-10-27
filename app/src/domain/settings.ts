@@ -6,7 +6,10 @@
  * back to its default rather than keeping the application from starting.
  */
 
-import { EDITEURS as EDITEURS_INTERNE, type EditeurCode as EditeurCodeInterne } from './external-editor'
+import {
+  EDITEURS as EDITEURS_INTERNE,
+  type EditeurCode as EditeurCodeInterne,
+} from './external-editor'
 import { CHOIX, PERSONNALISE, pileDe, type RolePolice } from './fonts'
 import { cssDesEncadres, resoudreEncadres, TYPE_VALIDE, type Encadre } from './callouts'
 import { LANGUES_UI, type LangueUI } from './i18n'
@@ -21,7 +24,15 @@ export type Theme = (typeof THEMES)[number]
  * semantic tokens cover roles that follow from the others, and handing them
  * all over would mostly produce unreadable themes.
  */
-export const JETONS = ['fond', 'surface', 'survol', 'texte', 'doux', 'bordure', 'lien'] as const
+export const JETONS = [
+  'fond',
+  'surface',
+  'survol',
+  'texte',
+  'doux',
+  'bordure',
+  'lien',
+] as const
 export type Jeton = (typeof JETONS)[number]
 
 export const LIBELLE_JETON: Record<Jeton, string> = {
@@ -205,7 +216,10 @@ const booleen = (v: unknown, defaut: boolean): boolean =>
 
 /** Validates any object into complete settings, field by field. */
 export function normalise(raw: unknown): Reglages {
-  const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
+  const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<
+    string,
+    unknown
+  >
   const palette: Partial<Record<Jeton, string>> = {}
   const brutPalette = (
     typeof o.palette === 'object' && o.palette !== null ? o.palette : {}
@@ -220,17 +234,28 @@ export function normalise(raw: unknown): Reglages {
     theme: dans(THEMES, o.theme, DEFAUTS.theme),
     baseCustom: dans(['clair', 'sombre'] as const, o.baseCustom, DEFAUTS.baseCustom),
     palette,
-    accent: typeof o.accent === 'string' && HEXA.test(o.accent) ? o.accent : DEFAUTS.accent,
+    accent:
+      typeof o.accent === 'string' && HEXA.test(o.accent) ? o.accent : DEFAUTS.accent,
     tailleTexte: entier(o.tailleTexte, DEFAUTS.tailleTexte, 11, 24),
     // `0` is the sentinel for full width, deliberately outside the usual range.
-    polices: roles(o.polices, (role, v) =>
-      v === PERSONNALISE || CHOIX[role].some((p) => p.key === v) ? v : DEFAUTS.polices[role],
+    polices: roles(
+      o.polices,
+      (role, v) =>
+        v === PERSONNALISE || CHOIX[role].some((p) => p.key === v)
+          ? v
+          : DEFAUTS.polices[role],
       (role) => DEFAUTS.polices[role],
     ),
-    policesPerso: roles(o.policesPerso, (_role, v) => v.slice(0, 64), () => ''),
+    policesPerso: roles(
+      o.policesPerso,
+      (_role, v) => v.slice(0, 64),
+      () => '',
+    ),
 
     largeurTexte:
-      Number(o.largeurTexte) === 0 ? 0 : entier(o.largeurTexte, DEFAUTS.largeurTexte, 480, 1600),
+      Number(o.largeurTexte) === 0
+        ? 0
+        : entier(o.largeurTexte, DEFAUTS.largeurTexte, 480, 1600),
 
     sidebarPliee: booleen(o.sidebarPliee, DEFAUTS.sidebarPliee),
 
@@ -256,16 +281,22 @@ export function normalise(raw: unknown): Reglages {
     langueUI: dans(LANGUES_UI, o.langueUI, DEFAUTS.langueUI),
     encadres: encadres(o.encadres),
     modeNoteDefaut: dans(MODES_NOTE, o.modeNoteDefaut, DEFAUTS.modeNoteDefaut),
-    langueTranscription: dans(LANGUES, o.langueTranscription, DEFAUTS.langueTranscription),
+    langueTranscription: dans(
+      LANGUES,
+      o.langueTranscription,
+      DEFAUTS.langueTranscription,
+    ),
     moteurExtraction: dans(MOTEURS, o.moteurExtraction, DEFAUTS.moteurExtraction),
-    modeleWhisper: typeof o.modeleWhisper === 'string' ? o.modeleWhisper : DEFAUTS.modeleWhisper,
+    modeleWhisper:
+      typeof o.modeleWhisper === 'string' ? o.modeleWhisper : DEFAUTS.modeleWhisper,
     diarisation: booleen(o.diarisation, DEFAUTS.diarisation),
     modeleSegmentation:
       typeof o.modeleSegmentation === 'string' ? o.modeleSegmentation : '',
     modeleEmpreinte: typeof o.modeleEmpreinte === 'string' ? o.modeleEmpreinte : '',
-    modeleOllama: typeof o.modeleOllama === 'string' && o.modeleOllama.trim()
-      ? o.modeleOllama
-      : DEFAUTS.modeleOllama,
+    modeleOllama:
+      typeof o.modeleOllama === 'string' && o.modeleOllama.trim()
+        ? o.modeleOllama
+        : DEFAUTS.modeleOllama,
     seuilDormant: entier(o.seuilDormant, DEFAUTS.seuilDormant, 1, 365),
     variables: variables(o.variables),
   }
@@ -292,7 +323,10 @@ function roles(
   valider: (role: RolePolice, value: string) => string,
   defaut: (role: RolePolice) => string,
 ): Record<RolePolice, string> {
-  const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
+  const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<
+    string,
+    unknown
+  >
   return Object.fromEntries(
     ROLES.map((role) => [
       role,
@@ -307,9 +341,13 @@ function encadres(raw: unknown): Encadre[] {
   return raw
     .filter((e): e is Record<string, unknown> => typeof e === 'object' && e !== null)
     .map((e) => ({
-      type: String(e.type ?? '').trim().toLowerCase(),
+      type: String(e.type ?? '')
+        .trim()
+        .toLowerCase(),
       couleur: String(e.couleur ?? '').trim(),
-      icone: String(e.icone ?? '').trim().slice(0, 2),
+      icone: String(e.icone ?? '')
+        .trim()
+        .slice(0, 2),
     }))
     .filter((e) => TYPE_VALIDE.test(e.type) && e.couleur)
 }
@@ -347,8 +385,7 @@ export function load(): Reglages {
   }
 }
 
-export const save = (r: Reglages): void =>
-  localStorage.setItem(CLE, JSON.stringify(r))
+export const save = (r: Reglages): void => localStorage.setItem(CLE, JSON.stringify(r))
 
 /**
  * Applies the visual settings to the document.

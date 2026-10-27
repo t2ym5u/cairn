@@ -6,9 +6,9 @@
 import type { Entity, EntityType } from './types'
 
 const DOSSIER: Record<EntityType, string> = {
-  'projet': 'projets',
+  projet: 'projets',
   action: 'actions',
-  'reunion': 'reunions',
+  reunion: 'reunions',
   decision: 'decisions',
   note: 'notes',
   personne: 'personnes',

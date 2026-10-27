@@ -91,9 +91,7 @@ export const slash = (ecouteur: Ecouteur) =>
               return
             }
             // The leading slash, when there is one, is not part of the filter.
-            const filtre = view.state.doc
-              .textBetween(depuis, curseur)
-              .replace(/^\//, '')
+            const filtre = view.state.doc.textBetween(depuis, curseur).replace(/^\//, '')
             // A space ends the command: it is ordinary text from there on.
             if (filtre.includes(' ')) {
               view.dispatch(view.state.tr.setMeta(cleSlash, null))

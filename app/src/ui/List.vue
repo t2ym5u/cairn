@@ -6,9 +6,7 @@ const emit = defineEmits<{ choose: [id: string] }>()
 </script>
 
 <template>
-  <section
-    class="rounded-lg border border-bordure bg-surface"
-  >
+  <section class="rounded-lg border border-bordure bg-surface">
     <h2 class="border-b border-bordure px-4 py-2 text-sm font-semibold">
       {{ title }}
       <span class="ml-1 font-normal tabular-nums text-faible">{{ entities.length }}</span>

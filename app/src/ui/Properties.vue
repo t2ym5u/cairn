@@ -46,8 +46,7 @@ const titreDe = (id: string): string =>
 
 /** An empty value clears the field rather than writing an empty string. */
 function set(key: string, value: unknown) {
-  const clean =
-    typeof value === 'string' && !value.trim() ? undefined : value
+  const clean = typeof value === 'string' && !value.trim() ? undefined : value
   emit('update', { [key]: clean })
 }
 
@@ -58,7 +57,10 @@ function ajouterReference(field: ChampEditable, id: string) {
 }
 
 const retirerReference = (field: ChampEditable, id: string) =>
-  set(field.key, list(field.key).filter((x) => x !== id))
+  set(
+    field.key,
+    list(field.key).filter((x) => x !== id),
+  )
 
 /* ----------------------------------------------------------------- jalons */
 
@@ -85,6 +87,35 @@ const lignesJalons = computed(() => brouillonJalons.value ?? jalons.value)
 
 function saisirJalon(i: number, patch: Partial<Milestone>) {
   brouillonJalons.value = majJalon(lignesJalons.value, i, patch)
+}
+
+/*
+ * Chaque geste du gabarit a son nom.
+ *
+ * Deux instructions dans un `@change` ne survivent pas au formatage — Prettier
+ * les répartit sur deux lignes et Vue n'accepte plus l'expression. Les nommer
+ * règle le problème et dit mieux ce que fait le contrôle.
+ */
+function basculerJalon(i: number, e: Event) {
+  saisirJalon(i, { reached: (e.target as HTMLInputElement).checked })
+  validerJalons()
+}
+
+function saisirEcheance(i: number, e: Event) {
+  saisirJalon(i, { due: (e.target as HTMLInputElement).value || undefined })
+  validerJalons()
+}
+
+function supprimerJalon(i: number) {
+  brouillonJalons.value = null
+  ecrireJalons(retirerJalon(jalons.value, i))
+}
+
+/** Le `<select>` d'ajout se remet à vide : il choisit, il n'affiche pas. */
+function ajouterPuisVider(field: ChampEditable, e: Event) {
+  const select = e.target as HTMLSelectElement
+  ajouterReference(field, select.value)
+  select.value = ''
 }
 
 function validerJalons() {
@@ -157,32 +188,33 @@ const classeChamp =
           </option>
         </select>
 
-        <div v-else-if="c.controle === 'references'" class="flex flex-wrap items-center gap-1">
+        <div
+          v-else-if="c.controle === 'references'"
+          class="flex flex-wrap items-center gap-1"
+        >
           <span
             v-for="id in list(c.key)"
             :key="id"
             class="inline-flex items-center gap-1 rounded bg-survol px-1.5 py-0.5 text-xs"
           >
             {{ titreDe(id) }}
-            <button
-              class="text-faible hover:text-texte"
-              @click="retirerReference(c, id)"
-            >✕</button>
+            <button class="text-faible hover:text-texte" @click="retirerReference(c, id)">
+              ✕
+            </button>
           </span>
           <select
             class="rounded border border-transparent bg-transparent py-0.5 text-xs outline-none hover:border-forte"
             value=""
-            @change="
-              ajouterReference(c, ($event.target as HTMLSelectElement).value);
-              ($event.target as HTMLSelectElement).value = ''
-            "
+            @change="ajouterPuisVider(c, $event)"
           >
             <option value="">{{ t('properties.ajouter') }}</option>
             <option
               v-for="e in candidats(c.cible!).filter((x) => !list(c.key).includes(x.id))"
               :key="e.id"
               :value="e.id"
-            >{{ e.title }}</option>
+            >
+              {{ e.title }}
+            </option>
           </select>
         </div>
 
@@ -194,10 +226,7 @@ const classeChamp =
                 class="shrink-0"
                 :checked="j.reached"
                 :title="t(j.reached ? 'properties.franchi' : 'properties.aFranchir')"
-                @change="
-                  saisirJalon(i, { reached: ($event.target as HTMLInputElement).checked });
-                  validerJalons()
-                "
+                @change="basculerJalon(i, $event)"
               />
               <input
                 type="text"
@@ -205,31 +234,32 @@ const classeChamp =
                 :placeholder="t('properties.intituleDuJalon')"
                 :class="`${classeChamp} min-w-0 flex-1`"
                 :style="j.reached ? 'text-decoration: line-through' : ''"
-                @input="saisirJalon(i, { title: ($event.target as HTMLInputElement).value })"
+                @input="
+                  saisirJalon(i, { title: ($event.target as HTMLInputElement).value })
+                "
                 @change="validerJalons"
               />
               <input
                 type="date"
                 :value="j.due ?? ''"
                 :class="`${classeChamp} w-32 shrink-0`"
-                @change="
-                  saisirJalon(i, {
-                    due: ($event.target as HTMLInputElement).value || undefined,
-                  });
-                  validerJalons()
-                "
+                @change="saisirEcheance(i, $event)"
               />
               <button
                 class="shrink-0 rounded px-1 py-0.5 text-xs text-faible hover:bg-erreur-fond hover:text-erreur"
                 :title="t('properties.retirerCeJalon')"
-                @click="brouillonJalons = null; ecrireJalons(retirerJalon(jalons, i))"
-              >✕</button>
+                @click="supprimerJalon(i)"
+              >
+                ✕
+              </button>
             </li>
           </ul>
           <button
             class="rounded px-1 py-0.5 text-xs text-doux hover:bg-survol"
             @click="brouillonJalons = ajouterJalon(lignesJalons)"
-          >{{ t('properties.jalon') }}</button>
+          >
+            {{ t('properties.jalon') }}
+          </button>
         </div>
 
         <input
@@ -247,16 +277,23 @@ const classeChamp =
       <dt class="py-0.5 text-sm text-doux">{{ LIBELLE_LECTURE[c.key] ?? c.key }}</dt>
       <dd class="min-w-0">
         <ul class="space-y-0.5">
-          <li v-for="(l, i) in c.rows" :key="i" class="flex items-baseline gap-1.5 text-sm">
+          <li
+            v-for="(l, i) in c.rows"
+            :key="i"
+            class="flex items-baseline gap-1.5 text-sm"
+          >
             <span
               v-if="l.reached !== undefined"
               class="shrink-0 text-xs"
               :class="l.reached ? 'text-succes' : 'text-faible'"
-            >{{ l.reached ? '☑' : '☐' }}</span>
+              >{{ l.reached ? '☑' : '☐' }}</span
+            >
             <span :class="l.reached ? 'text-doux line-through' : ''">{{ l.text }}</span>
           </li>
         </ul>
-        <p class="px-1 text-xs text-faible">{{ t('properties.modifiableDansLEditeurMarkdown') }}</p>
+        <p class="px-1 text-xs text-faible">
+          {{ t('properties.modifiableDansLEditeurMarkdown') }}
+        </p>
       </dd>
     </template>
   </dl>

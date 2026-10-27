@@ -110,7 +110,11 @@ export function agenda(entities: Entity[], maintenant = Date.now()): GroupeAgend
     labelKey: t.labelKey,
     rows: rows
       .filter((l) => l.tranche === t.key)
-      .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') || a.entity.title.localeCompare(b.entity.title, 'fr')),
+      .sort(
+        (a, b) =>
+          (a.date ?? '').localeCompare(b.date ?? '') ||
+          a.entity.title.localeCompare(b.entity.title, 'fr'),
+      ),
   })).filter((g) => g.rows.length > 0)
 }
 
@@ -269,16 +273,36 @@ export function resume(
   // Un signal porte sa clé et ses paramètres ; l'accord et la langue sont
   // l'affaire de l'interface, qui seule sait laquelle est active.
   const signaux: Signal[] = [
-    { key: 'retard', gravite: 'alerte', nombre: retard.length,
-      params: { n: retard.length } },
-    { key: 'aujourdhui', gravite: 'information', nombre: aujourdhui.length,
-      params: { n: aujourdhui.length } },
-    { key: 'reunions', gravite: 'information', nombre: reunionsDuJour.length,
-      params: { n: reunionsDuJour.length } },
-    { key: 'semaine', gravite: 'information', nombre: week.length,
-      params: { n: week.length } },
-    { key: 'dormants', gravite: 'alerte', nombre: dormants.length,
-      params: { n: dormants.length, jours: seuilDormant } },
+    {
+      key: 'retard',
+      gravite: 'alerte',
+      nombre: retard.length,
+      params: { n: retard.length },
+    },
+    {
+      key: 'aujourdhui',
+      gravite: 'information',
+      nombre: aujourdhui.length,
+      params: { n: aujourdhui.length },
+    },
+    {
+      key: 'reunions',
+      gravite: 'information',
+      nombre: reunionsDuJour.length,
+      params: { n: reunionsDuJour.length },
+    },
+    {
+      key: 'semaine',
+      gravite: 'information',
+      nombre: week.length,
+      params: { n: week.length },
+    },
+    {
+      key: 'dormants',
+      gravite: 'alerte',
+      nombre: dormants.length,
+      params: { n: dormants.length, jours: seuilDormant },
+    },
   ]
 
   return sansProjet ? [] : signaux.filter((s) => s.nombre > 0)

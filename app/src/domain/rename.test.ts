@@ -16,23 +16,25 @@ describe('remplacerLiens', () => {
   const ancien = 'notes/ancien.md'
   const nouveau = 'archive/nouveau.md'
 
-  it('réécrit un lien simple sans ajouter d\'extension', () => {
+  it("réécrit un lien simple sans ajouter d'extension", () => {
     expect(remplacerLiens('Voir [[notes/ancien]].', ancien, nouveau)).toBe(
       'Voir [[archive/nouveau]].',
     )
   })
 
-  it('conserve l\'extension si le lien la portait', () => {
-    expect(remplacerLiens('[[notes/ancien.md]]', ancien, nouveau)).toBe('[[archive/nouveau.md]]')
+  it("conserve l'extension si le lien la portait", () => {
+    expect(remplacerLiens('[[notes/ancien.md]]', ancien, nouveau)).toBe(
+      '[[archive/nouveau.md]]',
+    )
   })
 
-  it('préserve l\'alias, qui appartient à l\'auteur du lien', () => {
+  it("préserve l'alias, qui appartient à l'auteur du lien", () => {
     expect(remplacerLiens('[[notes/ancien|mon texte]]', ancien, nouveau)).toBe(
       '[[archive/nouveau|mon texte]]',
     )
   })
 
-  it('préserve l\'ancre', () => {
+  it("préserve l'ancre", () => {
     expect(remplacerLiens('[[notes/ancien#section]]', ancien, nouveau)).toBe(
       '[[archive/nouveau#section]]',
     )
@@ -44,9 +46,11 @@ describe('remplacerLiens', () => {
     )
   })
 
-  it('laisse intacts les liens vers d\'autres notes', () => {
+  it("laisse intacts les liens vers d'autres notes", () => {
     const c = '[[notes/autre]] et [[notes/ancien]]'
-    expect(remplacerLiens(c, ancien, nouveau)).toBe('[[notes/autre]] et [[archive/nouveau]]')
+    expect(remplacerLiens(c, ancien, nouveau)).toBe(
+      '[[notes/autre]] et [[archive/nouveau]]',
+    )
   })
 
   it('réécrit toutes les occurrences', () => {

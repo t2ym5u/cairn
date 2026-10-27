@@ -49,9 +49,10 @@ export const transcription: Fonctionnalite = {
   id: 'transcription',
   label: 'Transcription',
   description: '…',
-  reglage: 'transcription',        // la clé de réglage qui l'éteint
+  reglage: 'transcription', // la clé de réglage qui l'éteint
   permissions: ['shell:allow-execute'],
-  note: {                          // sa section dans une note
+  note: {
+    // sa section dans une note
     composant: Transcription,
     visible: (c) => c.mode === 'apercu' && isMeeting(c.entity) && !!c.entity.audio,
     props: (c) => ({ meeting: c.entity, transcriber: c.platform.transcriber }),
@@ -60,19 +61,19 @@ export const transcription: Fonctionnalite = {
 ```
 
 `NoteVue` rend `apportsNote(FONCTIONNALITES, contexte)` : elle connaît la
-*forme* d'une contribution, jamais la liste. Ajouter une fonctionnalité, c'est
+_forme_ d'une contribution, jamais la liste. Ajouter une fonctionnalité, c'est
 un dossier et une ligne dans `features/index.ts` — le host ne bouge pas.
 
 ### Multi-langue : l'interface se traduit, le format non
 
 Quatre surfaces étaient en français, **une seule** suit la langue choisie :
 
-| Surface | Traduite ? | Pourquoi |
-|---|---|---|
-| Textes de l'interface | **oui** | C'est ce que le multi-langue veut dire. |
-| Clés de frontmatter (`titre`, `statut`, `domaine`) | **non** | C'est le format de fichier. Les traduire par utilisateur rendrait les coffres non portables et casserait la compatibilité Obsidian (ADR-0001). |
-| Valeurs de champs (`actif`, `a-faire`) | **non** | Même raison : elles sont indexées, requêtées, comparées. |
-| Grammaire `hub` et variables de modèle | **non** | Tapées par l'utilisateur **et stockées dans ses notes**. Des alias anglais ne casseraient rien ; une traduction casserait l'existant. |
+| Surface                                            | Traduite ? | Pourquoi                                                                                                                                       |
+| -------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Textes de l'interface                              | **oui**    | C'est ce que le multi-langue veut dire.                                                                                                        |
+| Clés de frontmatter (`titre`, `statut`, `domaine`) | **non**    | C'est le format de fichier. Les traduire par utilisateur rendrait les coffres non portables et casserait la compatibilité Obsidian (ADR-0001). |
+| Valeurs de champs (`actif`, `a-faire`)             | **non**    | Même raison : elles sont indexées, requêtées, comparées.                                                                                       |
+| Grammaire `hub` et variables de modèle             | **non**    | Tapées par l'utilisateur **et stockées dans ses notes**. Des alias anglais ne casseraient rien ; une traduction casserait l'existant.          |
 
 Conséquences pratiques :
 
@@ -85,7 +86,7 @@ Conséquences pratiques :
 - **Les messages d'une fonctionnalité vivent dans `features/<id>/i18n/`.** La
   supprimer emporte ses chaînes ; un greffon pourra livrer les siennes.
 - Une erreur affichée porte une clé, pas une phrase (`domain/errors.ts`) : un
-  adaptateur sait *ce qui* a échoué, pas dans quelle langue on le lit.
+  adaptateur sait _ce qui_ a échoué, pas dans quelle langue on le lit.
 
 Quatre tests tiennent l'ensemble (`src/i18n/i18n.test.ts`) : clés alignées
 entre langues, clés de fonctionnalité rangées sous leur identifiant, aucune
@@ -165,16 +166,16 @@ grep -rhoE '\b(bg|text|border|outline|divide)-(stone|sky|amber|red|emerald|white
 
 Calqués sur Visual Studio Code, désactivables dans les réglages.
 
-| Raccourci | Mode Source (lignes) | Mode Édition (blocs) |
-|---|---|---|
-| `⌥↑` / `⌥↓` | déplacer la ligne | déplacer le bloc |
-| `⇧⌥↑` / `⇧⌥↓` | dupliquer la ligne | dupliquer le bloc |
-| `⌘⇧K` | supprimer la ligne | supprimer le bloc |
-| `⌘D` | occurrence suivante | — |
-| `⌘L` | sélectionner la ligne | — |
-| `⌘/` | commenter | — |
-| `⌘]` / `⌘[` | indenter | — |
-| `⌘F` | rechercher | — |
+| Raccourci     | Mode Source (lignes)  | Mode Édition (blocs) |
+| ------------- | --------------------- | -------------------- |
+| `⌥↑` / `⌥↓`   | déplacer la ligne     | déplacer le bloc     |
+| `⇧⌥↑` / `⇧⌥↓` | dupliquer la ligne    | dupliquer le bloc    |
+| `⌘⇧K`         | supprimer la ligne    | supprimer le bloc    |
+| `⌘D`          | occurrence suivante   | —                    |
+| `⌘L`          | sélectionner la ligne | —                    |
+| `⌘/`          | commenter             | —                    |
+| `⌘]` / `⌘[`   | indenter              | —                    |
+| `⌘F`          | rechercher            | —                    |
 
 La transposition est volontaire : VS Code déplace des **lignes**, l'éditeur par
 blocs manipule des **blocs** (`ui/milkdown/commandes-blocs.ts`). Déplacer une
@@ -230,10 +231,10 @@ anglais dans le coffre.
   exacte, `-mot` exclut. **Titre, contenu et tags sont indexés.**
 - **Onglets** : plusieurs notes ouvertes simultanément, fermeture, nettoyage
   automatique des onglets dont le fichier a disparu du coffre.
-- **Note** : trois modes. *Aperçu* rend le Markdown et exécute les blocs
-  ` ```hub `. *Édition* est l'éditeur par blocs Milkdown, avec menu « / »
+- **Note** : trois modes. _Aperçu_ rend le Markdown et exécute les blocs
+  ` ```hub `. _Édition_ est l'éditeur par blocs Milkdown, avec menu « / »
   d'insertion (titres, listes, cases à cocher, citation, séparateur, blocs de
-  requête, cellules exécutables). *Source* est CodeMirror sur le Markdown brut.
+  requête, cellules exécutables). _Source_ est CodeMirror sur le Markdown brut.
   Les deux éditeurs sont chargés à la demande, enregistrement différé de 600 ms.
 - **Propriétés éditables** : le frontmatter s'édite avec des contrôles typés —
   statut en liste fermée, dates en sélecteur, projet et participants en
@@ -343,16 +344,16 @@ par terme, ce qui neutralise `OR`, `NEAR` et `*`.
 
 ## État
 
-| Port | Factice | Tauri |
-|---|---|---|
-| `VaultPort` | en mémoire, jeu d'exemple | **câblé** (`plugin-fs`, `plugin-dialog`) — lecture et écriture |
-| `ShellPort` | partiel | **câblé** (`plugin-opener`) |
-| `IndexPort` | sous-chaîne en mémoire | **câblé** (`plugin-sql`, FTS5, agrégation) |
-| `AudioPort` | capture réelle, écriture en échec | **câblé** (`getUserMedia`, mixage, BlackHole) |
-| `RunnerPort` | échoue explicitement | **câblé** (Deno via `plugin-shell`) |
-| `CapturePort` | sans effet | **câblé** (raccourci global, seconde fenêtre) |
-| `TranscriberPort` | échoue explicitement | **câblé** (whisper.cpp, conversion Web Audio) |
-| `ExtractorPort` | échoue explicitement | **câblé** (Ollama et Claude, ADR-0004) |
+| Port              | Factice                           | Tauri                                                          |
+| ----------------- | --------------------------------- | -------------------------------------------------------------- |
+| `VaultPort`       | en mémoire, jeu d'exemple         | **câblé** (`plugin-fs`, `plugin-dialog`) — lecture et écriture |
+| `ShellPort`       | partiel                           | **câblé** (`plugin-opener`)                                    |
+| `IndexPort`       | sous-chaîne en mémoire            | **câblé** (`plugin-sql`, FTS5, agrégation)                     |
+| `AudioPort`       | capture réelle, écriture en échec | **câblé** (`getUserMedia`, mixage, BlackHole)                  |
+| `RunnerPort`      | échoue explicitement              | **câblé** (Deno via `plugin-shell`)                            |
+| `CapturePort`     | sans effet                        | **câblé** (raccourci global, seconde fenêtre)                  |
+| `TranscriberPort` | échoue explicitement              | **câblé** (whisper.cpp, conversion Web Audio)                  |
+| `ExtractorPort`   | échoue explicitement              | **câblé** (Ollama et Claude, ADR-0004)                         |
 
 Un port non câblé **échoue explicitement** plutôt que de renvoyer du faux : une
 fonctionnalité absente doit se voir.

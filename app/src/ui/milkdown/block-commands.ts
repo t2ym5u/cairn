@@ -32,7 +32,9 @@ export const deplacerBloc =
     if (!noeud) return false
 
     const voisin =
-      direction < 0 ? state.doc.resolve(start).nodeBefore : state.doc.resolve(end).nodeAfter
+      direction < 0
+        ? state.doc.resolve(start).nodeBefore
+        : state.doc.resolve(end).nodeAfter
     // No neighbour: we are already at the end, so the key must stay inert.
     if (!voisin) return false
 
@@ -44,7 +46,9 @@ export const deplacerBloc =
       direction < 0 ? start - voisin.nodeSize : end + voisin.nodeSize - (end - start)
     tr.insert(insertion, noeud)
     tr.setSelection(
-      TextSelection.near(tr.doc.resolve(Math.min(insertion + decalage, tr.doc.content.size))),
+      TextSelection.near(
+        tr.doc.resolve(Math.min(insertion + decalage, tr.doc.content.size)),
+      ),
     )
     dispatch(tr.scrollIntoView())
     return true

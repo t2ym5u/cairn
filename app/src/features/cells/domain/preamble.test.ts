@@ -30,7 +30,9 @@ describe('preambule', () => {
   it('échappe ce qui casserait le code injecté', () => {
     const p = preambule({}, { x: 'a\n`b`${c}' })
     expect(p).toContain(String.raw`\n`)
-    expect(() => JSON.parse(p.slice(p.indexOf('{'), p.lastIndexOf('}') + 1))).not.toThrow()
+    expect(() =>
+      JSON.parse(p.slice(p.indexOf('{'), p.lastIndexOf('}') + 1)),
+    ).not.toThrow()
   })
 
   it('finit par un saut de ligne : la cellule garde sa première ligne', () => {

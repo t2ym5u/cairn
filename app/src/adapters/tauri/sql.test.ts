@@ -31,7 +31,9 @@ describe('requeteRecherche', () => {
 
   it('rejette un champ de tri hors de la liste fermée', () => {
     expect(() =>
-      requeteRecherche({ sort: [{ field: 'contenu; DROP TABLE entites' as never, sens: 'asc' }] }),
+      requeteRecherche({
+        sort: [{ field: 'contenu; DROP TABLE entites' as never, sens: 'asc' }],
+      }),
     ).toThrow(/erreur\.champInconnu/)
   })
 
@@ -56,7 +58,9 @@ describe('requeteAgregation', () => {
   })
 
   it('rejette un champ de groupement hors de la liste fermée', () => {
-    expect(() => requeteAgregation({ grouperPar: 'donnees' as never })).toThrow(/erreur\.champInconnu/)
+    expect(() => requeteAgregation({ grouperPar: 'donnees' as never })).toThrow(
+      /erreur\.champInconnu/,
+    )
   })
 })
 
@@ -71,7 +75,7 @@ describe('grammaire de recherche', () => {
     expect(versFts('projet "compte rendu"')).toBe('"projet"* AND "compte rendu"')
   })
 
-  it('retranche les termes préfixés d\'un tiret', () => {
+  it("retranche les termes préfixés d'un tiret", () => {
     expect(versFts('projet -archive')).toBe('"projet"* NOT ("archive")')
   })
 
@@ -79,13 +83,13 @@ describe('grammaire de recherche', () => {
     expect(versFts('a -"vieux dossier"')).toBe('"a"* NOT ("vieux dossier")')
   })
 
-  it('rend une requête vide quand il n\'y a que des exclusions', () => {
+  it("rend une requête vide quand il n'y a que des exclusions", () => {
     // FTS5 rejects a purely negative query, and there would be nothing to
     // subtract from anyway.
     expect(versFts('-archive')).toBe('')
   })
 
-  it('neutralise les opérateurs FTS5 saisis par l\'utilisateur', () => {
+  it("neutralise les opérateurs FTS5 saisis par l'utilisateur", () => {
     expect(versFts('a OR b')).toBe('"a"* AND "OR"* AND "b"*')
     expect(versFts('x* NEAR y')).toBe('"x*"* AND "NEAR"* AND "y"*')
   })

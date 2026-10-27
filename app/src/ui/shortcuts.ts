@@ -37,7 +37,8 @@ export const LIAISONS_VSCODE: KeyBinding[] = [
   // tab — which is what one expects inside Markdown.
   {
     key: 'Tab',
-    run: (view) => (view.state.selection.ranges.some((r) => !r.empty) ? indentMore(view) : false),
+    run: (view) =>
+      view.state.selection.ranges.some((r) => !r.empty) ? indentMore(view) : false,
     shift: indentLess,
   },
 ]

@@ -22,23 +22,48 @@ const day = (n: number): string => {
 }
 
 const base = (id: string) => ({
-  id, title: id, created: day(-60), modified: day(0), content: '', links: [], tags: [],
+  id,
+  title: id,
+  created: day(-60),
+  modified: day(0),
+  content: '',
+  links: [],
+  tags: [],
 })
 const action = (id: string, p: Partial<Action> = {}): Action => ({
-  ...base(id), type: 'action', status: 'a-faire', origin: 'manuel', ...p,
+  ...base(id),
+  type: 'action',
+  status: 'a-faire',
+  origin: 'manuel',
+  ...p,
 })
 const meeting = (id: string, p: Partial<Meeting> = {}): Meeting => ({
-  ...base(id), type: 'reunion', date: day(0), participants: [], projects: [], ...p,
+  ...base(id),
+  type: 'reunion',
+  date: day(0),
+  participants: [],
+  projects: [],
+  ...p,
 })
 const project = (id: string, p: Partial<Project> = {}): Project => ({
-  ...base(id), type: 'projet', status: 'actif', milestones: [], ...p,
+  ...base(id),
+  type: 'projet',
+  status: 'actif',
+  milestones: [],
+  ...p,
 })
 const decision = (id: string, p: Partial<Decision> = {}): Decision => ({
-  ...base(id), type: 'decision', date: day(0), context: '', choice: '', consequences: '', ...p,
+  ...base(id),
+  type: 'decision',
+  date: day(0),
+  context: '',
+  choice: '',
+  consequences: '',
+  ...p,
 })
 
 describe('tranche', () => {
-  it('classe par rapport au jour, pas à l\'heure', () => {
+  it("classe par rapport au jour, pas à l'heure", () => {
     // A due date of « today » does not turn overdue just because it is 2 p.m.
     expect(tranche(day(0), MAINTENANT)).toBe('aujourdhui')
     expect(tranche(day(-1), MAINTENANT)).toBe('retard')
@@ -52,7 +77,7 @@ describe('tranche', () => {
     expect(tranche('pas une date', MAINTENANT)).toBe('sans-date')
   })
 
-  it('reste juste à travers un changement d\'heure', () => {
+  it("reste juste à travers un changement d'heure", () => {
     // 25 October 2026 is the European daylight-saving change. With an addition
     // of milliseconds, « in 7 days » landed a day too early.
     const veille = Date.parse('2026-10-21T14:00:00')
@@ -67,7 +92,7 @@ describe('agenda', () => {
     expect(agenda(e, MAINTENANT)).toEqual([])
   })
 
-  it('n\'affiche pas une réunion passée comme en retard', () => {
+  it("n'affiche pas une réunion passée comme en retard", () => {
     // A meeting happened or it did not; it is never « overdue ».
     const e: Entity[] = [meeting('hier', { date: day(-2) })]
     expect(agenda(e, MAINTENANT)).toEqual([])
@@ -134,14 +159,15 @@ describe('resume', () => {
 
 describe('parJour', () => {
   const evenement = (start: string) => ({
-    id: start, title: 'RDV', start, journeeEntiere: false, calendrier: 'Pro',
+    id: start,
+    title: 'RDV',
+    start,
+    journeeEntiere: false,
+    calendrier: 'Pro',
   })
 
   it('pose chaque élément sur son jour', () => {
-    const e: Entity[] = [
-      action('a', { due: day(1) }),
-      meeting('r', { date: day(2) }),
-    ]
+    const e: Entity[] = [action('a', { due: day(1) }), meeting('r', { date: day(2) })]
     const j = parJour(e, [evenement(`${day(1)}T09:00:00`)], new Date(MAINTENANT), 3)
     expect(j[0].rows).toHaveLength(0)
     expect(j[1].rows.map((l) => l.entity.id)).toEqual(['a'])
@@ -171,7 +197,7 @@ describe('parJour', () => {
 })
 
 describe('lundiDe', () => {
-  it('recule jusqu\'au lundi, et ne bouge pas un lundi', () => {
+  it("recule jusqu'au lundi, et ne bouge pas un lundi", () => {
     // 2026-10-21 is a Wednesday.
     expect(jourIso(lundiDe(new Date('2026-10-21T14:00:00')))).toBe('2026-10-19')
     expect(jourIso(lundiDe(new Date('2026-10-19T00:00:00')))).toBe('2026-10-19')
