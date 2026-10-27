@@ -22,13 +22,13 @@ describe('parseBlock', () => {
   })
 
   it('rejects a field outside the closed list', () => {
-    expect(() => parse('sortBy: [{champ: contenu, sens: asc}]')).toThrow(/champ inconnu/)
+    expect(() => parse('trier: [{champ: contenu, sens: asc}]')).toThrow(/champ inconnu/)
     expect(() => parse('grouperPar: donnees')).toThrow(/champ inconnu/)
     expect(() => parse('colonnes: [id]')).toThrow(/champ inconnu/)
   })
 
   it('rejects an invalid sort direction', () => {
-    expect(() => parse('sortBy: [{champ: cree, sens: haut}]')).toThrow(/asc ou desc/)
+    expect(() => parse('trier: [{champ: cree, sens: haut}]')).toThrow(/asc ou desc/)
   })
 
   it('requires grouperPar for the bars view', () => {

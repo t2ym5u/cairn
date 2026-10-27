@@ -88,7 +88,7 @@ modified: ${days(2)}
 ---
 Sans échéance : remonte dans l'indicateur d'éparpillement.
 `,
-  'actions/sortBy-notes-vrac.md': `---
+  'actions/trier-notes-vrac.md': `---
 type: action
 title: Trier les notes en vrac
 status: a-faire
@@ -117,7 +117,7 @@ date: ${days(10)}
 project: projects/personal-hub.md
 context: Les indicateurs exigent des données structurées, mais une base propriétaire verrouillerait les notes.
 choice: Markdown + frontmatter comme vérité, SQLite en index reconstructible.
-consequences: Obsidian continue d'open2 le coffre. Aucune migration.
+consequences: Obsidian continue d'ouvrir le coffre. Aucune migration.
 cree: ${days(10)}
 modifie: ${days(10)}
 ---

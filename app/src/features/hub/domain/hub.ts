@@ -70,7 +70,7 @@ const CRITERION_KEYS = new Set([
   'tags',
   'depuis',
   'jusqu',
-  'sortBy',
+  'trier',
   'limite',
 ])
 const AGGREGATE_KEYS = new Set(['grouperPar', 'agregat', 'sur'])
@@ -193,15 +193,15 @@ function buildCriterion(o: Record<string, unknown>): Criterion | AggregateCriter
     criterion.types = types as EntityType[]
   }
 
-  if (o.sortBy !== undefined) {
-    const rawSorts = Array.isArray(o.sortBy) ? o.sortBy : [o.sortBy]
+  if (o.trier !== undefined) {
+    const rawSorts = Array.isArray(o.trier) ? o.trier : [o.trier]
     criterion.sort = rawSorts.map((t) => {
       const x = (typeof t === 'object' && t !== null ? t : {}) as Record<string, unknown>
       const sens = String(x.sens ?? 'asc')
       if (sens !== 'asc' && sens !== 'desc') {
         throw new BlockError(`« sens » attend asc ou desc, reçu « ${sens} ».`)
       }
-      return { field: field(x.champ, 'sortBy'), sens }
+      return { field: field(x.champ, 'trier'), sens }
     })
   }
 
