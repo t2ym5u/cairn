@@ -17,6 +17,7 @@ import {
   type RolePolice,
 } from '../domain/settings'
 import type { Encadre } from '../domain/callouts'
+import type { ReglesFormat } from '../features/formatting/domain/format'
 import { LANGUES_UI, type LangueUI } from '../domain/i18n'
 import type { JournalPort } from '../ports'
 import Journal from '../features/journal/ui/Journal.vue'
@@ -34,6 +35,15 @@ const t = useT()
  * Nothing is persisted — a fold is a reading posture, not a preference.
  */
 const deplie = ref(new Set<string>())
+
+/* ------------------------------------------------------------- formatage */
+
+const REGLES_FORMAT = Object.keys(DEFAUTS.reglesFormat) as (keyof ReglesFormat)[]
+
+const majRegleFormat = (regle: keyof ReglesFormat, actif: boolean) =>
+  emit('update', {
+    reglesFormat: { ...props.settings.reglesFormat, [regle]: actif },
+  })
 
 /* -------------------------------------------------------------- encadrés */
 
@@ -493,6 +503,49 @@ const field =
             <p v-if="f.permissions?.length" class="mt-3 text-xs text-faible">
               {{ t('settings.permissions') }} <code>{{ f.permissions.join(', ') }}</code>
             </p>
+
+            <template v-if="f.id === 'formatting'">
+              <div class="mt-3 border-t border-bordure pt-3">
+                <p class="mb-2 text-xs text-doux">
+                  {{ t('formatting.formatageAutoAide') }}
+                </p>
+
+                <label
+                  v-for="r in REGLES_FORMAT"
+                  :key="r"
+                  class="mb-1 flex cursor-pointer items-center justify-between gap-4 text-sm"
+                >
+                  <span class="min-w-0">{{ t(`formatting.${r}`) }}</span>
+                  <input
+                    type="checkbox"
+                    class="shrink-0"
+                    :checked="settings.reglesFormat[r]"
+                    @change="
+                      majRegleFormat(r, ($event.target as HTMLInputElement).checked)
+                    "
+                  />
+                </label>
+
+                <label
+                  class="mt-3 flex cursor-pointer items-start justify-between gap-4 border-t border-bordure pt-3"
+                >
+                  <span class="min-w-0">
+                    <span class="block text-sm">{{ t('formatting.lintNotes') }}</span>
+                    <span class="block text-xs text-doux">
+                      {{ t('formatting.lintNotesAide') }}
+                    </span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    class="mt-1 shrink-0"
+                    :checked="settings.lintNotes"
+                    @change="
+                      set('lintNotes', ($event.target as HTMLInputElement).checked)
+                    "
+                  />
+                </label>
+              </div>
+            </template>
 
             <template v-if="f.id === 'cells'">
               <div class="mt-3 border-t border-bordure pt-3">

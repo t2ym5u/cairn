@@ -15,6 +15,7 @@ import { calendar } from './calendar/feature'
 import { cells } from './cells/feature'
 import { diagrams } from './diagrams/feature'
 import { extraction } from './extraction/feature'
+import { formatting } from './formatting/feature'
 import { hub } from './hub/feature'
 import { journal } from './journal/feature'
 import { quickCapture } from './quick-capture/feature'
@@ -30,6 +31,7 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
   calendar,
   journal,
   diagrams,
+  formatting,
   hub,
   quickCapture,
 ]

@@ -1,0 +1,47 @@
+<script setup lang="ts">
+/**
+ * What the note's author alone can fix, listed under the note.
+ *
+ * Folded to a single line by default. A diagnostics panel that opens itself is
+ * read once and ignored from then on — and these are suggestions, not errors:
+ * a dead link very often means « that note is still to be written ».
+ */
+import { computed, ref } from 'vue'
+import { useT } from '../../../ui/i18n-context'
+import type { Diagnostic } from '../domain/lint'
+
+const props = defineProps<{ diagnostics: Diagnostic[] }>()
+
+const t = useT()
+const ouvert = ref(false)
+
+const alertes = computed(() => props.diagnostics.filter((d) => d.gravite === 'alerte'))
+</script>
+
+<template>
+  <section v-if="diagnostics.length" class="mb-6">
+    <button
+      class="flex items-center gap-2 rounded px-1 py-0.5 text-xs hover:bg-survol"
+      :class="alertes.length ? 'text-alerte' : 'text-doux'"
+      @click="ouvert = !ouvert"
+    >
+      <span>{{ ouvert ? '▾' : '▸' }}</span>
+      <span>{{ t('formatting.problemes', { n: diagnostics.length }) }}</span>
+    </button>
+
+    <ul v-if="ouvert" class="mt-2 space-y-1 rounded-lg border border-bordure p-3">
+      <li
+        v-for="(d, i) in diagnostics"
+        :key="i"
+        class="flex items-baseline gap-2 text-xs"
+      >
+        <span class="w-16 shrink-0 tabular-nums text-faible">
+          {{ d.ligne === null ? '—' : t('formatting.ligne', { n: d.ligne + 1 }) }}
+        </span>
+        <span :class="d.gravite === 'alerte' ? 'text-alerte' : 'text-doux'">
+          {{ t(d.cle, d.params) }}
+        </span>
+      </li>
+    </ul>
+  </section>
+</template>

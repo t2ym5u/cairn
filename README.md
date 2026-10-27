@@ -223,6 +223,30 @@ la note qu'on règle, au lieu de tout refermer pour vérifier l'effet d'un
 changement. Chaque fonctionnalité est un bloc **replié par défaut**, avec son
 libellé, sa bascule et les permissions qu'elle exige.
 
+### Formatage et relecture des notes
+
+À l'enregistrement, Cairn **normalise** le Markdown de la note : puces unifiées
+sur `-`, espaces de fin retirés, lignes vides réduites, titres aérés, un seul
+saut de ligne final. Chaque règle se coupe séparément.
+
+Trois garanties rendent cette réécriture acceptable :
+
+- **Rien n'est touché dans une clôture de code ni dans le frontmatter.** Une
+  espace de fin de ligne y est parfois voulue, et l'indentation du YAML porte
+  du sens.
+- **Les règles convergent** : un second passage ne change rien. Un formatage
+  qui ne converge pas réécrirait la note à chaque enregistrement et polluerait
+  l'historique Git pour rien.
+- **Les constructions du produit survivent** — wikilinks, encadrés, tâches,
+  blocs de requête. C'est la raison pour laquelle ce n'est pas Prettier :
+  son analyseur Markdown échapperait `[[lien]]` et `[!note]`.
+
+En plus, Cairn **signale sans corriger** : liens vers une note qui n'existe
+pas, titres en double (deux ancres identiques), niveaux de titre sautés, cases
+à cocher sans texte. La liste reste pliée sous la note. Rien n'est corrigé
+automatiquement : un lien mort veut souvent dire « cette note reste à écrire »,
+et un outil qui trancherait seul se tromperait une fois sur deux.
+
 ### Journal des opérations
 
 Git rend réversible ce que Cairn écrit dans ton coffre, mais ne dit pas

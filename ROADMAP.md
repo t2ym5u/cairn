@@ -131,6 +131,11 @@ Ce qui reste du chantier, et qui a de la valeur sans aller jusqu'aux greffons :
 
 ## Dettes à surveiller
 
+- **Le linteur de notes ne tourne que sur la note ouverte.** Un rapport sur
+  tout le coffre — « 23 liens morts, dont 11 vers la même note disparue » —
+  demanderait de relire chaque note, donc un passage de fond et son avancement.
+  `liensMorts()` existe déjà pour ça.
+
 - **Le marqueur d'un encadré reste visible en mode Édition.** L'aperçu le
   masque et colore le cadre ; Milkdown affiche `[!attention]` comme le texte
   qu'il est. Le masquer demanderait un décorateur ProseMirror — même famille

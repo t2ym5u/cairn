@@ -11,6 +11,8 @@ import { apportsNote, FONCTIONNALITES } from '../features'
 import { useT } from './i18n-context'
 import { messageDe } from '../domain/errors'
 import { basculerTache } from '../domain/tasks'
+import { analyser, identifiants } from '../features/formatting/domain/lint'
+import Diagnostics from '../features/formatting/ui/Diagnostics.vue'
 
 const t = useT()
 
@@ -261,6 +263,21 @@ const projetAvecDepot = computed(() =>
  * Handlers are passed as `onEvent` props rather than template listeners: that
  * is what lets this view bind a component it does not name.
  */
+/**
+ * What the linter has to say about this note.
+ *
+ * Computed from the draft rather than from the saved entity: typing a link
+ * should stop being flagged as soon as it points somewhere, not one save
+ * later.
+ */
+const diagnostics = computed(() =>
+  settings.value.lintNotes
+    ? analyser(brouillon.value, {
+        existants: identifiants(props.entities.map((e) => e.id)),
+      })
+    : [],
+)
+
 const apports = computed(() =>
   apportsNote(FONCTIONNALITES, {
     entity: props.entity,
@@ -433,6 +450,8 @@ const apports = computed(() =>
         {{ t('noteView.finder') }}
       </button>
     </section>
+
+    <Diagnostics v-if="mode === 'apercu'" :diagnostics="diagnostics" />
 
     <!--
       Les sections apportées par les fonctionnalités. Cette vue ne connaît

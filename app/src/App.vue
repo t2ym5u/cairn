@@ -58,6 +58,7 @@ import TableauDeBord from './ui/Dashboard.vue'
 import { useT } from './ui/i18n-context'
 import { etiquetteBcp47, resoudreLocale, traducteur } from './domain/i18n'
 import { catalogue } from './i18n'
+import { formater } from './features/formatting/domain/format'
 import fr from './i18n/fr'
 import { messageDe } from './domain/errors'
 
@@ -282,7 +283,15 @@ function close(id: string) {
 
 async function save(entity: Entity) {
   try {
-    const ecrite = await platform.value!.vault.write(entity)
+    /*
+     * La normalisation se fait **ici**, sur le chemin unique de l'écriture :
+     * une note enregistrée depuis l'éditeur, depuis les propriétés ou depuis
+     * une case à cocher passe toute par là, et reçoit donc le même traitement.
+     */
+    const propre = settings.value.formatageAuto
+      ? { ...entity, content: formater(entity.content, settings.value.reglesFormat) }
+      : entity
+    const ecrite = await platform.value!.vault.write(propre)
     await platform.value!.index.majEntite(ecrite)
     // Local update rather than a full re-read: the vault watcher is about to
     // fire, so there is no point reloading twice.

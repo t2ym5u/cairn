@@ -12,6 +12,10 @@ import {
 } from './external-editor'
 import { CHOIX, PERSONNALISE, pileDe, type RolePolice } from './fonts'
 import { cssDesEncadres, resoudreEncadres, TYPE_VALIDE, type Encadre } from './callouts'
+import {
+  REGLES_PAR_DEFAUT,
+  type ReglesFormat,
+} from '../features/formatting/domain/format'
 import { LANGUES_UI, type LangueUI } from './i18n'
 
 export { CHOIX as POLICES, PERSONNALISE, type RolePolice } from './fonts'
@@ -130,6 +134,18 @@ export interface Reglages {
   /** Interface language. The vault's own vocabulary never follows it. */
   langueUI: LangueUI
   /**
+   * Normalise a note's Markdown when it is saved.
+   *
+   * Writing into the user's files on every save is only acceptable because
+   * the rules are conservative, converge — a second pass changes nothing —
+   * and the vault is under Git (ADR-0001).
+   */
+  formatageAuto: boolean
+  /** Which normalisation rules run. */
+  reglesFormat: ReglesFormat
+  /** Report problems a note cannot fix on its own: dead links, duplicates. */
+  lintNotes: boolean
+  /**
    * Callout types added or redefined by the user.
    *
    * The marker stays in the note whatever the style: a type whose definition
@@ -187,6 +203,9 @@ export const DEFAUTS: Reglages = {
   rechercheSemantique: false,
 
   langueUI: 'systeme',
+  formatageAuto: true,
+  reglesFormat: { ...REGLES_PAR_DEFAUT },
+  lintNotes: true,
   encadres: [],
   modeNoteDefaut: 'apercu',
   langueTranscription: 'fr',
@@ -279,6 +298,9 @@ export function normalise(raw: unknown): Reglages {
     rechercheSemantique: booleen(o.rechercheSemantique, DEFAUTS.rechercheSemantique),
 
     langueUI: dans(LANGUES_UI, o.langueUI, DEFAUTS.langueUI),
+    formatageAuto: booleen(o.formatageAuto, DEFAUTS.formatageAuto),
+    reglesFormat: reglesFormat(o.reglesFormat),
+    lintNotes: booleen(o.lintNotes, DEFAUTS.lintNotes),
     encadres: encadres(o.encadres),
     modeNoteDefaut: dans(MODES_NOTE, o.modeNoteDefaut, DEFAUTS.modeNoteDefaut),
     langueTranscription: dans(
@@ -333,6 +355,17 @@ function roles(
       typeof o[role] === 'string' ? valider(role, o[role] as string) : defaut(role),
     ]),
   ) as Record<RolePolice, string>
+}
+
+/** Each rule falls back to its default, so a partial object stays usable. */
+function reglesFormat(raw: unknown): ReglesFormat {
+  const o =
+    typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
+  const out = { ...REGLES_PAR_DEFAUT }
+  for (const k of Object.keys(REGLES_PAR_DEFAUT) as (keyof ReglesFormat)[]) {
+    out[k] = booleen(o[k], REGLES_PAR_DEFAUT[k])
+  }
+  return out
 }
 
 /** A callout with no usable type is dropped rather than kept around inert. */
