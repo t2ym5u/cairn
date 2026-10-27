@@ -14,6 +14,6 @@ export class MockJournal implements JournalPort {
   }
 
   async reveler(): Promise<void> {
-    // Aucun fichier à révéler hors de Tauri.
+    // Nothing to reveal outside Tauri.
   }
 }

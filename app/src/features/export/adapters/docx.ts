@@ -57,7 +57,7 @@ function toParagraphs(bloc: Bloc): (Paragraph | Table)[] {
           children: runs(bloc.texte),
           heading: LEVELS[Math.min(bloc.niveau, 6) - 1],
           spacing: { before: 240, after: 120 },
-          // Un titre seul en pied de page est la marque d'un document
+          // A lone heading in a footer is the mark of a document
           // que personne n'a mis en forme.
           keepNext: true,
         }),
@@ -81,8 +81,8 @@ function toParagraphs(bloc: Bloc): (Paragraph | Table)[] {
         }),
       ]
     case 'tache':
-      // Une vraie case à cocher Word n'est pas portable d'un lecteur à
-      // l'autre ; le symbole, lui, s'imprime partout.
+      // A real Word checkbox is not portable from one reader to the next;
+      // the symbol, on the other hand, prints everywhere.
       return [
         new Paragraph({
           children: [

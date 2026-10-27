@@ -3,7 +3,7 @@ import { parseLine, parseOutput, toMarkdown } from './whisper'
 import { encodeWav, WHISPER_RATE } from '../../audio/domain/wav'
 
 describe('parseLine', () => {
-  it('analyse un segment horodaté', () => {
+  it('parses a timestamped segment', () => {
     expect(parseLine('[00:00:01.200 --> 00:00:04.900]   Bonjour à tous')).toEqual({
       start: 1.2,
       end: 4.9,
@@ -15,7 +15,7 @@ describe('parseLine', () => {
     expect(parseLine('[01:02:03.500 --> 01:02:04.000]  x')?.start).toBeCloseTo(3723.5)
   })
 
-  it('ignore les lignes de journal et les bannières', () => {
+  it('ignores log lines and banners', () => {
     expect(parseLine('whisper_init_from_file_with_params_no_state: loading')).toBeNull()
     expect(parseLine('')).toBeNull()
   })
@@ -27,8 +27,8 @@ describe('parseLine', () => {
   })
 })
 
-describe('ligne réelle de whisper-cli 1.9.5', () => {
-  it("analyse la sortie capturée sur l'échantillon jfk.wav", () => {
+describe('a real line from whisper-cli 1.9.5', () => {
+  it("parses the output captured on the jfk.wav sample", () => {
     // Line captured verbatim on 2026-10-21, to pin down the expected format.
     const brute =
       '[00:00:00.000 --> 00:00:10.500]   And so, my fellow Americans, ask not ' +
@@ -42,7 +42,7 @@ describe('ligne réelle de whisper-cli 1.9.5', () => {
 })
 
 describe('parseOutput', () => {
-  it('ne retient que les segments au milieu du bruit', () => {
+  it('keeps only the segments amid the noise', () => {
     const output = [
       'whisper_model_load: loading model',
       '',
@@ -61,7 +61,7 @@ describe('toMarkdown', () => {
 })
 
 describe('encodeWav', () => {
-  it('produit un en-tête RIFF/WAVE conforme', () => {
+  it('produces a conformant RIFF/WAVE header', () => {
     const wav = encodeWav(new Float32Array([0, 0.5, -0.5]))
     const text = (d: number, n: number) => String.fromCharCode(...wav.slice(d, d + n))
     expect(text(0, 4)).toBe('RIFF')
@@ -75,7 +75,7 @@ describe('encodeWav', () => {
     expect(view.getUint16(34, true)).toBe(16) // bits
   })
 
-  it('écrête au lieu de replier les valeurs hors bounds', () => {
+  it('clips instead of wrapping values outside the bounds', () => {
     // Without clipping, 1.5 would overflow the signed integer and crackle.
     const view = new DataView(encodeWav(new Float32Array([1.5, -1.5])).buffer)
     expect(view.getInt16(44, true)).toBe(0x7fff)

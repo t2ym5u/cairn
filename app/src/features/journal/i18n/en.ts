@@ -1,5 +1,5 @@
 /**
- * Messages de « journal », en anglais. Une clé absente retombe sur `fr.ts`.
+ * Messages for « journal », in English. A missing key falls back on `fr.ts`.
  */
 import type { Messages } from '../../../domain/i18n'
 

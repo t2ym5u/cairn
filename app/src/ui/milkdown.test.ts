@@ -53,8 +53,8 @@ async function allerRetour(source: string): Promise<string> {
     .use(history)
     .use(fidelity)
     .create()
-  // `preserveCallouts` fait partie du contrat de sortie de l'éditeur : il
-  // est appliqué ici comme il l'est dans `BlockEditor`.
+  // `preserveCallouts` is part of the editor's output contract: it is
+  // applied here the way it is in `BlockEditor`.
   const output = preserveCallouts(editeur.action(getMarkdown()))
   await editeur.destroy()
   return output
@@ -67,43 +67,43 @@ beforeAll(async () => {
 }, 30_000)
 
 describe('aller-retour Milkdown', () => {
-  it('préserve une clôture à info simple', () => {
+  it('preserves a fence with simple info', () => {
     expect(output).toContain('```hub')
   })
 
-  it("préserve le « meta » d'une clôture — `ts run`, pas `ts`", () => {
+  it("preserves a fence’s « meta » — `ts run`, not `ts`", () => {
     // This is the expected breaking point: mdast puts `run` into `meta`, which
     // the default ProseMirror schema does not carry.
     expect(output).toContain('```ts run')
   })
 
-  it('préserve les wikilinks sans les échapper', () => {
+  it('preserves wikilinks without escaping them', () => {
     expect(output).toContain('[[projets/personal-hub]]')
     expect(output).toContain('[[notes/x|autre nom]]')
   })
 
-  it('préserve les cases à cocher', () => {
+  it('preserves the checkboxes', () => {
     expect(output).toContain('[ ]')
     expect(output).toContain('[x]')
   })
 
-  it('préserve le marqueur d’un encadré', () => {
+  it('preserves a callout’s marker', () => {
     expect(output).toContain('> [!attention]')
     expect(output).not.toContain('\\[!')
   })
 
   /**
-   * Le Markdown que le menu « / » insère pour un encadré doit produire une
-   * vraie citation, et non un paragraphe commençant par « > » — qui
-   * reviendrait échappé en `\>` et ne serait plus un encadré du tout.
+   * The Markdown the « / » menu inserts for a callout must produce a real
+   * quote, not a paragraph starting with « > » — which would come back
+   * escaped as `\>` and would no longer be a callout at all.
    */
-  it('fait du Markdown inséré pour un encadré une vraie citation', async () => {
+  it('turns the Markdown inserted for a callout into a real quote', async () => {
     const out = await allerRetour('> [!note]\n> \n')
     expect(out.trimStart().startsWith('>')).toBe(true)
     expect(out).not.toContain('\\>')
   })
 
-  it('est stable : un second passage ne modified plus rien', async () => {
+  it('is stable: a second pass changes nothing more', async () => {
     // The property that really matters. Opening and saving a note without
     // editing it must produce no drift, otherwise every read would dirty the
     // vault's Git history.
@@ -111,7 +111,7 @@ describe('aller-retour Milkdown', () => {
     expect(second).toBe(output)
   }, 30_000)
 
-  it('conserve le corps des clôtures intact', () => {
+  it('keeps the body of fences intact', () => {
     expect(output).toContain('types: [action]')
     expect(output).toContain('console.log(1)')
   })

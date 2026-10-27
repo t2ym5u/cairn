@@ -8,7 +8,7 @@ import {
 } from './diarization'
 
 describe('parseDiarization', () => {
-  it('accepte les formes que sherpa-onnx a successivement imprimées', () => {
+  it('accepts the shapes sherpa-onnx has printed over time', () => {
     const tours = parseDiarization(
       ['0.031 -- 1.743 speaker_00', '1.800 --> 4.200 speaker_01', '4.5 - 6.0 spk0'].join(
         '\n',
@@ -18,11 +18,11 @@ describe('parseDiarization', () => {
     expect(tours[0]).toEqual({ start: 0.031, end: 1.743, speaker: 'speaker_00' })
   })
 
-  it('ignore les bannières et les intervalles vides', () => {
+  it('ignores banners and empty intervals', () => {
     expect(parseDiarization('Loading model...\n2.0 -- 2.0 speaker_00\n')).toEqual([])
   })
 
-  it('trie par début — attribute compte dessus pour s’arrêter tôt', () => {
+  it('sorts by start — attribute relies on that to stop early', () => {
     const tours = parseDiarization('5.0 -- 6.0 b\n1.0 -- 2.0 a')
     expect(tours.map((t) => t.speaker)).toEqual(['a', 'b'])
   })
@@ -34,13 +34,13 @@ describe('attribute', () => {
     { start: 10, end: 20, speaker: 'speaker_01' },
   ]
 
-  it('attribue au overlap majoritaire, pas à celui qui parlait au début', () => {
-    // Le segment commence chez 00 mais appartient aux trois quarts à 01.
+  it('attributes to the majority overlap, not to whoever spoke first', () => {
+    // The segment starts on 00 but belongs three quarters to 01.
     const out = attribute([{ start: 9, end: 13, text: 'à cheval' }], tours)
     expect(out[0].speaker).toBe('speaker_01')
   })
 
-  it('laisse sans intervenant ce qui ne recouvre rien', () => {
+  it('leaves without a speaker what overlaps nothing', () => {
     const out = attribute([{ start: 30, end: 32, text: 'hors tours' }], tours)
     expect(out[0].speaker).toBeUndefined()
     expect(out[0].text).toBe('hors tours')
@@ -63,17 +63,17 @@ describe('toAttributedMarkdown', () => {
     { start: 65, end: 67, text: 'Oui.', speaker: 'speaker_01' },
   ]
 
-  it('fusionne les segments consécutifs d’un même intervenant', () => {
+  it('merges consecutive segments of the same speaker', () => {
     const md = toAttributedMarkdown(segments)
     expect(md).toContain('**speaker_00** *[00:00]*\nBonjour. On commence ?')
     expect(md).toContain('**speaker_01** *[01:05]*\nOui.')
   })
 
-  it('substitue les vrais noms quand on les connaît', () => {
+  it('substitutes the real names when we know them', () => {
     expect(toAttributedMarkdown(segments, { speaker_00: 'Alice' })).toContain('**Alice**')
   })
 
-  it('dit « Inconnu » plutôt que d’inventer', () => {
+  it('says « Inconnu » rather than inventing one', () => {
     expect(toAttributedMarkdown([{ start: 0, end: 1, text: 'x' }])).toContain(
       '**Inconnu**',
     )
@@ -81,7 +81,7 @@ describe('toAttributedMarkdown', () => {
 })
 
 describe('speakers', () => {
-  it('liste dans l’ordre d’apparition, sans doublon', () => {
+  it('lists in order of appearance, without duplicates', () => {
     expect(
       speakers([
         { start: 0, end: 1, text: 'a', speaker: 'speaker_01' },
@@ -94,7 +94,7 @@ describe('speakers', () => {
 })
 
 describe('speakerLabel', () => {
-  it('compte à partir de 1, comme un humain', () => {
+  it('counts from 1, as a human does', () => {
     expect(speakerLabel('speaker_00')).toBe('Intervenant 1')
     expect(speakerLabel('spk3')).toBe('Intervenant 4')
     expect(speakerLabel('Alice')).toBe('Alice')

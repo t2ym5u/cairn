@@ -9,16 +9,16 @@ const n = (id: string, modifie: string): Entity =>
 const coffre = [n('a.md', '2026-03-02'), n('b.md', '2026-03-01'), n('c.md', '2026-03-03')]
 
 describe('toEmbed', () => {
-  it('prend tout quand rien n’est stocké', () => {
+  it('takes everything when nothing is stored', () => {
     expect(toEmbed(coffre, {}, 'm')).toHaveLength(3)
   })
 
-  it('laisse de côté ce qui est à jour', () => {
+  it('leaves aside what is up to date', () => {
     const stocke = { 'a.md': { modele: 'm', maj: '2026-03-02' } }
     expect(toEmbed(coffre, stocke, 'm').map((e) => e.id)).toEqual(['b.md', 'c.md'])
   })
 
-  it('reprend tout quand le modèle a changé', () => {
+  it('takes everything again when the model has changed', () => {
     const stocke = {
       'a.md': { modele: 'autre', maj: '2026-12-31' },
       'b.md': { modele: 'autre', maj: '2026-12-31' },
@@ -28,33 +28,33 @@ describe('toEmbed', () => {
   })
 
   /**
-   * La plus ancienne d'abord : si l'indexation est interrompue, ce qui reste
-   * est ce qu'on a modifié le plus récemment — donc ce qu'on cherchera.
+   * Oldest first: if indexing is interrupted, what is left is what was
+   * changed most recently — and therefore what will be searched for.
    */
-  it('traite de la plus ancienne modification à la plus récente', () => {
+  it('works from the oldest change to the most recent', () => {
     expect(toEmbed(coffre, {}, 'm').map((e) => e.id)).toEqual(['b.md', 'a.md', 'c.md'])
   })
 })
 
 describe('etat', () => {
-  it('compte ce qui est à jour et ce qui reste', () => {
+  it('counts what is up to date and what is left', () => {
     expect(etat(coffre, { 'a.md': { modele: 'm', maj: '2026-03-02' } }, 'm')).toEqual({
       aJour: 1,
       restant: 2,
     })
   })
 
-  it('sur un coffre vide, ne prétend rien', () => {
+  it('claims nothing about an empty vault', () => {
     expect(etat([], {}, 'm')).toEqual({ aJour: 0, restant: 0 })
   })
 })
 
 describe('lots', () => {
-  it('découpe en préservant l’ordre, dernier lot incomplet compris', () => {
+  it('splits while preserving order, last incomplete batch included', () => {
     expect(lots([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]])
   })
 
-  it('rend une liste vide pour une entrée vide', () => {
+  it('returns an empty list for an empty input', () => {
     expect(lots([], 3)).toEqual([])
   })
 })

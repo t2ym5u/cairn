@@ -98,7 +98,7 @@ export const touchesSeveralNotes = (op: Operation): boolean =>
   ('notes' in op && op.notes.length > 0) ||
   (op.kind === 'extract' && op.created.length > 0)
 
-/* ------------------------------------------------------------ sérialisation */
+/* -------------------------------------------------------- serialisation */
 
 /**
  * Parses a JSONL log, skipping anything unreadable.

@@ -1,5 +1,5 @@
 /**
- * Messages de « export », en anglais.
+ * Messages for « export », in English. A missing key falls back on `fr.ts`.
  */
 import type { Messages } from '../../../domain/i18n'
 

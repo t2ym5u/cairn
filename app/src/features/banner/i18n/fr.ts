@@ -1,5 +1,9 @@
 /**
- * Messages de « banner », en français.
+ * Messages for « banner », in French.
+ *
+ * They live here and not in the global catalogue: a feature carries its
+ * strings the way it carries its domain and its adapters. Removing it takes
+ * them with it; no core file keeps a trace.
  */
 import type { Messages } from '../../../domain/i18n'
 

@@ -1,13 +1,12 @@
 /**
- * Catalogue de référence — le noyau.
+ * Reference catalogue — the core.
  *
- * **Seules les chaînes du host.** Les messages d'une fonctionnalité vivent
- * dans `features/<id>/i18n/`, avec son code : une fonctionnalité qu'on
- * supprime doit emporter ses chaînes, et un greffon doit pouvoir livrer les
- * own sans toucher à ce fichier.
+ * **Host strings only.** A feature's messages live in `features/<id>/i18n/`,
+ * with its code: a feature that is removed must take its strings with it, and
+ * a plugin must be able to ship its own without touching this file.
  *
- * Le français est la langue de référence : il sert de secours quand une
- * traduction manque, et c'est aussi la langue du coffre (ADR-0012).
+ * French is the reference language: it is the fallback when a translation is
+ * missing, and it is also the language of the vault (ADR-0012).
  */
 import type { Messages } from '../domain/i18n'
 

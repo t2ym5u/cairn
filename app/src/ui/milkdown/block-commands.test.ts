@@ -48,7 +48,7 @@ const blocks = (md: string) =>
     .map((b) => b.trim())
 
 describe('moveBlock', () => {
-  it('échange le bloc courant avec celui du dessus', async () => {
+  it('swaps the current block with the one above', async () => {
     expect(blocks(await run(moveBlock(-1), 1))).toEqual([
       'Deuxième',
       'Premier',
@@ -56,7 +56,7 @@ describe('moveBlock', () => {
     ])
   }, 30_000)
 
-  it('échange le bloc courant avec celui du dessous', async () => {
+  it('swaps the current block with the one below', async () => {
     expect(blocks(await run(moveBlock(1), 1))).toEqual([
       'Premier',
       'Troisième',
@@ -83,7 +83,7 @@ describe('moveBlock', () => {
 })
 
 describe('duplicateBlock', () => {
-  it('insère la copie juste en dessous', async () => {
+  it('inserts the copy right below', async () => {
     expect(blocks(await run(duplicateBlock, 1))).toEqual([
       'Premier',
       'Deuxième',

@@ -72,7 +72,7 @@ export function attribute(
     let best: string | undefined
     let max = 0
     for (const t of tours) {
-      // Les tours sont triés : au-delà, plus aucun overlap possible.
+      // The turns are sorted: past this point no overlap is possible.
       if (t.start >= s.end) break
       const part = overlap(s, t)
       if (part > max) {

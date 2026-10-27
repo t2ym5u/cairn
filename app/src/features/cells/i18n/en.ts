@@ -1,8 +1,5 @@
 /**
- * Messages de « cells », en anglais.
- *
- * Ils vivent ici et non dans le catalogue global : la fonctionnalité porte ses
- * chaînes comme elle porte son domaine et ses adaptateurs.
+ * Messages for « cells », in English. A missing key falls back on `fr.ts`.
  */
 import type { Messages } from '../../../domain/i18n'
 

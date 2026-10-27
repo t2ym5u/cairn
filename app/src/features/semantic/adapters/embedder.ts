@@ -64,8 +64,8 @@ export class OllamaEmbedder implements EmbedderPort {
 
     const corps = (await r.json()) as { embeddings?: number[][] }
     const vectors = corps.embeddings ?? []
-    // Un lot qui revient incomplet désalignerait les vectors de leurs notes :
-    // mieux vaut échouer que d'attribute un vecteur à la mauvaise note.
+    // A batch coming back incomplete would misalign the vectors with their
+    // notes: better to fail than to attribute a vector to the wrong note.
     if (vectors.length !== textes.length) {
       throw new ErreurAffichable('erreur.lotIncomplet', {
         attendu: textes.length,

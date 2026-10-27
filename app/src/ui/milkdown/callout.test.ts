@@ -2,59 +2,59 @@ import { describe, expect, it } from 'vitest'
 import { preserveCallouts } from './callout'
 
 describe('preserveCallouts', () => {
-  it('rend son marqueur à un encadré échappé', () => {
+  it('gives an escaped callout its marker back', () => {
     expect(preserveCallouts('> \\[!attention]\n> Du texte.\n')).toBe(
       '> [!attention]\n> Du texte.\n',
     )
   })
 
-  it('accepte l’indentation et les types composés', () => {
+  it('accepts indentation and compound types', () => {
     expect(preserveCallouts('  >  \\[!mon-type]')).toBe('  >  [!mon-type]')
   })
 
   /**
-   * La seule erreur qui changerait le sens de la note : transform un
-   * paragraphe en citation. Sans marqueur, le doute existe, donc on s'abstient.
+   * The one mistake that would change the note's meaning: turning a paragraph
+   * into a quote. With no marker there is doubt, so we abstain.
    */
-  it('ne touche pas à un `>` échappé sans marqueur', () => {
+  it('does not touch an escaped `>` with no marker', () => {
     const texte = '\\> une citation littérale\n'
     expect(preserveCallouts(texte)).toBe(texte)
   })
 
-  it('laisse tranquille un crochet qui n’est pas un marqueur', () => {
+  it('leaves alone a bracket that is not a marker', () => {
     expect(preserveCallouts('> \\[lien]\n')).toBe('> \\[lien]\n')
     expect(preserveCallouts('> \\[!]\n')).toBe('> \\[!]\n')
   })
 
-  it('n’agit qu’en début de ligne', () => {
+  it('acts only at the start of a line', () => {
     expect(preserveCallouts('du texte > \\[!note]')).toBe('du texte > \\[!note]')
   })
 })
 
-describe('réparation d’une citation échappée', () => {
+describe('repairing an escaped quote', () => {
   /**
-   * Le cas vécu : l'encadré n'avait jamais été une citation, et ressortait
-   * entièrement échappé. On ne le répare que lorsque la première ligne porte
-   * un marqueur — une forme que personne n'écrit volontairement.
+   * The case we lived through: the callout had never been a quote, and came
+   * back fully escaped. We only repair it when the first line carries a
+   * marker — a shape nobody writes on purpose.
    */
-  it('rend sa citation à un encadré entièrement échappé', () => {
+  it('gives a fully escaped callout its quote back', () => {
     expect(
       preserveCallouts('\\> \\[!attention]\n\\> Enregistrer suppose l’accord.\n'),
     ).toBe('> [!attention]\n> Enregistrer suppose l’accord.\n')
   })
 
-  it('s’arrête à la fin du bloc', () => {
+  it('stops at the end of the block', () => {
     expect(preserveCallouts('\\> \\[!note]\n\\> dedans\n\nun paragraphe\n')).toBe(
       '> [!note]\n> dedans\n\nun paragraphe\n',
     )
   })
 
-  it('ne touche pas à un `\\>` sans marqueur — là, le doute existe', () => {
+  it('does not touch a `\\>` with no marker — there, doubt exists', () => {
     const texte = '\\> une citation que l’utilisateur a voulue littérale\n'
     expect(preserveCallouts(texte)).toBe(texte)
   })
 
-  it('ne réveille pas un bloc dont le marqueur vient plus bas', () => {
+  it('does not wake a block whose marker comes further down', () => {
     const texte = '\\> du texte\n\\> \\[!note]\n'
     expect(preserveCallouts(texte)).toBe(texte)
   })

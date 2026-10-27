@@ -11,8 +11,8 @@ export const banner: Feature = {
   messages: { fr, en },
   note: {
     component: Banner,
-    // Toutes les notes, tous les modes : ce qu'une note attend ne cesse pas
-    // d'être vrai parce qu'on l'édite.
+    // Every note, every mode: what a note is waiting on does not stop being
+    // true because it is being edited.
     visible: () => true,
     props: (c) => ({ entity: c.entity, entities: c.entities }),
   },

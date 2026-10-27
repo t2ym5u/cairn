@@ -94,7 +94,7 @@ export function toBlocks(markdown: string): Bloc[] {
       continue
     }
 
-    // Un tableau : la ligne d'en-tête, son séparateur, puis les lignes.
+    // A table: the header row, its separator, then the rows.
     if (TABLE_ROW.test(ligne) && TABLE_SEPARATOR.test(lignes[i + 1] ?? '')) {
       flushParagraph()
       const tableRows: string[][] = [cellules(ligne)]
@@ -124,7 +124,7 @@ export function toBlocks(markdown: string): Bloc[] {
       flushParagraph()
       out.push({
         genre: 'puce',
-        // Deux espaces par niveau, plafonné : au-delà, Word ne suit plus.
+        // Two spaces per level, capped: beyond that, Word stops following.
         niveau: Math.min(Math.floor(puce[1].length / 2), 3),
         texte: puce[2].trim(),
       })
@@ -155,7 +155,7 @@ export function toBlocks(markdown: string): Bloc[] {
   }
 
   flushParagraph()
-  // Une clôture jamais refermée garde quand même son contenu.
+  // A fence never closed keeps its content all the same.
   if (cloture !== null && code.length) out.push({ genre: 'code', texte: code.join('\n') })
   return out
 }
@@ -181,7 +181,7 @@ export function toFragments(texte: string): Fragment[] {
     } else if (brut.startsWith('`')) {
       out.push({ texte: brut.slice(1, -1), mono: true })
     } else if (brut.startsWith('[[')) {
-      // Un wikilink n'est pas cliquable hors du coffre : il reste lisible.
+      // A wikilink is not clickable outside the vault: it stays readable.
       out.push({ texte: brut.slice(2, -2).split('|').pop()!.trim(), italique: true })
     } else {
       out.push({ texte: brut.slice(1, -1), italique: true })

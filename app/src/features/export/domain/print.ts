@@ -91,7 +91,7 @@ section:first-of-type h1.groupe { break-before: auto; }
 .corps table { width: 100%; border-collapse: collapse; margin: .3cm 0; font-size: 10pt; }
 .corps th, .corps td { border-bottom: .5pt solid #ddd; padding: .12cm .2cm; text-align: left; }
 .corps img { max-width: 100%; }
-/* Un wikilink n'est pas cliquable sur papier : il reste lisible, sans bleu. */
+/* A wikilink is not clickable on paper: it stays readable, without the blue. */
 .corps a { color: inherit; text-decoration: none; }
 .corps .wikilink { border-bottom: .5pt dotted #999; }
 `

@@ -1,5 +1,5 @@
 /**
- * Messages de « formatting », en anglais.
+ * Messages for « formatting », in English. A missing key falls back on `fr.ts`.
  */
 import type { Messages } from '../../../domain/i18n'
 

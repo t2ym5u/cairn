@@ -1,5 +1,5 @@
 /**
- * Messages de « banner », en anglais.
+ * Messages for « banner », in English. A missing key falls back on `fr.ts`.
  */
 import type { Messages } from '../../../domain/i18n'
 

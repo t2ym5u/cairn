@@ -1,9 +1,9 @@
 /**
- * Messages de « journal », en français.
+ * Messages for « journal », in French.
  *
- * Ils vivent ici et non dans le catalogue global : la fonctionnalité porte ses
- * chaînes comme elle porte son domaine et ses adaptateurs. La supprimer les
- * emporte ; aucun fichier du noyau n'en garde trace.
+ * They live here and not in the global catalogue: a feature carries its
+ * strings the way it carries its domain and its adapters. Removing it takes
+ * them with it; no core file keeps a trace.
  */
 import type { Messages } from '../../../domain/i18n'
 

@@ -26,14 +26,14 @@ export function print(doc: ExportDocument, base?: string): Promise<void> {
   return new Promise((resolve, rejeter) => {
     const cadre = document.createElement('iframe')
     cadre.setAttribute('aria-hidden', 'true')
-    // Hors écran plutôt que `display: none` : un cadre masqué ne met pas ses
-    // polices en page, et le document sortirait sans sa typographie.
+    // Off-screen rather than `display: none`: a hidden frame does not lay its
+    // fonts out, and the document would come out without its typography.
     cadre.style.cssText =
       'position:fixed;right:0;bottom:0;width:21cm;height:29.7cm;border:0;opacity:0;pointer-events:none'
     document.body.appendChild(cadre)
 
     const nettoyer = () => {
-      // Après le dialogue : le retirer trop tôt annule l'impression.
+      // After the dialog: removing it too early cancels the print.
       setTimeout(() => cadre.remove(), 1000)
     }
 

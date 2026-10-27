@@ -1,5 +1,5 @@
 /**
- * Messages de « housekeeping », en anglais.
+ * Messages for « housekeeping », in English. A missing key falls back on `fr.ts`.
  */
 import type { Messages } from '../../../domain/i18n'
 

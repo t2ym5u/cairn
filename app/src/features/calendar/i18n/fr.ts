@@ -1,8 +1,9 @@
 /**
- * Messages de « calendar », en français.
+ * Messages for « calendar », in French.
  *
- * Ils vivent ici et non dans le catalogue global : la fonctionnalité porte ses
- * chaînes comme elle porte son domaine et ses adaptateurs.
+ * They live here and not in the global catalogue: a feature carries its
+ * strings the way it carries its domain and its adapters. Removing it takes
+ * them with it; no core file keeps a trace.
  */
 import type { Messages } from '../../../domain/i18n'
 

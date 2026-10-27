@@ -125,7 +125,7 @@ export function formater(markdown: string, regles: FormatRules = DEFAULT_RULES):
 
   let out = lignes.join('\n')
   if (regles.finDeFichier) out = `${out.replace(/\n+$/, '')}\n`
-  // Une note vide le reste : `\n` seul serait du bruit dans Git.
+  // An empty note stays empty: a lone `\n` would be noise in Git.
   if (!out.trim()) out = ''
   return header + out
 }

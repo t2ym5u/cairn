@@ -6,7 +6,7 @@ describe('filtrer', () => {
     expect(filter('')).toHaveLength(INSERTIONS.length)
   })
 
-  it('ignore les accents et la casse', () => {
+  it('ignores accents and case', () => {
     // One types « requete » unaccented; the label carries the accent.
     expect(filter('requete').map((i) => i.key)).toContain('hub')
     expect(filter('TITRE').length).toBeGreaterThan(0)
@@ -16,11 +16,11 @@ describe('filtrer', () => {
     expect(filter('todo').map((i) => i.key)).toEqual(['taches'])
   })
 
-  it('rend une liste vide sur un filtre sans correspondance', () => {
+  it('returns an empty list for a filter with no match', () => {
     expect(filter('zzzz')).toEqual([])
   })
 
-  it('propose les cellules exécutables avec leur meta', () => {
+  it('offers the runnable cells with their meta', () => {
     const ts = INSERTIONS.find((i) => i.key === 'ts')!
     expect(ts.block).toEqual({ genre: 'code', langage: 'ts', meta: 'run' })
   })

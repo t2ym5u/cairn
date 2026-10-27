@@ -100,8 +100,8 @@ export function respawn<T extends Recurring>(
   if (!anchor) return null
 
   const date = next(anchor, note.recurrence)
-  // La note repart à faire, à sa nouvelle date : une récurrence réglée est
-  // une récurrence qui recommence, pas une qui disparaît.
+  // The note goes back to do, at its new date: a settled recurrence is one
+  // that starts again, not one that disappears.
   return {
     ...(note.due !== undefined ? { due: date } : { date: date }),
     status: note.due !== undefined ? 'a-faire' : note.status,

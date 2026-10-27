@@ -1,5 +1,5 @@
 /**
- * Messages de « hub », en anglais. Une clé absente retombe sur `fr.ts`.
+ * Messages for « hub », in English. A missing key falls back on `fr.ts`.
  */
 import type { Messages } from '../../../domain/i18n'
 
