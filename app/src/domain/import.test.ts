@@ -64,7 +64,7 @@ describe('propose', () => {
     ])
   })
 
-  it('ne propose rien sous le seuil', () => {
+  it('proposes nothing below the threshold', () => {
     expect(propose([n('notes/plan.md', '- [ ] une\n- [ ] deux\n')])).toEqual([])
   })
 
@@ -86,7 +86,7 @@ describe('startingLimit', () => {
    * before anything could be done. The limit is a discipline to take up, not
    * a punishment for the past.
    */
-  it('ne descend jamais sous la recommandation', () => {
+  it('never drops below the recommendation', () => {
     expect(startingLimit(0)).toBe(5)
     expect(startingLimit(3)).toBe(5)
   })

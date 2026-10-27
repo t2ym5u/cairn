@@ -27,11 +27,11 @@ describe('parseBlock', () => {
     expect(() => parse('colonnes: [id]')).toThrow(/champ inconnu/)
   })
 
-  it('rejette un sens de tri invalide', () => {
+  it('rejects an invalid sort direction', () => {
     expect(() => parse('sortBy: [{champ: cree, sens: haut}]')).toThrow(/asc ou desc/)
   })
 
-  it('exige grouperPar pour la vue barres', () => {
+  it('requires grouperPar for the bars view', () => {
     expect(() => parse('vue: barres')).toThrow(/exige « grouperPar »/)
   })
 
@@ -49,7 +49,7 @@ describe('parseBlock', () => {
     expect(() => parse('titre: [non fermé')).toThrow(BlockError)
   })
 
-  it("rejette autre chose qu'un objet", () => {
+  it("rejects anything that is not an object", () => {
     expect(() => parse('- a\n- b')).toThrow(/objet YAML/)
   })
 
@@ -71,7 +71,7 @@ depuis: {champ: cree, valeur: 2026-01-01}
   })
 })
 
-describe('la vue gantt', () => {
+describe('the gantt view', () => {
   it('is accepted like the others', () => {
     const b = parseBlock('titre: Planning\nvue: gantt\ntypes: [projet]')
     expect(b.view).toBe('gantt')
@@ -83,7 +83,7 @@ describe('la vue gantt', () => {
   })
 })
 
-describe('les vues de disposition', () => {
+describe('the layout views', () => {
   for (const vue of ['calendrier', 'kanban', 'chronologie'] as const) {
     it(`accepte « ${vue} » et la laisse travailler sur des entités`, () => {
       const b = parseBlock(`vue: ${vue}\ntypes: [action]`)

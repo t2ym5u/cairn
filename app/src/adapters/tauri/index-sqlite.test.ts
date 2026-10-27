@@ -111,7 +111,7 @@ describe('recherche plein texte', () => {
     ])
   })
 
-  it('search aussi dans les tags', async () => {
+  it('searches the tags too', async () => {
     const i = await index([note('c.md', 'type: note\ntitre: X\ntags: [veille]')])
     expect((await i.chercher({ text: 'veille' })).map((r) => r.entity.id)).toEqual([
       'c.md',
@@ -126,7 +126,7 @@ describe('filtres', () => {
     note('p.md', 'type: projet\ntitre: P\nstatut: actif'),
   ]
 
-  it('filtre par type et par statut', async () => {
+  it('filters by type and by status', async () => {
     const i = await index(coffre)
     expect(
       (await i.chercher({ types: ['action'] })).map((r) => r.entity.id).sort(),
@@ -138,7 +138,7 @@ describe('filtres', () => {
     ).toEqual(['a.md'])
   })
 
-  it('filtre par projet', async () => {
+  it('filters by project', async () => {
     const i = await index(coffre)
     expect(
       (await i.chercher({ project: 'p.md' })).map((r) => r.entity.id).sort(),
@@ -190,7 +190,7 @@ describe('incremental update', () => {
 })
 
 describe('aggregation', () => {
-  it('compte par groupe', async () => {
+  it('counts by group', async () => {
     const i = await index([
       note('a.md', 'type: action\ntitre: A\nstatut: a-faire'),
       note('b.md', 'type: action\ntitre: B\nstatut: a-faire'),

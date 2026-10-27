@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { formatField } from './display'
 
 describe('formatField', () => {
-  it('ne produit jamais « [object Object] »', () => {
+  it('never produces « [object Object] »', () => {
     // The original bug: milestones is an array of objects, and Array.join()
     // rendait « [object Object], [object Object] ».
     const milestones = [
@@ -33,7 +33,7 @@ describe('formatField', () => {
     expect(formatField(['outil', 'perso'])).toEqual([{ text: 'outil, perso' }])
   })
 
-  it('rend un tableau vide comme aucune ligne', () => {
+  it('renders an empty array as no row at all', () => {
     expect(formatField([])).toEqual([])
   })
 
@@ -41,7 +41,7 @@ describe('formatField', () => {
     expect(formatField(true)).toEqual([{ text: 'oui' }])
   })
 
-  it('aplatit un objet simple', () => {
+  it('flattens a simple object', () => {
     expect(formatField({ champ: 'cree', valeur: '2026-01-01' })[0].text).toBe(
       'champ cree · valeur 2026-01-01',
     )

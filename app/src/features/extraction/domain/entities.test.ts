@@ -63,7 +63,7 @@ const decision = (title: string, p: Partial<Decision> = {}): Entity =>
   }) as Decision
 
 describe('normaliseTitle', () => {
-  it('ignore casse, accents et ponctuation', () => {
+  it('ignores case, accents and punctuation', () => {
     expect(normaliseTitle('Relire la Spéc !')).toBe(normaliseTitle('relire la spec'))
   })
 })
@@ -113,7 +113,7 @@ describe('actionBody', () => {
     expect(actionBody(a as never, meeting)).toContain('[[reunions/cadrage]]')
   })
 
-  it('mentionne le responsable en texte, pas en champ', () => {
+  it('mentions the owner as text, not as a field', () => {
     const [a] = propose(extraction, meeting, [])
     expect(actionBody(a as never, meeting)).toContain('Assigné à : Alice')
   })

@@ -107,8 +107,8 @@ describe('projectsBeyond', () => {
   })
 })
 
-describe('la cadence', () => {
-  it('compte les jours en calendrier', () => {
+describe('the cadence', () => {
+  it('counts the days in calendar terms', () => {
     expect(daysSince(ilYA(7), NOW)).toBe(7)
     expect(daysSince(ilYA(0), NOW)).toBe(0)
   })

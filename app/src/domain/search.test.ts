@@ -23,7 +23,7 @@ describe('cutExcerpt', () => {
     })
   })
 
-  it('rend un extrait sans marque tel quel', () => {
+  it('returns an unmarked excerpt as it stands', () => {
     expect(cutExcerpt('rien ici')).toEqual([{ text: 'rien ici', trouve: false }])
   })
 })

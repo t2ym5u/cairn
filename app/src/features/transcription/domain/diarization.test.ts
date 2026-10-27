@@ -46,7 +46,7 @@ describe('attribute', () => {
     expect(out[0].text).toBe('hors tours')
   })
 
-  it('ne perd aucun segment', () => {
+  it('loses no segment', () => {
     const segments = [
       { start: 0, end: 2, text: 'un' },
       { start: 11, end: 12, text: 'deux' },

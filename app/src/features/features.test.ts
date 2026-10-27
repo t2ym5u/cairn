@@ -24,7 +24,7 @@ const contexte = (over: Partial<NoteContext> = {}): NoteContext => ({
   ...over,
 })
 
-describe('le registre', () => {
+describe('the registry', () => {
   it('has no two features with the same id', () => {
     const ids = FEATURES.map((f) => f.id)
     expect(new Set(ids).size).toBe(ids.length)

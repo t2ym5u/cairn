@@ -14,13 +14,13 @@ describe('extension', () => {
     expect(extension('application/x-truc', 'croquis.excalidraw')).toBe('excalidraw')
   })
 
-  it('rend « bin » quand rien ne renseigne', () => {
+  it('returns « bin » when nothing says otherwise', () => {
     expect(extension('application/x-truc')).toBe('bin')
   })
 })
 
 describe('nameOn', () => {
-  it('retire accents, extension et ponctuation', () => {
+  it('strips accents, extension and punctuation', () => {
     expect(nameOn("Schéma d'architecture (v2).png")).toBe('schema-d-architecture-v2')
   })
 

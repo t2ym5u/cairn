@@ -43,7 +43,7 @@ describe('describe', () => {
     )
   })
 
-  it('accorde le singulier', () => {
+  it('agrees the singular', () => {
     expect(
       describeOperation({ kind: 'tag-delete', from: 'veille', notes: ['n0.md'] }),
     ).toBe('Tag #veille retiré de 1 note')
@@ -77,7 +77,7 @@ describe('touchesSeveralNotes', () => {
 describe('parse', () => {
   const e: Entry = { at: '2026-10-21T10:00:00.000Z', op: { kind: 'delete', id: 'a.md' } }
 
-  it('fait un aller-retour', () => {
+  it('round-trips', () => {
     expect(parse(serialise(e))).toEqual([e])
   })
 

@@ -87,13 +87,13 @@ describe('nearest', () => {
     ])
   })
 
-  it('respecte la limite', () => {
+  it('honours the limit', () => {
     expect(nearest(v(1, 0), corpus, 2, -1)).toHaveLength(2)
   })
 })
 
-describe('le stockage', () => {
-  it('fait un aller-retour exact', () => {
+describe('storage', () => {
+  it('round-trips exactly', () => {
     const v = new Float32Array([0.5, -0.25, 1e-8])
     expect([...toVector(toBytes(v))]).toEqual([...v])
   })

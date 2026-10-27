@@ -53,7 +53,7 @@ describe('toMarkdown', () => {
     expect(md).not.toContain('Relire la spec —')
   })
 
-  it('omet les sections vides', () => {
+  it('omits the empty sections', () => {
     const md = toMarkdown(normalise({ ...raw, actions: [], decisions: [] }))
     expect(md).not.toContain('### Actions')
     expect(md).not.toContain('### Décisions')

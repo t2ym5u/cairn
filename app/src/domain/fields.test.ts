@@ -18,7 +18,7 @@ import {
 } from './fields'
 
 describe('editableFields', () => {
-  it('expose les champs propres au type puis les communs', () => {
+  it('exposes the type’s own fields, then the shared ones', () => {
     const keys = editableFields('action').map((c) => c.key)
     expect(keys.slice(0, 2)).toEqual(['status', 'project'])
     expect(keys).toContain('tags')
@@ -31,7 +31,7 @@ describe('editableFields', () => {
 })
 
 describe('tagInventory', () => {
-  it('compte chaque note une seule fois par tag', () => {
+  it('counts each note once per tag', () => {
     const e = [{ tags: ['perso', 'perso', 'outil'] }, { tags: ['outil'] }]
     expect(tagInventory(e)).toEqual([
       { tag: 'outil', nombre: 2 },
@@ -45,7 +45,7 @@ describe('normaliseTag', () => {
     expect(normaliseTag('  #Mon Tag ')).toBe('mon-tag')
   })
 
-  it('conserve les accents', () => {
+  it('keeps the accents', () => {
     expect(normaliseTag('Réunion')).toBe('réunion')
   })
 })
@@ -60,7 +60,7 @@ describe('renameTag', () => {
     expect(renameTag(['projet', 'projets'], 'projets', 'projet')).toEqual(['projet'])
   })
 
-  it('supprime quand la cible est vide', () => {
+  it('removes when the target is empty', () => {
     expect(renameTag(['a', 'b'], 'a', '  ')).toEqual(['b'])
   })
 
@@ -84,7 +84,7 @@ describe('areaInventory', () => {
     ])
   })
 
-  it('ignore les domaines vides ou absents', () => {
+  it('ignores empty or absent areas', () => {
     expect(areaInventory([{}, { area: '' }])).toEqual([])
   })
 })

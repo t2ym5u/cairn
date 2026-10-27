@@ -27,7 +27,7 @@ describe('splitSections', () => {
     expect(splitSections('## Un\n\ntexte').map((x) => x.level)).toEqual([2])
   })
 
-  it('garde le contenu sous son titre, titre suivant excluded', () => {
+  it('keeps the content under its heading, the next heading excluded', () => {
     const [, ordre] = splitSections(NOTE)
     expect(ordre.corps).toContain('- un')
     expect(ordre.corps).not.toContain('Détail')
@@ -98,7 +98,7 @@ describe('the offset', () => {
     }
   })
 
-  it('tient aussi quand la note commence par un titre', () => {
+  it('holds too when the note opens on a heading', () => {
     const note = '## Un\n\ndu texte\n\n## Deux\n\nautre\n'
     for (const s of splitSections(note)) {
       expect(note.slice(s.offsetBy, s.offsetBy + s.corps.length)).toBe(s.corps)

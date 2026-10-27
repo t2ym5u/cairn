@@ -32,7 +32,7 @@ describe('liens', () => {
     expect(cles('[[projets/refonte|autre nom]] et [[notes/x#section]]')).toEqual([])
   })
 
-  it('signale un lien vide', () => {
+  it('flags an empty link', () => {
     expect(cles('[[  ]]')).toEqual(['formatting.lint.lienVide'])
   })
 
@@ -75,7 +75,7 @@ describe('tâches', () => {
 
 describe('the line numbers', () => {
   /** A diagnostic pointing at the wrong line is worse than no diagnostic. */
-  it('restent ceux de la note, frontmatter compris', () => {
+  it('stay the note’s own, frontmatter included', () => {
     const md = '---\ntitre: Un\n---\ndu texte\n\n[[notes/absente]]\n'
     expect(parse(md, ctx)[0].ligne).toBe(5)
     expect(md.split('\n')[5]).toBe('[[notes/absente]]')
@@ -83,7 +83,7 @@ describe('the line numbers', () => {
 })
 
 describe('deadLinks', () => {
-  it('rend les cibles manquantes, sans doublon', () => {
+  it('returns the missing targets, without duplicates', () => {
     expect(deadLinks('[[a]] [[a]] [[notes/x]]', ctx.existants)).toEqual(['a'])
   })
 })

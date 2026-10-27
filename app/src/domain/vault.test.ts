@@ -14,7 +14,7 @@ const note = (id: string, title = id): Entity => ({
 })
 
 describe('merge', () => {
-  it('remplace en conservant la position', () => {
+  it('replaces while keeping the position', () => {
     const list = [note('a'), note('b'), note('c')]
     const r = merge(list, note('b', 'B modifié'))
     expect(r.map((e) => e.id)).toEqual(['a', 'b', 'c'])
@@ -33,7 +33,7 @@ describe('merge', () => {
 })
 
 describe('retirer', () => {
-  it('retire par freeId', () => {
+  it('removes by id', () => {
     expect(without([note('a'), note('b')], 'a').map((e) => e.id)).toEqual(['b'])
   })
 })
@@ -46,7 +46,7 @@ describe('reconcileTabs', () => {
     })
   })
 
-  it('ferme les onglets dont la note a disparu', () => {
+  it('closes the tabs whose note has gone', () => {
     expect(reconcileTabs(['a', 'b', 'c'], 'b', ['a', 'c'])).toEqual({
       openIds: ['a', 'c'],
       active: 'c',

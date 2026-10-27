@@ -26,7 +26,7 @@ describe('resolveLocale', () => {
     expect(resolveLocale('systemDark', undefined)).toBe('fr')
   })
 
-  it('respecte un choix explicite', () => {
+  it('honours an explicit choice', () => {
     expect(resolveLocale('en', 'fr-FR')).toBe('en')
   })
 })

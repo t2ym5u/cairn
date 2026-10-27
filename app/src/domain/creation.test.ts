@@ -22,7 +22,7 @@ describe('slug', () => {
 })
 
 describe('freeId', () => {
-  it('range chaque type dans son dossier', () => {
+  it('files each type in its own folder', () => {
     expect(freeId('reunion', 'Cadrage', [])).toBe('reunions/cadrage.md')
     expect(freeId('decision', 'Cadrage', [])).toBe('decisions/cadrage.md')
   })
@@ -57,7 +57,7 @@ describe('custom folders', () => {
 describe('newEntity', () => {
   const day = new Date('2026-10-21T10:00:00Z')
 
-  it('renseigne les champs obligatoires du type', () => {
+  it('fills in the type’s required fields', () => {
     expect(newEntity('projet', 'P', [], undefined, day)).toMatchObject({
       type: 'projet',
       status: 'actif',
@@ -114,7 +114,7 @@ describe('actionFromNote', () => {
     expect(actionFromNote('x', p).project).toBe('projets/p.md')
   })
 
-  it('renvoie vers la source par un wikilink', () => {
+  it('points back at the source with a wikilink', () => {
     expect(actionFromNote('x', note).content).toContain('[[notes/a]]')
   })
 })

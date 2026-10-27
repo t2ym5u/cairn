@@ -11,7 +11,7 @@ describe('parseLine', () => {
     })
   })
 
-  it('convertit heures et minutes en seconds', () => {
+  it('converts hours and minutes into seconds', () => {
     expect(parseLine('[01:02:03.500 --> 01:02:04.000]  x')?.start).toBeCloseTo(3723.5)
   })
 
@@ -20,7 +20,7 @@ describe('parseLine', () => {
     expect(parseLine('')).toBeNull()
   })
 
-  it('ignore un segment au texte vide', () => {
+  it('ignores a segment with empty text', () => {
     // whisper emits empty segments over silences: keeping them would litter the
     // transcript with contentless lines.
     expect(parseLine('[00:00:00.000 --> 00:00:02.000]  ')).toBeNull()
@@ -55,7 +55,7 @@ describe('parseOutput', () => {
 })
 
 describe('toMarkdown', () => {
-  it('horodate chaque segment en minutes et seconds', () => {
+  it('timestamps each segment in minutes and seconds', () => {
     expect(toMarkdown([{ start: 65, end: 70, text: 'Salut' }])).toBe('**[01:05]** Salut')
   })
 })

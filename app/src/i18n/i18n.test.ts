@@ -25,7 +25,7 @@ const camel = (id: string) =>
     .map((p, i) => (i ? p[0].toUpperCase() + p.slice(1) : p))
     .join('')
 
-describe('les catalogues', () => {
+describe('the catalogues', () => {
   it('cover the same keys in both languages', () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort())
     for (const f of FEATURES) {
@@ -96,7 +96,7 @@ describe('les catalogues', () => {
   })
 })
 
-describe('les scripts', () => {
+describe('the scripts', () => {
   /**
    * Label tables are the second place where French grows back.
    *
@@ -124,7 +124,7 @@ describe('les scripts', () => {
   })
 })
 
-describe('les gabarits', () => {
+describe('the templates', () => {
   /**
    * The test that keeps the translation from rotting.
    *

@@ -73,7 +73,7 @@ describe('toBlocks', () => {
     ])
   })
 
-  it('ignore le frontmatter', () => {
+  it('ignores the frontmatter', () => {
     expect(genres('---\ntitre: A\n---\ndu texte\n')).toEqual(['paragraphe'])
   })
 })
@@ -107,7 +107,7 @@ describe('toFragments', () => {
     expect(toFragments('[[notes/x]]')).toEqual([{ texte: 'notes/x', italique: true }])
   })
 
-  it('laisse un texte nu en un seul fragment', () => {
+  it('leaves plain text as a single fragment', () => {
     expect(toFragments('rien de spécial')).toEqual([{ texte: 'rien de spécial' }])
   })
 })

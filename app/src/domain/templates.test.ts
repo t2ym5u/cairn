@@ -48,7 +48,7 @@ describe('modeles', () => {
 describe('applyTemplate', () => {
   const quand = new Date('2026-10-21T09:05:00')
 
-  it('substitue date, heure et titre', () => {
+  it('substitutes date, time and title', () => {
     const r = applyTemplate('{{date}} {{heure}} — {{titre}}', {
       title: 'Point hebdo',
       maintenant: quand,
@@ -56,13 +56,13 @@ describe('applyTemplate', () => {
     expect(r).toBe('2026-10-21 09:05 — Point hebdo')
   })
 
-  it('accepte des variables libres', () => {
+  it('accepts free variables', () => {
     expect(applyTemplate('{{projet}}', { projet: 'Alpha', maintenant: quand })).toBe(
       'Alpha',
     )
   })
 
-  it('laisse une variable inconnue telle quelle', () => {
+  it('leaves an unknown variable as it stands', () => {
     // A typo should show up in the resulting note, not vanish.
     expect(applyTemplate('{{inexistant}}', { maintenant: quand })).toBe('{{inexistant}}')
   })
@@ -71,7 +71,7 @@ describe('applyTemplate', () => {
     expect(applyTemplate('{{  date  }}', { maintenant: quand })).toBe('2026-10-21')
   })
 
-  it('substitue all les occurrences', () => {
+  it('substitutes every occurrence', () => {
     expect(applyTemplate('{{date}}/{{date}}', { maintenant: quand })).toBe(
       '2026-10-21/2026-10-21',
     )

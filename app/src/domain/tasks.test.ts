@@ -62,7 +62,7 @@ describe('toggleTask', () => {
 })
 
 describe('taskProgress', () => {
-  it('compte fait sur total', () => {
+  it('counts done out of total', () => {
     expect(taskProgress(NOTE)).toEqual({ faites: 2, total: 5 })
   })
 

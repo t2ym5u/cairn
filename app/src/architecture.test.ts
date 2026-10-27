@@ -25,7 +25,7 @@ const ALL = Object.entries(SOURCES)
 const importe = (texte: string, motif: RegExp): boolean =>
   [...texte.matchAll(/from\s+['"]([^'"]+)['"]/g)].some((m) => motif.test(m[1]))
 
-describe('les couches', () => {
+describe('the layers', () => {
   it('leaves the Tauri APIs in the adapters only', () => {
     const fautifs = ALL.filter(
       (f) =>

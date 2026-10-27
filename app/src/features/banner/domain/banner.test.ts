@@ -12,7 +12,7 @@ const n = (id: string, front: string): Entity =>
 const cles = (e: Entity, autres: Entity[] = []) =>
   banner(e, { entities: [e, ...autres], maintenant: NOW }).map((m) => m.cle)
 
-describe('le silence', () => {
+describe('silence', () => {
   /**
    * The rule that decides whether the thing works at all: a banner that always
    * shows something becomes wallpaper within a week.
@@ -33,7 +33,7 @@ describe('le silence', () => {
   })
 })
 
-describe('les actions', () => {
+describe('actions', () => {
   it('says how long it has been waiting, and on whom', () => {
     const m = banner(
       n(
@@ -61,7 +61,7 @@ describe('les actions', () => {
     expect(m[0].params.n).toBe(4)
   })
 
-  it('signale une action ouverte depuis trop longtemps', () => {
+  it('flags an action open for too long', () => {
     expect(
       cles(
         n(
@@ -79,7 +79,7 @@ describe('les actions', () => {
   })
 })
 
-describe('les projets', () => {
+describe('projects', () => {
   const actions = [
     n('a1.md', 'type: action\nstatut: fait\nprojet: p.md'),
     n('a2.md', 'type: action\nstatut: a-faire\nprojet: p.md'),
@@ -105,7 +105,7 @@ describe('les projets', () => {
     ])
   })
 
-  it('signale un projet actif qui dort', () => {
+  it('flags an active project that is asleep', () => {
     expect(
       cles(n('p.md', `type: projet\nstatut: actif\nmodifie: ${ilYA(90)}`), actions),
     ).toContain('banner.dort')
@@ -135,7 +135,7 @@ describe('meetings', () => {
     ])
   })
 
-  it('rappelle un enregistrement non transcrit', () => {
+  it('reminds of an untranscribed recording', () => {
     expect(
       cles(n('r.md', 'type: reunion\ndate: 2026-10-01\naudio: _audio/a.webm')),
     ).toContain('banner.pasTranscrite')
@@ -143,7 +143,7 @@ describe('meetings', () => {
 })
 
 describe('l’ordre', () => {
-  it('place les alertes avant le reste', () => {
+  it('puts the alerts before the rest', () => {
     const m = banner(n('a.md', `type: action\nstatut: a-faire\ncree: ${ilYA(200)}`), {
       entities: [],
       maintenant: NOW,
@@ -153,7 +153,7 @@ describe('l’ordre', () => {
   })
 })
 
-describe('les captures', () => {
+describe('captures', () => {
   it('flags an untriaged capture, as an alert', () => {
     expect(cles(n('inbox/c.md', 'type: note\ntags: [capture]'))).toEqual([
       'banner.captureNonTriee',

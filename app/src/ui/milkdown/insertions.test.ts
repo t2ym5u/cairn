@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { filter, INSERTIONS } from './insertions'
 
 describe('filtrer', () => {
-  it('rend tout quand le filtre est vide', () => {
+  it('returns everything when the filter is empty', () => {
     expect(filter('')).toHaveLength(INSERTIONS.length)
   })
 
@@ -12,7 +12,7 @@ describe('filtrer', () => {
     expect(filter('TITRE').length).toBeGreaterThan(0)
   })
 
-  it('search aussi dans les alias', () => {
+  it('searches the aliases too', () => {
     expect(filter('todo').map((i) => i.key)).toEqual(['taches'])
   })
 

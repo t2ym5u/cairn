@@ -182,7 +182,7 @@ describe('lister', () => {
   })
 
   /** An Obsidian vault opened as it stands must not drag its configuration in. */
-  it('ignore `.obsidian`, `.git`, `.trash` et `node_modules`', async () => {
+  it('skips `.obsidian`, `.git`, `.trash` and `node_modules`', async () => {
     const v = await coffre()
     writeFile('/coffre/.obsidian/plugins/x.md', 'x')
     writeFile('/coffre/.git/note.md', 'x')
@@ -209,7 +209,7 @@ describe('inspect', () => {
   })
 })
 
-describe('le surveillant', () => {
+describe('the watcher', () => {
   const emitEvents = (paths: string[], suppression = false) =>
     ecouteur!({ type: suppression ? { remove: {} } : 'any', paths })
 
@@ -244,7 +244,7 @@ describe('le surveillant', () => {
     expect(vus).toEqual([{ id: 'externe.md', genre: 'maj' }])
   })
 
-  it('distingue une suppression', async () => {
+  it('tells a deletion apart', async () => {
     const v = await coffre()
     const vus: unknown[] = []
     await v.watch((e) => vus.push(...e))

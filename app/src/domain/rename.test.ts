@@ -7,7 +7,7 @@ describe('targetsEntity', () => {
     expect(targetsEntity('notes/a.md', 'notes/a.md')).toBe(true)
   })
 
-  it('ne confond pas deux chemins voisins', () => {
+  it('does not confuse two neighbouring paths', () => {
     expect(targetsEntity('notes/ab', 'notes/a.md')).toBe(false)
   })
 })
@@ -46,7 +46,7 @@ describe('replaceLinks', () => {
     )
   })
 
-  it("laisse intacts les liens vers d'autres notes", () => {
+  it("leaves links to other notes untouched", () => {
     const c = '[[notes/autre]] et [[notes/ancien]]'
     expect(replaceLinks(c, ancien, nouveau)).toBe(
       '[[notes/autre]] et [[archive/nouveau]]',

@@ -148,7 +148,7 @@ describe('actionableActions', () => {
   })
 
   /** An action attached to nothing is scattered, not blocked: it stays. */
-  it('garde une action sans projet', () => {
+  it('keeps an action with no project', () => {
     expect(actionableActions(vault).map((a) => a.title)).toContain('Libre')
   })
 })
@@ -185,7 +185,7 @@ describe('isActionOpen, with waiting', () => {
    * yours today. Counting it as closed would make it vanish from the
    * indicators — and that is exactly how a follow-up gets forgotten.
    */
-  it('compte une action en attente parmi les ouvertes', () => {
+  it('counts a waiting action among the open ones', () => {
     const t = tableau([action('a', { status: 'en-attente', attendDe: 'Marie' })])
     expect(t.actionsOuvertes).toBe(1)
     expect(t.actionsEnAttente).toBe(1)

@@ -29,7 +29,7 @@ const INJECTED = ['t', 'locale']
 
 const LOOP = /v-for="\(?\s*([\w$]+)/g
 
-describe('les gabarits', () => {
+describe('the templates', () => {
   /**
    * The defect that bit four times.
    *
@@ -112,7 +112,7 @@ describe('les gabarits', () => {
    * forces the argument to be written. Three categories checked so far — the
    * logo, Markdown rendered with `html: false`, and catalogue messages.
    */
-  it('justifient chaque `v-html`', () => {
+  it('justify every `v-html`', () => {
     const fautifs: string[] = []
     for (const [chemin, brut] of Object.entries(SOURCES)) {
       const lignes = gabarit(brut).split('\n')

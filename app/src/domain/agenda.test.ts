@@ -98,7 +98,7 @@ describe('agenda', () => {
     expect(agenda(e, NOW)).toEqual([])
   })
 
-  it('groupe et ordonne par date dans chaque bucket', () => {
+  it('groups and orders by date within each bucket', () => {
     const e: Entity[] = [
       action('tard', { due: day(5) }),
       action('tot', { due: day(2) }),
@@ -127,7 +127,7 @@ describe('decisionLog', () => {
     expect(j[0].decisions.map((d) => d.id)).toEqual(['recente', 'meme-mois'])
   })
 
-  it('filtre par projet', () => {
+  it('filters by project', () => {
     const e: Entity[] = [
       decision('a', { project: 'p1' }),
       decision('b', { project: 'p2' }),

@@ -54,7 +54,7 @@ describe('seedFiles', () => {
   })
 
   /** The example note must point only at what is seeded alongside it. */
-  it('ne contient aucun lien mort', () => {
+  it('contains no dead link', () => {
     const semes = new Set(files.map((f) => f.path.replace(/\.md$/, '')))
     for (const f of files) {
       // Code is not prose: a `[[…]]` quoted as an example is not a link, and
@@ -84,7 +84,7 @@ describe('seedFiles', () => {
   })
 })
 
-describe('seedFiles, par langue', () => {
+describe('seedFiles, per language', () => {
   it('translates the prose and leaves the format in place', () => {
     const en = seedFiles(new Date('2026-10-21'), 'en')
     const exemple = en.find((f) => f.path.endsWith('block-examples.md'))!

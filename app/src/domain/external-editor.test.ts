@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { editorUrl } from './external-editor'
 
 describe('editorUrl', () => {
-  it('construit une URL VS Code depuis un chemin absolu', () => {
+  it('builds a VS Code URL from an absolute path', () => {
     expect(editorUrl('vscode', '/Users/moi/projets/app')).toBe(
       'vscode://file/Users/moi/projets/app',
     )

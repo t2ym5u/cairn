@@ -10,16 +10,16 @@ const ilYA = (jours: number) =>
 const n = (id: string, front: string): Entity =>
   toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
 
-describe('les chemins', () => {
-  it('range sous `archive/` en gardant le chemin d’origine', () => {
+describe('the paths', () => {
+  it('files under `archive/`, keeping the original path', () => {
     expect(archivePath('projets/refonte.md')).toBe('archive/projets/refonte.md')
   })
 
-  it('ne range pas deux fois', () => {
+  it('does not file twice', () => {
     expect(archivePath('archive/projets/a.md')).toBe('archive/projets/a.md')
   })
 
-  it('sait ressortir une note', () => {
+  it('knows how to bring a note back out', () => {
     expect(restoredPath('archive/projets/a.md')).toBe('projets/a.md')
     expect(restoredPath('projets/a.md')).toBe('projets/a.md')
   })

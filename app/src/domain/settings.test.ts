@@ -49,7 +49,7 @@ describe('appliquer', () => {
     expect(el.hasAttribute('data-theme')).toBe(false)
   })
 
-  it('pose data-theme pour un choix explicite', () => {
+  it('sets data-theme for an explicit choice', () => {
     const el = document.createElement('html')
     apply({ ...DEFAULTS, theme: 'sombre' }, el)
     expect(el.getAttribute('data-theme')).toBe('dark')
@@ -57,19 +57,19 @@ describe('appliquer', () => {
     expect(el.getAttribute('data-theme')).toBe('light')
   })
 
-  it("expose l'accent en variable CSS", () => {
+  it("exposes the accent as a CSS variable", () => {
     const el = document.createElement('html')
     apply({ ...DEFAULTS, accent: '#112233' }, el)
     expect(el.style.getPropertyValue('--th-accent')).toBe('#112233')
   })
 
-  it('expose la largeur de texte en variable CSS', () => {
+  it('exposes the text width as a CSS variable', () => {
     const el = document.createElement('html')
     apply({ ...DEFAULTS, largeurTexte: 900 }, el)
     expect(el.style.getPropertyValue('--largeur-texte')).toBe('900px')
   })
 
-  it('traduit la pleine largeur en pourcentage', () => {
+  it('turns full width into a percentage', () => {
     const el = document.createElement('html')
     apply({ ...DEFAULTS, largeurTexte: 0 }, el)
     expect(el.style.getPropertyValue('--largeur-texte')).toBe('100%')
@@ -162,7 +162,7 @@ describe('coffres', () => {
   })
 })
 
-describe('apply, la taille du texte', () => {
+describe('apply, the text size', () => {
   /**
    * The regression not to make twice: `root.style.fontSize` rescaled every
    * `rem` in the application, so the settings panel grew while the slider was

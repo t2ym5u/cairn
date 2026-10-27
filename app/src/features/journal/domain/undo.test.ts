@@ -11,7 +11,7 @@ const sauf =
     !absents.includes(id)
 
 describe('nothing to undo', () => {
-  it('refuse sur un journal vide', () => {
+  it('refuses on an empty log', () => {
     expect(repair([], tout)).toEqual({ raison: 'rien' })
   })
 })
@@ -56,7 +56,7 @@ describe('suppression', () => {
     expect(repair(e(op), rien)).toEqual({ raison: 'irreversible', op })
   })
 
-  it('refuse si une note a repris l’freeId', () => {
+  it('refuses when a note has taken the id back', () => {
     const op: Operation = { kind: 'delete', id: 'a.md', contenu: '# A\n' }
     expect(repair(e(op), tout)).toEqual({ raison: 'perime', op })
   })
@@ -101,7 +101,7 @@ describe('extraction', () => {
     expect(repair(e(op), sauf('a.md'))).toEqual({ kind: 'supprimer', ids: ['b.md'] })
   })
 
-  it('refuse quand plus rien ne subsiste', () => {
+  it('refuses when nothing is left', () => {
     expect(repair(e(op), rien)).toEqual({ raison: 'perime', op })
   })
 })
@@ -122,7 +122,7 @@ describe('what we do not undo', () => {
   })
 })
 
-describe('cancel une cancellation', () => {
+describe('undoing an undo', () => {
   /**
    * Chaining an undo onto an undo is a redo — and a button that alternates
    * between two directions is a button nobody trusts. The history stays

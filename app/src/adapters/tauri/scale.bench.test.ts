@@ -98,7 +98,7 @@ beforeEach(() => {
 })
 
 describe(`un coffre de ${SIZE} notes`, () => {
-  it('se reconstruit, se search et se filtre sans effondrement', async () => {
+  it('rebuilds, searches and filters without collapsing', async () => {
     const coffre = syntheticVault(SIZE)
     const index = new SqliteIndex()
     await index.utiliser('echelle')

@@ -21,7 +21,7 @@ describe('searchQuery', () => {
     expect(params).toEqual(['action', 'note', 'projets/p.md', 'a-faire', 10])
   })
 
-  it('plafonne la limite', () => {
+  it('caps the limit', () => {
     expect(searchQuery({ limite: 999_999 }).params.at(-1)).toBe(1000)
   })
 
@@ -64,12 +64,12 @@ describe('aggregateQuery', () => {
   })
 })
 
-describe('grammaire de recherche', () => {
+describe('search grammar', () => {
   it('combines the terms with AND, and a prefix', () => {
     expect(toFts('reunion cadrage')).toBe('"reunion"* AND "cadrage"*')
   })
 
-  it('traite une expression entre guillemets comme une phrase exacte', () => {
+  it('treats a quoted expression as an exact phrase', () => {
     // No `*` on a phrase: the user is asking for that exact run of words.
     expect(toFts('"compte rendu"')).toBe('"compte rendu"')
     expect(toFts('projet "compte rendu"')).toBe('"projet"* AND "compte rendu"')
@@ -79,7 +79,7 @@ describe('grammaire de recherche', () => {
     expect(toFts('projet -archive')).toBe('"projet"* NOT ("archive")')
   })
 
-  it('retranche aussi une phrase exclue', () => {
+  it('subtracts an excluded phrase too', () => {
     expect(toFts('a -"vieux dossier"')).toBe('"a"* NOT ("vieux dossier")')
   })
 

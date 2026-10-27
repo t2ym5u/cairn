@@ -73,7 +73,7 @@ describe('gantt', () => {
     expect(gantt(e, WINDOW, NB).rows).toEqual([])
   })
 
-  it('range les actions sous leur projet', () => {
+  it('files actions under their project', () => {
     const e: Entity[] = [
       project('p', { start: '2026-10-05', due: '2026-10-20' }),
       action('a', { project: 'p', start: '2026-10-06', due: '2026-10-08' }),
@@ -103,7 +103,7 @@ describe('gantt', () => {
     ])
   })
 
-  it('masque les projets clos sauf demande expresse', () => {
+  it('hides closed projects unless explicitly asked', () => {
     const e: Entity[] = [
       project('p', { status: 'termine', start: '2026-10-05', due: '2026-10-09' }),
     ]
@@ -128,7 +128,7 @@ describe('gantt', () => {
     ])
   })
 
-  it("rapporte l'avancement du projet", () => {
+  it("reports the project’s progress", () => {
     const e: Entity[] = [
       project('p', { start: '2026-10-05', due: '2026-10-20' }),
       action('a1', { project: 'p', status: 'fait', due: '2026-10-06' }),

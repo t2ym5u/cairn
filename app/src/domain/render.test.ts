@@ -94,7 +94,7 @@ describe('images relatives', () => {
     expect(html('![a](images/a.png)')).toContain('src="images/a.png"')
   })
 
-  it('normalise les barres obliques superflues', () => {
+  it('normalises superfluous slashes', () => {
     expect(html('![a](./images/a.png)', 'asset://localhost/coffre/')).toContain(
       'src="asset://localhost/coffre/images/a.png"',
     )
@@ -156,7 +156,7 @@ describe('the checkboxes', () => {
     expect(out).not.toContain('[x]')
   })
 
-  it('porte la ligne source de chaque tâche', () => {
+  it('carries each task’s source line', () => {
     const out = html('du texte\n\n- [ ] une\n- [ ] deux')
     expect(out).toContain('data-ligne="2"')
     expect(out).toContain('data-ligne="3"')
@@ -228,7 +228,7 @@ describe('the callouts', () => {
     expect(out).toContain('encadre encadre-bidule')
   })
 
-  it('laisse une citation ordinaire intacte', () => {
+  it('leaves an ordinary quote untouched', () => {
     const out = html('> une citation')
     expect(out).toContain('<blockquote>')
     expect(out).not.toContain('encadre')

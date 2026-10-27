@@ -57,7 +57,7 @@ describe('build', () => {
     expect(build(notes, { ...BASE, locale: 'en' }).provenance).toContain('October')
   })
 
-  it('emporte le corps des notes', () => {
+  it('takes the notes’ bodies along', () => {
     expect(build(notes, BASE).sections[0].corps).toBe('du corps')
   })
 })
@@ -84,11 +84,11 @@ describe('fileName', () => {
     )
   })
 
-  it('borne la longueur', () => {
+  it('caps the length', () => {
     expect(fileName('a'.repeat(200), 'docx').length).toBeLessThanOrEqual(65)
   })
 
-  it('ne rend jamais un nom vide', () => {
+  it('never returns an empty name', () => {
     expect(fileName('???', 'pdf')).toBe('export.pdf')
   })
 })

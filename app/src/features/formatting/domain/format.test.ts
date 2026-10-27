@@ -22,7 +22,7 @@ describe('the boundaries', () => {
     expect(f(md)).toBe(md)
   })
 
-  it('ne touche jamais au frontmatter', () => {
+  it('never touches the frontmatter', () => {
     const md = '---\ntitre: Un   \ntags:\n  - a\n---\ndu texte\n'
     expect(f(md)).toContain('titre: Un   ')
     expect(f(md)).toContain('  - a')
@@ -39,7 +39,7 @@ describe('the boundaries', () => {
 })
 
 describe('the rules', () => {
-  it('unifie les puces sur `-`', () => {
+  it('unifies the bullets on `-`', () => {
     expect(f('* un\n+ deux\n- trois\n')).toBe('- un\n- deux\n- trois\n')
   })
 
@@ -47,7 +47,7 @@ describe('the rules', () => {
     expect(f('1. un\n2. deux\n')).toBe('1. un\n2. deux\n')
   })
 
-  it('retire les espaces de fin', () => {
+  it('strips trailing spaces', () => {
     expect(f('du texte   \n')).toBe('du texte\n')
   })
 
@@ -72,7 +72,7 @@ describe('the rules', () => {
     expect(f('# Titre\n\ndu texte\n')).toBe('# Titre\n\ndu texte\n')
   })
 
-  it('termine par exactement un saut de ligne', () => {
+  it('ends on exactly one line break', () => {
     expect(f('du texte')).toBe('du texte\n')
     expect(f('du texte\n\n\n')).toBe('du texte\n')
   })
@@ -83,7 +83,7 @@ describe('the rules', () => {
   })
 })
 
-describe('les constructions du produit', () => {
+describe('the product’s own constructs', () => {
   /** What a generic formatter would destroy. */
   it('escapes neither wikilink, callout, task, nor query block', () => {
     const md = [

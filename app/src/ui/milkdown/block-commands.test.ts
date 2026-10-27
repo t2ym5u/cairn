@@ -64,7 +64,7 @@ describe('moveBlock', () => {
     ])
   }, 30_000)
 
-  it('reste inerte au sommet du document', async () => {
+  it('stays inert at the top of the document', async () => {
     // Without this guard the key would swallow the event and do nothing.
     expect(blocks(await run(moveBlock(-1), 0))).toEqual([
       'Premier',
@@ -73,7 +73,7 @@ describe('moveBlock', () => {
     ])
   }, 30_000)
 
-  it('reste inerte au pied du document', async () => {
+  it('stays inert at the foot of the document', async () => {
     expect(blocks(await run(moveBlock(1), 2))).toEqual([
       'Premier',
       'Deuxième',
@@ -94,7 +94,7 @@ describe('duplicateBlock', () => {
 })
 
 describe('deleteBlock', () => {
-  it('retire le bloc courant', async () => {
+  it('removes the current block', async () => {
     expect(blocks(await run(deleteBlock, 1))).toEqual(['Premier', 'Troisième'])
   }, 30_000)
 })

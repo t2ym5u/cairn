@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { calloutCss, DEFAULT_CALLOUTS, resolveCallouts } from './callouts'
 
 describe('resolveCallouts', () => {
-  it('livre les types de base', () => {
+  it('ships the base types', () => {
     expect(resolveCallouts().map((e) => e.type)).toContain('attention')
     expect(resolveCallouts()).toHaveLength(DEFAULT_CALLOUTS.length)
   })
