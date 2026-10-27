@@ -5,9 +5,11 @@
  * never be shown as an error. The user is offered two paths: open an existing
  * Obsidian vault, or create one here.
  */
+import decisionEn from '../seed/en/decision.md?raw'
 import examplesEn from '../seed/en/examples.md?raw'
 import templateChecklistEn from '../seed/en/template-checklist.md?raw'
 import templateMeetingEn from '../seed/en/template-meeting.md?raw'
+import decision from '../seed/decision.md?raw'
 import examples from '../seed/examples.md?raw'
 import templateChecklist from '../seed/template-checklist.md?raw'
 import templateMeeting from '../seed/template-meeting.md?raw'
@@ -74,6 +76,12 @@ const SEMENCES: Record<
       corps: templateChecklist,
     },
     {
+      chemin: 'notes/coffre-markdown.md',
+      titre: 'Le coffre reste du Markdown',
+      extra: 'tags: [documentation]\n',
+      corps: decision,
+    },
+    {
       chemin: 'notes/exemples-de-blocs.md',
       titre: 'Exemples de blocs',
       extra: 'tags: [documentation]\n',
@@ -94,6 +102,12 @@ const SEMENCES: Record<
       corps: templateChecklistEn,
     },
     {
+      chemin: 'notes/coffre-markdown.md',
+      titre: 'The vault stays Markdown',
+      extra: 'tags: [documentation]\n',
+      corps: decisionEn,
+    },
+    {
       chemin: 'notes/block-examples.md',
       titre: 'Block examples',
       extra: 'tags: [documentation]\n',
@@ -111,6 +125,14 @@ const SEMENCES: Record<
  */
 export function seedFiles(now = new Date(), locale: Locale = 'fr'): SeedFile[] {
   const d = today(now)
+  /**
+   * Tout ce qui est semé est une `note`, et c'est une règle.
+   *
+   * Semer une décision ou un projet d'exemple ajouterait une unité au
+   * compteur correspondant — et corromprait les indicateurs mêmes que
+   * l'application existe pour rendre fiables. Les exemples **montrent** les
+   * autres types ; ils n'en fabriquent pas.
+   */
   const front = (title: string, extra = '') =>
     `---\ntype: note\ntitre: ${title}\n${extra}cree: ${d}\nmodifie: ${d}\n---\n`
 

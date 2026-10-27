@@ -31,12 +31,43 @@ describe('isTracked', () => {
 describe('seedFiles', () => {
   const files = seedFiles(new Date('2026-10-21T10:00:00Z'))
 
-  it('seeds templates and one example, nothing else', () => {
+  it('seeds templates and examples, nothing else', () => {
     expect(files.map((f) => f.path)).toEqual([
       '_modeles/compte-rendu.md',
       '_modeles/checklist.md',
+      'notes/coffre-markdown.md',
       'notes/exemples-de-blocs.md',
     ])
+  })
+
+  /**
+   * La règle que l'ajout de la note sur le coffre a failli enfreindre :
+   * **tout ce qui est semé est une `note`**. Semer une décision d'exemple
+   * ajouterait une unité au compteur de décisions, et corromprait les
+   * indicateurs mêmes que l'application existe pour rendre fiables.
+   */
+  it('ne sème que des notes, quelle que soit la langue', () => {
+    for (const locale of ['fr', 'en'] as const) {
+      for (const f of seedFiles(new Date('2026-10-21'), locale)) {
+        expect(f.content).toContain('type: note')
+      }
+    }
+  })
+
+  /** La note d'exemple ne doit renvoyer qu'à ce qui est semé avec elle. */
+  it('ne contient aucun lien mort', () => {
+    const semes = new Set(files.map((f) => f.path.replace(/\.md$/, '')))
+    for (const f of files) {
+      // Le code n'est pas du texte : un `[[…]]` cité en exemple n'est pas un
+      // lien, et le compter en ferait un faux positif permanent.
+      const prose = f.content.replace(/```[\s\S]*?```/g, '').replace(/`[^`]*`/g, '')
+      for (const m of prose.matchAll(/\[\[([^\]|#]+)/g)) {
+        expect({ lien: m[1].trim(), existe: semes.has(m[1].trim()) }).toEqual({
+          lien: m[1].trim(),
+          existe: true,
+        })
+      }
+    }
   })
 
   it('creates no project and no action', () => {
