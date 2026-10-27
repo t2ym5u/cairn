@@ -15,7 +15,7 @@ const fr: Messages = {
     'Projets et actions réglés, et sans modification depuis {jours} jours. Archiver déplace la note sous `archive/` — Obsidian la voit toujours, Git la suit toujours.',
   'housekeeping.rienAArchiver':
     'Rien à ranger : tout ce qui est réglé est encore récent.',
-  'housekeeping.toutRetenir': 'tout retenir',
+  'housekeeping.keepAll': 'tout retenir',
   'housekeeping.archiver': 'Archiver {n} note | Archiver {n} notes',
   'housekeeping.leftBehind':
     '{n} action vivante est rattachée à ce qui part. | {n} actions vivantes sont rattachées à ce qui part.',

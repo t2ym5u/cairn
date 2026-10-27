@@ -4,7 +4,7 @@ import { toMarkdown } from '../domain/extraction'
 import { propose, type Draft } from '../domain/entities'
 import type { Entity, Meeting } from '../../../domain/types'
 import type { Extraction, ExtractorPort, ExtractionEngine } from '../../../ports'
-import { useReglages } from '../../../ui/settings-context'
+import { useSettings } from '../../../ui/settings-context'
 import { useT } from '../../../ui/i18n-context'
 import { messageDe } from '../../../domain/errors'
 
@@ -26,7 +26,7 @@ const LIBELLE: Record<ExtractionEngine, string> = {
   claude: 'Claude (API)',
 }
 
-const settings = useReglages()
+const settings = useSettings()
 const moteurs = ref<ExtractionEngine[]>([])
 const moteur = ref<ExtractionEngine>(settings.value.moteurExtraction)
 const busy = ref(false)
@@ -36,7 +36,7 @@ const error = ref<string>()
 const drafts = ref<Draft[]>([])
 const selected = ref<Set<number>>(new Set())
 
-const nbRetenues = computed(() => selected.value.size)
+const keptCount = computed(() => selected.value.size)
 
 onMounted(async () => {
   moteurs.value = await props.extractor.moteursDisponibles()
@@ -153,10 +153,10 @@ function create() {
       <div class="flex items-center gap-2">
         <button
           class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
-          :disabled="!nbRetenues"
+          :disabled="!keptCount"
           @click="create"
         >
-          {{ t('extraction.creerEntites', { n: nbRetenues }) }}
+          {{ t('extraction.creerEntites', { n: keptCount }) }}
         </button>
         <button
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"

@@ -96,7 +96,7 @@ describe('noteContributions', () => {
    * L'ordre relatif, pas la liste exacte : figer la liste casse le test à
    * chaque fonctionnalité ajoutée, sans rien dire de ce qui compte ici.
    */
-  it('respecte l’ordre du registre : transcrire avant d’extraire', () => {
+  it('respecte l’ordre du registre : transcribe avant d’extraire', () => {
     const ids = noteContributions(FEATURES, contexte({ transcription: 'du texte' })).map(
       (a) => a.id,
     )

@@ -105,7 +105,7 @@ export interface Settings {
   extraction: boolean
   cells: boolean
   /** Editing shortcuts modelled on Visual Studio Code. */
-  raccourcisVscode: boolean
+  vscodeShortcuts: boolean
   /** Capture rapide par raccourci global. */
   captureRapide: boolean
   /** Global shortcut combination, in Tauri's notation. */
@@ -171,7 +171,7 @@ export interface Settings {
   modeleEmpreinte: string
   ollamaModel: string
   /** Days of inactivity after which a project counts as dormant. */
-  seuilDormant: number
+  dormantThreshold: number
   /** Days after which a settled note is proposed for archiving. */
   seuilArchive: number
 
@@ -182,7 +182,7 @@ export interface Settings {
    * a limit nobody chose is a limit everybody works around; what is not
    * adjustable is that there is one.
    */
-  limiteProjets: number
+  projectLimit: number
   /** Days between two reviews. */
   cadenceRevue: number
   /** Days after which an untriaged capture becomes an alert. */
@@ -214,7 +214,7 @@ export const DEFAULTS: Settings = {
   transcription: true,
   extraction: true,
   cells: true,
-  raccourcisVscode: true,
+  vscodeShortcuts: true,
   captureRapide: true,
   raccourciCapture: 'CommandOrControl+Shift+Space',
   editeurCode: 'vscode',
@@ -241,9 +241,9 @@ export const DEFAULTS: Settings = {
   modeleSegmentation: '',
   modeleEmpreinte: '',
   ollamaModel: 'llama3.1',
-  seuilDormant: 30,
+  dormantThreshold: 30,
   seuilArchive: 180,
-  limiteProjets: 5,
+  projectLimit: 5,
   cadenceRevue: 7,
   seuilInbox: 3,
   derniereRevue: '',
@@ -311,7 +311,7 @@ export function normalise(raw: unknown): Settings {
     transcription: boolean(o.transcription, DEFAULTS.transcription),
     extraction: boolean(o.extraction, DEFAULTS.extraction),
     cells: boolean(o.cells, DEFAULTS.cells),
-    raccourcisVscode: boolean(o.raccourcisVscode, DEFAULTS.raccourcisVscode),
+    vscodeShortcuts: boolean(o.vscodeShortcuts, DEFAULTS.vscodeShortcuts),
     captureRapide: boolean(o.captureRapide, DEFAULTS.captureRapide),
     raccourciCapture:
       typeof o.raccourciCapture === 'string' && o.raccourciCapture.trim()
@@ -353,9 +353,9 @@ export function normalise(raw: unknown): Settings {
       typeof o.ollamaModel === 'string' && o.ollamaModel.trim()
         ? o.ollamaModel
         : DEFAULTS.ollamaModel,
-    seuilDormant: integer(o.seuilDormant, DEFAULTS.seuilDormant, 1, 365),
+    dormantThreshold: integer(o.dormantThreshold, DEFAULTS.dormantThreshold, 1, 365),
     seuilArchive: integer(o.seuilArchive, DEFAULTS.seuilArchive, 7, 3650),
-    limiteProjets: integer(o.limiteProjets, DEFAULTS.limiteProjets, 1, 50),
+    projectLimit: integer(o.projectLimit, DEFAULTS.projectLimit, 1, 50),
     cadenceRevue: integer(o.cadenceRevue, DEFAULTS.cadenceRevue, 1, 90),
     seuilInbox: integer(o.seuilInbox, DEFAULTS.seuilInbox, 1, 90),
     derniereRevue: typeof o.derniereRevue === 'string' ? o.derniereRevue : '',

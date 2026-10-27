@@ -10,7 +10,7 @@
  */
 import { codeBlockSchema } from '@milkdown/preset-commonmark'
 
-export const clotureAvecMeta = codeBlockSchema.extendSchema((prev) => (ctx) => {
+export const fenceWithMeta = codeBlockSchema.extendSchema((prev) => (ctx) => {
   const base = prev(ctx)
   return {
     ...base,

@@ -6,7 +6,7 @@
  * coffre de cette taille. Ce fichier mesure, sur du vrai SQLite.
  *
  * Ce n'est pas un test de performance au sens strict : une machine partagée ne
- * donne pas de chiffre reproductible. Les bornes sont **larges** à dessein —
+ * donne pas de chiffre reproductible. Les bounds sont **larges** à dessein —
  * elles attrapent un effondrement d'ordre de grandeur, pas une régression de
  * dix pour cent. Un seuil serré ici serait un test qui échoue au hasard, et un
  * test qui échoue au hasard finit désactivé.

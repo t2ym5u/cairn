@@ -137,7 +137,7 @@ class MockIndex implements IndexPort {
   }
 }
 
-const mockTranscriber: TranscriberPort = { transcrire: absent('Transcription') }
+const mockTranscriber: TranscriberPort = { transcribe: absent('Transcription') }
 
 const mockExtractor: ExtractorPort = {
   moteursDisponibles: async () => [],
@@ -152,7 +152,7 @@ const mockShell: ShellPort = {
   ouvrirProjet: absent('Ouverture dans un éditeur de code'),
 }
 
-const mockRunner: RunnerPort = { executer: absent('Exécution de code') }
+const mockRunner: RunnerPort = { run: absent('Exécution de code') }
 
 const mockCapture: CapturePort = {
   // A global shortcut does not exist in a browser: the absence is silent here,

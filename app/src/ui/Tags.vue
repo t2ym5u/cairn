@@ -30,7 +30,7 @@ const without = (t: string) =>
   )
 
 /** Backspace on an empty field removes the last tag — the usual shortcut. */
-function surRetour() {
+function onEnter() {
   if (!saisie.value && props.value.length) emit('update', props.value.slice(0, -1))
 }
 </script>
@@ -59,7 +59,7 @@ function surRetour() {
         :placeholder="t('tags.tag')"
         class="w-full bg-transparent py-0.5 text-xs outline-none placeholder:text-faible"
         @keydown.enter.prevent="add(saisie)"
-        @keydown.delete="surRetour"
+        @keydown.delete="onEnter"
         @keydown.esc="saisie = ''"
       />
       <ul

@@ -33,7 +33,7 @@ const row = (g: ReturnType<typeof gantt>, id: string) =>
   g.rows.find((l) => l.entity.id === id)
 
 describe('gantt', () => {
-  it('place une barre sur ses bornes', () => {
+  it('place une barre sur ses bounds', () => {
     const e: Entity[] = [project('p', { start: '2026-10-05', due: '2026-10-09' })]
     expect(row(gantt(e, FENETRE, NB), 'p')).toMatchObject({
       debutIndex: 0,

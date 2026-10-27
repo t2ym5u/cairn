@@ -43,8 +43,8 @@ export interface ReviewGroup {
 }
 
 export interface ReviewContext {
-  seuilDormant: number
-  limiteProjets: number
+  dormantThreshold: number
+  projectLimit: number
   maintenant?: number
 }
 
@@ -83,7 +83,7 @@ export function projectsBeyond(entities: Entity[], limite: number): Project[] {
  */
 export function review(entities: Entity[], ctx: ReviewContext): ReviewGroup[] {
   const maintenant = ctx.maintenant ?? Date.now()
-  const dormant = maintenant - ctx.seuilDormant * JOUR
+  const dormant = maintenant - ctx.dormantThreshold * JOUR
 
   const par: Record<Step, Entity[]> = {
     inbox: entities.filter(isCapture),
@@ -97,7 +97,7 @@ export function review(entities: Entity[], ctx: ReviewContext): ReviewGroup[] {
       .filter(isProject)
       .filter((p) => p.status === 'actif')
       .filter((p) => Date.parse(p.modified) < dormant),
-    tropDeProjets: projectsBeyond(entities, ctx.limiteProjets),
+    tropDeProjets: projectsBeyond(entities, ctx.projectLimit),
   }
 
   return STEPS.map((etape) => ({ etape, entities: par[etape] })).filter(

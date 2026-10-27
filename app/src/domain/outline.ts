@@ -34,7 +34,7 @@ export interface NoteSection {
    * **absolute** offset in the note. Rendering a section in isolation without
    * carrying this shift would make every cell rewrite the wrong place.
    */
-  decalage: number
+  offsetBy: number
   /**
    * 0-based line at which `corps` begins.
    *
@@ -59,7 +59,7 @@ export function splitSections(markdown: string): NoteSection[] {
     level: 0,
     header: '',
     corps: '',
-    decalage: 0,
+    offsetBy: 0,
     ligneDebut: 0,
   }
   const corps: string[] = []
@@ -71,7 +71,7 @@ export function splitSections(markdown: string): NoteSection[] {
 
   const fermer = () => {
     courante.corps = corps.join('\n')
-    courante.decalage = bodyStart
+    courante.offsetBy = bodyStart
     courante.ligneDebut = bodyLine
     corps.length = 0
     // Un préambule vide n'existe pas : une note qui commence par un titre
@@ -109,10 +109,10 @@ export function splitSections(markdown: string): NoteSection[] {
       level: m[1].length,
       header: ligne,
       corps: '',
-      decalage: lineStart + ligne.length + 1,
+      offsetBy: lineStart + ligne.length + 1,
       ligneDebut: i + 1,
     }
-    bodyStart = courante.decalage
+    bodyStart = courante.offsetBy
     bodyLine = i + 1
   })
   fermer()

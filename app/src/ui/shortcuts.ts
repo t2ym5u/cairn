@@ -20,7 +20,7 @@ import { searchKeymap, selectNextOccurrence } from '@codemirror/search'
 import { keymap, type KeyBinding } from '@codemirror/view'
 
 /** The VS Code specific bindings, layered over the default keymap. */
-export const LIAISONS_VSCODE: KeyBinding[] = [
+export const VSCODE_BINDINGS: KeyBinding[] = [
   { key: 'Alt-ArrowUp', run: moveLineUp, preventDefault: true },
   { key: 'Alt-ArrowDown', run: moveLineDown, preventDefault: true },
   { key: 'Shift-Alt-ArrowUp', run: copyLineUp, preventDefault: true },
@@ -44,4 +44,4 @@ export const LIAISONS_VSCODE: KeyBinding[] = [
 ]
 
 /** Ready-made extension: the VS Code bindings plus search. */
-export const raccourcisVscode = () => keymap.of([...LIAISONS_VSCODE, ...searchKeymap])
+export const vscodeShortcuts = () => keymap.of([...VSCODE_BINDINGS, ...searchKeymap])

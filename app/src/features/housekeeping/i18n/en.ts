@@ -15,7 +15,7 @@ const en: Messages = {
     'Settled projects and actions, untouched for {jours} days. Archiving moves the note under `archive/` — Obsidian still sees it, Git still tracks it.',
   'housekeeping.rienAArchiver':
     'Nothing to put away: everything settled is still recent.',
-  'housekeeping.toutRetenir': 'select all',
+  'housekeeping.keepAll': 'select all',
   'housekeeping.archiver': 'Archive {n} note | Archive {n} notes',
   'housekeeping.leftBehind':
     '{n} live action is attached to what is leaving. | {n} live actions are attached to what is leaving.',

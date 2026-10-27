@@ -11,7 +11,7 @@ const emit = defineEmits<{ change: [context: string] }>()
 
 const domaines = computed(() => areaInventory(props.entities))
 
-const sansDomaine = computed(() => props.entities.filter((e) => !e.area).length)
+const noArea = computed(() => props.entities.filter((e) => !e.area).length)
 </script>
 
 <template>
@@ -26,6 +26,6 @@ const sansDomaine = computed(() => props.entities.filter((e) => !e.area).length)
     <option v-for="d in domaines" :key="d.area" :value="d.area">
       {{ d.area }} ({{ d.nombre }})
     </option>
-    <option v-if="sansDomaine" value="__sans">Sans domaine ({{ sansDomaine }})</option>
+    <option v-if="noArea" value="__sans">Sans domaine ({{ noArea }})</option>
   </select>
 </template>

@@ -15,14 +15,14 @@ import { commonmark } from '@milkdown/preset-commonmark'
 import { TextSelection } from '@milkdown/prose/state'
 import { gfm } from '@milkdown/preset-gfm'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { raccourcisBlocs } from './milkdown/block-commands'
-import { fidelite } from './milkdown/fidelity'
-import { preserverEncadres } from './milkdown/callout'
-import { definirBaseImages, images } from './milkdown/image-base'
-import { inserer } from './milkdown/insert'
-import { filter, insertionsDeModeles } from './milkdown/insertions'
-import { ouvrirMenu, slash, type EtatSlash } from './milkdown/slash'
-import { useReglages } from './settings-context'
+import { blockShortcuts } from './milkdown/block-commands'
+import { fidelity } from './milkdown/fidelity'
+import { preserveCallouts } from './milkdown/callout'
+import { setImageBase, images } from './milkdown/image-base'
+import { insert } from './milkdown/insert'
+import { filter, templateInsertions } from './milkdown/insertions'
+import { openMenu, slash, type SlashState } from './milkdown/slash'
+import { useSettings } from './settings-context'
 import { useT } from './i18n-context'
 
 const t = useT()
@@ -37,25 +37,25 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ update: [content: string]; choose: [cible: string] }>()
 
-const settings = useReglages()
+const settings = useSettings()
 const hote = ref<HTMLElement>()
 const editeur = shallowRef<Editor>()
 const error = ref<string>()
 const pret = ref(false)
 const poignee = ref<HTMLElement>()
 let fournisseur: BlockProvider | undefined
-const etatSlash = ref<EtatSlash | null>(null)
-const surligne = ref(0)
+const etatSlash = ref<SlashState | null>(null)
+const highlight = ref(0)
 
 const propositions = computed(() =>
   etatSlash.value
-    ? filter(etatSlash.value.filtre, insertionsDeModeles(props.blocks ?? []))
+    ? filter(etatSlash.value.filtre, templateInsertions(props.blocks ?? []))
     : [],
 )
-watch(propositions, () => (surligne.value = 0))
+watch(propositions, () => (highlight.value = 0))
 
 /** Relays every view update to the block provider, which needs it to initialise. */
-const suiviPoignee = $prose(
+const handleTracking = $prose(
   () =>
     new Plugin({
       view: () => ({ update: () => fournisseur?.update() }),
@@ -74,7 +74,7 @@ async function monter(content: string) {
   }
   etatSlash.value = null
   // Posée avant la création : le schéma la lit au rendu de chaque image.
-  definirBaseImages(props.base ?? '')
+  setImageBase(props.base ?? '')
   try {
     editeur.value = await create(content)
     editeur.value.action((ctx) => {
@@ -118,7 +118,7 @@ function create(content: string) {
       }))
       ctx.get(listenerCtx).markdownUpdated((_c, next, previous) => {
         // Un correctif de chaîne, pas de greffon : voir `callout.ts`.
-        if (next !== previous) emit('update', preserverEncadres(next))
+        if (next !== previous) emit('update', preserveCallouts(next))
       })
     })
     .use(commonmark)
@@ -126,37 +126,37 @@ function create(content: string) {
     .use(history)
     .use(block)
     .use(listener)
-    .use(fidelite)
+    .use(fidelity)
     .use(images)
-    .use(suiviPoignee)
+    .use(handleTracking)
     .use(slash((e) => (etatSlash.value = e)))
-    .use(settings.value.raccourcisVscode ? raccourcisBlocs : [])
+    .use(settings.value.vscodeShortcuts ? blockShortcuts : [])
     .create()
 }
 
-function choisirInsertion(indice: number) {
+function pickInsertion(indice: number) {
   const insertion = propositions.value[indice]
   const etat = etatSlash.value
   if (!insertion || !etat || !editeur.value) return
   editeur.value.action((ctx) =>
-    inserer(ctx, ctx.get(editorViewCtx), insertion, etat.depuis),
+    insert(ctx, ctx.get(editorViewCtx), insertion, etat.depuis),
   )
   etatSlash.value = null
 }
 
 /** Arrows and Enter drive the menu; anything else goes to the editor. */
-function surTouche(e: KeyboardEvent) {
+function onKey(e: KeyboardEvent) {
   if (!etatSlash.value || !propositions.value.length) return
   if (e.key === 'ArrowDown') {
     e.preventDefault()
-    surligne.value = (surligne.value + 1) % propositions.value.length
+    highlight.value = (highlight.value + 1) % propositions.value.length
   } else if (e.key === 'ArrowUp') {
     e.preventDefault()
-    surligne.value =
-      (surligne.value - 1 + propositions.value.length) % propositions.value.length
+    highlight.value =
+      (highlight.value - 1 + propositions.value.length) % propositions.value.length
   } else if (e.key === 'Enter') {
     e.preventDefault()
-    choisirInsertion(surligne.value)
+    pickInsertion(highlight.value)
   }
 }
 
@@ -168,7 +168,7 @@ function surTouche(e: KeyboardEvent) {
  * gesture — pressing Enter already does that. What the handle buys is the
  * choice, so it opens the same menu « / » opens, with nothing typed.
  */
-function ajouterApres() {
+function addAfter() {
   const active = fournisseur?.active
   if (!active || !editeur.value) return
   editeur.value.action((ctx) => {
@@ -179,7 +179,7 @@ function ajouterApres() {
     const tr = view.state.tr.insert(after, paragraphe)
     tr.setSelection(TextSelection.near(tr.doc.resolve(after + 1)))
     view.dispatch(tr.scrollIntoView())
-    ouvrirMenu(view)
+    openMenu(view)
   })
   fournisseur?.hide()
 }
@@ -192,12 +192,12 @@ function ajouterApres() {
  * separates « tick the box » from « put the caret in the text », without
  * measuring pixels.
  */
-function surClic(e: MouseEvent) {
+function onClick(e: MouseEvent) {
   const html = e.target as HTMLElement
 
   if (html.matches('li[data-checked]')) {
     e.preventDefault()
-    basculerTacheEditeur(html)
+    toggleTaskInEditor(html)
     return
   }
 
@@ -208,7 +208,7 @@ function surClic(e: MouseEvent) {
 }
 
 /** Flips a task item's `checked` attribute, through ProseMirror. */
-function basculerTacheEditeur(li: HTMLElement) {
+function toggleTaskInEditor(li: HTMLElement) {
   editeur.value?.action((ctx) => {
     const view = ctx.get(editorViewCtx)
     const pos = view.posAtDOM(li, 0)
@@ -244,7 +244,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative" @keydown.capture="surTouche" @click="surClic">
+  <div class="relative" @keydown.capture="onKey" @click="onClick">
     <pre
       v-if="error"
       class="mb-3 overflow-x-auto whitespace-pre-wrap rounded-md border border-erreur-bordure bg-erreur-fond p-3 text-xs text-erreur"
@@ -270,7 +270,7 @@ onBeforeUnmount(() => {
       <button
         class="rounded px-1 text-sm leading-none hover:bg-survol hover:text-texte"
         :title="t('blockEditor.insererUnBlocEnDessous')"
-        @click="ajouterApres"
+        @click="addAfter"
       >
         +
       </button>
@@ -290,9 +290,9 @@ onBeforeUnmount(() => {
       <li v-for="(p, i) in propositions" :key="p.key">
         <button
           class="block w-full px-3 py-1.5 text-left text-sm"
-          :class="i === surligne ? 'bg-survol' : 'hover:bg-survol'"
-          @mouseenter="surligne = i"
-          @click="choisirInsertion(i)"
+          :class="i === highlight ? 'bg-survol' : 'hover:bg-survol'"
+          @mouseenter="highlight = i"
+          @click="pickInsertion(i)"
         >
           {{ p.label }}
         </button>

@@ -75,7 +75,7 @@ describe('encodeWav', () => {
     expect(view.getUint16(34, true)).toBe(16) // bits
   })
 
-  it('écrête au lieu de replier les valeurs hors bornes', () => {
+  it('écrête au lieu de replier les valeurs hors bounds', () => {
     // Without clipping, 1.5 would overflow the signed integer and crackle.
     const view = new DataView(encodeWav(new Float32Array([1.5, -1.5])).buffer)
     expect(view.getInt16(44, true)).toBe(0x7fff)

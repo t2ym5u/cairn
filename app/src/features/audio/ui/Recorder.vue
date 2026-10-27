@@ -9,7 +9,7 @@ const props = defineProps<{ audio: AudioPort }>()
 const emit = defineEmits<{ finished: [path: string] }>()
 
 const ouvert = ref(false)
-const peripheriques = ref<Device[]>([])
+const devices = ref<Device[]>([])
 const chosen = ref<string[]>([])
 const etat = ref<CaptureState>({ enCours: false, duration: 0, level: 0 })
 const error = ref<string>()
@@ -19,11 +19,11 @@ async function open() {
   ouvert.value = true
   error.value = undefined
   try {
-    peripheriques.value = await props.audio.peripheriques()
+    devices.value = await props.audio.devices()
     // By default: the microphone and, if present, the device carrying system
     // audio — that is the combination which catches a call whole.
-    const systeme = peripheriques.value.find((p) => p.sonSysteme)
-    const micro = peripheriques.value.find((p) => !p.sonSysteme)
+    const systeme = devices.value.find((p) => p.sonSysteme)
+    const micro = devices.value.find((p) => !p.sonSysteme)
     chosen.value = [micro?.id, systeme?.id].filter((x): x is string => !!x)
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
@@ -88,12 +88,12 @@ onBeforeUnmount(() => clearInterval(pouls))
       </p>
 
       <p v-if="error" class="mb-2 text-xs text-alerte">{{ error }}</p>
-      <p v-if="!peripheriques.length" class="text-xs text-doux">
+      <p v-if="!devices.length" class="text-xs text-doux">
         {{ t('audio.aucuneEntreeAudioDetectee') }}
       </p>
 
       <label
-        v-for="p in peripheriques"
+        v-for="p in devices"
         :key="p.id"
         class="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-survol"
       >

@@ -16,14 +16,14 @@ import { computed, inject, provide, type InjectionKey, type Ref } from 'vue'
 import { FALLBACK_LOCALE, translator, type Locale, type Translator } from '../domain/i18n'
 import fr from '../i18n/fr'
 
-export interface ContexteI18n {
+export interface I18nContext {
   t: Translator
   locale: Locale
 }
 
-const CLE: InjectionKey<Ref<ContexteI18n>> = Symbol('i18n')
+const CLE: InjectionKey<Ref<I18nContext>> = Symbol('i18n')
 
-export const fournirI18n = (c: Ref<ContexteI18n>): void => provide(CLE, c)
+export const provideI18n = (c: Ref<I18nContext>): void => provide(CLE, c)
 
 /** The translator. Falls back to the reference catalogue outside a provider. */
 export function useT(): Translator {

@@ -223,7 +223,7 @@ export function enAttente(entities: Entity[]): { qui: string; actions: Action[] 
 export function tableau(
   entities: Entity[],
   maintenant = Date.now(),
-  seuilDormant = 30,
+  dormantThreshold = 30,
 ): Board {
   return {
     projetsActifs: entities.filter(isProject).filter((p) => p.status === 'actif').length,
@@ -231,7 +231,7 @@ export function tableau(
     actionsWithoutDue: actionsWithoutDue(entities).length,
     overdueActions: overdueActions(entities, maintenant).length,
     meanAgeOfOpenActions: meanAgeOfOpenActions(entities, maintenant),
-    dormantProjects: dormantProjects(entities, seuilDormant, maintenant).length,
+    dormantProjects: dormantProjects(entities, dormantThreshold, maintenant).length,
     orphanNotes: orphanNotes(entities).length,
     decisions: entities.filter(isDecision).length,
     actionableActions: actionableActions(entities).length,

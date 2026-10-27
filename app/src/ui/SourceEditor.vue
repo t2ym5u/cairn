@@ -3,13 +3,13 @@ import { markdown } from '@codemirror/lang-markdown'
 import { EditorState } from '@codemirror/state'
 import { minimalSetup, EditorView } from 'codemirror'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { raccourcisVscode } from './shortcuts'
-import { useReglages } from './settings-context'
+import { vscodeShortcuts } from './shortcuts'
+import { useSettings } from './settings-context'
 
 const props = defineProps<{ content: string; noteId: string }>()
 const emit = defineEmits<{ update: [content: string] }>()
 
-const settings = useReglages()
+const settings = useSettings()
 const hote = ref<HTMLElement>()
 let view: EditorView | undefined
 
@@ -44,7 +44,7 @@ const create = (content: string) =>
       theme,
       // Placed ahead of `minimalSetup` in priority order: the VS Code bindings
       // must win over the default keymap.
-      ...(settings.value.raccourcisVscode ? [raccourcisVscode()] : []),
+      ...(settings.value.vscodeShortcuts ? [vscodeShortcuts()] : []),
       EditorView.lineWrapping,
       EditorView.updateListener.of((v) => {
         if (v.docChanged) emit('update', v.state.doc.toString())

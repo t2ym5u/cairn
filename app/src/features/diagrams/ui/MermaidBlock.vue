@@ -64,12 +64,12 @@ watch(() => props.source, render, { immediate: true })
 let observateur: MutationObserver | undefined
 let systeme: MediaQueryList | undefined
 
-function siLesCouleursOntChange() {
+function ifColoursChanged() {
   if (JSON.stringify(couleurs()) !== dernieres) void render(props.source)
 }
 
 onMounted(() => {
-  observateur = new MutationObserver(siLesCouleursOntChange)
+  observateur = new MutationObserver(ifColoursChanged)
   observateur.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['style', 'data-theme', 'class'],
@@ -80,12 +80,12 @@ onMounted(() => {
    * stay in the old palette until something else redrew it.
    */
   systeme = window.matchMedia('(prefers-color-scheme: dark)')
-  systeme.addEventListener('change', siLesCouleursOntChange)
+  systeme.addEventListener('change', ifColoursChanged)
 })
 
 onBeforeUnmount(() => {
   observateur?.disconnect()
-  systeme?.removeEventListener('change', siLesCouleursOntChange)
+  systeme?.removeEventListener('change', ifColoursChanged)
 })
 </script>
 

@@ -49,7 +49,7 @@ describe('next', () => {
 describe('isCadence', () => {
   it('reconnaît les cadences livrées et rien d’autre', () => {
     expect(isCadence('hebdomadaire')).toBe(true)
-    expect(isCadence('toutes les lunes')).toBe(false)
+    expect(isCadence('all les lunes')).toBe(false)
     expect(isCadence(undefined)).toBe(false)
   })
 })

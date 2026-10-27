@@ -94,14 +94,14 @@ describe('le décalage', () => {
    */
   it('pointe le corps de la section dans la source', () => {
     for (const s of splitSections(NOTE)) {
-      expect(NOTE.slice(s.decalage, s.decalage + s.corps.length)).toBe(s.corps)
+      expect(NOTE.slice(s.offsetBy, s.offsetBy + s.corps.length)).toBe(s.corps)
     }
   })
 
   it('tient aussi quand la note commence par un titre', () => {
     const note = '## Un\n\ndu texte\n\n## Deux\n\nautre\n'
     for (const s of splitSections(note)) {
-      expect(note.slice(s.decalage, s.decalage + s.corps.length)).toBe(s.corps)
+      expect(note.slice(s.offsetBy, s.offsetBy + s.corps.length)).toBe(s.corps)
     }
   })
 })

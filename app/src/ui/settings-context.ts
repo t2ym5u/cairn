@@ -7,10 +7,10 @@ import { DEFAULTS, type Settings } from '../domain/settings'
 
 const CLE: InjectionKey<Ref<Settings>> = Symbol('reglages')
 
-export const fournirReglages = (r: Ref<Settings>): void => provide(CLE, r)
+export const provideSettings = (r: Ref<Settings>): void => provide(CLE, r)
 
 /** Returns the defaults outside a provider, so an isolated component stays testable. */
-export function useReglages(): Ref<Settings> {
+export function useSettings(): Ref<Settings> {
   const r = inject(CLE, undefined)
   if (r) return r
   return { value: { ...DEFAULTS } } as Ref<Settings>

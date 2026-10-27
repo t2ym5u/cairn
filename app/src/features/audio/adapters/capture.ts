@@ -59,7 +59,7 @@ export class AudioCapture implements AudioPort {
    * permission grant: we ask for it up front, otherwise the list is anonymous
    * and BlackHole becomes undetectable.
    */
-  async peripheriques(): Promise<Device[]> {
+  async devices(): Promise<Device[]> {
     try {
       const amorce = await navigator.mediaDevices.getUserMedia({ audio: true })
       for (const t of amorce.getTracks()) t.stop()

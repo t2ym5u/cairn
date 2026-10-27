@@ -70,9 +70,9 @@ const planches = computed(() =>
 
 const moments = computed(() => timeline(entities.value))
 
-const numeroJour = (date: string) => Number(date.slice(8, 10))
+const dayNumber = (date: string) => Number(date.slice(8, 10))
 
-const moisLong = (mois: string) =>
+const longMonth = (mois: string) =>
   new Date(`${mois}-01T12:00:00`).toLocaleDateString(bcp47Tag(locale.value), {
     month: 'long',
     year: 'numeric',
@@ -165,7 +165,7 @@ const part = (v: number): number => {
           :class="j.horsMois ? 'opacity-40' : ''"
         >
           <span class="mb-0.5 block text-xs tabular-nums text-doux">
-            {{ numeroJour(j.date) }}
+            {{ dayNumber(j.date) }}
           </span>
           <button
             v-for="e in j.entities"
@@ -223,7 +223,7 @@ const part = (v: number): number => {
         <h4
           class="mb-1 text-xs font-semibold uppercase tracking-wide text-faible first-letter:uppercase"
         >
-          {{ moisLong(m.mois) }}
+          {{ longMonth(m.mois) }}
         </h4>
         <ul class="border-l border-bordure pl-3">
           <li v-for="e in m.entities" :key="e.id">

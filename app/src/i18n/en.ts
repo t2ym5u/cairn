@@ -74,7 +74,7 @@ const en: Messages = {
   'noteView.renommerOuDeplacer': 'Rename or move…',
   'noteView.renommerOuDeplacer2': 'Rename or move',
   'noteView.retroliens': 'Backlinks',
-  'noteView.revelerDansLeFinder': 'Reveal in Finder',
+  'noteView.revealInFinder': 'Reveal in Finder',
   'noteView.siLeCheminChangeLes':
     'If the path changes, every link pointing at this note is rewritten.',
   'noteView.supprimer': 'Delete…',
@@ -124,7 +124,7 @@ const en: Messages = {
   'settings.modeDOuvertureDUne': 'How a note opens',
   'settings.modeleDEmpreinteVocale': 'Speaker-embedding model',
   'settings.modeleDeSegmentation': 'Segmentation model',
-  'settings.modeleOllama': 'Ollama model',
+  'settings.ollamaModel': 'Ollama model',
   'settings.modeleWhisper': 'whisper model',
   'settings.defaultEngine': 'Default engine',
   'settings.nom': 'Name',
@@ -203,7 +203,7 @@ const en: Messages = {
   'agenda.calendriersA': 'calendars at {heure}',
   'gantt.rienAAfficher':
     'Nothing to show over this period. A project appears here only with a <strong>start</strong> or a due date — both give a bar, one alone gives a milestone.',
-  'noteView.supprimerNote': 'Delete « {titre} »? The file is removed from the vault.',
+  'noteView.deleteNote': 'Delete « {titre} »? The file is removed from the vault.',
   'search.grammaire':
     'Several words: all required. <code>"in quotes"</code>: exact phrase. <code>-word</code>: exclude. Title, content and tags are indexed.',
   'settings.diarisationExplication':
@@ -459,7 +459,7 @@ const en: Messages = {
   'onboarding.limites': 'Your limits',
   'onboarding.limitesAide':
     'This is what sets Cairn apart from one more Markdown editor: beyond the limit, opening a project requires pausing one. Both numbers are adjustable at any time.',
-  'onboarding.limiteProjets': 'Active projects at most',
+  'onboarding.projectLimit': 'Active projects at most',
   'onboarding.limiteContexte':
     'Your vault has {n} of them at once. The review is what will bring that number down — the limit is a discipline to adopt, not a punishment for the past.',
   'onboarding.limiteVide':

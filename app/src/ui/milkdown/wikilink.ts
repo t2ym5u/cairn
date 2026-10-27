@@ -11,9 +11,9 @@
 import type { MarkdownNode } from '@milkdown/transformer'
 import { $nodeSchema, $remark } from '@milkdown/utils'
 
-const MOTIF = /\[\[([^\]\n]+?)\]\]/g
+const PATTERN = /\[\[([^\]\n]+?)\]\]/g
 
-interface NoeudWikilink extends MarkdownNode {
+interface WikilinkNode extends MarkdownNode {
   type: 'wikilink'
   value: string
   alias?: string
@@ -23,7 +23,7 @@ interface NoeudWikilink extends MarkdownNode {
 function split(text: string): MarkdownNode[] {
   const output: MarkdownNode[] = []
   let dernier = 0
-  for (const m of text.matchAll(MOTIF)) {
+  for (const m of text.matchAll(PATTERN)) {
     const i = m.index!
     if (i > dernier) {
       output.push({ type: 'text', value: text.slice(dernier, i) } as MarkdownNode)
@@ -33,7 +33,7 @@ function split(text: string): MarkdownNode[] {
       type: 'wikilink',
       value: cible.trim(),
       alias: alias?.trim(),
-    } as NoeudWikilink)
+    } as WikilinkNode)
     dernier = i + m[0].length
   }
   if (!output.length) return []
@@ -49,7 +49,7 @@ function split(text: string): MarkdownNode[] {
  * Typed on `unknown`: the incoming tree is an mdast `Root`, whose types do not
  * line up with Milkdown's `MarkdownNode` even though the structure is the same.
  */
-function transformer(noeud: unknown): void {
+function transform(noeud: unknown): void {
   const enfants = (noeud as { children?: MarkdownNode[] }).children
   if (!enfants) return
   const output: MarkdownNode[] = []
@@ -58,7 +58,7 @@ function transformer(noeud: unknown): void {
       const parts = split(enfant.value)
       output.push(...(parts.length ? parts : [enfant]))
     } else {
-      transformer(enfant)
+      transform(enfant)
       output.push(enfant)
     }
   }
@@ -74,11 +74,11 @@ export const wikilinkRemark = $remark('wikilink', () => {
     const extensions = data.toMarkdownExtensions
     extensions.push({
       handlers: {
-        wikilink: (n: NoeudWikilink) =>
+        wikilink: (n: WikilinkNode) =>
           n.alias ? `[[${n.value}|${n.alias}]]` : `[[${n.value}]]`,
       },
     })
-    return (tree: unknown) => transformer(tree)
+    return (tree: unknown) => transform(tree)
   }
 })
 
@@ -113,7 +113,7 @@ export const wikilinkSchema = $nodeSchema('wikilink', () => ({
     runner: (state, node, type) => {
       state.addNode(type, {
         cible: (node.value as string) ?? '',
-        alias: ((node as NoeudWikilink).alias as string) ?? '',
+        alias: ((node as WikilinkNode).alias as string) ?? '',
       })
     },
   },

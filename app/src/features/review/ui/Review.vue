@@ -17,8 +17,8 @@ import { toSettle, review, type Step } from '../domain/review'
 
 const props = defineProps<{
   entities: Entity[]
-  seuilDormant: number
-  limiteProjets: number
+  dormantThreshold: number
+  projectLimit: number
   /** ISO day of the last review, empty if there has never been one. */
   last: string
 }>()
@@ -33,8 +33,8 @@ const t = useT()
 
 const groupes = computed(() =>
   review(props.entities, {
-    seuilDormant: props.seuilDormant,
-    limiteProjets: props.limiteProjets,
+    dormantThreshold: props.dormantThreshold,
+    projectLimit: props.projectLimit,
   }),
 )
 
@@ -54,7 +54,7 @@ const projets = computed(() =>
 /** Today, as the vault writes dates. */
 const aujourdhui = () => new Date().toISOString().slice(0, 10)
 
-const dansUneSemaine = () => {
+const inAWeek = () => {
   const d = new Date()
   d.setDate(d.getDate() + 7)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
@@ -165,7 +165,7 @@ const libelle = (e: Step) => t(`review.etape.${e}`)
                 </button>
                 <button
                   :class="bouton"
-                  @click="emit('regler', e.id, { due: dansUneSemaine() })"
+                  @click="emit('regler', e.id, { due: inAWeek() })"
                 >
                   {{ t('review.cetteSemaine') }}
                 </button>

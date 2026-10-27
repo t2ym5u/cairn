@@ -256,7 +256,7 @@ export interface Signal {
 export function resume(
   entities: Entity[],
   maintenant = Date.now(),
-  seuilDormant = 30,
+  dormantThreshold = 30,
   seuilInbox = 3,
 ): Signal[] {
   const ouvertes = entities.filter(isAction).filter(isActionOpen)
@@ -266,7 +266,7 @@ export function resume(
   const retard = byBucket('retard')
   const aujourdhui = byBucket('aujourdhui')
   const week = byBucket('semaine')
-  const dormants = dormantProjects(entities, seuilDormant, maintenant)
+  const dormants = dormantProjects(entities, dormantThreshold, maintenant)
   const meetingsToday = entities
     .filter(isMeeting)
     .filter((r) => bucket(r.date, maintenant) === 'aujourdhui')
@@ -306,7 +306,7 @@ export function resume(
       key: 'dormants',
       gravite: 'alerte',
       nombre: dormants.length,
-      params: { n: dormants.length, jours: seuilDormant },
+      params: { n: dormants.length, jours: dormantThreshold },
     },
     /*
      * L'inbox s'aggrave avec le temps : une capture d'hier est normale, une

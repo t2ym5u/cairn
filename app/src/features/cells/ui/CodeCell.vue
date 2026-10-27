@@ -14,16 +14,16 @@ const props = defineProps<{
   runner: RunnerPort
   index: IndexPort
   /** Vault-wide values, from the settings. */
-  variablesCoffre?: Variables
+  vaultVariables?: Variables
   /** The note's own values, from its frontmatter. They win. */
-  variablesNote?: Variables
+  noteVariables?: Variables
 }>()
 const emit = defineEmits<{ output: [end: number, text: string] }>()
 
 const result = ref<QueryOutput>()
 /** What the cell will actually see, for the badge above it. */
 const variables = computed(() =>
-  mergeVariables(props.variablesCoffre, props.variablesNote),
+  mergeVariables(props.vaultVariables, props.noteVariables),
 )
 
 const error = ref<string>()
@@ -34,7 +34,7 @@ const busy = ref(false)
  * constant ahead of the code (ADR-0006). The cell itself touches neither disk
  * nor network.
  */
-async function executer() {
+async function run() {
   busy.value = true
   error.value = undefined
   result.value = undefined
@@ -48,9 +48,9 @@ async function executer() {
 
     const prelude = preamble(
       data,
-      mergeVariables(props.variablesCoffre, props.variablesNote),
+      mergeVariables(props.vaultVariables, props.noteVariables),
     )
-    const r = await props.runner.executer(prelude + props.cell.code, props.cell.langage)
+    const r = await props.runner.run(prelude + props.cell.code, props.cell.langage)
     result.value = r
 
     const text = [r.stdout, r.stderr]
@@ -86,9 +86,9 @@ async function executer() {
       <button
         class="ml-auto rounded border border-forte px-2 py-0.5 text-xs hover:bg-survol disabled:opacity-50"
         :disabled="busy"
-        @click="executer"
+        @click="run"
       >
-        {{ t(busy ? 'cells.execution' : 'cells.executer') }}
+        {{ t(busy ? 'cells.execution' : 'cells.run') }}
       </button>
     </figcaption>
 

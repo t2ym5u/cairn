@@ -18,7 +18,7 @@ import { resolveAsset } from '../../domain/render'
 let base = ''
 
 /** Called before mounting the editor. */
-export const definirBaseImages = (url: string): void => {
+export const setImageBase = (url: string): void => {
   base = url
 }
 

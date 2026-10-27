@@ -8,8 +8,8 @@
 
 export const WHISPER_RATE = 16_000
 
-const writeText = (view: DataView, decalage: number, text: string) => {
-  for (let i = 0; i < text.length; i++) view.setUint8(decalage + i, text.charCodeAt(i))
+const writeText = (view: DataView, offsetBy: number, text: string) => {
+  for (let i = 0; i < text.length; i++) view.setUint8(offsetBy + i, text.charCodeAt(i))
 }
 
 /**

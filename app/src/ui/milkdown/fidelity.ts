@@ -16,7 +16,7 @@
  * the stability case, which guarantees that opening and saving a note without
  * touching it does not dirty the vault's Git history.
  */
-import { clotureAvecMeta } from './fence-meta'
+import { fenceWithMeta } from './fence-meta'
 import { wikilink } from './wikilink'
 
-export const fidelite = [clotureAvecMeta, ...wikilink].flat()
+export const fidelity = [fenceWithMeta, ...wikilink].flat()

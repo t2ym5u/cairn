@@ -17,7 +17,7 @@ const fr: Messages = {
   'transcription.speakers': 'intervenants',
   'transcription.ouvrirLEnregistrementDansL':
     "Ouvrir l'enregistrement dans l'application par défaut",
-  'transcription.transcrire': 'Transcrire',
+  'transcription.transcribe': 'Transcrire',
   'transcription.retranscrire': 'Retranscrire',
   'transcription.voixDistinguees':
     '{n} intervenant distingué. Les noms sont génériques : remplace-les dans la note, et ajoute les participants dans les propriétés de la réunion. | {n} intervenants distingués. Les noms sont génériques : remplace-les dans la note, et ajoute les participants dans les propriétés de la réunion.',

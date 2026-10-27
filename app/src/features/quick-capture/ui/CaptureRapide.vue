@@ -48,7 +48,7 @@ async function capturer() {
   }
 }
 
-function surTouche(e: KeyboardEvent) {
+function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape') {
     text.value = ''
     props.close()
@@ -69,7 +69,7 @@ function surTouche(e: KeyboardEvent) {
       rows="3"
       :placeholder="t('quickCapture.jeterUneNoteEntreePour')"
       class="flex-1 resize-none rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
-      @keydown="surTouche"
+      @keydown="onKey"
     />
 
     <div class="mt-2 flex items-center gap-2">

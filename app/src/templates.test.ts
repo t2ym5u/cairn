@@ -50,7 +50,7 @@ describe('les gabarits', () => {
   })
 
   /**
-   * Le défaut qui a mis le tableau de bord en bas de toutes les notes.
+   * Le défaut qui a mis le tableau de bord en bas de all les notes.
    *
    * Deux panneaux en surimpression s'étaient glissés **au milieu** d'une
    * chaîne de vues. La chaîne restait syntaxiquement valide — Vue n'a rien

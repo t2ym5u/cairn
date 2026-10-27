@@ -34,8 +34,8 @@ import {
   type Settings,
 } from './domain/settings'
 import type { VaultEvent, Platform } from './ports'
-import { fournirI18n } from './ui/i18n-context'
-import { fournirReglages } from './ui/settings-context'
+import { provideI18n } from './ui/i18n-context'
+import { provideSettings } from './ui/settings-context'
 import Enregistreur from './features/audio/ui/Recorder.vue'
 import GestionTags from './ui/TagManager.vue'
 import ReglagesPanneau from './ui/Settings.vue'
@@ -74,7 +74,7 @@ import Accueil from './ui/Onboarding.vue'
 const t = useT()
 
 const settings = ref<Settings>(load())
-fournirReglages(settings)
+provideSettings(settings)
 
 /**
  * The interface's language.
@@ -87,7 +87,7 @@ const i18n = computed(() => {
   const locale = resolveLocale(settings.value.langueUI, navigator.language)
   return { locale, t: translator(catalogue(locale), fr, locale) }
 })
-fournirI18n(i18n)
+provideI18n(i18n)
 
 // The document language, so the webview hyphenates and spell-checks correctly.
 watch(i18n, ({ locale }) => document.documentElement.setAttribute('lang', locale), {
@@ -105,7 +105,7 @@ watch(
   { immediate: true, deep: true },
 )
 
-const majReglages = (patch: Partial<Settings>) => {
+const updateSettings = (patch: Partial<Settings>) => {
   settings.value = { ...settings.value, ...patch }
 }
 
@@ -126,12 +126,12 @@ const active = ref<string>()
  * `entites` stays **complete**: wikilink resolution and the index must see the
  * whole vault, otherwise a link to a note in another area would break.
  */
-const contexteActif = ref('')
+const activeArea = ref('')
 
-const entitesVisibles = computed(() => {
-  if (!contexteActif.value) return entities.value
-  if (contexteActif.value === '__sans') return entities.value.filter((e) => !e.area)
-  return entities.value.filter((e) => e.area === contexteActif.value)
+const visibleEntities = computed(() => {
+  if (!activeArea.value) return entities.value
+  if (activeArea.value === '__sans') return entities.value.filter((e) => !e.area)
+  return entities.value.filter((e) => e.area === activeArea.value)
 })
 
 type VuePrincipale =
@@ -143,14 +143,14 @@ type VuePrincipale =
   | 'recherche'
   | 'reglages'
   | 'entretien'
-const vuePrincipale = ref<VuePrincipale>('tableau')
+const mainView = ref<VuePrincipale>('tableau')
 
 function navigate(v: VuePrincipale) {
-  vuePrincipale.value = v
+  mainView.value = v
   active.value = undefined
   // Le relevé des orphans parcourt tout le coffre : on ne le fait qu'en
   // arrivant sur la vue qui l'affiche.
-  if (v === 'entretien') void relerverOrphelins()
+  if (v === 'entretien') void surveyOrphans()
 }
 const sidebar = ref<InstanceType<typeof Sidebar>>()
 
@@ -158,10 +158,10 @@ const sidebar = ref<InstanceType<typeof Sidebar>>()
  * Reveals the current note in the tree. Unfolds the sidebar when needed —
  * otherwise the button would do nothing visible.
  */
-async function revelerCourante() {
+async function revealCurrent() {
   if (!active.value) return
   if (settings.value.sidebarPliee) {
-    majReglages({ sidebarPliee: false })
+    updateSettings({ sidebarPliee: false })
     await nextTick()
   }
   sidebar.value?.reveler(active.value)
@@ -172,14 +172,14 @@ const signaler = (e: unknown) => {
 }
 
 /** Full re-read of the vault. Reserved for opening one: it is expensive. */
-async function recharger() {
+async function reload() {
   if (!platform.value) return
   try {
     entities.value = await platform.value.vault.lister()
     root.value = await platform.value.vault.root()
-    baseCoffre.value = await platform.value.shell.urlCoffre()
+    vaultBase.value = await platform.value.shell.urlCoffre()
     await platform.value.index.rebuild(entities.value)
-    nettoyerOnglets()
+    cleanTabs()
     error.value = undefined
   } catch (e) {
     signaler(e)
@@ -193,7 +193,7 @@ async function recharger() {
  * the application unusable past a few thousand notes: a keystroke cost
  * thousands of disk reads and SQL inserts.
  */
-async function appliquerEvenements(evenements: VaultEvent[]) {
+async function applyEvents(evenements: VaultEvent[]) {
   if (!platform.value) return
   try {
     for (const evenement of evenements) {
@@ -208,7 +208,7 @@ async function appliquerEvenements(evenements: VaultEvent[]) {
       await platform.value.index.majEntite(entity)
       entities.value = fusionner(entities.value, entity)
     }
-    nettoyerOnglets()
+    cleanTabs()
     error.value = undefined
   } catch (e) {
     signaler(e)
@@ -216,7 +216,7 @@ async function appliquerEvenements(evenements: VaultEvent[]) {
 }
 
 /** A note gone from the vault must not leave a ghost tab behind. */
-function nettoyerOnglets() {
+function cleanTabs() {
   const r = reconcileTabs(
     openIds.value,
     active.value,
@@ -230,24 +230,24 @@ function nettoyerOnglets() {
  * Switches to a known vault: both the root **and** the index are repointed.
  * Keeping the previous vault's index would make the indicators quietly wrong.
  */
-async function ouvrirCoffre(id: string) {
+async function openVault(id: string) {
   const vault = settings.value.vaults.find((c) => c.id === id)
   if (!vault) return
   try {
     await platform.value!.vault.open(vault.path)
     await platform.value!.index.utiliser(vault.id)
-    majReglages({ coffreActif: vault.id })
+    updateSettings({ coffreActif: vault.id })
     openIds.value = []
     active.value = undefined
-    contexteActif.value = ''
-    await recharger()
+    activeArea.value = ''
+    await reload()
   } catch (e) {
     signaler(e)
   }
 }
 
 /** Adds a vault through the native folder picker, then opens it. */
-async function ajouterCoffre() {
+async function addVault() {
   try {
     const path = await platform.value!.vault.open()
     if (!path) return
@@ -257,13 +257,13 @@ async function ajouterCoffre() {
       name: path.split('/').pop() || 'Coffre',
       path,
     }
-    if (!connu) majReglages({ vaults: [...settings.value.vaults, vault] })
+    if (!connu) updateSettings({ vaults: [...settings.value.vaults, vault] })
     await platform.value!.index.utiliser(vault.id)
-    majReglages({ coffreActif: vault.id })
+    updateSettings({ coffreActif: vault.id })
     openIds.value = []
     active.value = undefined
-    contexteActif.value = ''
-    await recharger()
+    activeArea.value = ''
+    await reload()
   } catch (e) {
     signaler(e)
   }
@@ -314,7 +314,7 @@ async function save(entity: Entity) {
     (entity as { status?: string }).status === 'actif' &&
     (avant as { status?: string } | undefined)?.status !== 'actif'
   if (rouvre) {
-    const refus = canOpenProject(entities.value, settings.value.limiteProjets, entity.id)
+    const refus = canOpenProject(entities.value, settings.value.projectLimit, entity.id)
     if (refus) {
       refusProjet.value = { refus, reprendre: () => void ecrire(entity) }
       return
@@ -356,13 +356,13 @@ async function ecrire(entity: Entity) {
 function create(type: EntityType, title: string, folder?: string, templateId?: string) {
   // Un projet de plus se heurte à la limite ; le reste passe directement.
   if (type === 'projet') {
-    sousLimite(() => void creerVraiment(type, title, folder, templateId))
+    underLimit(() => void reallyCreate(type, title, folder, templateId))
     return
   }
-  void creerVraiment(type, title, folder, templateId)
+  void reallyCreate(type, title, folder, templateId)
 }
 
-async function creerVraiment(
+async function reallyCreate(
   type: EntityType,
   title: string,
   folder?: string,
@@ -395,7 +395,7 @@ async function creerVraiment(
  * A finished recording immediately creates a meeting to carry it: otherwise
  * the audio file would sit orphaned in the vault.
  */
-async function surEnregistrement(path: string) {
+async function onRecorded(path: string) {
   try {
     // Un titre par défaut est de la prose, pas du format : il suit la langue
     // de l'interface. Le `type: reunion` du frontmatter, lui, ne bouge jamais.
@@ -419,15 +419,15 @@ async function surEnregistrement(path: string) {
 }
 
 /** ⌘\\ folds and unfolds the sidebar, as in most editors. */
-function surRaccourci(e: KeyboardEvent) {
+function onShortcut(e: KeyboardEvent) {
   if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
     e.preventDefault()
-    majReglages({ sidebarPliee: !settings.value.sidebarPliee })
+    updateSettings({ sidebarPliee: !settings.value.sidebarPliee })
   }
 }
 
 onMounted(async () => {
-  window.addEventListener('keydown', surRaccourci)
+  window.addEventListener('keydown', onShortcut)
   const { platform: p, natif: n } = await createPlatform()
   platform.value = p
   natif.value = n
@@ -436,14 +436,14 @@ onMounted(async () => {
     await p.vault.open(vault.path).catch(signaler)
     await p.index.utiliser(vault.id)
   }
-  await recharger()
-  await p.vault.watch(appliquerEvenements)
-  await majRaccourciCapture()
-  void rafraichirCalendriers()
+  await reload()
+  await p.vault.watch(applyEvents)
+  await updateCaptureShortcut()
+  void refreshCalendars()
 })
 
 /** Registers or unregisters the global shortcut according to the settings. */
-async function majRaccourciCapture() {
+async function updateCaptureShortcut() {
   const p = platform.value
   if (!p) return
   try {
@@ -460,11 +460,11 @@ async function majRaccourciCapture() {
 
 watch(
   () => [settings.value.captureRapide, settings.value.raccourciCapture],
-  () => void majRaccourciCapture(),
+  () => void updateCaptureShortcut(),
 )
 
 /** Turns a selected passage into an action attached to its source. */
-async function creerActionDepuis(source: Entity, passage: string) {
+async function createActionFrom(source: Entity, passage: string) {
   try {
     const draft = actionFromNote(passage, {
       id: source.id,
@@ -498,21 +498,21 @@ async function creerActionDepuis(source: Entity, passage: string) {
   }
 }
 
-const baseCoffre = ref('')
+const vaultBase = ref('')
 
 /**
  * No vault chosen yet. A normal first-run state, never an error — so the
  * welcome screen replaces the whole interface rather than a red banner
  * appearing over an empty dashboard.
  */
-const sansCoffre = computed(() => natif.value && !root.value)
+const noVault = computed(() => natif.value && !root.value)
 
 /* ---------------------------------------------------------- l'accueil */
 
 /** The vault being examined, before anything is written to it. */
-const coffrePressenti = ref('')
-const notesPressenties = ref<RawNote[]>([])
-const lectureEnCours = ref(false)
+const candidateVault = ref('')
+const candidateNotes = ref<RawNote[]>([])
+const reading = ref(false)
 
 /**
  * Opens an existing vault — but **reads it before adopting it**.
@@ -522,29 +522,29 @@ const lectureEnCours = ref(false)
  * can still walk away. Writing first would make « choose another vault » a
  * lie.
  */
-async function ouvrirExistant() {
+async function openExisting() {
   try {
     const path = await platform.value!.vault.open()
     if (!path) return
-    coffrePressenti.value = path
-    lectureEnCours.value = true
-    notesPressenties.value = await platform.value!.vault.inspecterNotes(path)
+    candidateVault.value = path
+    reading.value = true
+    candidateNotes.value = await platform.value!.vault.inspecterNotes(path)
   } catch (e) {
     signaler(e)
   } finally {
-    lectureEnCours.value = false
+    reading.value = false
   }
 }
 
 /** Applies the accepted proposals, then the chosen limits, then opens. */
-async function terminerAccueil(
+async function finishOnboarding(
   propositions: Proposal[],
-  limiteProjets: number,
+  projectLimit: number,
   cadenceRevue: number,
 ) {
   try {
-    majReglages({ limiteProjets, cadenceRevue })
-    await adopterCoffre(coffrePressenti.value)
+    updateSettings({ projectLimit, cadenceRevue })
+    await adoptVault(candidateVault.value)
 
     for (const p of propositions) {
       const note = entities.value.find((e) => e.id === p.id)
@@ -558,16 +558,16 @@ async function terminerAccueil(
           : { type: 'reunion', date: note.created, participants: [], projects: [] }
       await ecrire({ ...note, ...champs } as Entity)
     }
-    coffrePressenti.value = ''
-    notesPressenties.value = []
+    candidateVault.value = ''
+    candidateNotes.value = []
   } catch (e) {
     signaler(e)
   }
 }
 
-function annulerAccueil() {
-  coffrePressenti.value = ''
-  notesPressenties.value = []
+function cancelOnboarding() {
+  candidateVault.value = ''
+  candidateNotes.value = []
 }
 
 /**
@@ -577,7 +577,7 @@ function annulerAccueil() {
  * someone's existing notes would be presumptuous, and the templates would
  * collide with theirs.
  */
-async function creerCoffre() {
+async function createVault() {
   try {
     const plat = platform.value!
     const path = await plat.vault.open()
@@ -588,7 +588,7 @@ async function creerCoffre() {
         await plat.vault.ecrireBinaire(f.path, encoder.encode(f.content))
       }
     }
-    await adopterCoffre(path)
+    await adoptVault(path)
   } catch (e) {
     signaler(e)
   }
@@ -597,10 +597,10 @@ async function creerCoffre() {
 /**
  * Creates a vault full of invented data, for trying the application out.
  *
- * Same guard as `creerCoffre`: an empty folder only. Pouring fake projects
+ * Same guard as `createVault`: an empty folder only. Pouring fake projects
  * over someone's notes is exactly the accident this refusal exists to prevent.
  */
-async function creerCoffreDemo() {
+async function createDemoVault() {
   try {
     const plat = platform.value!
     const path = await plat.vault.open()
@@ -613,7 +613,7 @@ async function creerCoffreDemo() {
     for (const f of demoVault(new Date(), i18n.value.locale)) {
       await plat.vault.ecrireBinaire(f.path, encoder.encode(f.content))
     }
-    await adopterCoffre(path)
+    await adoptVault(path)
   } catch (e) {
     signaler(e)
   }
@@ -622,7 +622,7 @@ async function creerCoffreDemo() {
 const encoder = new TextEncoder()
 
 /** Records the vault in the settings, points the index at it, and loads it. */
-async function adopterCoffre(path: string) {
+async function adoptVault(path: string) {
   const plat = platform.value!
   const known = settings.value.vaults.find((c) => c.path === path)
   const vault = known ?? {
@@ -631,15 +631,15 @@ async function adopterCoffre(path: string) {
     path,
   }
   if (!known) {
-    majReglages({ vaults: [...settings.value.vaults, vault] })
+    updateSettings({ vaults: [...settings.value.vaults, vault] })
     void plat.journal.consigner({ kind: 'vault', path })
   }
   await plat.index.utiliser(vault.id)
-  majReglages({ coffreActif: vault.id })
+  updateSettings({ coffreActif: vault.id })
   openIds.value = []
   active.value = undefined
-  contexteActif.value = ''
-  await recharger()
+  activeArea.value = ''
+  await reload()
 }
 
 /**
@@ -649,7 +649,7 @@ async function adopterCoffre(path: string) {
  * an action coming out of a meeting entered no indicator at all. Each entity
  * points back to its meeting and inherits its project.
  */
-async function creerDepuisExtraction(meeting: Meeting, drafts: Draft[]) {
+async function createFromExtraction(meeting: Meeting, drafts: Draft[]) {
   try {
     const plat = platform.value!
     const project = meeting.projects[0]
@@ -710,7 +710,7 @@ async function creerDepuisExtraction(meeting: Meeting, drafts: Draft[]) {
  * Writes dropped or pasted files into the vault, then inserts their Markdown.
  * The path stays **relative**: the note remains readable elsewhere.
  */
-async function joindreFichiers(files: File[], inserer: (markdown: string) => void) {
+async function attachFiles(files: File[], insert: (markdown: string) => void) {
   try {
     const pris = new Set<string>()
     const rows: string[] = []
@@ -721,7 +721,7 @@ async function joindreFichiers(files: File[], inserer: (markdown: string) => voi
       await platform.value!.vault.ecrireBinaire(path, octets)
       rows.push(attachmentMarkdown(path, file.type, file.name))
     }
-    if (rows.length) inserer(rows.join('\n\n'))
+    if (rows.length) insert(rows.join('\n\n'))
     error.value = undefined
   } catch (e) {
     signaler(e)
@@ -735,7 +735,7 @@ async function joindreFichiers(files: File[], inserer: (markdown: string) => voi
  * `journal/domain/undo.ts` and is tested there. What is left here is the
  * doing: each repair is the inverse of a path that already exists above.
  */
-async function annulerDerniere(): Promise<string | null> {
+async function undoLast(): Promise<string | null> {
   const plat = platform.value!
   const entrees = await plat.journal.lire()
   const existe = (id: string) => entities.value.some((e) => e.id === id)
@@ -748,7 +748,7 @@ async function annulerDerniere(): Promise<string | null> {
       case 'renommer': {
         const note = entities.value.find((e) => e.id === r.de)
         if (!note) return 'perime'
-        await renommerNote(note, fileName(r.vers), folderOf(r.vers) || undefined)
+        await renameNote(note, fileName(r.vers), folderOf(r.vers) || undefined)
         break
       }
       case 'recreer': {
@@ -798,13 +798,13 @@ const fileName = (id: string) => id.split('/').pop()!.replace(/\.md$/i, '')
 /** Notes about to be exported, or `null`. */
 const aExporter = ref<Entity[] | null>(null)
 
-const selectionExport = computed(() =>
+const exportSelection = computed(() =>
   aExporter.value?.length === 1
     ? aExporter.value[0].title
     : `${aExporter.value?.length ?? 0} notes`,
 )
 
-function surExport(chemin: string) {
+function onExport(chemin: string) {
   // Le fichier est dans le coffre : le surveillant ne le verra pas, il n'est
   // pas en `.md`. On le dit donc explicitement.
   error.value = undefined
@@ -826,8 +826,8 @@ const refusProjet = ref<{ refus: Refusal; reprendre: () => void } | null>(null)
  * can route around it — creating from the button, from a template or from an
  * extraction all come through here.
  */
-function sousLimite(action: () => void, sauf?: string) {
-  const refus = canOpenProject(entities.value, settings.value.limiteProjets, sauf)
+function underLimit(action: () => void, sauf?: string) {
+  const refus = canOpenProject(entities.value, settings.value.projectLimit, sauf)
   if (!refus) {
     action()
     return
@@ -836,7 +836,7 @@ function sousLimite(action: () => void, sauf?: string) {
 }
 
 /** Pauses a project, then resumes what the limit had interrupted. */
-async function libererProjet(id: string) {
+async function freeProject(id: string) {
   const projet = entities.value.find((e) => e.id === id)
   const reprendre = refusProjet.value?.reprendre
   refusProjet.value = null
@@ -853,7 +853,7 @@ async function libererProjet(id: string) {
  * the index all apply. A review that wrote by a side door would drift from
  * what the rest of the application does.
  */
-function reglerDepuisRevue(id: string, patch: Record<string, unknown>) {
+function settleFromReview(id: string, patch: Record<string, unknown>) {
   const note = entities.value.find((e) => e.id === id)
   if (!note) return
   // Un `select` remis à vide ne veut rien dire : on ne détache pas par
@@ -869,8 +869,8 @@ function reglerDepuisRevue(id: string, patch: Record<string, unknown>) {
  * even when nothing was settled: a review that found nothing is still a
  * review, and the most reassuring kind.
  */
-function terminerRevue() {
-  majReglages({ derniereRevue: new Date().toISOString().slice(0, 10) })
+function finishReview() {
+  updateSettings({ derniereRevue: new Date().toISOString().slice(0, 10) })
   navigate('tableau')
 }
 
@@ -884,7 +884,7 @@ const orphans = ref<string[]>([])
  * Computed on demand rather than kept current: it walks the whole vault, and
  * nothing depends on it being fresh between two visits to the view.
  */
-async function relerverOrphelins() {
+async function surveyOrphans() {
   try {
     const fichiers = await platform.value!.vault.listerFichiers()
     orphans.value = chercherOrphelins(
@@ -909,11 +909,11 @@ async function archiver(ids: string[]) {
     const note = entities.value.find((e) => e.id === id)
     if (!note || isArchived(id)) continue
     const cible = archivePath(id)
-    await renommerNote(note, note.title, folderOf(cible) || undefined)
+    await renameNote(note, note.title, folderOf(cible) || undefined)
   }
 }
 
-async function supprimerFichiers(chemins: string[]) {
+async function deleteFiles(chemins: string[]) {
   try {
     for (const chemin of chemins) await platform.value!.vault.remove(chemin)
     orphans.value = orphans.value.filter((f) => !chemins.includes(f))
@@ -923,7 +923,7 @@ async function supprimerFichiers(chemins: string[]) {
   }
 }
 
-async function supprimerNote(id: string) {
+async function deleteNote(id: string) {
   try {
     // Le contenu est relevé **avant** la suppression : c'est lui qui rend
     // l'opération annulable depuis l'application.
@@ -948,7 +948,7 @@ async function supprimerNote(id: string) {
  * it**. Without that rewrite, moving a note would silently break every
  * reference to it.
  */
-async function renommerNote(entity: Entity, title: string, folder?: string) {
+async function renameNote(entity: Entity, title: string, folder?: string) {
   try {
     const plat = platform.value!
     const pris = entities.value.filter((e) => e.id !== entity.id).map((e) => e.id)
@@ -974,21 +974,21 @@ async function renommerNote(entity: Entity, title: string, folder?: string) {
     await plat.index.majEntite(ecrite)
     entities.value = fusionner(without(entities.value, entity.id), ecrite)
 
-    const reecrites: string[] = []
+    const rewritten: string[] = []
     for (const referent of referents) {
       const content = replaceLinks(referent.content, entity.id, newId)
       if (content === referent.content) continue
       const update = await plat.vault.write({ ...referent, content })
       await plat.index.majEntite(update)
       entities.value = fusionner(entities.value, update)
-      reecrites.push(update.id)
+      rewritten.push(update.id)
     }
 
     void plat.journal.consigner({
       kind: folderOf(entity.id) === folderOf(newId) ? 'rename' : 'move',
       id: entity.id,
       to: newId,
-      links: reecrites,
+      links: rewritten,
     })
 
     openIds.value = openIds.value.map((id) => (id === entity.id ? newId : id))
@@ -1003,10 +1003,10 @@ async function renommerNote(entity: Entity, title: string, folder?: string) {
  * Renames or merges a tag across the whole vault. An empty target removes it.
  * Only the notes actually concerned are rewritten.
  */
-async function renommerTagPartout(depuis: string, vers: string) {
+async function renameTagEverywhere(depuis: string, vers: string) {
   try {
-    const touchees = entities.value.filter((e) => e.tags.includes(depuis))
-    for (const e of touchees) {
+    const touched = entities.value.filter((e) => e.tags.includes(depuis))
+    for (const e of touched) {
       const ecrite = await platform.value!.vault.write({
         ...e,
         tags: renameTag(e.tags, depuis, vers),
@@ -1014,16 +1014,16 @@ async function renommerTagPartout(depuis: string, vers: string) {
       await platform.value!.index.majEntite(ecrite)
       entities.value = fusionner(entities.value, ecrite)
     }
-    if (touchees.length) {
+    if (touched.length) {
       void platform.value!.journal.consigner(
         vers.trim()
           ? {
               kind: 'tag-rename',
               from: depuis,
               to: vers.trim(),
-              notes: touchees.map((e) => e.id),
+              notes: touched.map((e) => e.id),
             }
-          : { kind: 'tag-delete', from: depuis, notes: touchees.map((e) => e.id) },
+          : { kind: 'tag-delete', from: depuis, notes: touched.map((e) => e.id) },
       )
     }
     error.value = undefined
@@ -1032,12 +1032,12 @@ async function renommerTagPartout(depuis: string, vers: string) {
   }
 }
 
-const tagsConnus = computed(() => tagInventory(entities.value).map((t) => t.tag))
+const knownTags = computed(() => tagInventory(entities.value).map((t) => t.tag))
 
-const evenementsCalendrier = ref<CalendarEvent[]>([])
-const erreursCalendrier = ref<string[]>([])
+const calendarEvents = ref<CalendarEvent[]>([])
+const calendarErrors = ref<string[]>([])
 /** Epoch of the last successful fetch, shown in the agenda. */
-const calendrierCharge = ref<number | null>(null)
+const calendarLoaded = ref<number | null>(null)
 
 /**
  * Fetches the active calendars over a two-month window.
@@ -1045,13 +1045,13 @@ const calendrierCharge = ref<number | null>(null)
  * One failing calendar does not stop the others: its error is collected
  * separately and shown in the agenda, where it is useful.
  */
-async function rafraichirCalendriers() {
+async function refreshCalendars() {
   const p = platform.value
   if (!p) return
   const activeOnes = settings.value.calendriers.filter((c) => c.active && c.url)
   if (!activeOnes.length) {
-    evenementsCalendrier.value = []
-    erreursCalendrier.value = []
+    calendarEvents.value = []
+    calendarErrors.value = []
     return
   }
 
@@ -1069,9 +1069,9 @@ async function rafraichirCalendriers() {
       erreurs.push(`${c.name} : ${messageDe(e, t)}`)
     }
   }
-  evenementsCalendrier.value = tous
-  erreursCalendrier.value = erreurs
-  calendrierCharge.value = Date.now()
+  calendarEvents.value = tous
+  calendarErrors.value = erreurs
+  calendarLoaded.value = Date.now()
 }
 
 /**
@@ -1081,29 +1081,29 @@ async function rafraichirCalendriers() {
  * second matters more in practice — one comes back to the application after a
  * meeting was moved, and the agenda should already know.
  */
-function peutEtreRafraichir() {
+function mayNeedRefresh() {
   if (
-    needsRefresh(calendrierCharge.value, Date.now(), settings.value.calendrierMinutes)
+    needsRefresh(calendarLoaded.value, Date.now(), settings.value.calendrierMinutes)
   ) {
-    void rafraichirCalendriers()
+    void refreshCalendars()
   }
 }
 
-const tic = setInterval(peutEtreRafraichir, 60_000)
+const tic = setInterval(mayNeedRefresh, 60_000)
 const auRetour = () => {
-  if (document.visibilityState === 'visible') peutEtreRafraichir()
+  if (document.visibilityState === 'visible') mayNeedRefresh()
 }
 document.addEventListener('visibilitychange', auRetour)
-window.addEventListener('focus', peutEtreRafraichir)
+window.addEventListener('focus', mayNeedRefresh)
 onBeforeUnmount(() => {
   clearInterval(tic)
   document.removeEventListener('visibilitychange', auRetour)
-  window.removeEventListener('focus', peutEtreRafraichir)
+  window.removeEventListener('focus', mayNeedRefresh)
 })
 
 watch(
   () => settings.value.calendriers,
-  () => void rafraichirCalendriers(),
+  () => void refreshCalendars(),
   { deep: true },
 )
 
@@ -1118,7 +1118,7 @@ const templateBlocks = computed(() =>
 
 const folders = computed(() => existingFolders(entities.value.map((e) => e.id)))
 
-onBeforeUnmount(() => window.removeEventListener('keydown', surRaccourci))
+onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
 
 const tabs = computed(() =>
   openIds.value
@@ -1130,26 +1130,26 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
 
 <template>
   <Accueil
-    v-if="platform && sansCoffre"
+    v-if="platform && noVault"
     :native="natif"
-    :notes="notesPressenties"
-    :chemin="coffrePressenti"
-    :chargement="lectureEnCours"
-    @ouvrir-existant="ouvrirExistant"
-    @creer-nouveau="creerCoffre"
-    @creer-demo="creerCoffreDemo"
-    @terminer="terminerAccueil"
-    @annuler="annulerAccueil"
+    :notes="candidateNotes"
+    :chemin="candidateVault"
+    :chargement="reading"
+    @open-existing="openExisting"
+    @create-new="createVault"
+    @create-demo="createDemoVault"
+    @terminer="finishOnboarding"
+    @annuler="cancelOnboarding"
   />
 
   <div v-else-if="platform" class="flex h-full">
     <Sidebar
       v-if="!settings.sidebarPliee"
       ref="sidebar"
-      :entities="entitesVisibles"
+      :entities="visibleEntities"
       :index="platform.index"
       :selected="active"
-      :view-active="vuePrincipale"
+      :view-active="mainView"
       @choose="choose"
       @navigate="navigate"
     />
@@ -1159,7 +1159,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         <button
           class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
           :title="`${settings.sidebarPliee ? 'Afficher' : 'Masquer'} le panneau latéral (⌘\\)`"
-          @click="majReglages({ sidebarPliee: !settings.sidebarPliee })"
+          @click="updateSettings({ sidebarPliee: !settings.sidebarPliee })"
         >
           {{ settings.sidebarPliee ? '▸' : '◂' }}
         </button>
@@ -1167,7 +1167,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           v-if="active"
           class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
           :title="t('app.afficherLaNoteCouranteDans')"
-          @click="revelerCourante"
+          @click="revealCurrent"
         >
           ◎
         </button>
@@ -1177,24 +1177,24 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           v-if="natif && settings.vaults.length"
           :vaults="settings.vaults"
           :active="settings.coffreActif"
-          @open="ouvrirCoffre"
-          @add="ajouterCoffre"
+          @open="openVault"
+          @add="addVault"
         />
         <Contexte
           :entities="entities"
-          :active="contexteActif"
-          @change="contexteActif = $event"
+          :active="activeArea"
+          @change="activeArea = $event"
         />
         <p class="truncate font-mono text-xs text-doux">
           {{ root ?? 'aucun coffre ouvert' }}
         </p>
         <div class="ml-auto flex shrink-0 items-center gap-2">
           <NouvelleNote :folders="folders" :templates="allTemplates" @create="create" />
-          <GestionTags :entities="entities" @rename="renommerTagPartout" />
+          <GestionTags :entities="entities" @rename="renameTagEverywhere" />
           <Enregistreur
             v-if="settings.audio"
             :audio="platform.audio"
-            @finished="surEnregistrement"
+            @finished="onRecorded"
           />
           <button
             class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
@@ -1234,86 +1234,86 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :key="currentNote.id"
           :entity="currentNote"
           :entities="entities"
-          :tags-connus="tagsConnus"
+          :known-tags="knownTags"
           :platform="platform"
           :blocks="templateBlocks"
-          :base="baseCoffre"
+          :base="vaultBase"
           @choose="choose"
-          @attach="joindreFichiers"
-          @create-depuis-extraction="creerDepuisExtraction"
+          @attach="attachFiles"
+          @create-from-extraction="createFromExtraction"
           @exporter="aExporter = currentNote ? [currentNote] : []"
           @save="save"
-          @rename="(t, d) => renommerNote(currentNote!, t, d)"
-          @remove="supprimerNote(currentNote!.id)"
-          @action-depuis-selected="creerActionDepuis(currentNote!, $event)"
+          @rename="(t, d) => renameNote(currentNote!, t, d)"
+          @remove="deleteNote(currentNote!.id)"
+          @action-from-selection="createActionFrom(currentNote!, $event)"
         />
         <Recherche
-          v-else-if="vuePrincipale === 'recherche'"
+          v-else-if="mainView === 'recherche'"
           :index="platform.index"
           :embedder="settings.rechercheSemantique ? platform.embedder : undefined"
-          :entities="entitesVisibles"
-          :context="contexteActif"
+          :entities="visibleEntities"
+          :context="activeArea"
           @choose="choose"
         />
         <Agenda
-          v-else-if="vuePrincipale === 'agenda'"
-          :entities="entitesVisibles"
-          :evenements="evenementsCalendrier"
-          :erreurs="erreursCalendrier"
-          :charge-a="calendrierCharge"
+          v-else-if="mainView === 'agenda'"
+          :entities="visibleEntities"
+          :evenements="calendarEvents"
+          :erreurs="calendarErrors"
+          :loaded-at="calendarLoaded"
           @choose="choose"
-          @refresh="rafraichirCalendriers"
+          @refresh="refreshCalendars"
         />
         <Gantt
-          v-else-if="vuePrincipale === 'gantt'"
-          :entities="entitesVisibles"
+          v-else-if="mainView === 'gantt'"
+          :entities="visibleEntities"
           @choose="choose"
         />
         <Decisions
-          v-else-if="vuePrincipale === 'decisions'"
-          :entities="entitesVisibles"
+          v-else-if="mainView === 'decisions'"
+          :entities="visibleEntities"
           @choose="choose"
         />
         <Revue
-          v-else-if="vuePrincipale === 'review'"
+          v-else-if="mainView === 'review'"
           :entities="entities"
-          :seuil-dormant="settings.seuilDormant"
-          :limite-projets="settings.limiteProjets"
+          :dormant-threshold="settings.dormantThreshold"
+          :project-limit="settings.projectLimit"
           :last="settings.derniereRevue"
-          @regler="reglerDepuisRevue"
-          @terminer="terminerRevue"
+          @regler="settleFromReview"
+          @terminer="finishReview"
           @choose="choose"
         />
 
         <Entretien
-          v-else-if="vuePrincipale === 'entretien'"
+          v-else-if="mainView === 'entretien'"
           :entities="entities"
           :orphans="orphans"
           :seuil="settings.seuilArchive"
           @archiver="archiver"
-          @supprimer-fichiers="supprimerFichiers"
+          @delete-files="deleteFiles"
           @choose="choose"
         />
 
         <ReglagesPanneau
-          v-else-if="vuePrincipale === 'reglages'"
+          v-else-if="mainView === 'reglages'"
           :journal="platform!.journal"
           :entities="entities"
           :index="platform!.index"
           :embedder="platform!.embedder"
           :settings="settings"
-          @update="majReglages"
+          @update="updateSettings"
           @reset="settings = { ...DEFAULTS }"
-          @annuler="async (r) => r(await annulerDerniere())"
+          @annuler="async (r) => r(await undoLast())"
         />
 
         <TableauDeBord
           v-else
-          :entities="entitesVisibles"
+          :entities="visibleEntities"
           @choose="choose"
           @review="navigate('review')"
         >
-          <Resume :entities="entitesVisibles" @agenda="navigate('agenda')" />
+          <Resume :entities="visibleEntities" @agenda="navigate('agenda')" />
         </TableauDeBord>
       </main>
     </div>
@@ -1326,18 +1326,18 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
     <ExportPanneau
       v-if="aExporter"
       :notes="aExporter"
-      :selection="selectionExport"
+      :selection="exportSelection"
       :index="platform!.index"
       :vault="platform!.vault"
-      :base="baseCoffre"
+      :base="vaultBase"
       @fermer="aExporter = null"
-      @ecrit="surExport"
+      @ecrit="onExport"
     />
 
     <LimiteProjets
       v-if="refusProjet"
       :refus="refusProjet.refus"
-      @liberer="libererProjet"
+      @liberer="freeProject"
       @annuler="refusProjet = null"
     />
   </div>

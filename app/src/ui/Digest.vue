@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { resume } from '../domain/agenda'
 import type { Entity } from '../domain/types'
-import { useReglages } from './settings-context'
+import { useSettings } from './settings-context'
 import { useT } from './i18n-context'
 
 const t = useT()
@@ -10,12 +10,12 @@ const t = useT()
 const props = defineProps<{ entities: Entity[] }>()
 const emit = defineEmits<{ agenda: [] }>()
 
-const settings = useReglages()
+const settings = useSettings()
 const signals = computed(() =>
   resume(
     props.entities,
     Date.now(),
-    settings.value.seuilDormant,
+    settings.value.dormantThreshold,
     settings.value.seuilInbox,
   ),
 )

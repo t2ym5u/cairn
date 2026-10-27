@@ -19,7 +19,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   archiver: [ids: string[]]
-  supprimerFichiers: [chemins: string[]]
+  deleteFiles: [chemins: string[]]
   choose: [id: string]
 }>()
 
@@ -28,7 +28,7 @@ const t = useT()
 const candidats = computed(() => archivable(props.entities, props.seuil))
 const retenus = ref(new Set<string>())
 
-const orphelinsRetenus = ref(new Set<string>())
+const keptOrphans = ref(new Set<string>())
 
 /** Live work attached to what is about to be put away. */
 const enPlan = computed(() => leftBehind(props.entities, [...retenus.value]))
@@ -41,7 +41,7 @@ function basculer(courant: Set<string>, id: string): Set<string> {
   return s
 }
 
-const toutRetenir = () => (retenus.value = new Set(candidats.value.map((e) => e.id)))
+const keepAll = () => (retenus.value = new Set(candidats.value.map((e) => e.id)))
 </script>
 
 <template>
@@ -56,9 +56,9 @@ const toutRetenir = () => (retenus.value = new Set(candidats.value.map((e) => e.
         <button
           v-if="candidats.length"
           class="ml-auto rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
-          @click="toutRetenir"
+          @click="keepAll"
         >
-          {{ t('housekeeping.toutRetenir') }}
+          {{ t('housekeeping.keepAll') }}
         </button>
       </div>
       <p class="mb-3 text-xs text-doux">
@@ -137,8 +137,8 @@ const toutRetenir = () => (retenus.value = new Set(candidats.value.map((e) => e.
               <input
                 type="checkbox"
                 class="shrink-0"
-                :checked="orphelinsRetenus.has(f)"
-                @change="orphelinsRetenus = basculer(orphelinsRetenus, f)"
+                :checked="keptOrphans.has(f)"
+                @change="keptOrphans = basculer(keptOrphans, f)"
               />
               <span class="min-w-0 flex-1 truncate font-mono text-xs">{{ f }}</span>
             </label>
@@ -146,10 +146,10 @@ const toutRetenir = () => (retenus.value = new Set(candidats.value.map((e) => e.
         </ul>
         <button
           class="rounded-md bg-erreur-plein px-3 py-1.5 text-sm font-medium text-sur-plein hover:opacity-90 disabled:opacity-50"
-          :disabled="!orphelinsRetenus.size"
-          @click="emit('supprimerFichiers', [...orphelinsRetenus])"
+          :disabled="!keptOrphans.size"
+          @click="emit('deleteFiles', [...keptOrphans])"
         >
-          {{ t('housekeeping.supprimer', { n: orphelinsRetenus.size }) }}
+          {{ t('housekeeping.supprimer', { n: keptOrphans.size }) }}
         </button>
       </template>
     </section>

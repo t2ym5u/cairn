@@ -190,7 +190,7 @@ export interface CaptureState {
  * BlackHole exposes system audio as an ordinary input device (ADR-0005).
  */
 export interface AudioPort {
-  peripheriques(): Promise<Device[]>
+  devices(): Promise<Device[]>
   /** Starts capturing. Several `ids` are mixed — that is how a call is caught whole. */
   demarrer(ids: string[]): Promise<void>
   /** Stops and returns the path of the recording written into the vault. */
@@ -208,7 +208,7 @@ export interface Segment {
 
 /** whisper.cpp en sidecar (ADR-0005). */
 export interface TranscriberPort {
-  transcrire(
+  transcribe(
     cheminAudio: string,
     options?: { langue?: string; progression?: (part: number) => void },
   ): Promise<Segment[]>
@@ -266,7 +266,7 @@ export interface QueryOutput {
 /** Runs a code cell. Deno as a sidecar, no state kept between cells (ADR-0003). */
 export interface RunnerPort {
   /** `permissions` follows Deno's naming: `net`, `read`, `write`. Empty means deny everything. */
-  executer(
+  run(
     code: string,
     langage: 'typescript' | 'javascript',
     permissions?: string[],

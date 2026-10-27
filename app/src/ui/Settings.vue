@@ -42,7 +42,7 @@ const deplie = ref(new Set<string>())
 
 const REGLES_FORMAT = Object.keys(DEFAULTS.formatRules) as (keyof FormatRules)[]
 
-const majRegleFormat = (regle: keyof FormatRules, actif: boolean) =>
+const updateFormatRule = (regle: keyof FormatRules, actif: boolean) =>
   emit('update', {
     formatRules: { ...props.settings.formatRules, [regle]: actif },
   })
@@ -50,23 +50,23 @@ const majRegleFormat = (regle: keyof FormatRules, actif: boolean) =>
 /* -------------------------------------------------------------- encadrés */
 
 /** `<input type="color">` only understands `#rrggbb`; a token is not one. */
-const couleurLisible = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888')
+const readableColour = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888')
 
-const ecrireEncadres = (v: Callout[]) => emit('update', { callouts: v })
+const writeCallouts = (v: Callout[]) => emit('update', { callouts: v })
 
-const ajouterEncadre = () =>
-  ecrireEncadres([
+const addCallout = () =>
+  writeCallouts([
     ...props.settings.callouts,
     { type: '', couleur: '#888888', icone: '' },
   ])
 
-const majEncadre = (i: number, patch: Partial<Callout>) =>
-  ecrireEncadres(
+const updateCallout = (i: number, patch: Partial<Callout>) =>
+  writeCallouts(
     props.settings.callouts.map((e, k) => (k === i ? { ...e, ...patch } : e)),
   )
 
-const retirerEncadre = (i: number) =>
-  ecrireEncadres(props.settings.callouts.filter((_, k) => k !== i))
+const removeCallout = (i: number) =>
+  writeCallouts(props.settings.callouts.filter((_, k) => k !== i))
 
 /* ------------------------------------------------------------- variables */
 
@@ -78,21 +78,21 @@ const retirerEncadre = (i: number) =>
  */
 const NOM_VALIDE = /^[A-Za-z_$][\w$]*$/
 
-function ecrireVariables(v: Record<string, string>) {
+function writeVariables(v: Record<string, string>) {
   emit('update', { variables: v })
 }
 
-function ajouterVariable() {
+function addVariable() {
   let nom = 'nouvelle'
   let n = 2
   while (nom in props.settings.variables) nom = `nouvelle${n++}`
-  ecrireVariables({ ...props.settings.variables, [nom]: '' })
+  writeVariables({ ...props.settings.variables, [nom]: '' })
 }
 
-const majVariable = (nom: string, value: string) =>
-  ecrireVariables({ ...props.settings.variables, [nom]: value })
+const updateVariable = (nom: string, value: string) =>
+  writeVariables({ ...props.settings.variables, [nom]: value })
 
-function renommerVariable(depuis: string, vers: string) {
+function renameVariable(depuis: string, vers: string) {
   const propre = vers.trim()
   if (!NOM_VALIDE.test(propre) || propre === depuis) return
   const v: Record<string, string> = {}
@@ -100,12 +100,12 @@ function renommerVariable(depuis: string, vers: string) {
   for (const [k, val] of Object.entries(props.settings.variables)) {
     v[k === depuis ? propre : k] = val
   }
-  ecrireVariables(v)
+  writeVariables(v)
 }
 
-function retirerVariable(nom: string) {
+function removeVariable(nom: string) {
   const { [nom]: _retire, ...reste } = props.settings.variables
-  ecrireVariables(reste)
+  writeVariables(reste)
 }
 
 function basculer(id: string) {
@@ -146,7 +146,7 @@ const LIBELLE_THEME: Record<(typeof THEMES)[number], string> = {
   custom: 'theme.custom',
 }
 /** Transcription languages, translated like any other displayed label. */
-const libelleLangue = (l: (typeof LANGUAGES)[number]): string =>
+const languageLabel = (l: (typeof LANGUAGES)[number]): string =>
   t(`settings.language.${l}`)
 const LIBELLE_MOTEUR: Record<(typeof ENGINES)[number], string> = {
   ollama: 'Ollama (local)',
@@ -164,15 +164,15 @@ const ROLES: { key: FontRole; label: string; aide: string }[] = [
   { key: 'code', label: 'settings.code', aide: 'settings.cheminsCellulesModeSource' },
 ]
 
-const poserPolice = (role: FontRole, key: string) =>
+const setFont = (role: FontRole, key: string) =>
   emit('update', { polices: { ...props.settings.polices, [role]: key } })
 
-const poserPolicePerso = (role: FontRole, name: string) =>
+const setCustomFont = (role: FontRole, name: string) =>
   emit('update', { policesPerso: { ...props.settings.policesPerso, [role]: name } })
 
 /* ------------------------------------------------------------- apparence */
 
-function couleurJeton(token: Token): string {
+function tokenColour(token: Token): string {
   const chosen = props.settings.palette[token]
   if (chosen) return chosen
   const calculee = getComputedStyle(document.documentElement)
@@ -181,10 +181,10 @@ function couleurJeton(token: Token): string {
   return /^#[0-9a-f]{6}$/i.test(calculee) ? calculee : '#808080'
 }
 
-const poserJeton = (token: Token, value: string) =>
+const setToken = (token: Token, value: string) =>
   emit('update', { palette: { ...props.settings.palette, [token]: value } })
 
-const retirerJeton = (token: Token) => {
+const removeToken = (token: Token) => {
   const { [token]: _retire, ...reste } = props.settings.palette
   emit('update', { palette: reste })
 }
@@ -203,7 +203,7 @@ const INTERVALLES = [
 let compteur = 0
 const freeId = () => `cal-${Date.now().toString(36)}-${compteur++}`
 
-const ajouterCalendrier = () =>
+const addCalendar = () =>
   emit('update', {
     calendriers: [
       ...props.settings.calendriers,
@@ -211,14 +211,14 @@ const ajouterCalendrier = () =>
     ],
   })
 
-const majCalendrier = (id: string, patch: Partial<Calendrier>) =>
+const updateCalendar = (id: string, patch: Partial<Calendrier>) =>
   emit('update', {
     calendriers: props.settings.calendriers.map((c) =>
       c.id === id ? { ...c, ...patch } : c,
     ),
   })
 
-const retirerCalendrier = (id: string) =>
+const removeCalendar = (id: string) =>
   emit('update', { calendriers: props.settings.calendriers.filter((c) => c.id !== id) })
 
 const field =
@@ -289,14 +289,14 @@ const field =
             <div class="flex items-center gap-2">
               <input
                 type="color"
-                :value="couleurJeton(j)"
+                :value="tokenColour(j)"
                 class="h-7 w-10 cursor-pointer rounded border border-forte bg-transparent"
-                @input="poserJeton(j, ($event.target as HTMLInputElement).value)"
+                @input="setToken(j, ($event.target as HTMLInputElement).value)"
               />
               <button
                 class="w-12 text-right text-xs text-doux underline-offset-2 hover:underline disabled:opacity-0"
                 :disabled="!settings.palette[j]"
-                @click="retirerJeton(j)"
+                @click="removeToken(j)"
               >
                 {{ t('settings.defaut') }}
               </button>
@@ -339,14 +339,14 @@ const field =
               :value="e.type"
               placeholder="rituel"
               :class="`${field} w-32 font-mono text-xs`"
-              @change="majEncadre(i, { type: ($event.target as HTMLInputElement).value })"
+              @change="updateCallout(i, { type: ($event.target as HTMLInputElement).value })"
             />
             <input
               type="color"
-              :value="couleurLisible(e.couleur)"
+              :value="readableColour(e.couleur)"
               class="h-7 w-10 shrink-0 cursor-pointer rounded border border-forte bg-transparent"
               @input="
-                majEncadre(i, { couleur: ($event.target as HTMLInputElement).value })
+                updateCallout(i, { couleur: ($event.target as HTMLInputElement).value })
               "
             />
             <input
@@ -356,7 +356,7 @@ const field =
               placeholder="☕"
               :class="`${field} w-14 text-center`"
               @change="
-                majEncadre(i, { icone: ($event.target as HTMLInputElement).value })
+                updateCallout(i, { icone: ($event.target as HTMLInputElement).value })
               "
             />
             <span class="min-w-0 flex-1 truncate font-mono text-xs text-faible">
@@ -365,7 +365,7 @@ const field =
             <button
               class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
               :title="t('settings.retirer')"
-              @click="retirerEncadre(i)"
+              @click="removeCallout(i)"
             >
               ✕
             </button>
@@ -373,7 +373,7 @@ const field =
 
           <button
             class="mb-4 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-            @click="ajouterEncadre"
+            @click="addCallout"
           >
             {{ t('settings.ajouterUnEncadre') }}
           </button>
@@ -392,7 +392,7 @@ const field =
               <select
                 :class="field"
                 :value="settings.polices[r.key]"
-                @change="poserPolice(r.key, ($event.target as HTMLSelectElement).value)"
+                @change="setFont(r.key, ($event.target as HTMLSelectElement).value)"
               >
                 <option v-for="p in POLICES[r.key]" :key="p.key" :value="p.key">
                   {{ p.name }}
@@ -407,7 +407,7 @@ const field =
               :style="{ fontFamily: `var(--police-${r.key})` }"
               :placeholder="t('settings.nomExactParExempleBerkeley')"
               :value="settings.policesPerso[r.key]"
-              @change="poserPolicePerso(r.key, ($event.target as HTMLInputElement).value)"
+              @change="setCustomFont(r.key, ($event.target as HTMLInputElement).value)"
             />
           </div>
         </div>
@@ -535,7 +535,7 @@ const field =
                     class="shrink-0"
                     :checked="settings.formatRules[r]"
                     @change="
-                      majRegleFormat(r, ($event.target as HTMLInputElement).checked)
+                      updateFormatRule(r, ($event.target as HTMLInputElement).checked)
                     "
                   />
                 </label>
@@ -573,10 +573,10 @@ const field =
                     min="1"
                     max="50"
                     :class="`${field} w-20 shrink-0`"
-                    :value="settings.limiteProjets"
+                    :value="settings.projectLimit"
                     @change="
                       set(
-                        'limiteProjets',
+                        'projectLimit',
                         Number(($event.target as HTMLInputElement).value),
                       )
                     "
@@ -620,7 +620,7 @@ const field =
                     :value="nom"
                     :class="`${field} w-40 font-mono text-xs`"
                     @change="
-                      renommerVariable(
+                      renameVariable(
                         String(nom),
                         ($event.target as HTMLInputElement).value,
                       )
@@ -631,13 +631,13 @@ const field =
                     :value="v"
                     :class="`${field} min-w-0 flex-1 font-mono text-xs`"
                     @change="
-                      majVariable(String(nom), ($event.target as HTMLInputElement).value)
+                      updateVariable(String(nom), ($event.target as HTMLInputElement).value)
                     "
                   />
                   <button
                     class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
                     :title="t('settings.retirer')"
-                    @click="retirerVariable(String(nom))"
+                    @click="removeVariable(String(nom))"
                   >
                     ✕
                   </button>
@@ -645,7 +645,7 @@ const field =
 
                 <button
                   class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-                  @click="ajouterVariable"
+                  @click="addVariable"
                 >
                   {{ t('settings.ajouterUneVariable') }}
                 </button>
@@ -667,7 +667,7 @@ const field =
                     "
                   >
                     <option v-for="l in LANGUAGES" :key="l" :value="l">
-                      {{ libelleLangue(l) }}
+                      {{ languageLabel(l) }}
                     </option>
                   </select>
                 </div>
@@ -812,7 +812,7 @@ const field =
                     :checked="c.active"
                     :title="t(c.active ? 'settings.affiche' : 'settings.masque')"
                     @change="
-                      majCalendrier(c.id, {
+                      updateCalendar(c.id, {
                         active: ($event.target as HTMLInputElement).checked,
                       })
                     "
@@ -823,7 +823,7 @@ const field =
                     :placeholder="t('settings.nom')"
                     :class="`${field} min-w-0 flex-1`"
                     @change="
-                      majCalendrier(c.id, {
+                      updateCalendar(c.id, {
                         name: ($event.target as HTMLInputElement).value,
                       })
                     "
@@ -831,7 +831,7 @@ const field =
                   <button
                     class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
                     :title="t('settings.retirer')"
-                    @click="retirerCalendrier(c.id)"
+                    @click="removeCalendar(c.id)"
                   >
                     ✕
                   </button>
@@ -842,7 +842,7 @@ const field =
                   :placeholder="t('settings.httpsCalendarGoogleComCalendar')"
                   :class="`${field} w-full font-mono text-xs`"
                   @change="
-                    majCalendrier(c.id, {
+                    updateCalendar(c.id, {
                       url: ($event.target as HTMLInputElement).value,
                     })
                   "
@@ -851,7 +851,7 @@ const field =
 
               <button
                 class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-                @click="ajouterCalendrier"
+                @click="addCalendar"
               >
                 {{ t('settings.ajouterUnCalendrier') }}
               </button>
@@ -929,9 +929,9 @@ const field =
             <input
               type="checkbox"
               class="mt-1 shrink-0"
-              :checked="settings.raccourcisVscode"
+              :checked="settings.vscodeShortcuts"
               @change="
-                set('raccourcisVscode', ($event.target as HTMLInputElement).checked)
+                set('vscodeShortcuts', ($event.target as HTMLInputElement).checked)
               "
             />
           </label>
@@ -1002,9 +1002,9 @@ const field =
               min="1"
               max="365"
               :class="`${field} w-20`"
-              :value="settings.seuilDormant"
+              :value="settings.dormantThreshold"
               @change="
-                set('seuilDormant', Number(($event.target as HTMLInputElement).value))
+                set('dormantThreshold', Number(($event.target as HTMLInputElement).value))
               "
             />
             <span class="text-sm text-doux">{{ t('settings.jours') }}</span>

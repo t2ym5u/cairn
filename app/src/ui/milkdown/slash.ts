@@ -13,7 +13,7 @@ import { $prose } from '@milkdown/utils'
 import { Plugin, PluginKey } from '@milkdown/prose/state'
 import type { EditorView } from '@milkdown/prose/view'
 
-export interface EtatSlash {
+export interface SlashState {
   /** Where the text consumed by the insertion begins. */
   depuis: number
   /** Text typed after the slash, used to filter. */
@@ -23,9 +23,9 @@ export interface EtatSlash {
   gauche: number
 }
 
-export type Ecouteur = (etat: EtatSlash | null) => void
+export type Listener = (etat: SlashState | null) => void
 
-export const cleSlash = new PluginKey('personal-hub-slash')
+export const slashKey = new PluginKey('personal-hub-slash')
 
 /**
  * Opens the menu at the caret, with nothing to consume.
@@ -33,28 +33,28 @@ export const cleSlash = new PluginKey('personal-hub-slash')
  * Used by the `+` handle: it has just created an empty paragraph, and the
  * menu is what turns « a new line » into « choose what to put here ».
  */
-export function ouvrirMenu(view: EditorView): void {
-  view.dispatch(view.state.tr.setMeta(cleSlash, view.state.selection.from))
+export function openMenu(view: EditorView): void {
+  view.dispatch(view.state.tr.setMeta(slashKey, view.state.selection.from))
   view.focus()
 }
 
 /** True when the caret sits at the start of an empty paragraph. */
-function paragrapheVide(view: EditorView): boolean {
+function emptyParagraph(view: EditorView): boolean {
   const { $from, empty } = view.state.selection
   return (
     empty && $from.parent.type.name === 'paragraph' && $from.parent.content.size === 0
   )
 }
 
-export const slash = (ecouteur: Ecouteur) =>
+export const slash = (ecouteur: Listener) =>
   $prose(
     () =>
       new Plugin({
-        key: cleSlash,
+        key: slashKey,
         state: {
           init: () => null as number | null,
           apply(tr, previous) {
-            const meta = tr.getMeta(cleSlash)
+            const meta = tr.getMeta(slashKey)
             if (meta !== undefined) return meta as number | null
             // A mapped position survives later keystrokes; deleting the « / »
             // closes the menu.
@@ -63,38 +63,38 @@ export const slash = (ecouteur: Ecouteur) =>
         },
         props: {
           handleTextInput(view, _de, _a, text) {
-            if (text !== '/' || !paragrapheVide(view)) return false
+            if (text !== '/' || !emptyParagraph(view)) return false
             // The « / » is not inserted yet: its position will be the caret's.
             const depuis = view.state.selection.from
             queueMicrotask(() => {
-              view.dispatch(view.state.tr.setMeta(cleSlash, depuis))
+              view.dispatch(view.state.tr.setMeta(slashKey, depuis))
             })
             return false
           },
           handleKeyDown(view: EditorView, evenement: KeyboardEvent) {
             if (evenement.key !== 'Escape') return false
-            if (cleSlash.getState(view.state) === null) return false
-            view.dispatch(view.state.tr.setMeta(cleSlash, null))
+            if (slashKey.getState(view.state) === null) return false
+            view.dispatch(view.state.tr.setMeta(slashKey, null))
             return true
           },
         },
         view: () => ({
           update(view) {
-            const depuis = cleSlash.getState(view.state) as number | null
+            const depuis = slashKey.getState(view.state) as number | null
             if (depuis === null) {
               ecouteur(null)
               return
             }
             const curseur = view.state.selection.from
             if (curseur < depuis) {
-              view.dispatch(view.state.tr.setMeta(cleSlash, null))
+              view.dispatch(view.state.tr.setMeta(slashKey, null))
               return
             }
             // The leading slash, when there is one, is not part of the filter.
             const filtre = view.state.doc.textBetween(depuis, curseur).replace(/^\//, '')
             // A space ends the command: it is ordinary text from there on.
             if (filtre.includes(' ')) {
-              view.dispatch(view.state.tr.setMeta(cleSlash, null))
+              view.dispatch(view.state.tr.setMeta(slashKey, null))
               return
             }
             const coords = view.coordsAtPos(depuis)

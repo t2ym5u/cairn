@@ -33,10 +33,10 @@ const props = defineProps<{
   chargement: boolean
 }>()
 const emit = defineEmits<{
-  ouvrirExistant: []
-  creerNouveau: []
+  openExisting: []
+  createNew: []
   /** Creates a vault full of invented data, to try the application out. */
-  creerDemo: []
+  createDemo: []
   /** Applies the accepted proposals, then the chosen limits. */
   terminer: [propositions: Proposal[], limite: number, cadence: number]
   annuler: []
@@ -104,14 +104,14 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
       <div v-else class="mt-8 grid gap-4 sm:grid-cols-2">
         <button
           class="rounded-lg border border-bordure bg-surface p-5 text-left hover:bg-survol"
-          @click="emit('ouvrirExistant')"
+          @click="emit('openExisting')"
         >
           <span class="block text-sm font-medium">{{ t('onboarding.ouvrir') }}</span>
           <span class="mt-1 block text-xs text-doux">{{ t('onboarding.ouvrirAide') }}</span>
         </button>
         <button
           class="rounded-lg border border-bordure bg-surface p-5 text-left hover:bg-survol"
-          @click="emit('creerNouveau')"
+          @click="emit('createNew')"
         >
           <span class="block text-sm font-medium">{{ t('onboarding.creer') }}</span>
           <span class="mt-1 block text-xs text-doux">{{ t('onboarding.creerAide') }}</span>
@@ -125,7 +125,7 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
       -->
       <button
         class="mt-4 self-start text-left text-xs text-doux hover:text-texte"
-        @click="emit('creerDemo')"
+        @click="emit('createDemo')"
       >
         <span class="font-medium underline underline-offset-2">{{ t('onboarding.demo') }}</span>
         <span class="mt-0.5 block max-w-prose">{{ t('onboarding.demoAide') }}</span>
@@ -242,7 +242,7 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
       <div class="mt-5 space-y-4 rounded-lg border border-bordure p-4">
         <div class="flex items-start justify-between gap-4">
           <div class="min-w-0">
-            <label class="text-sm">{{ t('onboarding.limiteProjets') }}</label>
+            <label class="text-sm">{{ t('onboarding.projectLimit') }}</label>
             <p class="text-xs text-doux">
               {{ projets ? t('onboarding.limiteContexte', { n: projets }) : t('onboarding.limiteVide') }}
             </p>

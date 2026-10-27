@@ -6,7 +6,7 @@ import { insertOutput } from '../domain/render'
 import type { Platform } from '../ports'
 import Apercu from './Preview.vue'
 import Proprietes from './Properties.vue'
-import { useReglages } from './settings-context'
+import { useSettings } from './settings-context'
 import { noteContributions, FEATURES } from '../features'
 import { useT } from './i18n-context'
 import { messageDe } from '../domain/errors'
@@ -38,7 +38,7 @@ const Editeur = defineAsyncComponent({
 const props = defineProps<{
   entity: Entity
   entities: Entity[]
-  tagsConnus: string[]
+  knownTags: string[]
   /**
    * The whole platform rather than one port per feature.
    *
@@ -57,8 +57,8 @@ const emit = defineEmits<{
   rename: [title: string, folder?: string]
   remove: []
   actionDepuisSelection: [passage: string]
-  attach: [files: File[], inserer: (markdown: string) => void]
-  creerDepuisExtraction: [meeting: Meeting, drafts: Draft[]]
+  attach: [files: File[], insert: (markdown: string) => void]
+  createFromExtraction: [meeting: Meeting, drafts: Draft[]]
   exporter: []
 }>()
 
@@ -68,25 +68,25 @@ const MODES: { key: Mode; label: string }[] = [
   { key: 'edition', label: 'noteView.edition' },
   { key: 'source', label: 'noteView.source' },
 ]
-const settings = useReglages()
+const settings = useSettings()
 const mode = ref<Mode>(settings.value.modeNoteDefaut)
 
-const survolDepot = ref(false)
+const dropHover = ref(false)
 
 /** Appends Markdown to the body, after a blank line. */
-function inserer(markdown: string) {
+function insert(markdown: string) {
   const corps = `${brouillon.value.replace(/\s*$/, '')}\n\n${markdown}\n`
   brouillon.value = corps
   emit('save', { ...props.entity, content: corps } as Entity)
 }
 
-function surDepot(e: DragEvent) {
-  survolDepot.value = false
+function onDrop(e: DragEvent) {
+  dropHover.value = false
   const files = [...(e.dataTransfer?.files ?? [])]
-  if (files.length) emit('attach', files, inserer)
+  if (files.length) emit('attach', files, insert)
 }
 
-function surCollage(e: ClipboardEvent) {
+function onPaste(e: ClipboardEvent) {
   const files = [...(e.clipboardData?.items ?? [])]
     .filter((i) => i.kind === 'file')
     .map((i) => i.getAsFile())
@@ -94,14 +94,14 @@ function surCollage(e: ClipboardEvent) {
   // Do not intercept an ordinary text paste.
   if (!files.length) return
   e.preventDefault()
-  emit('attach', files, inserer)
+  emit('attach', files, insert)
 }
 
 /** Floating bar offered on a text selection inside the note. */
 const selected = ref<{ text: string; haut: number; gauche: number } | null>(null)
 const corps = ref<HTMLElement>()
 
-function surSelection() {
+function onSelection() {
   const sel = window.getSelection()
   const text = sel?.toString().trim() ?? ''
   // No bar on a plain click, nor on a selection outside the body.
@@ -117,7 +117,7 @@ function surSelection() {
   selected.value = { text, haut: rect.top, gauche: rect.left + rect.width / 2 }
 }
 
-function creerAction() {
+function createAction() {
   if (!selected.value) return
   emit('actionDepuisSelection', selected.value.text)
   selected.value = null
@@ -127,26 +127,26 @@ function creerAction() {
 const menu = ref(false)
 const renommage = ref(false)
 const confirmation = ref(false)
-const nouveauTitre = ref('')
-const nouveauDossier = ref('')
+const newTitle = ref('')
+const newFolder = ref('')
 
-function ouvrirRenommage() {
-  nouveauTitre.value = props.entity.title
-  nouveauDossier.value = props.entity.id.split('/').slice(0, -1).join('/')
+function openRename() {
+  newTitle.value = props.entity.title
+  newFolder.value = props.entity.id.split('/').slice(0, -1).join('/')
   renommage.value = true
   menu.value = false
 }
 
-function validerRenommage() {
-  const t = nouveauTitre.value.trim()
+function commitRename() {
+  const t = newTitle.value.trim()
   if (!t) return
-  emit('rename', t, nouveauDossier.value.trim() || undefined)
+  emit('rename', t, newFolder.value.trim() || undefined)
   renommage.value = false
 }
 const brouillon = ref(props.entity.content)
 const enregistre = ref(true)
 const retroliens = ref<Entity[]>([])
-const erreurRetroliens = ref<string>()
+const backlinkError = ref<string>()
 
 let minuteur: ReturnType<typeof setTimeout> | undefined
 
@@ -157,17 +157,17 @@ watch(
     enregistre.value = true
     try {
       retroliens.value = await props.platform.index.retroliens(id)
-      erreurRetroliens.value = undefined
+      backlinkError.value = undefined
     } catch (e) {
       retroliens.value = []
-      erreurRetroliens.value = messageDe(e, t)
+      backlinkError.value = messageDe(e, t)
     }
   },
   { immediate: true },
 )
 
 /** Debounced save: written after a pause in typing, not on every keystroke. */
-function surSaisie(content: string) {
+function onInput(content: string) {
   brouillon.value = content
   enregistre.value = false
   clearTimeout(minuteur)
@@ -178,7 +178,7 @@ function surSaisie(content: string) {
 }
 
 /** A cell's output is written back into the note (ADR-0003), so it persists. */
-function surSortie(end: number, text: string) {
+function onOutput(end: number, text: string) {
   const content = insertOutput(brouillon.value, end, text)
   brouillon.value = content
   emit('save', { ...props.entity, content })
@@ -189,8 +189,8 @@ function surSortie(end: number, text: string) {
  * frontmatter: an hour of meeting has no business in metadata. A previous
  * transcript is replaced.
  */
-function surTranscription(markdown: string) {
-  const corps = remplacerSection(brouillon.value, 'Transcription', markdown)
+function onTranscription(markdown: string) {
+  const corps = replaceSection(brouillon.value, 'Transcription', markdown)
   brouillon.value = corps
   emit('save', {
     ...props.entity,
@@ -200,7 +200,7 @@ function surTranscription(markdown: string) {
 }
 
 /** Inserts or replaces a level-2 section in the body. */
-function remplacerSection(corps: string, title: string, content: string): string {
+function replaceSection(corps: string, title: string, content: string): string {
   const block = `## ${title}\n\n${content}\n`
   const pattern = new RegExp(`^## ${title}\\s*$[\\s\\S]*?(?=^## |\\s*$)`, 'm')
   return pattern.test(corps)
@@ -215,7 +215,7 @@ function remplacerSection(corps: string, title: string, content: string): string
  * pending behind the deferred save would make the state on screen disagree
  * with the state on disk for as long as one keeps reading.
  */
-function basculerUneTache(ligne: number) {
+function toggleOneTask(ligne: number) {
   const corps = toggleTask(brouillon.value, ligne)
   if (corps === brouillon.value) return
   brouillon.value = corps
@@ -227,39 +227,39 @@ function basculerUneTache(ligne: number) {
  * Une expression à plusieurs instructions n'y survit pas au formatage, et le
  * nom dit mieux ce que fait le bouton que sa mécanique.
  */
-function demanderExport() {
+function askExport() {
   emit('exporter')
   menu.value = false
 }
 
-function revelerDansLeFinder() {
+function revealInFinder() {
   void props.platform.shell.reveler(props.entity.id)
   menu.value = false
 }
 
-function demanderSuppression() {
+function askDeletion() {
   confirmation.value = true
   menu.value = false
 }
 
-function confirmerSuppression() {
+function confirmDeletion() {
   emit('remove')
   confirmation.value = false
 }
 
-function surExtraction(markdown: string) {
-  const corps = remplacerSection(brouillon.value, 'Compte rendu', markdown)
+function onExtraction(markdown: string) {
+  const corps = replaceSection(brouillon.value, 'Compte rendu', markdown)
   brouillon.value = corps
   emit('save', { ...props.entity, content: corps } as Entity)
 }
 
 /** The transcript read back from the body: that is what the engine gets. */
-const transcriptionTexte = computed(() => {
+const transcriptionText = computed(() => {
   const m = brouillon.value.match(/^## Transcription\s*$([\s\S]*?)(?=^## |\s*$)/m)
   return m ? m[1].trim() : ''
 })
 
-const projetAvecDepot = computed(() =>
+const projectWithRepo = computed(() =>
   isProject(props.entity) && props.entity.repo ? (props.entity as Project) : undefined,
 )
 
@@ -291,12 +291,12 @@ const apports = computed(() =>
     mode: mode.value,
     settings: settings.value,
     platform: props.platform,
-    transcription: transcriptionTexte.value,
+    transcription: transcriptionText.value,
     evenements: {
-      onTranscribed: surTranscription as never,
-      onExtracted: surExtraction as never,
+      onTranscribed: onTranscription as never,
+      onExtracted: onExtraction as never,
       onCreate: ((drafts: never) =>
-        emit('creerDepuisExtraction', props.entity as Meeting, drafts)) as never,
+        emit('createFromExtraction', props.entity as Meeting, drafts)) as never,
     },
   }),
 )
@@ -338,25 +338,25 @@ const apports = computed(() =>
             >
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
-                @click="ouvrirRenommage"
+                @click="openRename"
               >
                 {{ t('noteView.renommerOuDeplacer') }}
               </button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
-                @click="demanderExport"
+                @click="askExport"
               >
                 {{ t('export.exporter') }}
               </button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
-                @click="revelerDansLeFinder"
+                @click="revealInFinder"
               >
-                {{ t('noteView.revelerDansLeFinder') }}
+                {{ t('noteView.revealInFinder') }}
               </button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm text-erreur hover:bg-erreur-fond"
-                @click="demanderSuppression"
+                @click="askDeletion"
               >
                 {{ t('noteView.supprimer') }}
               </button>
@@ -382,18 +382,18 @@ const apports = computed(() =>
       <p class="mb-2 text-sm font-medium">{{ t('noteView.renommerOuDeplacer2') }}</p>
       <label class="mb-1 block text-xs text-doux">{{ t('noteView.titre') }}</label>
       <input
-        v-model="nouveauTitre"
+        v-model="newTitle"
         type="text"
         class="mb-2 w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none focus:border-focus"
-        @keydown.enter="validerRenommage"
+        @keydown.enter="commitRename"
         @keydown.esc="renommage = false"
       />
       <label class="mb-1 block text-xs text-doux">{{ t('noteView.dossier') }}</label>
       <input
-        v-model="nouveauDossier"
+        v-model="newFolder"
         type="text"
         class="w-full rounded-md border border-forte bg-transparent px-2 py-1.5 font-mono text-xs outline-none focus:border-focus"
-        @keydown.enter="validerRenommage"
+        @keydown.enter="commitRename"
         @keydown.esc="renommage = false"
       />
       <p class="mt-1.5 text-xs text-doux">
@@ -402,8 +402,8 @@ const apports = computed(() =>
       <div class="mt-3 flex gap-2">
         <button
           class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
-          :disabled="!nouveauTitre.trim()"
-          @click="validerRenommage"
+          :disabled="!newTitle.trim()"
+          @click="commitRename"
         >
           {{ t('noteView.appliquer') }}
         </button>
@@ -421,7 +421,7 @@ const apports = computed(() =>
       class="mb-5 rounded-lg border border-erreur-bordure bg-erreur-fond p-4"
     >
       <p class="text-sm text-erreur">
-        {{ t('noteView.supprimerNote', { titre: entity.title }) }}
+        {{ t('noteView.deleteNote', { titre: entity.title }) }}
       </p>
       <p class="mt-1 text-xs text-erreur">
         {{ t('noteView.lesLiensQuiLaVisent') }}
@@ -429,7 +429,7 @@ const apports = computed(() =>
       <div class="mt-3 flex gap-2">
         <button
           class="rounded-md bg-erreur-plein px-3 py-1.5 text-sm font-medium text-sur-plein hover:opacity-90"
-          @click="confirmerSuppression"
+          @click="confirmDeletion"
         >
           {{ t('noteView.supprimer2') }}
         </button>
@@ -443,21 +443,21 @@ const apports = computed(() =>
     </div>
 
     <section
-      v-if="projetAvecDepot && mode === 'apercu'"
+      v-if="projectWithRepo && mode === 'apercu'"
       class="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-bordure p-3"
     >
       <span class="min-w-0 flex-1 truncate font-mono text-xs text-doux">
-        {{ projetAvecDepot.repo }}
+        {{ projectWithRepo.repo }}
       </span>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-        @click="platform.shell.ouvrirProjet(projetAvecDepot!.repo!, settings.editeurCode)"
+        @click="platform.shell.ouvrirProjet(projectWithRepo!.repo!, settings.editeurCode)"
       >
         {{ t('noteView.ouvrirLeDepot') }}
       </button>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-        @click="platform.shell.reveler(projetAvecDepot!.repo!)"
+        @click="platform.shell.reveler(projectWithRepo!.repo!)"
       >
         {{ t('noteView.finder') }}
       </button>
@@ -478,7 +478,7 @@ const apports = computed(() =>
     >
       <button
         class="rounded-md border border-bordure bg-surface px-2.5 py-1 text-xs shadow-lg hover:bg-survol"
-        @click="creerAction"
+        @click="createAction"
       >
         {{ t('noteView.nouvelleAction') }}
       </button>
@@ -488,23 +488,23 @@ const apports = computed(() =>
       v-if="mode === 'apercu'"
       :entity="entity"
       :entities="entities"
-      :tags-connus="tagsConnus"
+      :known-tags="knownTags"
       @update="emit('save', { ...entity, ...$event } as Entity)"
     />
 
     <div
       ref="corps"
       class="relative rounded-lg"
-      :class="survolDepot ? 'outline-2 outline-dashed outline-lien' : ''"
-      @mouseup="surSelection"
-      @keyup="surSelection"
-      @paste="surCollage"
-      @dragover.prevent="survolDepot = true"
-      @dragleave="survolDepot = false"
-      @drop.prevent="surDepot"
+      :class="dropHover ? 'outline-2 outline-dashed outline-lien' : ''"
+      @mouseup="onSelection"
+      @keyup="onSelection"
+      @paste="onPaste"
+      @dragover.prevent="dropHover = true"
+      @dragleave="dropHover = false"
+      @drop.prevent="onDrop"
     >
       <p
-        v-if="survolDepot"
+        v-if="dropHover"
         class="pointer-events-none absolute inset-x-0 top-2 text-center text-xs text-lien"
       >
         {{ t('noteView.deposerPourJoindreAuCoffre') }}
@@ -515,26 +515,26 @@ const apports = computed(() =>
         :note-id="entity.id"
         :base="base"
         :blocks="blocks"
-        @update="surSaisie"
+        @update="onInput"
         @choose="emit('choose', $event)"
       />
       <Editeur
         v-else-if="mode === 'source'"
         :content="brouillon"
         :note-id="entity.id"
-        @update="surSaisie"
+        @update="onInput"
       />
       <Apercu
         v-else-if="mode === 'apercu'"
         :content="brouillon"
         :index="platform.index"
         :runner="platform.runner"
-        :variables-coffre="settings.variables"
-        :variables-note="entity.variables"
+        :vault-variables="settings.variables"
+        :note-variables="entity.variables"
         :base="base"
-        @tache="basculerUneTache"
+        @tache="toggleOneTask"
         @choose="emit('choose', $event)"
-        @output="surSortie"
+        @output="onOutput"
       />
     </div>
 
@@ -542,8 +542,8 @@ const apports = computed(() =>
       <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-doux">
         {{ t('noteView.retroliens') }}
       </h2>
-      <p v-if="erreurRetroliens" class="text-sm text-alerte">
-        {{ erreurRetroliens }}
+      <p v-if="backlinkError" class="text-sm text-alerte">
+        {{ backlinkError }}
       </p>
       <p v-else-if="!retroliens.length" class="text-sm text-doux">
         {{ t('noteView.aucuneNoteNePointeVers') }}

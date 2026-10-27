@@ -27,7 +27,7 @@ describe('textToIndex', () => {
   })
 
   /**
-   * Une note de réunion ne doit pas ressembler à une autre parce que toutes
+   * Une note de réunion ne doit pas ressembler à une autre parce que all
    * deux contiennent `console.log`.
    */
   it('écarte le contenu des clôtures de code', () => {

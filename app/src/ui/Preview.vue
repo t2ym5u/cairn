@@ -14,7 +14,7 @@ import BlocMermaid from '../features/diagrams/ui/MermaidBlock.vue'
 import CelluleCode from '../features/cells/ui/CodeCell.vue'
 import { intentionDuClic } from '../domain/preview-click'
 import { useT } from './i18n-context'
-import { useReglages } from './settings-context'
+import { useSettings } from './settings-context'
 
 const props = defineProps<{
   content: string
@@ -22,8 +22,8 @@ const props = defineProps<{
   runner: RunnerPort
   base?: string
   /** Values handed to the code cells, as `vars`. */
-  variablesCoffre?: Record<string, unknown>
-  variablesNote?: Record<string, unknown>
+  vaultVariables?: Record<string, unknown>
+  noteVariables?: Record<string, unknown>
 }>()
 const emit = defineEmits<{
   choose: [cible: string]
@@ -32,7 +32,7 @@ const emit = defineEmits<{
   tache: [ligne: number]
 }>()
 
-const settings = useReglages()
+const settings = useSettings()
 const t = useT()
 
 /**
@@ -64,15 +64,15 @@ function basculer(id: string) {
   plies.value = s
 }
 
-const toutPlie = computed(
+const allFolded = computed(
   () =>
     foldable(sections.value).length > 0 &&
     foldable(sections.value).every((s) => plies.value.has(s.id)),
 )
 
 /** One control for the whole note: unfolding one by one is tedious. */
-function toutBasculer() {
-  plies.value = toutPlie.value
+function toggleAll() {
+  plies.value = allFolded.value
     ? new Set()
     : new Set(foldable(sections.value).map((s) => s.id))
 }
@@ -83,9 +83,9 @@ const libelle = (s: NoteSection) => headingOf(s)
 const raw = (text: string) => text
 
 /** Absolute line of a checkbox: its own, plus the offset of the section it sits in. */
-function ligneAbsolue(case_: HTMLElement): number {
-  const section = case_.closest<HTMLElement>('[data-ligne-section]')
-  return Number(section?.dataset.ligneSection ?? 0) + Number(case_.dataset.ligne)
+function absoluteLine(case_: HTMLElement): number {
+  const section = case_.closest<HTMLElement>('[data-section-line]')
+  return Number(section?.dataset.sectionLine ?? 0) + Number(case_.dataset.ligne)
 }
 
 /**
@@ -96,7 +96,7 @@ function ligneAbsolue(case_: HTMLElement): number {
  * target. `intentionDuClic` holds the ordering that keeps that from stealing
  * clicks aimed at the box or at a link inside the task's text.
  */
-function surClic(e: MouseEvent) {
+function onClick(e: MouseEvent) {
   const html = e.target as HTMLElement
 
   const case_ = html.closest<HTMLInputElement>('input.tache[data-ligne]')
@@ -118,7 +118,7 @@ function surClic(e: MouseEvent) {
       // The source is the truth: the box is redrawn from the saved note, never
       // from the click. A rejected toggle must not leave a ticked box behind.
       e.preventDefault()
-      emit('tache', ligneAbsolue(case_!))
+      emit('tache', absoluteLine(case_!))
       return
     case 'lien':
       e.preventDefault()
@@ -126,7 +126,7 @@ function surClic(e: MouseEvent) {
       return
     case 'tache':
       e.preventDefault()
-      emit('tache', ligneAbsolue(sienne!))
+      emit('tache', absoluteLine(sienne!))
       return
     default:
       return
@@ -135,18 +135,18 @@ function surClic(e: MouseEvent) {
 </script>
 
 <template>
-  <div @click="surClic">
+  <div @click="onClick">
     <div v-if="foldable(sections).length" class="mb-2 flex justify-end">
       <button
         class="rounded px-1.5 py-0.5 text-xs text-faible hover:bg-survol hover:text-doux"
-        @click="toutBasculer"
+        @click="toggleAll"
       >
-        {{ t(toutPlie ? 'preview.toutDeplier' : 'preview.toutReplier') }}
+        {{ t(allFolded ? 'preview.toutDeplier' : 'preview.toutReplier') }}
       </button>
     </div>
 
     <template v-for="(r, k) in rendus" :key="r.section.id">
-      <div v-if="visibles[k]" :data-ligne-section="r.section.ligneDebut">
+      <div v-if="visibles[k]" :data-section-line="r.section.ligneDebut">
         <!-- Le titre, cliquable sur toute sa largeur. -->
         <div v-if="r.section.level" class="group flex items-baseline gap-1">
           <button
@@ -198,9 +198,9 @@ function surClic(e: MouseEvent) {
               :cell="s.cell"
               :runner="runner"
               :index="index"
-              :variables-coffre="variablesCoffre"
-              :variables-note="variablesNote"
-              @output="(end, text) => emit('output', end + r.section.decalage, text)"
+              :vault-variables="vaultVariables"
+              :note-variables="noteVariables"
+              @output="(end, text) => emit('output', end + r.section.offsetBy, text)"
             />
             <div
               v-else

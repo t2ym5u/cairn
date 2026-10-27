@@ -74,7 +74,7 @@ const fr: Messages = {
   'noteView.renommerOuDeplacer': 'Renommer ou déplacer…',
   'noteView.renommerOuDeplacer2': 'Renommer ou déplacer',
   'noteView.retroliens': 'Rétroliens',
-  'noteView.revelerDansLeFinder': 'Révéler dans le Finder',
+  'noteView.revealInFinder': 'Révéler dans le Finder',
   'noteView.siLeCheminChangeLes':
     'Si le chemin change, les liens qui visent cette note sont réécrits.',
   'noteView.supprimer': 'Supprimer…',
@@ -125,7 +125,7 @@ const fr: Messages = {
   'settings.modeDOuvertureDUne': "Mode d'ouverture d'une note",
   'settings.modeleDEmpreinteVocale': "Modèle d'empreinte vocale",
   'settings.modeleDeSegmentation': 'Modèle de segmentation',
-  'settings.modeleOllama': 'Modèle Ollama',
+  'settings.ollamaModel': 'Modèle Ollama',
   'settings.modeleWhisper': 'Modèle whisper',
   'settings.defaultEngine': 'Moteur par défaut',
   'settings.nom': 'Nom',
@@ -206,7 +206,7 @@ const fr: Messages = {
   'agenda.calendriersA': 'calendriers à {heure}',
   'gantt.rienAAfficher':
     'Rien à afficher sur cette période. Un projet n’apparaît ici qu’avec une date de <strong>début</strong> ou d’échéance — les deux donnent une barre, l’une seule donne un jalon.',
-  'noteView.supprimerNote': 'Supprimer « {titre} » ? Le fichier est retiré du coffre.',
+  'noteView.deleteNote': 'Supprimer « {titre} » ? Le fichier est retiré du coffre.',
   'search.grammaire':
     'Plusieurs mots : tous requis. <code>"entre guillemets"</code> : expression exacte. <code>-mot</code> : exclure. Titre, contenu et tags sont indexés.',
   'settings.diarisationExplication':
@@ -466,7 +466,7 @@ const fr: Messages = {
   'onboarding.limites': 'Tes limites',
   'onboarding.limitesAide':
     'C’est ce qui distingue Cairn d’un éditeur Markdown de plus : au-delà de la limite, ouvrir un projet exige d’en mettre un en pause. Les deux nombres se règlent à tout moment.',
-  'onboarding.limiteProjets': 'Projets actifs au maximum',
+  'onboarding.projectLimit': 'Projets actifs au maximum',
   'onboarding.limiteContexte':
     'Ton coffre en compte {n} d’un coup. La revue est ce qui fera descendre ce nombre — la limite est une discipline à prendre, pas une punition pour le passé.',
   'onboarding.limiteVide': 'Cinq est un bon départ. Au-delà, on ne suit plus vraiment.',

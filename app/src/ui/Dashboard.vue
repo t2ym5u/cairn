@@ -11,7 +11,7 @@ import {
 } from '../domain/kpi'
 import type { Entity } from '../domain/types'
 import Liste from './List.vue'
-import { useReglages } from './settings-context'
+import { useSettings } from './settings-context'
 import Tuile from './Tile.vue'
 import { daysSince, reviewDue } from '../features/review/domain/review'
 import { useT } from './i18n-context'
@@ -22,20 +22,20 @@ const props = defineProps<{ entities: Entity[] }>()
 
 const attentes = computed(() => enAttente(props.entities))
 
-const revueAFaire = computed(() =>
+const reviewToDo = computed(() =>
   reviewDue(settings.value.derniereRevue, settings.value.cadenceRevue),
 )
 const emit = defineEmits<{ choose: [id: string]; review: [] }>()
 
-const settings = useReglages()
+const settings = useSettings()
 const kpi = computed(() =>
-  tableau(props.entities, Date.now(), settings.value.seuilDormant),
+  tableau(props.entities, Date.now(), settings.value.dormantThreshold),
 )
 const progress = computed(() =>
   progressByProject(props.entities).filter((a) => a.project.status === 'actif'),
 )
 const dormants = computed(() =>
-  dormantProjects(props.entities, settings.value.seuilDormant).map((d) => d.project),
+  dormantProjects(props.entities, settings.value.dormantThreshold).map((d) => d.project),
 )
 </script>
 
@@ -49,7 +49,7 @@ const dormants = computed(() =>
       faire, sans que personne ne le remarque.
     -->
     <button
-      v-if="revueAFaire"
+      v-if="reviewToDo"
       class="mb-4 flex w-full items-baseline gap-3 rounded-lg border border-lien bg-lien-fond px-4 py-2.5 text-left hover:opacity-90"
       @click="emit('review')"
     >

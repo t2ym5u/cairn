@@ -21,13 +21,13 @@ const projects = computed(() =>
 
 const months = computed(() => decisionLog(props.entities, project.value || undefined))
 
-const libelleMois = (key: string) =>
+const monthLabel = (key: string) =>
   new Date(`${key}-01T12:00:00`).toLocaleDateString(bcp47Tag(locale.value), {
     month: 'long',
     year: 'numeric',
   })
 
-const titreProjet = (id?: string) =>
+const projectTitle = (id?: string) =>
   id ? (props.entities.find((e) => e.id === id)?.title ?? id) : undefined
 </script>
 
@@ -53,7 +53,7 @@ const titreProjet = (id?: string) =>
 
     <section v-for="m in months" :key="m.key" class="mb-6">
       <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-doux">
-        {{ libelleMois(m.key) }}
+        {{ monthLabel(m.key) }}
       </h2>
 
       <article
@@ -71,8 +71,8 @@ const titreProjet = (id?: string) =>
           <span class="shrink-0 text-xs tabular-nums text-faible">{{ d.date }}</span>
         </div>
 
-        <p v-if="titreProjet(d.project)" class="mt-0.5 text-xs text-faible">
-          {{ titreProjet(d.project) }}
+        <p v-if="projectTitle(d.project)" class="mt-0.5 text-xs text-faible">
+          {{ projectTitle(d.project) }}
         </p>
 
         <dl class="mt-2 space-y-1 text-sm">

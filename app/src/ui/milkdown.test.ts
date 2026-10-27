@@ -12,8 +12,8 @@ import { history } from '@milkdown/plugin-history'
 import { commonmark } from '@milkdown/preset-commonmark'
 import { gfm } from '@milkdown/preset-gfm'
 import { getMarkdown } from '@milkdown/utils'
-import { preserverEncadres } from './milkdown/callout'
-import { fidelite } from './milkdown/fidelity'
+import { preserveCallouts } from './milkdown/callout'
+import { fidelity } from './milkdown/fidelity'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const SOURCE = [
@@ -51,11 +51,11 @@ async function allerRetour(source: string): Promise<string> {
     .use(commonmark)
     .use(gfm)
     .use(history)
-    .use(fidelite)
+    .use(fidelity)
     .create()
-  // `preserverEncadres` fait partie du contrat de sortie de l'éditeur : il
+  // `preserveCallouts` fait partie du contrat de sortie de l'éditeur : il
   // est appliqué ici comme il l'est dans `BlockEditor`.
-  const output = preserverEncadres(editeur.action(getMarkdown()))
+  const output = preserveCallouts(editeur.action(getMarkdown()))
   await editeur.destroy()
   return output
 }

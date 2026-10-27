@@ -8,7 +8,7 @@ import { messageDe } from './domain/errors'
 import { resolveLocale, translator } from './domain/i18n'
 import { catalogue } from './i18n'
 import fr from './i18n/fr'
-import { fournirI18n } from './ui/i18n-context'
+import { provideI18n } from './ui/i18n-context'
 
 /**
  * The capture window is a root of its own: it provides the translator as the
@@ -19,7 +19,7 @@ const i18n = computed(() => {
   const locale = resolveLocale(load().langueUI, navigator.language)
   return { locale, t: translator(catalogue(locale), fr, locale) }
 })
-fournirI18n(i18n)
+provideI18n(i18n)
 const t = i18n.value.t
 
 const platform = shallowRef<Platform>()

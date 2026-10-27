@@ -22,7 +22,7 @@ export class DenoRunner implements RunnerPort {
   /** Since the path is fixed, runs are serialised. */
   #file: Promise<unknown> = Promise.resolve()
 
-  async executer(
+  async run(
     code: string,
     langage: 'typescript' | 'javascript',
     permissions: string[] = [],

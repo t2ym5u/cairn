@@ -131,7 +131,7 @@ export const INSERTIONS: Insertion[] = [
 ]
 
 /** Turns templates marked `bloc: true` into menu entries. */
-export const insertionsDeModeles = (
+export const templateInsertions = (
   templates: { id: string; name: string; content: string }[],
 ): Insertion[] =>
   templates.map((m) => ({
@@ -143,11 +143,11 @@ export const insertionsDeModeles = (
 
 /** Filters without regard to accent or case, over label and aliases. */
 export function filter(filtre: string, sup: Insertion[] = []): Insertion[] {
-  const toutes = [...INSERTIONS, ...sup]
+  const all = [...INSERTIONS, ...sup]
   const q = filtre.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
-  if (!q) return toutes
+  if (!q) return all
   const normalise = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-  return toutes.filter(
+  return all.filter(
     (i) =>
       normalise(i.label).includes(q) || i.alias.some((a) => normalise(a).includes(q)),
   )

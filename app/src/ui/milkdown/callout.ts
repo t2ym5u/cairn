@@ -15,11 +15,11 @@
  * unescaped `>` followed by `\[!`. It therefore cannot turn a paragraph into a
  * quote, which is the one mistake that would change what the note says.
  */
-const MARQUEUR_ECHAPPE = /^(\s{0,3}>[ \t]*)\\(\[![a-zA-Z][\w-]*\])/gm
+const ESCAPED_MARKER = /^(\s{0,3}>[ \t]*)\\(\[![a-zA-Z][\w-]*\])/gm
 
 /** A line whose quote marker is itself escaped: `\> \[!attention]`. */
-const CITATION_ECHAPPEE = /^\s{0,3}\\>/
-const MARQUEUR_SUR_LIGNE = /^\s{0,3}\\>[ \t]*\\?\[![a-zA-Z][\w-]*\]/
+const ESCAPED_QUOTE = /^\s{0,3}\\>/
+const MARKER_ON_LINE = /^\s{0,3}\\>[ \t]*\\?\[![a-zA-Z][\w-]*\]/
 
 /**
  * Repairs a callout whose quote marker was escaped too.
@@ -34,11 +34,11 @@ const MARQUEUR_SUR_LIGNE = /^\s{0,3}\\>[ \t]*\\?\[![a-zA-Z][\w-]*\]/
  * alternative is leaving the user with a callout they cannot fix from the
  * editor that broke it.
  */
-function reparerCitationsEchappees(markdown: string): string {
+function repairEscapedQuotes(markdown: string): string {
   const lignes = markdown.split('\n')
   let i = 0
   while (i < lignes.length) {
-    if (!CITATION_ECHAPPEE.test(lignes[i])) {
+    if (!ESCAPED_QUOTE.test(lignes[i])) {
       i++
       continue
     }
@@ -46,8 +46,8 @@ function reparerCitationsEchappees(markdown: string): string {
     // **première** ligne. Un marqueur apparu plus bas est du texte ordinaire
     // dans une citation littérale, et le réveiller changerait la note.
     let fin = i
-    while (fin < lignes.length && CITATION_ECHAPPEE.test(lignes[fin])) fin++
-    if (MARQUEUR_SUR_LIGNE.test(lignes[i])) {
+    while (fin < lignes.length && ESCAPED_QUOTE.test(lignes[fin])) fin++
+    if (MARKER_ON_LINE.test(lignes[i])) {
       for (let k = i; k < fin; k++) {
         lignes[k] = lignes[k].replace(/^(\s{0,3})\\>/, '$1>')
       }
@@ -57,5 +57,5 @@ function reparerCitationsEchappees(markdown: string): string {
   return lignes.join('\n')
 }
 
-export const preserverEncadres = (markdown: string): string =>
-  reparerCitationsEchappees(markdown).replace(MARQUEUR_ECHAPPE, '$1$2')
+export const preserveCallouts = (markdown: string): string =>
+  repairEscapedQuotes(markdown).replace(ESCAPED_MARKER, '$1$2')

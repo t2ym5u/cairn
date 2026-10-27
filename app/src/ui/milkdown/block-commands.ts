@@ -13,7 +13,7 @@ import { TextSelection, type Command } from '@milkdown/prose/state'
 import { $prose } from '@milkdown/utils'
 
 /** Bounds of the top-level block holding the caret. */
-function blocCourant(
+function currentBlock(
   state: Parameters<Command>[0],
 ): { start: number; end: number } | null {
   const $pos = state.selection.$from
@@ -22,32 +22,32 @@ function blocCourant(
 }
 
 /** Swaps the current block with its neighbour. `-1` up, `1` down. */
-export const deplacerBloc =
+export const moveBlock =
   (direction: -1 | 1): Command =>
   (state, dispatch) => {
-    const bornes = blocCourant(state)
-    if (!bornes) return false
-    const { start, end } = bornes
+    const bounds = currentBlock(state)
+    if (!bounds) return false
+    const { start, end } = bounds
     const noeud = state.doc.nodeAt(start)
     if (!noeud) return false
 
-    const voisin =
+    const sibling =
       direction < 0
         ? state.doc.resolve(start).nodeBefore
         : state.doc.resolve(end).nodeAfter
     // No neighbour: we are already at the end, so the key must stay inert.
-    if (!voisin) return false
+    if (!sibling) return false
 
     if (!dispatch) return true
-    const decalage = state.selection.from - start
+    const offsetBy = state.selection.from - start
     const tr = state.tr.delete(start, end)
     // Moving down, the deletion has shifted every position after it.
     const insertion =
-      direction < 0 ? start - voisin.nodeSize : end + voisin.nodeSize - (end - start)
+      direction < 0 ? start - sibling.nodeSize : end + sibling.nodeSize - (end - start)
     tr.insert(insertion, noeud)
     tr.setSelection(
       TextSelection.near(
-        tr.doc.resolve(Math.min(insertion + decalage, tr.doc.content.size)),
+        tr.doc.resolve(Math.min(insertion + offsetBy, tr.doc.content.size)),
       ),
     )
     dispatch(tr.scrollIntoView())
@@ -55,31 +55,31 @@ export const deplacerBloc =
   }
 
 /** Inserts a copy of the current block just below it. */
-export const dupliquerBloc: Command = (state, dispatch) => {
-  const bornes = blocCourant(state)
-  if (!bornes) return false
-  const noeud = state.doc.nodeAt(bornes.start)
+export const duplicateBlock: Command = (state, dispatch) => {
+  const bounds = currentBlock(state)
+  if (!bounds) return false
+  const noeud = state.doc.nodeAt(bounds.start)
   if (!noeud) return false
   if (!dispatch) return true
-  dispatch(state.tr.insert(bornes.end, noeud.copy(noeud.content)).scrollIntoView())
+  dispatch(state.tr.insert(bounds.end, noeud.copy(noeud.content)).scrollIntoView())
   return true
 }
 
-export const supprimerBloc: Command = (state, dispatch) => {
-  const bornes = blocCourant(state)
-  if (!bornes) return false
+export const deleteBlock: Command = (state, dispatch) => {
+  const bounds = currentBlock(state)
+  if (!bounds) return false
   if (!dispatch) return true
-  dispatch(state.tr.delete(bornes.start, bornes.end).scrollIntoView())
+  dispatch(state.tr.delete(bounds.start, bounds.end).scrollIntoView())
   return true
 }
 
 /** `Mod` maps to ⌘ on macOS and Ctrl elsewhere. */
-export const raccourcisBlocs = $prose(() =>
+export const blockShortcuts = $prose(() =>
   keymap({
-    'Alt-ArrowUp': deplacerBloc(-1),
-    'Alt-ArrowDown': deplacerBloc(1),
-    'Shift-Alt-ArrowDown': dupliquerBloc,
-    'Shift-Alt-ArrowUp': dupliquerBloc,
-    'Mod-Shift-k': supprimerBloc,
+    'Alt-ArrowUp': moveBlock(-1),
+    'Alt-ArrowDown': moveBlock(1),
+    'Shift-Alt-ArrowDown': duplicateBlock,
+    'Shift-Alt-ArrowUp': duplicateBlock,
+    'Mod-Shift-k': deleteBlock,
   }),
 )

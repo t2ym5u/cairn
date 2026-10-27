@@ -36,9 +36,9 @@ const cherche = ref(false)
  * vectorielle réduirait un classement déjà approximatif et donnerait
  * l'illusion d'une précision qu'il n'a pas.
  */
-const parSens = ref(false)
+const byDirection = ref(false)
 
-const tousTags = computed(() => tagInventory(props.entities))
+const allTags = computed(() => tagInventory(props.entities))
 const projects = computed(() =>
   props.entities
     .filter((e) => e.type === 'projet')
@@ -67,7 +67,7 @@ let token = 0
 // Le mode et le critère déclenchent la même recherche : changer de mode ne
 // change pas ce qu'on cherche, seulement comment.
 watch(
-  [criterion, parSens],
+  [criterion, byDirection],
   async ([c]) => {
     if (!active.value) {
       results.value = []
@@ -78,7 +78,7 @@ watch(
     cherche.value = true
     try {
       const r =
-        parSens.value && props.embedder
+        byDirection.value && props.embedder
           ? await props.index.chercherSemantique(
               (await props.embedder.plonger([text.value]))[0],
             )
@@ -132,16 +132,16 @@ const field =
       <div v-if="embedder" class="flex shrink-0 rounded-md border border-forte">
         <button
           class="rounded-l-md px-2.5 py-1 text-sm"
-          :class="parSens ? 'hover:bg-survol' : 'bg-actif'"
-          @click="parSens = false"
+          :class="byDirection ? 'hover:bg-survol' : 'bg-actif'"
+          @click="byDirection = false"
         >
           {{ t('search.mots') }}
         </button>
         <button
           class="rounded-r-md px-2.5 py-1 text-sm"
-          :class="parSens ? 'bg-actif' : 'hover:bg-survol'"
+          :class="byDirection ? 'bg-actif' : 'hover:bg-survol'"
           :title="t('semantic.modeAide')"
-          @click="parSens = true"
+          @click="byDirection = true"
         >
           {{ t('semantic.mode') }}
         </button>
@@ -149,7 +149,7 @@ const field =
     </div>
 
     <p class="mt-1 text-xs text-doux">
-      <template v-if="parSens">{{ t('semantic.modeAide') }}</template>
+      <template v-if="byDirection">{{ t('semantic.modeAide') }}</template>
       <!-- v-html : message du catalogue : notre texte -->
       <span v-else v-html="t('search.grammaire')" />
     </p>
@@ -172,10 +172,10 @@ const field =
         </button>
       </div>
 
-      <div v-if="tousTags.length" class="mb-2 flex flex-wrap items-center gap-1">
+      <div v-if="allTags.length" class="mb-2 flex flex-wrap items-center gap-1">
         <span class="mr-1 text-xs text-doux">{{ t('search.tag') }}</span>
         <button
-          v-for="e in tousTags.slice(0, 20)"
+          v-for="e in allTags.slice(0, 20)"
           :key="e.tag"
           class="rounded px-2 py-0.5 text-xs"
           :class="

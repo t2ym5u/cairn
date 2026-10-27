@@ -109,7 +109,7 @@ interface Group {
 
 // `label` porte un texte prêt à afficher : les sections sont traduites ici, les
 // dossiers portent leur chemin, qui ne se traduit pas.
-const parType = (): Group[] =>
+const byType = (): Group[] =>
   SECTIONS.map((s) => ({
     key: s.type,
     label: t(s.label),
@@ -117,7 +117,7 @@ const parType = (): Group[] =>
   })).filter((g) => g.entities.length > 0)
 
 /** Groups by parent folder. A note at the root falls under « / ». */
-const parDossier = (): Group[] => {
+const byFolder = (): Group[] => {
   const buckets = new Map<string, Entity[]>()
   for (const e of props.entities) {
     const d = e.id.split('/').slice(0, -1).join('/') || '/'
@@ -128,7 +128,7 @@ const parDossier = (): Group[] => {
     .map(([key, list]) => ({ key, label: key, entities: sort(list) }))
 }
 
-const groupes = computed(() => (view.value === 'type' ? parType() : parDossier()))
+const groupes = computed(() => (view.value === 'type' ? byType() : byFolder()))
 
 /**
  * Reveals a note in the tree: clears the filter, unfolds the section holding

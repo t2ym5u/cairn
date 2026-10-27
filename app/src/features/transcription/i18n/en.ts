@@ -13,7 +13,7 @@ const en: Messages = {
   'transcription.speakers': 'speakers',
   'transcription.ouvrirLEnregistrementDansL':
     'Open the recording in the default application',
-  'transcription.transcrire': 'Transcribe',
+  'transcription.transcribe': 'Transcribe',
   'transcription.retranscrire': 'Transcribe again',
   'transcription.voixDistinguees':
     '{n} speaker identified. The names are generic: replace them in the note, and add the participants in the meeting’s properties. | {n} speakers identified. The names are generic: replace them in the note, and add the participants in the meeting’s properties.',

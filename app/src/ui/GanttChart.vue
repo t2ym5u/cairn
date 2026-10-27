@@ -74,7 +74,7 @@ const lundis = computed(() => {
   return out
 })
 
-const largeurTotale = computed(
+const totalWidth = computed(
   () => `${diagramme.value.dayCount * props.echelle.width}px`,
 )
 
@@ -82,8 +82,8 @@ const dateOf = (i: number) => isoDay(decaler(window.value.start, i))
 
 const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
   const e = l.entity as { start?: string; due?: string }
-  const bornes = [e.start, e.due].filter(Boolean).join(' → ') || 'sans date'
-  return `${l.entity.title}\n${bornes}`
+  const bounds = [e.start, e.due].filter(Boolean).join(' → ') || 'sans date'
+  return `${l.entity.title}\n${bounds}`
 }
 </script>
 
@@ -103,7 +103,7 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
               {{ diagramme.rows.length }} ligne{{ diagramme.rows.length > 1 ? 's' : '' }}
             </span>
           </div>
-          <div class="flex" :style="{ width: largeurTotale }">
+          <div class="flex" :style="{ width: totalWidth }">
             <div
               v-for="m in months"
               :key="m.key"
@@ -142,7 +142,7 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
           </button>
 
           <!-- piste -->
-          <div class="relative py-1" :style="{ width: largeurTotale }">
+          <div class="relative py-1" :style="{ width: totalWidth }">
             <!-- repères de semaine -->
             <span
               v-for="i in lundis"

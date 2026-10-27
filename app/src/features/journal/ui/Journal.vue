@@ -38,19 +38,19 @@ async function annuler() {
   try {
     const raison = await new Promise<string | null>((resolve) => emit('annuler', resolve))
     if (raison) refus.value = raison
-    await recharger()
+    await reload()
   } finally {
     annulation.value = false
   }
 }
 const charge = ref(false)
 
-async function recharger() {
+async function reload() {
   entrees.value = (await props.journal.lire()).reverse()
   charge.value = true
 }
 
-onMounted(recharger)
+onMounted(reload)
 
 /** Groups by day: a chronology is read by day, not by timestamp. */
 const jours = computed(() => {
@@ -86,13 +86,13 @@ const heure = (at: string) =>
         :disabled="annulation || !entrees.length"
         @click="annuler"
       >
-        {{ t('journal.annulerDerniere') }}
+        {{ t('journal.undoLast') }}
       </button>
       <button
         class="rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
-        @click="recharger"
+        @click="reload"
       >
-        {{ t('journal.recharger') }}
+        {{ t('journal.reload') }}
       </button>
       <button
         class="rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"

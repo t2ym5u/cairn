@@ -19,7 +19,7 @@ const ilYA = (jours: number) =>
 const n = (id: string, front: string): Entity =>
   toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
 
-const CTX = { seuilDormant: 30, limiteProjets: 5, maintenant: MAINTENANT }
+const CTX = { dormantThreshold: 30, projectLimit: 5, maintenant: MAINTENANT }
 
 describe('isCapture', () => {
   it('reconnaît une capture non triée', () => {

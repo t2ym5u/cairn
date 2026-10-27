@@ -71,7 +71,7 @@ describe('applyTemplate', () => {
     expect(applyTemplate('{{  date  }}', { maintenant: quand })).toBe('2026-10-21')
   })
 
-  it('substitue toutes les occurrences', () => {
+  it('substitue all les occurrences', () => {
     expect(applyTemplate('{{date}}/{{date}}', { maintenant: quand })).toBe(
       '2026-10-21/2026-10-21',
     )

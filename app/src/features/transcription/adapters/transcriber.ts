@@ -40,7 +40,7 @@ export class WhisperTranscriber implements TranscriberPort {
     this.#read = read
   }
 
-  async transcrire(
+  async transcribe(
     cheminAudio: string,
     options: { langue?: string; progression?: (part: number) => void } = {},
   ): Promise<Segment[]> {

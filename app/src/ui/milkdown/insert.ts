@@ -54,7 +54,7 @@ function build(block: Insertion['block'], schema: Schema): Node | null {
  * A template is parsed from its Markdown, so it may hold several blocks, lists
  * or fences — anything a note can carry.
  */
-export function inserer(
+export function insert(
   ctx: Ctx,
   view: EditorView,
   insertion: Insertion,

@@ -22,7 +22,7 @@ describe('normaliser', () => {
     expect(normalise({ tailleTexte: 2 }).tailleTexte).toBe(DEFAULTS.tailleTexte)
     expect(normalise({ tailleTexte: 999 }).tailleTexte).toBe(DEFAULTS.tailleTexte)
     expect(normalise({ tailleTexte: 18 }).tailleTexte).toBe(18)
-    expect(normalise({ seuilDormant: 0 }).seuilDormant).toBe(30)
+    expect(normalise({ dormantThreshold: 0 }).dormantThreshold).toBe(30)
     expect(normalise({ largeurTexte: 100 }).largeurTexte).toBe(DEFAULTS.largeurTexte)
     expect(normalise({ largeurTexte: 900 }).largeurTexte).toBe(900)
     // 0 is the full-width sentinel; it must survive the range clamping.

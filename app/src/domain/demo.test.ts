@@ -68,10 +68,10 @@ describe('coffre de démonstration', () => {
     ])
   })
 
-  it('remplit toutes les étapes de la review', () => {
+  it('remplit all les étapes de la review', () => {
     const groupes = review(lire(), {
-      seuilDormant: 30,
-      limiteProjets: 5,
+      dormantThreshold: 30,
+      projectLimit: 5,
       maintenant: QUAND.getTime(),
     })
     // Même raison : la review laisse tomber les étapes vides.
@@ -107,7 +107,7 @@ describe('coffre de démonstration', () => {
    * Les dates sont relatives : un coffre créé l'an prochain doit montrer le
    * même désordre. Une date en dur se verrait ici, et nulle part ailleurs.
    */
-  it('décale toutes ses dates avec la date de création', () => {
+  it('décale all ses dates avec la date de création', () => {
     const a = demoVault(new Date('2026-06-15T10:00:00Z'))
     const b = demoVault(new Date('2027-01-20T10:00:00Z'))
     expect(a.map((f) => f.path)).toEqual(b.map((f) => f.path))

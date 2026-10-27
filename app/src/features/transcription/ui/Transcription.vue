@@ -9,7 +9,7 @@ import {
 import { toMarkdown } from '../domain/whisper'
 import type { Meeting } from '../../../domain/types'
 import type { DiarizerPort, ShellPort, TranscriberPort } from '../../../ports'
-import { useReglages } from '../../../ui/settings-context'
+import { useSettings } from '../../../ui/settings-context'
 import { useT } from '../../../ui/i18n-context'
 import { messageDe } from '../../../domain/errors'
 
@@ -26,7 +26,7 @@ const emit = defineEmits<{ transcribed: [markdown: string] }>()
 const busy = ref(false)
 const avancement = ref(0)
 const error = ref<string>()
-const settings = useReglages()
+const settings = useSettings()
 const langue = ref<string>(settings.value.langueTranscription)
 
 /* ------------------------------------------------------------ diarisation */
@@ -49,14 +49,14 @@ onMounted(async () => {
   if (settings.value.transcription) diarisable.value = await props.diarizer.disponible()
 })
 
-async function transcrire() {
+async function transcribe() {
   if (!props.meeting.audio) return
   busy.value = true
   avancement.value = 0
   error.value = undefined
   try {
     phase.value = 'transcription'
-    const segments = await props.transcriber.transcrire(props.meeting.audio, {
+    const segments = await props.transcriber.transcribe(props.meeting.audio, {
       langue: langue.value,
       progression: (p) => (avancement.value = p),
     })
@@ -128,13 +128,13 @@ async function transcrire() {
       <button
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol disabled:opacity-50"
         :disabled="busy"
-        @click="transcrire"
+        @click="transcribe"
       >
         {{
           t(
             meeting.transcribedAt
               ? 'transcription.retranscrire'
-              : 'transcription.transcrire',
+              : 'transcription.transcribe',
           )
         }}
       </button>

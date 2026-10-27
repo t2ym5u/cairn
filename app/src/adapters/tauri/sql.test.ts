@@ -7,7 +7,7 @@ describe('searchQuery', () => {
     expect(searchQuery({ text: 'abc' }).sql).toContain('entites_fts MATCH')
   })
 
-  it('lie toutes les valeurs du critère en paramètres', () => {
+  it('lie all les valeurs du critère en paramètres', () => {
     const { sql, params } = searchQuery({
       types: ['action', 'note'],
       project: 'projets/p.md',

@@ -53,7 +53,7 @@ describe('replaceLinks', () => {
     )
   })
 
-  it('réécrit toutes les occurrences', () => {
+  it('réécrit all les occurrences', () => {
     const c = '[[notes/ancien]] puis [[notes/ancien|bis]]'
     expect(replaceLinks(c, ancien, nouveau)).toBe(
       '[[archive/nouveau]] puis [[archive/nouveau|bis]]',

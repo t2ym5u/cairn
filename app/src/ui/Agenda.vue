@@ -24,7 +24,7 @@ const props = defineProps<{
   evenements: CalendarEvent[]
   erreurs: string[]
   /** Epoch of the last fetch, or null if nothing has been loaded yet. */
-  chargeA: number | null
+  loadedAt: number | null
 }>()
 const emit = defineEmits<{ choose: [id: string]; refresh: [] }>()
 
@@ -74,7 +74,7 @@ const periode = computed(() => {
 
 const groupes = computed(() => agenda(props.entities))
 
-const parTrancheCalendrier = computed(() => {
+const byCalendarBucket = computed(() => {
   const buckets = new Map<DueBucket, CalendarEvent[]>()
   for (const e of props.evenements) {
     const t = bucket(e.start.slice(0, 10))
@@ -85,20 +85,20 @@ const parTrancheCalendrier = computed(() => {
   return buckets
 })
 
-const evenementsDe = (key: DueBucket) =>
-  (parTrancheCalendrier.value.get(key) ?? []).sort((a, b) =>
+const eventsOf = (key: DueBucket) =>
+  (byCalendarBucket.value.get(key) ?? []).sort((a, b) =>
     a.start.localeCompare(b.start),
   )
 
-const tranchesVisibles = computed(() =>
+const visibleBuckets = computed(() =>
   BUCKETS.filter(
     (t) =>
       groupes.value.some((g) => g.key === t.key) ||
-      (parTrancheCalendrier.value.get(t.key)?.length ?? 0) > 0,
+      (byCalendarBucket.value.get(t.key)?.length ?? 0) > 0,
   ),
 )
 
-const lignesDe = (key: DueBucket) => groupes.value.find((g) => g.key === key)?.rows ?? []
+const linesOf = (key: DueBucket) => groupes.value.find((g) => g.key === key)?.rows ?? []
 
 /* --------------------------------------------------------- vues calendaires */
 
@@ -110,22 +110,22 @@ const days = computed(() => {
   return byDay(props.entities, props.evenements, g.start, g.dayCount)
 })
 
-const moisAncre = computed(() => anchor.value.getMonth())
+const anchorMonth = computed(() => anchor.value.getMonth())
 const horsMois = (date: string) =>
-  new Date(`${date}T12:00:00`).getMonth() !== moisAncre.value
+  new Date(`${date}T12:00:00`).getMonth() !== anchorMonth.value
 
 /** Les jours viennent du catalogue : l'agenda et les blocs les nomment pareil. */
 const JOURS_SEMAINE = [0, 1, 2, 3, 4, 5, 6]
-const nomJour = (i: number) => t(`jour.${i}`)
+const dayName = (i: number) => t(`jour.${i}`)
 
-const numeroJour = (date: string) => Number(date.slice(8, 10))
+const dayNumber = (date: string) => Number(date.slice(8, 10))
 
 /* ---------------------------------------------------------------- formats */
 
-const titreProjet = (id?: string) =>
+const projectTitle = (id?: string) =>
   id ? (props.entities.find((e) => e.id === id)?.title ?? id) : undefined
 
-const jourCourt = (iso?: string) =>
+const shortDay = (iso?: string) =>
   iso
     ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(
         bcp47Tag(locale.value),
@@ -139,9 +139,9 @@ const jourCourt = (iso?: string) =>
 
 /** « Mis à jour à 14:32 » — short, and only once something has been fetched. */
 const majLe = computed(() =>
-  props.chargeA === null
+  props.loadedAt === null
     ? ''
-    : new Date(props.chargeA).toLocaleTimeString(bcp47Tag(locale.value), {
+    : new Date(props.loadedAt).toLocaleTimeString(bcp47Tag(locale.value), {
         hour: '2-digit',
         minute: '2-digit',
       }),
@@ -226,18 +226,18 @@ const heure = (e: CalendarEvent) =>
         {{ t('agenda.actionsOuvertesEtReunionsA') }}
       </p>
 
-      <p v-if="!tranchesVisibles.length" class="text-sm text-doux">
+      <p v-if="!visibleBuckets.length" class="text-sm text-doux">
         {{ t('agenda.rienALHorizonAucune') }}
       </p>
 
-      <section v-for="g in tranchesVisibles" :key="g.key" class="mb-5">
+      <section v-for="g in visibleBuckets" :key="g.key" class="mb-5">
         <h2
           class="mb-1.5 text-xs font-semibold uppercase tracking-wide"
           :class="g.key === 'retard' ? 'text-alerte' : 'text-doux'"
         >
           {{ t(g.labelKey) }}
           <span class="ml-1 font-normal tabular-nums text-faible">
-            {{ lignesDe(g.key).length + evenementsDe(g.key).length }}
+            {{ linesOf(g.key).length + eventsOf(g.key).length }}
           </span>
         </h2>
 
@@ -245,7 +245,7 @@ const heure = (e: CalendarEvent) =>
           class="divide-y divide-douce rounded-lg border"
           :class="g.key === 'retard' ? 'border-alerte-bordure' : 'border-bordure'"
         >
-          <li v-for="e in evenementsDe(g.key)" :key="e.id">
+          <li v-for="e in eventsOf(g.key)" :key="e.id">
             <div class="flex items-baseline gap-3 px-4 py-2">
               <span class="w-24 shrink-0 text-xs tabular-nums text-doux">{{
                 heure(e)
@@ -259,7 +259,7 @@ const heure = (e: CalendarEvent) =>
               <span class="shrink-0 text-xs text-faible">{{ e.calendrier }}</span>
             </div>
           </li>
-          <li v-for="l in lignesDe(g.key)" :key="l.entity.id">
+          <li v-for="l in linesOf(g.key)" :key="l.entity.id">
             <button
               class="flex w-full items-baseline gap-3 px-4 py-2 text-left hover:bg-survol"
               @click="emit('choose', l.entity.id)"
@@ -267,14 +267,14 @@ const heure = (e: CalendarEvent) =>
               <span
                 class="w-24 shrink-0 text-xs tabular-nums"
                 :class="g.key === 'retard' ? 'text-alerte' : 'text-doux'"
-                >{{ jourCourt(l.date) }}</span
+                >{{ shortDay(l.date) }}</span
               >
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-sm">{{ l.entity.title }}</span>
                 <span
-                  v-if="!isMeeting(l.entity) && titreProjet(l.entity.project)"
+                  v-if="!isMeeting(l.entity) && projectTitle(l.entity.project)"
                   class="block truncate text-xs text-faible"
-                  >{{ titreProjet(l.entity.project) }}</span
+                  >{{ projectTitle(l.entity.project) }}</span
                 >
               </span>
               <span class="shrink-0 text-xs text-faible">
@@ -298,8 +298,8 @@ const heure = (e: CalendarEvent) =>
           class="mb-1.5 text-xs font-semibold uppercase"
           :class="j.date === aujourdhui ? 'text-lien' : 'text-doux'"
         >
-          {{ nomJour((new Date(`${j.date}T12:00:00`).getDay() + 6) % 7) }}
-          {{ numeroJour(j.date) }}
+          {{ dayName((new Date(`${j.date}T12:00:00`).getDay() + 6) % 7) }}
+          {{ dayNumber(j.date) }}
         </h2>
 
         <p v-if="!j.rows.length && !j.evenements.length" class="text-xs text-faible">—</p>
@@ -333,7 +333,7 @@ const heure = (e: CalendarEvent) =>
           v-for="n in JOURS_SEMAINE"
           :key="n"
           class="px-1 text-xs font-medium uppercase text-doux"
-          >{{ nomJour(n) }}</span
+          >{{ dayName(n) }}</span
         >
       </div>
 
@@ -350,7 +350,7 @@ const heure = (e: CalendarEvent) =>
           <span
             class="mb-0.5 block text-xs tabular-nums"
             :class="j.date === aujourdhui ? 'font-semibold text-lien' : 'text-doux'"
-            >{{ numeroJour(j.date) }}</span
+            >{{ dayNumber(j.date) }}</span
           >
 
           <p
