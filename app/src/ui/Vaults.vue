@@ -29,7 +29,7 @@ const current = computed(() => props.vaults.find((c) => c.id === props.active))
   <div class="relative shrink-0">
     <button
       class="flex items-center gap-1.5 rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol"
-      :title="t('vaults.changerDeCoffre')"
+      :title="t('vaults.switch')"
       @click="deplie = !deplie"
     >
       <span class="max-w-32 truncate">{{ current?.name ?? 'Vault' }}</span>
@@ -55,14 +55,14 @@ const current = computed(() => props.vaults.find((c) => c.id === props.active))
         v-if="vaults.length > 1"
         class="mt-2 rounded-md bg-alerte-fond px-2 py-1.5 text-xs text-alerte"
       >
-        {{ t('vaults.lesIndicateursPortentSurLe') }}
+        {{ t('vaults.scopeNote') }}
       </p>
 
       <button
         class="mt-2 w-full rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol"
         @click="add"
       >
-        {{ t('vaults.ouvrirUnAutreCoffre') }}
+        {{ t('vaults.openAnother') }}
       </button>
     </div>
   </div>

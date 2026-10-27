@@ -80,7 +80,7 @@ async function run() {
       <span
         v-if="Object.keys(variables).length"
         class="font-mono text-xs text-faible"
-        :title="t('cells.variablesDisponibles')"
+        :title="t('cells.availableVariables')"
         >vars: {{ Object.keys(variables).join(', ') }}</span
       >
       <button
@@ -88,7 +88,7 @@ async function run() {
         :disabled="busy"
         @click="run"
       >
-        {{ t(busy ? 'cells.execution' : 'cells.run') }}
+        {{ t(busy ? 'cells.running' : 'cells.run') }}
       </button>
     </figcaption>
 

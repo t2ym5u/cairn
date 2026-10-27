@@ -124,15 +124,15 @@ const part = (v: number): number => {
 
     <!-- bars: a single series, so no legend — the title names it -->
     <div v-else-if="block.view === 'barres'" class="space-y-[2px] p-4">
-      <p v-if="!groupes.length" class="text-sm text-doux">{{ t('hub.aucunResultat') }}</p>
+      <p v-if="!groupes.length" class="text-sm text-doux">{{ t('hub.noResult') }}</p>
       <div
         v-for="g in groupes"
         :key="String(g.key)"
         class="grid grid-cols-[8rem_1fr_3rem] items-center gap-2 rounded px-1 py-0.5 hover:bg-survol"
-        :title="`${g.key ?? t('hub.nonRenseigne')} : ${g.value}`"
+        :title="`${g.key ?? t('hub.notSet')} : ${g.value}`"
       >
         <span class="truncate text-xs text-doux">
-          {{ g.key ?? t('hub.nonRenseigne') }}
+          {{ g.key ?? t('hub.notSet') }}
         </span>
         <span class="h-2 rounded-sm" :style="{ background: 'var(--viz-piste)' }">
           <span
@@ -154,7 +154,7 @@ const part = (v: number): number => {
           v-for="(n, i) in JOURS"
           :key="n"
           class="px-1 text-xs font-medium uppercase text-doux"
-          >{{ t(`jour.${i}`) }}</span
+          >{{ t(`day.${i}`) }}</span
         >
       </div>
       <div class="grid grid-cols-7 gap-1">
@@ -183,7 +183,7 @@ const part = (v: number): number => {
     <!-- kanban -->
     <div v-else-if="block.view === 'kanban'" class="overflow-x-auto p-2">
       <p v-if="!entities.length" class="px-2 py-2 text-sm text-doux">
-        {{ t('hub.aucunResultat') }}
+        {{ t('hub.noResult') }}
       </p>
       <div v-else class="flex min-w-max gap-2">
         <section
@@ -195,7 +195,7 @@ const part = (v: number): number => {
             class="mb-1.5 flex items-baseline gap-1.5 text-xs font-semibold uppercase tracking-wide text-doux"
           >
             <span class="min-w-0 flex-1 truncate">{{
-              c.value || t('hub.sansValeur')
+              c.value || t('hub.noValue')
             }}</span>
             <span class="font-normal tabular-nums text-faible">{{
               c.entities.length
@@ -217,7 +217,7 @@ const part = (v: number): number => {
     <!-- timeline -->
     <div v-else-if="block.view === 'chronologie'" class="p-2">
       <p v-if="!moments.length" class="px-2 py-2 text-sm text-doux">
-        {{ t('hub.aucunResultat') }}
+        {{ t('hub.noResult') }}
       </p>
       <section v-for="m in moments" :key="m.monthOf" class="mb-3 last:mb-0">
         <h4
@@ -242,7 +242,7 @@ const part = (v: number): number => {
     <!-- gantt -->
     <div v-else-if="block.view === 'gantt'" class="p-2">
       <p v-if="!entities.length" class="px-2 py-2 text-sm text-doux">
-        {{ t('hub.aucunResultat') }}
+        {{ t('hub.noResult') }}
       </p>
       <GanttChart
         v-else
@@ -256,7 +256,7 @@ const part = (v: number): number => {
     <!-- liste -->
     <ul v-else-if="block.view === 'liste'" class="divide-y divide-douce">
       <li v-if="!entities.length" class="px-4 py-3 text-sm text-doux">
-        {{ t('hub.aucunResultat') }}
+        {{ t('hub.noResult') }}
       </li>
       <li v-for="e in entities" :key="e.id">
         <button
@@ -271,7 +271,7 @@ const part = (v: number): number => {
     <!-- table -->
     <div v-else class="overflow-x-auto">
       <p v-if="!entities.length" class="px-4 py-3 text-sm text-doux">
-        {{ t('hub.aucunResultat') }}
+        {{ t('hub.noResult') }}
       </p>
       <table v-else class="w-full text-left text-sm">
         <thead>

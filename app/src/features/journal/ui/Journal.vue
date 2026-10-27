@@ -80,7 +80,7 @@ const hour = (at: string) =>
 <template>
   <div class="rounded-lg border border-bordure p-3">
     <div class="flex items-center gap-2">
-      <p class="text-sm font-medium">{{ t('journal.journalDesOperations') }}</p>
+      <p class="text-sm font-medium">{{ t('journal.title') }}</p>
       <button
         class="ml-auto rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol disabled:opacity-50"
         :disabled="cancellation || !entryList.length"
@@ -96,23 +96,23 @@ const hour = (at: string) =>
       </button>
       <button
         class="rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
-        :title="t('journal.ouvrirLeFichierDansLe')"
+        :title="t('journal.openInFinder')"
         @click="journal.reveal()"
       >
-        {{ t('journal.revelerLeFichier') }}
+        {{ t('journal.revealFile') }}
       </button>
     </div>
 
     <p class="mb-3 text-xs text-doux">
-      {{ t('journal.ceQueCairnAEcrit') }}
+      {{ t('journal.subtitle') }}
     </p>
 
     <p v-if="refusal" class="mb-2 text-xs text-alerte">
-      {{ t(`journal.refus.${refusal}`) }}
+      {{ t(`journal.refusal.${refusal}`) }}
     </p>
 
     <p v-if="loaded && !entryList.length" class="text-xs text-faible">
-      {{ t('journal.rienEncoreAucuneOperationDe') }}
+      {{ t('journal.empty') }}
     </p>
 
     <div v-for="j in dayCount" :key="j.day" class="mb-3">

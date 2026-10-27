@@ -68,24 +68,24 @@ export function banner(e: Entity, ctx: BannerContext): Mention[] {
 
     if (e.status === 'en-attente') {
       out.push({
-        cle: e.attendDe ? 'banner.attendDepuis' : 'banner.attendSansQui',
+        cle: e.attendDe ? 'banner.waitingSince' : 'banner.waitingNobody',
         params: { qui: e.attendDe ?? '', n: dayCount(e.modified, now) },
         ton: 'information',
       })
     }
     if (openOne && e.due && dayCount(e.due, now) > 0) {
       out.push({
-        cle: 'banner.enRetard',
+        cle: 'banner.overdue',
         params: { n: dayCount(e.due, now) },
         ton: 'alerte',
       })
     }
     if (openOne && !e.due) {
-      out.push({ cle: 'banner.sansEcheance', params: {}, ton: 'alerte' })
+      out.push({ cle: 'banner.noDueDate', params: {}, ton: 'alerte' })
     }
     if (openOne && dayCount(e.created, now) >= stalled) {
       out.push({
-        cle: 'banner.ensablee',
+        cle: 'banner.stuck',
         params: { n: dayCount(e.created, now) },
         ton: 'information',
       })
@@ -101,17 +101,17 @@ export function banner(e: Entity, ctx: BannerContext): Mention[] {
     const attente = actions.filter((a) => a.status === 'en-attente').length
 
     if (!actions.length) {
-      out.push({ cle: 'banner.aucuneAction', params: {}, ton: 'alerte' })
+      out.push({ cle: 'banner.noAction', params: {}, ton: 'alerte' })
     } else {
       out.push({
-        cle: 'banner.avancement',
+        cle: 'banner.progress',
         params: { faites, total: actions.length },
         ton: 'calme',
       })
     }
     if (attente) {
       out.push({
-        cle: 'banner.projetEnAttente',
+        cle: 'banner.projectWaiting',
         params: { n: attente },
         ton: 'information',
       })
@@ -119,7 +119,7 @@ export function banner(e: Entity, ctx: BannerContext): Mention[] {
     if (e.status === 'actif') {
       const isAsleep = dayCount(e.modified, now)
       if (isAsleep >= 30) {
-        out.push({ cle: 'banner.dort', params: { n: isAsleep }, ton: 'alerte' })
+        out.push({ cle: 'banner.dormant', params: { n: isAsleep }, ton: 'alerte' })
       }
     }
   }
@@ -129,10 +129,10 @@ export function banner(e: Entity, ctx: BannerContext): Mention[] {
       .filter(isAction)
       .filter((a) => (a as { meeting?: string }).meeting === e.id).length
     if (e.audio && !e.transcribedAt) {
-      out.push({ cle: 'banner.pasTranscrite', params: {}, ton: 'information' })
+      out.push({ cle: 'banner.notTranscribed', params: {}, ton: 'information' })
     }
     out.push({
-      cle: nees ? 'banner.actionsNees' : 'banner.aucuneActionNee',
+      cle: nees ? 'banner.actionsBorn' : 'banner.noActionBorn',
       params: { n: nees },
       ton: nees ? 'calme' : 'information',
     })
@@ -140,18 +140,18 @@ export function banner(e: Entity, ctx: BannerContext): Mention[] {
 
   if (isDecision(e)) {
     if (e.meeting) {
-      out.push({ cle: 'banner.issueDe', params: { reunion: e.meeting }, ton: 'calme' })
+      out.push({ cle: 'banner.fromMeeting', params: { reunion: e.meeting }, ton: 'calme' })
     }
     if (!e.consequences?.trim()) {
-      out.push({ cle: 'banner.sansConsequences', params: {}, ton: 'information' })
+      out.push({ cle: 'banner.noConsequences', params: {}, ton: 'information' })
     }
   }
 
   if (e.type === 'note') {
     if (e.tags.includes('capture')) {
-      out.push({ cle: 'banner.captureNonTriee', params: {}, ton: 'alerte' })
+      out.push({ cle: 'banner.unsortedCapture', params: {}, ton: 'alerte' })
     } else if (!(e as { project?: string }).project) {
-      out.push({ cle: 'banner.noteOrpheline', params: {}, ton: 'information' })
+      out.push({ cle: 'banner.orphanNote', params: {}, ton: 'information' })
     }
   }
 

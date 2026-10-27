@@ -24,11 +24,11 @@ export type Repair =
 
 export type Refusal =
   /** Nothing has been logged yet. */
-  | { reason: 'rien' }
+  | { reason: 'nothing' }
   /** The operation is not one this module knows how to reverse. */
   | { reason: 'irreversible'; op: Operation }
   /** Something has changed since; undoing would now destroy other work. */
-  | { reason: 'perime'; op: Operation }
+  | { reason: 'stale'; op: Operation }
 
 /**
  * What undoing the last entry would do, or why it will not.
@@ -43,7 +43,7 @@ export function repair(
   exists: (id: string) => boolean,
 ): Repair | Refusal {
   const last = entryList.at(-1)
-  if (!last) return { reason: 'rien' }
+  if (!last) return { reason: 'nothing' }
   const op = last.op
 
   switch (op.kind) {
@@ -51,13 +51,13 @@ export function repair(
     case 'move':
       // The note must still be where the operation left it, and its old name
       // must still be free.
-      if (!exists(op.to)) return { reason: 'perime', op }
-      if (exists(op.id)) return { reason: 'perime', op }
+      if (!exists(op.to)) return { reason: 'stale', op }
+      if (exists(op.id)) return { reason: 'stale', op }
       return { kind: 'renommer', de: op.to, vers: op.id, liens: op.links }
 
     case 'delete':
       if (op.content === undefined) return { reason: 'irreversible', op }
-      if (exists(op.id)) return { reason: 'perime', op }
+      if (exists(op.id)) return { reason: 'stale', op }
       return { kind: 'recreer', id: op.id, content: op.content }
 
     case 'tag-rename':
@@ -70,7 +70,7 @@ export function repair(
       // Only what still exists is removed: a note the user has since edited
       // and kept is theirs now.
       const present = op.created.filter(exists)
-      if (!present.length) return { reason: 'perime', op }
+      if (!present.length) return { reason: 'stale', op }
       return { kind: 'supprimer', ids: present }
     }
 

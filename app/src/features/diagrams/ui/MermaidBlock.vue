@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
 
 <template>
   <figure class="my-4 overflow-x-auto rounded-lg border border-bordure bg-surface p-4">
-    <p v-if="busy" class="text-sm text-doux">{{ t('diagrams.renduDuDiagramme') }}</p>
+    <p v-if="busy" class="text-sm text-doux">{{ t('diagrams.rendering') }}</p>
 
     <!-- v-html : SVG produit par mermaid, en `securityLevel: 'strict'` -->
     <div v-else-if="svg" class="mermaid-rendu flex justify-center" v-html="svg" />

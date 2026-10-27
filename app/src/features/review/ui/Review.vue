@@ -80,19 +80,19 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
 <template>
   <div class="mx-auto max-w-3xl px-8 py-6">
     <header class="mb-5">
-      <h1 class="text-xl font-semibold">{{ t('review.titre') }}</h1>
+      <h1 class="text-xl font-semibold">{{ t('review.title') }}</h1>
       <p class="mt-1 max-w-prose text-sm text-doux">{{ t('review.intro') }}</p>
     </header>
 
     <!-- --------------------------------------------------- nothing to do -->
     <section v-if="finished" class="rounded-lg border border-bordure p-6 text-center">
-      <p class="text-sm font-medium">{{ t('review.rienARegler') }}</p>
-      <p class="mt-1 text-xs text-doux">{{ t('review.rienARglerAide') }}</p>
+      <p class="text-sm font-medium">{{ t('review.nothingToSettle') }}</p>
+      <p class="mt-1 text-xs text-doux">{{ t('review.nothingToSettleHint') }}</p>
       <button
         class="mt-4 rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90"
         @click="emit('terminer')"
       >
-        {{ t('review.terminer') }}
+        {{ t('review.finish') }}
       </button>
     </section>
 
@@ -100,10 +100,10 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
       <!-- The counter: it is what makes the thing finishable. -->
       <div class="mb-3 flex items-baseline gap-3">
         <span class="text-xs font-semibold uppercase tracking-wide text-doux">
-          {{ t('review.avancement', { n: step + 1, total: groupes.length }) }}
+          {{ t('review.progress', { n: step + 1, total: groupes.length }) }}
         </span>
         <span class="ml-auto text-xs tabular-nums text-faible">
-          {{ t('review.resteARegler', { n: toSettle(groupes) }) }}
+          {{ t('review.leftToSettle', { n: toSettle(groupes) }) }}
         </span>
       </div>
 
@@ -130,10 +130,10 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
                     emit('regler', e.id, { type: 'action', status: 'a-faire', tags: [] })
                   "
                 >
-                  {{ t('review.enAction') }}
+                  {{ t('review.toAction') }}
                 </button>
                 <button :class="button" @click="emit('regler', e.id, { tags: [] })">
-                  {{ t('review.garderEnNote') }}
+                  {{ t('review.keepAsNote') }}
                 </button>
               </template>
 
@@ -149,7 +149,7 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
                     })
                   "
                 >
-                  <option value="">{{ t('review.rattacherA') }}</option>
+                  <option value="">{{ t('review.attachTo') }}</option>
                   <option v-for="p in projets" :key="p.id" :value="p.id">
                     {{ p.title }}
                   </option>
@@ -161,13 +161,13 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
                   :class="button"
                   @click="emit('regler', e.id, { due: aujourdhui() })"
                 >
-                  {{ t('review.aujourdhui') }}
+                  {{ t('review.today') }}
                 </button>
                 <button
                   :class="button"
                   @click="emit('regler', e.id, { due: inAWeek() })"
                 >
-                  {{ t('review.cetteSemaine') }}
+                  {{ t('review.thisWeek') }}
                 </button>
                 <input
                   type="date"
@@ -182,7 +182,7 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
                   :class="button"
                   @click="emit('regler', e.id, { status: 'annule' })"
                 >
-                  {{ t('review.abandonner') }}
+                  {{ t('review.drop') }}
                 </button>
               </template>
 
@@ -197,10 +197,10 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
                   :class="button"
                   @click="emit('regler', e.id, { status: 'a-faire' })"
                 >
-                  {{ t('review.resume') }}
+                  {{ t('review.takeBack') }}
                 </button>
                 <button :class="button" @click="emit('regler', e.id, { status: 'fait' })">
-                  {{ t('review.regle') }}
+                  {{ t('review.settled') }}
                 </button>
               </template>
 
@@ -211,20 +211,20 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
                   :class="button"
                   @click="emit('regler', e.id, { status: 'en-pause' })"
                 >
-                  {{ t('review.mettreEnPause') }}
+                  {{ t('review.pause') }}
                 </button>
                 <button
                   :class="button"
                   @click="emit('regler', e.id, { status: 'termine' })"
                 >
-                  {{ t('review.clore') }}
+                  {{ t('review.close') }}
                 </button>
                 <button
                   v-if="current.step === 'dormants'"
                   :class="button"
                   @click="emit('regler', e.id, { modified: new Date().toISOString() })"
                 >
-                  {{ t('review.jeMyRemets') }}
+                  {{ t('review.backOnIt') }}
                 </button>
               </template>
             </div>
@@ -233,7 +233,7 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
 
         <div class="flex items-center gap-2">
           <button v-if="step > 0" :class="button" @click="previousOne">
-            {{ t('review.precedente') }}
+            {{ t('review.previous') }}
           </button>
           <button
             v-if="step < groupes.length - 1"
@@ -247,7 +247,7 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
             class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90"
             @click="emit('terminer')"
           >
-            {{ t('review.terminer') }}
+            {{ t('review.finish') }}
           </button>
           <span v-if="last" class="ml-auto text-xs text-faible">
             {{ t('review.last', { date: last }) }}

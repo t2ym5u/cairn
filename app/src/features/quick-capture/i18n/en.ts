@@ -4,8 +4,8 @@
 import type { Messages } from '../../../domain/i18n'
 
 const en: Messages = {
-  'quickCapture.capturer': 'Capture',
-  'quickCapture.jeterUneNoteEntreePour':
+  'quickCapture.capture': 'Capture',
+  'quickCapture.placeholder':
     'Jot something down… (Enter to capture, Shift+Enter for a new line)',
   'quickCapture.label': 'Quick capture',
   'quickCapture.description':

@@ -67,14 +67,14 @@ export class SherpaDiarizer implements DiarizerPort {
   async #lancer(cheminAudio: string): Promise<SpeakerTurn[]> {
     const m = await this.#models()
     if (!m) {
-      throw new DisplayableError('erreur.diarisationNonConfiguree')
+      throw new DisplayableError('error.diarisationNotConfigured')
     }
     for (const [label, path] of [
       ['segmentation', m.segmentation],
       ['fingerprint vocale', m.fingerprint],
     ] as const) {
       if (!(await exists(path))) {
-        throw new DisplayableError('erreur.modeleDiarisationIntrouvable', {
+        throw new DisplayableError('error.diarisationModelNotFound', {
           model: label,
           path,
         })
@@ -107,7 +107,7 @@ export class SherpaDiarizer implements DiarizerPort {
     const code = await new Promise<number>((resolve, rejeter) => {
       command.on('close', (d: { code: number | null }) => resolve(d.code ?? -1))
       command.on('error', (e: string) =>
-        rejeter(new DisplayableError('erreur.sherpaIntrouvable', { detail: String(e) })),
+        rejeter(new DisplayableError('error.sherpaNotFound', { detail: String(e) })),
       )
       command.spawn().catch(rejeter)
     })
@@ -115,7 +115,7 @@ export class SherpaDiarizer implements DiarizerPort {
     // The tool prints its turns on stdout and its progress on stderr; a
     // non-zero code with usable output is still a failure worth reporting.
     if (code !== 0) {
-      throw new DisplayableError('erreur.diarisationEchec', {
+      throw new DisplayableError('error.diarisationFailed', {
         code,
         detail: errors.trim(),
       })

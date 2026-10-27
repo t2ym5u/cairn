@@ -7,9 +7,9 @@ const en: Messages = {
   'export.label': 'Export',
   'export.description':
     'Turns a note or a set of notes into a PDF or a Word file, laid out for paper.',
-  'export.titre': 'Export',
-  'export.combien': '{n} note | {n} notes',
-  'export.nom': 'Document title',
+  'export.title': 'Export',
+  'export.count': '{n} note | {n} notes',
+  'export.documentTitle': 'Document title',
   'export.groupBy': 'Group by type',
   'export.resolveBlocks': 'Replace query blocks by their result',
   'export.resolveBlocksHelp':
@@ -17,10 +17,10 @@ const en: Messages = {
   'export.pdf': 'PDF',
   'export.docx': 'Word (.docx)',
   'export.cancel': 'Cancel',
-  'export.pdfAide':
+  'export.pdfHint':
     'The PDF goes through the system print dialog — « Save as PDF ». The .docx is written into the vault’s `_exports/`.',
-  'export.exporter': 'Export…',
-  'export.ecrit': 'Written to {chemin}',
+  'export.export': 'Export…',
+  'export.written': 'Written to {chemin}',
 }
 
 export default en

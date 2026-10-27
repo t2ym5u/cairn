@@ -39,16 +39,16 @@ const projectTitle = (id?: string) =>
         v-model="project"
         class="rounded-md border border-forte bg-transparent px-2 py-1 text-sm outline-none focus:border-focus"
       >
-        <option value="">{{ t('decisions.tousLesProjects') }}</option>
+        <option value="">{{ t('decisions.allProjects') }}</option>
         <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.title }}</option>
       </select>
     </div>
     <p class="mb-5 text-sm text-doux">
-      {{ t('decisions.ceQuiAEteTranche') }}
+      {{ t('decisions.subtitle') }}
     </p>
 
     <p v-if="!months.length" class="text-sm text-doux">
-      {{ t('decisions.aucuneDecisionEnregistree') }}
+      {{ t('decisions.empty') }}
     </p>
 
     <section v-for="m in months" :key="m.key" class="mb-6">
@@ -77,11 +77,11 @@ const projectTitle = (id?: string) =>
 
         <dl class="mt-2 space-y-1 text-sm">
           <div v-if="d.context" class="flex gap-2">
-            <dt class="w-24 shrink-0 text-xs text-doux">{{ t('decisions.contexte') }}</dt>
+            <dt class="w-24 shrink-0 text-xs text-doux">{{ t('decisions.context') }}</dt>
             <dd class="min-w-0">{{ d.context }}</dd>
           </div>
           <div v-if="d.choice" class="flex gap-2">
-            <dt class="w-24 shrink-0 text-xs text-doux">{{ t('decisions.choix') }}</dt>
+            <dt class="w-24 shrink-0 text-xs text-doux">{{ t('decisions.choice') }}</dt>
             <dd class="min-w-0 font-medium">{{ d.choice }}</dd>
           </div>
           <div v-if="d.consequences" class="flex gap-2">

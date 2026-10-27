@@ -28,10 +28,10 @@ const FORMATS: { mime: string; ext: string }[] = [
 
 const pickFormat = (): { mime: string; ext: string } => {
   if (typeof MediaRecorder === 'undefined') {
-    throw new DisplayableError('erreur.mediaRecorderIndisponible')
+    throw new DisplayableError('error.mediaRecorderUnavailable')
   }
   const ok = FORMATS.find((f) => MediaRecorder.isTypeSupported(f.mime))
-  if (!ok) throw new DisplayableError('erreur.aucunFormatAudio')
+  if (!ok) throw new DisplayableError('error.noAudioFormat')
   return ok
 }
 
@@ -81,8 +81,8 @@ export class AudioCapture implements AudioPort {
    * how one's own voice and the call's are caught at the same time.
    */
   async start(ids: string[]): Promise<void> {
-    if (this.#recorder) throw new DisplayableError('erreur.enregistrementDejaEnCours')
-    if (!ids.length) throw new DisplayableError('erreur.aucunPeripherique')
+    if (this.#recorder) throw new DisplayableError('error.recordingAlreadyRunning')
+    if (!ids.length) throw new DisplayableError('error.noDevice')
 
     const format = pickFormat()
     this.#ext = format.ext
@@ -119,10 +119,10 @@ export class AudioCapture implements AudioPort {
 
   async stop(): Promise<string> {
     const recorder = this.#recorder
-    if (!recorder) throw new DisplayableError('erreur.aucunEnregistrementEnCours')
+    if (!recorder) throw new DisplayableError('error.noRecordingInProgress')
 
     const bytes = await new Promise<Uint8Array>((resolve, rejeter) => {
-      recorder.onerror = () => rejeter(new DisplayableError('erreur.echecEnregistrement'))
+      recorder.onerror = () => rejeter(new DisplayableError('error.recordingFailed'))
       recorder.onstop = async () => {
         const blob = new Blob(this.#parts, { type: recorder.mimeType })
         resolve(new Uint8Array(await blob.arrayBuffer()))
@@ -131,7 +131,7 @@ export class AudioCapture implements AudioPort {
     })
 
     this.#cleanup()
-    if (!bytes.length) throw new DisplayableError('erreur.enregistrementVideSansSon')
+    if (!bytes.length) throw new DisplayableError('error.emptyRecordingNoSound')
     return this.#write(`${AUDIO_FOLDER}/${timestamp()}.${this.#ext}`, bytes)
   }
 

@@ -32,7 +32,7 @@ const COLUMN: Record<QueryField, string> = {
 
 const column = (c: QueryField): string => {
   const col = COLUMN[c]
-  if (!col) throw new DisplayableError('erreur.unknownField', { champ: String(c) })
+  if (!col) throw new DisplayableError('error.unknownField', { champ: String(c) })
   return col
 }
 
@@ -172,7 +172,7 @@ export function aggregateQuery(c: AggregateCriterion): Fragment {
   const agregat = c.agregat ?? 'compte'
 
   if (agregat !== 'compte' && !c.sur) {
-    throw new DisplayableError('erreur.agregatSansSur', { agregat })
+    throw new DisplayableError('error.aggregateWithoutSur', { agregat })
   }
 
   let source = 'entites e'

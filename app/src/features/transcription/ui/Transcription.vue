@@ -61,7 +61,7 @@ async function transcribe() {
       progression: (p) => (progressOf.value = p),
     })
     if (!segments.length) {
-      error.value = t('transcription.aucuneParoleDetectee')
+      error.value = t('transcription.noSpeechDetected')
       return
     }
 
@@ -81,7 +81,7 @@ async function transcribe() {
       emit('transcribed', toAttributedMarkdown(attribues, names))
     } catch (e) {
       voices.value = []
-      error.value = t('transcription.diarisationEchouee', {
+      error.value = t('transcription.diarisationFailed', {
         erreur: messageOf(e, t),
       })
       emit('transcribed', toMarkdown(segments))
@@ -99,7 +99,7 @@ async function transcribe() {
     <div class="flex flex-wrap items-center gap-3">
       <button
         class="font-mono text-xs text-doux underline-offset-2 hover:underline"
-        :title="t('transcription.ouvrirLEnregistrementDansL')"
+        :title="t('transcription.openRecording')"
         @click="shell.ouvrirChemin(meeting.audio!)"
       >
         {{ meeting.audio }}
@@ -110,16 +110,16 @@ async function transcribe() {
         class="ml-auto rounded-md border border-forte bg-transparent px-1.5 py-1 text-xs outline-none"
         :disabled="busy"
       >
-        <option value="fr">{{ t('transcription.francais') }}</option>
-        <option value="en">{{ t('transcription.anglais') }}</option>
-        <option value="de">{{ t('transcription.allemand') }}</option>
-        <option value="es">{{ t('transcription.espagnol') }}</option>
+        <option value="fr">{{ t('transcription.french') }}</option>
+        <option value="en">{{ t('transcription.english') }}</option>
+        <option value="de">{{ t('transcription.german') }}</option>
+        <option value="es">{{ t('transcription.spanish') }}</option>
       </select>
 
       <label
         v-if="canDiarize"
         class="flex items-center gap-1.5 text-xs text-doux"
-        :title="t('transcription.attribuerChaquePassageAUn')"
+        :title="t('transcription.attributeToSpeaker')"
       >
         <input v-model="separateSpeakers" type="checkbox" :disabled="busy" />
         {{ t('transcription.speakers') }}
@@ -133,7 +133,7 @@ async function transcribe() {
         {{
           t(
             meeting.transcribedAt
-              ? 'transcription.retranscrire'
+              ? 'transcription.transcribeAgain'
               : 'transcription.transcribe',
           )
         }}
@@ -141,7 +141,7 @@ async function transcribe() {
     </div>
 
     <p v-if="voices.length" class="mt-2 text-xs text-doux">
-      {{ t('transcription.voixDistinguees', { n: voices.length }) }}
+      {{ t('transcription.voicesIdentified', { n: voices.length }) }}
     </p>
 
     <div v-if="busy" class="mt-3">
@@ -161,7 +161,7 @@ async function transcribe() {
       </div>
       <p class="mt-1 text-xs text-doux">
         <template v-if="phase === 'diarisation'">
-          {{ t('transcription.identificationDesIntervenants') }}
+          {{ t('transcription.identifyingSpeakers') }}
         </template>
         <template v-else>
           Transcription en cours — {{ Math.round(progressOf * 100) }} %

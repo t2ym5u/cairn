@@ -97,7 +97,7 @@ beforeEach(() => {
 describe('ouverture', () => {
   it('refuses a folder that does not exist, rather than adopting it', async () => {
     const v = new TauriVault()
-    await expect(v.open('/nexiste/pas')).rejects.toThrow(/coffreIntrouvable/)
+    await expect(v.open('/nexiste/pas')).rejects.toThrow(/error\.vaultNotFound/)
   })
 
   /**
@@ -168,7 +168,7 @@ describe('writing', () => {
 
   it('refuses to write with no vault open', async () => {
     const v = new TauriVault()
-    await expect(v.read('a.md')).rejects.toThrow(/aucunCoffreOuvert/)
+    await expect(v.read('a.md')).rejects.toThrow(/error\.noVaultOpen/)
   })
 })
 

@@ -12,7 +12,7 @@ const except =
 
 describe('nothing to undo', () => {
   it('refuses on an empty log', () => {
-    expect(repair([], whole)).toEqual({ reason: 'rien' })
+    expect(repair([], whole)).toEqual({ reason: 'nothing' })
   })
 })
 
@@ -33,11 +33,11 @@ describe('renommage', () => {
    * worse than no undo.
    */
   it('refuses when a note carries the old name again', () => {
-    expect(repair(e(op), whole)).toEqual({ reason: 'perime', op })
+    expect(repair(e(op), whole)).toEqual({ reason: 'stale', op })
   })
 
   it('refuses when the renamed note has since gone', () => {
-    expect(repair(e(op), rien)).toEqual({ reason: 'perime', op })
+    expect(repair(e(op), rien)).toEqual({ reason: 'stale', op })
   })
 })
 
@@ -58,7 +58,7 @@ describe('suppression', () => {
 
   it('refuses when a note has taken the id back', () => {
     const op: Operation = { kind: 'delete', id: 'a.md', content: '# A\n' }
-    expect(repair(e(op), whole)).toEqual({ reason: 'perime', op })
+    expect(repair(e(op), whole)).toEqual({ reason: 'stale', op })
   })
 })
 
@@ -102,7 +102,7 @@ describe('extraction', () => {
   })
 
   it('refuses when nothing is left', () => {
-    expect(repair(e(op), rien)).toEqual({ reason: 'perime', op })
+    expect(repair(e(op), rien)).toEqual({ reason: 'stale', op })
   })
 })
 

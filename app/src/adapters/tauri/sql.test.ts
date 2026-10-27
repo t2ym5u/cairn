@@ -34,13 +34,13 @@ describe('searchQuery', () => {
       searchQuery({
         sort: [{ field: 'contenu; DROP TABLE entites' as never, sens: 'asc' }],
       }),
-    ).toThrow(/erreur\.unknownField/)
+    ).toThrow(/error\.unknownField/)
   })
 
   it('rejects a bound field outside the closed list', () => {
     expect(() =>
       searchQuery({ depuis: { field: 'e.id) --' as never, value: 'x' } }),
-    ).toThrow(/erreur\.unknownField/)
+    ).toThrow(/error\.unknownField/)
   })
 })
 
@@ -53,13 +53,13 @@ describe('aggregateQuery', () => {
 
   it('requires a « sur » field for every aggregate but compte', () => {
     expect(() => aggregateQuery({ grouperPar: 'projet', agregat: 'somme' })).toThrow(
-      /erreur\.agregatSansSur/,
+      /error\.aggregateWithoutSur/,
     )
   })
 
   it('rejects a grouping field outside the closed list', () => {
     expect(() => aggregateQuery({ grouperPar: 'donnees' as never })).toThrow(
-      /erreur\.unknownField/,
+      /error\.unknownField/,
     )
   })
 })

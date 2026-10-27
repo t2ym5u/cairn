@@ -28,7 +28,7 @@ import { nearest } from '../../features/semantic/domain/embedding'
 import { mockEmbedder } from '../../features/semantic/adapters/embedder-mock'
 
 const absent = (quoi: string) => (): never => {
-  throw new DisplayableError('erreur.indisponibleEnFactice', { quoi })
+  throw new DisplayableError('error.unavailableInFake', { quoi })
 }
 
 /** In-memory index: substring matching instead of FTS5, enough to get going. */

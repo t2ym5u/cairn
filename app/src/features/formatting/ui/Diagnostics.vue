@@ -26,7 +26,7 @@ const alertes = computed(() => props.diagnostics.filter((d) => d.gravite === 'al
       @click="isOpen = !isOpen"
     >
       <span>{{ isOpen ? '▾' : '▸' }}</span>
-      <span>{{ t('formatting.problemes', { n: diagnostics.length }) }}</span>
+      <span>{{ t('formatting.problems', { n: diagnostics.length }) }}</span>
     </button>
 
     <ul v-if="isOpen" class="mt-2 space-y-1 rounded-lg border border-bordure p-3">
@@ -36,7 +36,7 @@ const alertes = computed(() => props.diagnostics.filter((d) => d.gravite === 'al
         class="flex items-baseline gap-2 text-xs"
       >
         <span class="w-16 shrink-0 tabular-nums text-faible">
-          {{ d.line === null ? '—' : t('formatting.ligne', { n: d.line + 1 }) }}
+          {{ d.line === null ? '—' : t('formatting.line', { n: d.line + 1 }) }}
         </span>
         <span :class="d.gravite === 'alerte' ? 'text-alerte' : 'text-doux'">
           {{ t(d.cle, d.params) }}

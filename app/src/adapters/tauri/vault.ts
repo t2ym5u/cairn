@@ -47,7 +47,7 @@ export class TauriVault implements VaultPort {
       (await open({ directory: true, multiple: false, title: 'Choisir le coffre' }))
     if (typeof chosen !== 'string') return null
     if (!(await exists(chosen)))
-      throw new DisplayableError('erreur.coffreIntrouvable', { path: chosen })
+      throw new DisplayableError('error.vaultNotFound', { path: chosen })
     this.#root = chosen
     localStorage.setItem(ROOT_KEY, chosen)
     await this.#ensureGitignore()
@@ -218,7 +218,7 @@ export class TauriVault implements VaultPort {
   }
 
   #requireRoot(): string {
-    if (!this.#root) throw new DisplayableError('erreur.aucunCoffreOuvert')
+    if (!this.#root) throw new DisplayableError('error.noVaultOpen')
     return this.#root
   }
 }

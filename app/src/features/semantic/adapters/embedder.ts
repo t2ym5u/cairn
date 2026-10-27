@@ -54,12 +54,12 @@ export class OllamaEmbedder implements EmbedderPort {
         body: JSON.stringify({ model: this.model, input: textes }),
       })
     } catch (e) {
-      throw new DisplayableError('erreur.ollamaInjoignable', {
+      throw new DisplayableError('error.ollamaUnreachable', {
         detail: e instanceof Error ? e.message : String(e),
       })
     }
     if (!r.ok) {
-      throw new DisplayableError('erreur.ollamaStatut', { statut: r.status })
+      throw new DisplayableError('error.ollamaStatus', { statut: r.status })
     }
 
     const corps = (await r.json()) as { embeddings?: number[][] }
@@ -67,7 +67,7 @@ export class OllamaEmbedder implements EmbedderPort {
     // A batch coming back incomplete would misalign the vectors with their
     // notes: better to fail than to attribute a vector to the wrong note.
     if (vectors.length !== textes.length) {
-      throw new DisplayableError('erreur.lotIncomplet', {
+      throw new DisplayableError('error.incompleteBatch', {
         expected: textes.length,
         recu: vectors.length,
       })

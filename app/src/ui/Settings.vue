@@ -136,8 +136,8 @@ const emit = defineEmits<{
 
 const THEME_LABEL: Record<(typeof THEMES)[number], string> = {
   systemDark: 'theme.systemDark',
-  clair: 'theme.clair',
-  sombre: 'theme.sombre',
+  clair: 'theme.light',
+  sombre: 'theme.dark',
   custom: 'theme.custom',
 }
 /** Transcription languages, translated like any other displayed label. */
@@ -154,9 +154,9 @@ const set = (key: keyof Settings, value: unknown) =>
 /* --------------------------------------------------------------- polices */
 
 const ROLES: { key: FontRole; label: string; aide: string }[] = [
-  { key: 'interface', label: 'settings.interface', aide: 'settings.menusListesPanneaux' },
-  { key: 'notes', label: 'settings.notes', aide: 'settings.lectureEtEditionDuCorps' },
-  { key: 'code', label: 'settings.code', aide: 'settings.cheminsCellulesModeSource' },
+  { key: 'interface', label: 'settings.interface', aide: 'settings.interfaceFontHint' },
+  { key: 'notes', label: 'settings.notes', aide: 'settings.notesFontHint' },
+  { key: 'code', label: 'settings.code', aide: 'settings.codeFontHint' },
 ]
 
 const setFont = (role: FontRole, key: string) =>
@@ -188,11 +188,11 @@ const removeToken = (token: Token) => {
 
 /** An ICS subscription is republished every few minutes at best. */
 const INTERVALS = [
-  { minutes: 0, label: 'settings.jamais' },
-  { minutes: 5, label: 'settings.toutesLes5Min' },
-  { minutes: 15, label: 'settings.tousLesQuartsDHeure' },
-  { minutes: 60, label: 'settings.toutesLesHeures' },
-  { minutes: 480, label: 'settings.deuxFoisParJour' },
+  { minutes: 0, label: 'settings.never' },
+  { minutes: 5, label: 'settings.every5min' },
+  { minutes: 15, label: 'settings.everyQuarterHour' },
+  { minutes: 60, label: 'settings.everyHour' },
+  { minutes: 480, label: 'settings.twiceADay' },
 ]
 
 let counter = 0
@@ -229,13 +229,13 @@ const field =
   <div class="mx-auto max-w-3xl px-8 py-6">
     <div>
       <header class="mb-4">
-        <h1 class="text-xl font-semibold">{{ t('settings.reglages') }}</h1>
+        <h1 class="text-xl font-semibold">{{ t('settings.settings') }}</h1>
       </header>
 
       <!-- ====================================================== apparence -->
       <section class="mb-5 rounded-lg border border-bordure p-4">
         <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-doux">
-          {{ t('settings.apparence') }}
+          {{ t('settings.appearance') }}
         </h3>
 
         <div class="mb-3 flex items-center justify-between gap-4">
@@ -258,7 +258,7 @@ const field =
           class="mb-3 rounded-lg border border-bordure p-3"
         >
           <div class="mb-2 flex items-center justify-between gap-4">
-            <label class="text-sm">{{ t('settings.paletteDeDepart') }}</label>
+            <label class="text-sm">{{ t('settings.startingPalette') }}</label>
             <div class="flex rounded-md border border-forte">
               <button
                 v-for="b in ['clair', 'sombre'] as const"
@@ -272,7 +272,7 @@ const field =
             </div>
           </div>
           <p class="mb-2 text-xs text-doux">
-            {{ t('settings.lesCouleursNonRedefiniesCi') }}
+            {{ t('settings.paletteBaseHint') }}
           </p>
 
           <div
@@ -293,7 +293,7 @@ const field =
                 :disabled="!settings.palette[j]"
                 @click="removeToken(j)"
               >
-                {{ t('settings.defaut') }}
+                {{ t('settings.default') }}
               </button>
             </div>
           </div>
@@ -301,8 +301,8 @@ const field =
 
         <div class="mb-3 flex items-center justify-between gap-4">
           <div>
-            <label class="text-sm">{{ t('settings.couleurDAccent') }}</label>
-            <p class="text-xs text-doux">{{ t('settings.barresJaugesEtSelection') }}</p>
+            <label class="text-sm">{{ t('settings.accentColour') }}</label>
+            <p class="text-xs text-doux">{{ t('settings.accentHint') }}</p>
           </div>
           <div class="flex items-center gap-2">
             <input
@@ -315,14 +315,14 @@ const field =
               class="text-xs text-doux underline-offset-2 hover:underline"
               @click="set('accent', DEFAULTS.accent)"
             >
-              {{ t('settings.defaut') }}
+              {{ t('settings.default') }}
             </button>
           </div>
         </div>
 
         <div class="mb-3 rounded-lg border border-bordure p-3">
           <p class="mb-2 text-sm font-medium">{{ t('settings.callouts') }}</p>
-          <p class="mb-2 text-xs text-doux">{{ t('settings.encadresAide') }}</p>
+          <p class="mb-2 text-xs text-doux">{{ t('settings.calloutsHint') }}</p>
 
           <div
             v-for="(e, i) in settings.callouts"
@@ -359,7 +359,7 @@ const field =
             </span>
             <button
               class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
-              :title="t('settings.retirer')"
+              :title="t('settings.remove')"
               @click="removeCallout(i)"
             >
               ✕
@@ -370,12 +370,12 @@ const field =
             class="mb-4 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
             @click="addCallout"
           >
-            {{ t('settings.ajouterUnEncadre') }}
+            {{ t('settings.addCallout') }}
           </button>
 
-          <p class="mb-2 text-sm font-medium">{{ t('settings.polices') }}</p>
+          <p class="mb-2 text-sm font-medium">{{ t('settings.fonts') }}</p>
           <p class="mb-3 text-xs text-doux">
-            {{ t('settings.uniquementCeQueLeSysteme') }}
+            {{ t('settings.fontsHint') }}
           </p>
 
           <div v-for="r in ROLES" :key="r.key" class="mb-2 last:mb-0">
@@ -392,7 +392,7 @@ const field =
                 <option v-for="p in POLICES[r.key]" :key="p.key" :value="p.key">
                   {{ p.name }}
                 </option>
-                <option :value="CUSTOM">{{ t('settings.personnalisee') }}</option>
+                <option :value="CUSTOM">{{ t('settings.custom') }}</option>
               </select>
             </div>
             <input
@@ -400,7 +400,7 @@ const field =
               type="text"
               :class="`${field} mt-1.5 w-full`"
               :style="{ fontFamily: `var(--police-${r.key})` }"
-              :placeholder="t('settings.nomExactParExempleBerkeley')"
+              :placeholder="t('settings.fontNameHint')"
               :value="settings.policesPerso[r.key]"
               @change="setCustomFont(r.key, ($event.target as HTMLInputElement).value)"
             />
@@ -408,7 +408,7 @@ const field =
         </div>
 
         <div class="mb-3 flex items-center justify-between gap-4">
-          <label class="text-sm">{{ t('settings.tailleDuTexte') }}</label>
+          <label class="text-sm">{{ t('settings.textSize') }}</label>
           <div class="flex items-center gap-2">
             <input
               type="range"
@@ -427,8 +427,8 @@ const field =
 
         <div class="flex items-center justify-between gap-4">
           <div>
-            <label class="text-sm">{{ t('settings.largeurDesNotes') }}</label>
-            <p class="text-xs text-doux">{{ t('settings.colonneDeLectureEtD') }}</p>
+            <label class="text-sm">{{ t('settings.noteWidth') }}</label>
+            <p class="text-xs text-doux">{{ t('settings.noteWidthHint') }}</p>
           </div>
           <div class="flex items-center gap-2">
             <input
@@ -446,7 +446,7 @@ const field =
             <button
               class="rounded-md border border-forte px-2 py-0.5 text-xs"
               :class="!settings.largeurTexte ? 'bg-actif' : 'hover:bg-survol'"
-              :title="t('settings.occuperTouteLaLargeurDisponible')"
+              :title="t('settings.fullWidth')"
               @click="
                 set('largeurTexte', settings.largeurTexte ? 0 : DEFAULTS.largeurTexte)
               "
@@ -469,7 +469,7 @@ const field =
       -->
       <section class="mb-5 rounded-lg border border-bordure p-4">
         <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-doux">
-          {{ t('settings.fonctionnalites') }}
+          {{ t('settings.features') }}
         </h3>
 
         <div
@@ -480,7 +480,7 @@ const field =
           <div class="flex items-start gap-3 p-3">
             <button
               class="mt-0.5 shrink-0 rounded px-1 text-xs text-faible hover:bg-survol"
-              :title="t(deplie.has(f.id) ? 'settings.replier' : 'settings.deplier')"
+              :title="t(deplie.has(f.id) ? 'settings.collapse' : 'settings.expand')"
               :aria-expanded="deplie.has(f.id)"
               @click="toggle(f.id)"
             >
@@ -496,14 +496,14 @@ const field =
               v-if="f.reglage"
               type="checkbox"
               class="mt-1 shrink-0"
-              :title="t('settings.activer')"
+              :title="t('settings.enable')"
               :checked="settings[f.reglage] !== false"
               @change="set(f.reglage, ($event.target as HTMLInputElement).checked)"
             />
             <span
               v-else
               class="mt-0.5 shrink-0 text-xs text-faible"
-              :title="t('settings.toujoursActive')"
+              :title="t('settings.alwaysOn')"
               >—</span
             >
           </div>
@@ -516,7 +516,7 @@ const field =
             <template v-if="f.id === 'formatting'">
               <div class="mt-3 border-t border-bordure pt-3">
                 <p class="mb-2 text-xs text-doux">
-                  {{ t('formatting.formatageAutoAide') }}
+                  {{ t('formatting.formatOnSaveHint') }}
                 </p>
 
                 <label
@@ -541,7 +541,7 @@ const field =
                   <span class="min-w-0">
                     <span class="block text-sm">{{ t('formatting.lintNotes') }}</span>
                     <span class="block text-xs text-doux">
-                      {{ t('formatting.lintNotesAide') }}
+                      {{ t('formatting.lintNotesHint') }}
                     </span>
                   </span>
                   <input
@@ -560,8 +560,8 @@ const field =
               <div class="mt-3 space-y-3 border-t border-bordure pt-3">
                 <div class="flex items-start justify-between gap-4">
                   <div class="min-w-0">
-                    <label class="text-sm">{{ t('review.limite.reglage') }}</label>
-                    <p class="text-xs text-doux">{{ t('review.limite.reglageAide') }}</p>
+                    <label class="text-sm">{{ t('review.limit.setting') }}</label>
+                    <p class="text-xs text-doux">{{ t('review.limit.settingHint') }}</p>
                   </div>
                   <input
                     type="number"
@@ -579,7 +579,7 @@ const field =
                 </div>
 
                 <div class="flex items-center justify-between gap-4">
-                  <label class="text-sm">{{ t('review.limite.cadence') }}</label>
+                  <label class="text-sm">{{ t('review.limit.cadence') }}</label>
                   <div class="flex items-center gap-2">
                     <input
                       type="number"
@@ -594,7 +594,7 @@ const field =
                         )
                       "
                     />
-                    <span class="text-sm text-doux">{{ t('review.limite.jours') }}</span>
+                    <span class="text-sm text-doux">{{ t('review.limit.days') }}</span>
                   </div>
                 </div>
               </div>
@@ -603,7 +603,7 @@ const field =
             <template v-if="f.id === 'cells'">
               <div class="mt-3 border-t border-bordure pt-3">
                 <label class="block text-sm">{{ t('settings.variables') }}</label>
-                <p class="mb-2 text-xs text-doux">{{ t('settings.variablesAide') }}</p>
+                <p class="mb-2 text-xs text-doux">{{ t('settings.variablesHint') }}</p>
 
                 <div
                   v-for="(v, name) in settings.variables"
@@ -631,7 +631,7 @@ const field =
                   />
                   <button
                     class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
-                    :title="t('settings.retirer')"
+                    :title="t('settings.remove')"
                     @click="removeVariable(String(name))"
                   >
                     ✕
@@ -642,7 +642,7 @@ const field =
                   class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
                   @click="addVariable"
                 >
-                  {{ t('settings.ajouterUneVariable') }}
+                  {{ t('settings.addVariable') }}
                 </button>
               </div>
             </template>
@@ -667,13 +667,13 @@ const field =
                   </select>
                 </div>
                 <label class="mb-1 block text-sm">{{
-                  t('settings.modeleWhisper')
+                  t('settings.whisperModel')
                 }}</label>
                 <input
                   type="text"
                   :class="`${field} w-full font-mono text-xs`"
                   :value="settings.modeleWhisper"
-                  :placeholder="t('settings.cacheWhisperGgmlLargeV3')"
+                  :placeholder="t('settings.whisperPathSample')"
                   @change="
                     set('modeleWhisper', ($event.target as HTMLInputElement).value)
                   "
@@ -687,7 +687,7 @@ const field =
                 <label class="flex cursor-pointer items-start justify-between gap-4">
                   <span class="min-w-0">
                     <span class="block text-sm">{{
-                      t('settings.identifierLesIntervenants')
+                      t('settings.identifySpeakers')
                     }}</span>
                     <!-- v-html : message du catalogue : notre texte -->
                     <span
@@ -708,13 +708,13 @@ const field =
                 <div v-if="settings.diarisation" class="mt-2 space-y-2">
                   <div>
                     <label class="block text-xs text-doux">{{
-                      t('settings.modeleDeSegmentation')
+                      t('settings.segmentationModel')
                     }}</label>
                     <input
                       type="text"
                       :class="`${field} w-full font-mono text-xs`"
                       :value="settings.modeleSegmentation"
-                      :placeholder="t('settings.cacheSherpaSegmentationOnnx')"
+                      :placeholder="t('settings.segmentationPathSample')"
                       @change="
                         set(
                           'modeleSegmentation',
@@ -725,13 +725,13 @@ const field =
                   </div>
                   <div>
                     <label class="block text-xs text-doux">{{
-                      t('settings.modeleDEmpreinteVocale')
+                      t('settings.embeddingModel')
                     }}</label>
                     <input
                       type="text"
                       :class="`${field} w-full font-mono text-xs`"
                       :value="settings.modeleEmpreinte"
-                      :placeholder="t('settings.cacheSherpaEmbeddingOnnx')"
+                      :placeholder="t('settings.embeddingPathSample')"
                       @change="
                         set('modeleEmpreinte', ($event.target as HTMLInputElement).value)
                       "
@@ -769,7 +769,7 @@ const field =
                   />
                 </div>
                 <!-- v-html : message du catalogue : notre texte, jamais une saisie -->
-                <p class="mt-2 text-xs text-doux" v-html="t('settings.cleApiClaude')" />
+                <p class="mt-2 text-xs text-doux" v-html="t('settings.claudeApiKey')" />
               </div>
             </template>
 
@@ -779,7 +779,7 @@ const field =
                 class="mt-3 flex items-center justify-between gap-4 border-t border-bordure pt-3"
               >
                 <div>
-                  <label class="text-sm">{{ t('settings.raccourci') }}</label>
+                  <label class="text-sm">{{ t('settings.shortcut') }}</label>
                   <p class="text-xs text-doux">
                     Format Tauri, par exemple <code>Alt+Space</code>.
                   </p>
@@ -797,7 +797,7 @@ const field =
 
             <template v-if="f.id === 'calendar'">
               <p class="mb-3 text-xs text-doux">
-                {{ t('settings.urlIcalSecreteDUn') }}
+                {{ t('settings.calendarUrlHint') }}
               </p>
 
               <div v-for="c in settings.calendriers" :key="c.id" class="mb-2">
@@ -805,7 +805,7 @@ const field =
                   <input
                     type="checkbox"
                     :checked="c.active"
-                    :title="t(c.active ? 'settings.affiche' : 'settings.masque')"
+                    :title="t(c.active ? 'settings.shown' : 'settings.hidden')"
                     @change="
                       updateCalendar(c.id, {
                         active: ($event.target as HTMLInputElement).checked,
@@ -815,7 +815,7 @@ const field =
                   <input
                     type="text"
                     :value="c.name"
-                    :placeholder="t('settings.nom')"
+                    :placeholder="t('settings.name')"
                     :class="`${field} min-w-0 flex-1`"
                     @change="
                       updateCalendar(c.id, {
@@ -825,7 +825,7 @@ const field =
                   />
                   <button
                     class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
-                    :title="t('settings.retirer')"
+                    :title="t('settings.remove')"
                     @click="removeCalendar(c.id)"
                   >
                     ✕
@@ -834,7 +834,7 @@ const field =
                 <input
                   type="url"
                   :value="c.url"
-                  :placeholder="t('settings.httpsCalendarGoogleComCalendar')"
+                  :placeholder="t('settings.calendarUrlSample')"
                   :class="`${field} w-full font-mono text-xs`"
                   @change="
                     updateCalendar(c.id, {
@@ -848,13 +848,13 @@ const field =
                 class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
                 @click="addCalendar"
               >
-                {{ t('settings.ajouterUnCalendrier') }}
+                {{ t('settings.addCalendar') }}
               </button>
 
               <label
                 class="mt-3 flex items-center gap-2 border-t border-bordure pt-3 text-sm"
               >
-                <span class="flex-1">{{ t('settings.rafraichirAutomatiquement') }}</span>
+                <span class="flex-1">{{ t('settings.refreshAutomatically') }}</span>
                 <select
                   :value="settings.calendrierMinutes"
                   :class="field"
@@ -871,7 +871,7 @@ const field =
                 </select>
               </label>
               <p class="mt-1 text-xs text-doux">
-                {{ t('settings.aussiAuRetourSurL') }}
+                {{ t('settings.refreshOnFocus') }}
               </p>
             </template>
           </div>
@@ -882,7 +882,7 @@ const field =
           <label class="flex cursor-pointer items-start justify-between gap-4">
             <span class="min-w-0">
               <span class="block text-sm font-medium">{{
-                t('settings.rechercheSemantique')
+                t('settings.semanticSearch')
               }}</span>
               <span class="block text-xs text-doux">
                 {{ t('semantic.description') }}
@@ -899,7 +899,7 @@ const field =
           </label>
 
           <div v-if="settings.rechercheSemantique">
-            <label class="mt-3 mb-1 block text-sm">{{ t('semantic.modele') }}</label>
+            <label class="mt-3 mb-1 block text-sm">{{ t('semantic.model') }}</label>
             <input
               type="text"
               :class="`${field} w-full font-mono text-xs`"
@@ -915,10 +915,10 @@ const field =
           <label class="flex cursor-pointer items-start justify-between gap-4">
             <span class="min-w-0">
               <span class="block text-sm font-medium">{{
-                t('settings.raccourcisVsCode')
+                t('settings.vscodeShortcuts')
               }}</span>
               <span class="block text-xs text-doux">
-                {{ t('settings.deplacerEtDupliquerDesLignes') }}
+                {{ t('settings.vscodeShortcutsHint') }}
               </span>
             </span>
             <input
@@ -943,7 +943,7 @@ const field =
           <div>
             <label class="text-sm">{{ t('settings.uiLanguage') }}</label>
             <p class="text-xs text-doux">
-              {{ t('settings.seulsLesTextesAffichesSuivent') }}
+              {{ t('settings.uiLanguageHint') }}
             </p>
           </div>
           <select
@@ -958,7 +958,7 @@ const field =
         </div>
 
         <div class="mb-3 flex items-center justify-between gap-4">
-          <label class="text-sm">{{ t('settings.modeDOuvertureDUne') }}</label>
+          <label class="text-sm">{{ t('settings.noteOpenMode') }}</label>
           <select
             :class="field"
             :value="settings.modeNoteDefaut"
@@ -972,8 +972,8 @@ const field =
 
         <div class="mb-3 flex items-center justify-between gap-4">
           <div>
-            <label class="text-sm">{{ t('settings.editeurDeCode') }}</label>
-            <p class="text-xs text-doux">{{ t('settings.pourLeBoutonOuvrirLe') }}</p>
+            <label class="text-sm">{{ t('settings.codeEditor') }}</label>
+            <p class="text-xs text-doux">{{ t('settings.repoEditorHint') }}</p>
           </div>
           <select
             :class="field"
@@ -988,8 +988,8 @@ const field =
 
         <div class="flex items-center justify-between gap-4">
           <div>
-            <label class="text-sm">{{ t('settings.projetDormantApres') }}</label>
-            <p class="text-xs text-doux">{{ t('settings.seuilDeLIndicateur') }}</p>
+            <label class="text-sm">{{ t('settings.dormantAfter') }}</label>
+            <p class="text-xs text-doux">{{ t('settings.thresholdHint') }}</p>
           </div>
           <div class="flex items-center gap-2">
             <input
@@ -1002,7 +1002,7 @@ const field =
                 set('dormantThreshold', Number(($event.target as HTMLInputElement).value))
               "
             />
-            <span class="text-sm text-doux">{{ t('settings.jours') }}</span>
+            <span class="text-sm text-doux">{{ t('settings.days') }}</span>
           </div>
         </div>
         <div class="mt-4">
@@ -1018,7 +1018,7 @@ const field =
           class="text-sm text-doux underline-offset-2 hover:underline"
           @click="emit('reset')"
         >
-          {{ t('settings.toutReinitialiser') }}
+          {{ t('settings.resetAll') }}
         </button>
       </footer>
     </div>

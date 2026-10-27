@@ -19,7 +19,7 @@ const noArea = computed(() => props.entities.filter((e) => !e.area).length)
     v-if="domaines.length"
     class="shrink-0 rounded-md border border-forte bg-transparent px-2 py-1 text-xs outline-none focus:border-focus"
     :value="active"
-    :title="t('areaFilter.filtrerSurUnDomaineDe')"
+    :title="t('areaFilter.filter')"
     @change="emit('change', ($event.target as HTMLSelectElement).value)"
   >
     <option value="">Tous domaines ({{ entities.length }})</option>

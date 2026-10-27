@@ -67,7 +67,7 @@ function onKey(e: KeyboardEvent) {
       ref="champ"
       v-model="text"
       rows="3"
-      :placeholder="t('quickCapture.jeterUneNoteEntreePour')"
+      :placeholder="t('quickCapture.placeholder')"
       class="flex-1 resize-none rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
       @keydown="onKey"
     />

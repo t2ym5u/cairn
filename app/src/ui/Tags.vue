@@ -45,7 +45,7 @@ function onEnter() {
       {{ tag }}
       <button
         class="text-faible hover:text-texte"
-        :title="t('tags.retirer')"
+        :title="t('tags.remove')"
         @click="without(tag)"
       >
         ✕

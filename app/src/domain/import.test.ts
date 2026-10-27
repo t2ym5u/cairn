@@ -48,7 +48,7 @@ describe('propose', () => {
   it('proposes a project for what lives in a projects folder', () => {
     const p = propose([n('projets/refonte.md', 'du texte')])
     expect(p).toEqual([
-      { id: 'projets/refonte.md', type: 'projet', pattern: 'import.motif.dossier' },
+      { id: 'projets/refonte.md', type: 'projet', pattern: 'import.pattern.folder' },
     ])
   })
 
@@ -60,7 +60,7 @@ describe('propose', () => {
   it('proposes a project from a task count, and says which', () => {
     const content = '- [ ] une\n- [ ] deux\n- [x] trois\n'
     expect(propose([n('notes/plan.md', content)])).toEqual([
-      { id: 'notes/plan.md', type: 'projet', pattern: 'import.motif.taches', nombre: 3 },
+      { id: 'notes/plan.md', type: 'projet', pattern: 'import.pattern.tasks', nombre: 3 },
     ])
   })
 

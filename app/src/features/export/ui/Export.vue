@@ -93,12 +93,12 @@ const champ =
 <template>
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-voile p-8">
     <div class="w-[30rem] max-w-full rounded-xl border border-bordure bg-surface p-5 shadow-xl">
-      <h2 class="mb-1 text-sm font-semibold">{{ t('export.titre') }}</h2>
+      <h2 class="mb-1 text-sm font-semibold">{{ t('export.title') }}</h2>
       <p class="mb-4 text-xs text-doux">
-        {{ t('export.combien', { n: notes.length }) }}
+        {{ t('export.count', { n: notes.length }) }}
       </p>
 
-      <label class="mb-1 block text-xs text-doux">{{ t('export.nom') }}</label>
+      <label class="mb-1 block text-xs text-doux">{{ t('export.documentTitle') }}</label>
       <input v-model="titre" type="text" :class="`${champ} mb-3 w-full`" />
 
       <label v-if="several" class="mb-2 flex cursor-pointer items-center gap-2 text-sm">
@@ -137,7 +137,7 @@ const champ =
         </button>
       </div>
 
-      <p class="mt-3 text-xs text-faible">{{ t('export.pdfAide') }}</p>
+      <p class="mt-3 text-xs text-faible">{{ t('export.pdfHint') }}</p>
 
       <pre
         v-if="error"

@@ -8,13 +8,13 @@
 import type { Messages } from '../../../domain/i18n'
 
 const fr: Messages = {
-  'extraction.actionsEtDecisions': 'Actions et décisions',
-  'extraction.dejaCreee': '· déjà créée',
-  'extraction.ignorer': 'Ignorer',
-  'extraction.relisAvantDeCreerLes':
+  'extraction.actionsAndDecisions': 'Actions et décisions',
+  'extraction.alreadyCreated': '· déjà créée',
+  'extraction.dismiss': 'Ignorer',
+  'extraction.reviewHint':
     'Relis avant de créer. Les entités créées entrent dans les indicateurs et pointent vers cette réunion.',
-  'extraction.creerEntites': 'Créer {n} entité | Créer {n} entités',
-  'extraction.aucunMoteurDisponible':
+  'extraction.createEntities': 'Créer {n} entité | Créer {n} entités',
+  'extraction.noEngine':
     'Aucun moteur disponible. Démarrer Ollama (<code>ollama serve</code>), ou ajouter la clé d’API au Trousseau : <code>security add-generic-password -s personal-hub -a anthropic -w &lt;clé&gt;</code>',
   'extraction.action': 'action',
   'extraction.decision': 'décision',

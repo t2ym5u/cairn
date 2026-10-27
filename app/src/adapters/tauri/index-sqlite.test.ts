@@ -243,7 +243,7 @@ describe('embeddings', () => {
 
   it('refuses rather than returning empty when nothing is indexed', async () => {
     const i = await index([note('a.md', 'type: note\ntitre: A')])
-    await expect(i.chercherSemantique(v(1, 0))).rejects.toThrow(/aucunEmbedding/)
+    await expect(i.chercherSemantique(v(1, 0))).rejects.toThrow(/error\.noEmbedding/)
   })
 
   /**

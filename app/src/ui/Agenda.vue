@@ -114,7 +114,7 @@ const outsideMonth = (date: string) =>
 
 /** The days come from the catalogue: the agenda and the blocks name them alike. */
 const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6]
-const dayName = (i: number) => t(`jour.${i}`)
+const dayName = (i: number) => t(`day.${i}`)
 
 const dayNumber = (date: string) => Number(date.slice(8, 10))
 
@@ -147,7 +147,7 @@ const majLe = computed(() =>
 
 const hour = (e: CalendarEvent) =>
   e.allDay
-    ? t('agenda.journee')
+    ? t('agenda.allDay')
     : new Date(e.start).toLocaleTimeString(bcp47Tag(locale.value), {
         hour: '2-digit',
         minute: '2-digit',
@@ -162,10 +162,10 @@ const hour = (e: CalendarEvent) =>
       <button
         v-if="majLe"
         class="ml-auto text-xs text-faible hover:text-doux"
-        :title="t('agenda.rafraichirLesCalendriers')"
+        :title="t('agenda.refreshCalendars')"
         @click="emit('refresh')"
       >
-        {{ t('agenda.calendriersA', { hour: majLe }) }}
+        {{ t('agenda.calendarsAt', { hour: majLe }) }}
       </button>
 
       <div class="flex rounded-md border border-forte" :class="majLe ? '' : 'ml-auto'">
@@ -184,14 +184,14 @@ const hour = (e: CalendarEvent) =>
     <div v-if="view !== 'liste'" class="mb-4 flex items-center gap-2">
       <button
         class="rounded px-2 py-1 text-sm hover:bg-survol"
-        :title="t('agenda.periodePrecedente')"
+        :title="t('agenda.previousPeriod')"
         @click="move(-1)"
       >
         ‹
       </button>
       <button
         class="rounded px-2 py-1 text-sm hover:bg-survol"
-        :title="t('agenda.periodeSuivante')"
+        :title="t('agenda.nextPeriod')"
         @click="move(1)"
       >
         ›
@@ -201,7 +201,7 @@ const hour = (e: CalendarEvent) =>
         class="ml-2 rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
         @click="anchor = new Date()"
       >
-        {{ t('agenda.aujourdHui') }}
+        {{ t('agenda.today') }}
       </button>
     </div>
 
@@ -214,18 +214,18 @@ const hour = (e: CalendarEvent) =>
         class="mt-2 rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
         @click="emit('refresh')"
       >
-        {{ t('agenda.reessayer') }}
+        {{ t('agenda.retry') }}
       </button>
     </div>
 
     <!-- ------------------------------------------------------ liste -->
     <template v-if="view === 'liste'">
       <p class="mb-5 text-sm text-doux">
-        {{ t('agenda.actionsOuvertesEtReunionsA') }}
+        {{ t('agenda.subtitle') }}
       </p>
 
       <p v-if="!visibleBuckets.length" class="text-sm text-doux">
-        {{ t('agenda.rienALHorizonAucune') }}
+        {{ t('agenda.empty') }}
       </p>
 
       <section v-for="g in visibleBuckets" :key="g.key" class="mb-5">

@@ -8,7 +8,7 @@
 import type { Messages } from '../../../domain/i18n'
 
 const fr: Messages = {
-  'diagrams.renduDuDiagramme': 'Rendu du diagramme…',
+  'diagrams.rendering': 'Rendu du diagramme…',
   'diagrams.label': 'Diagrammes',
   'diagrams.description':
     'Rend les blocs ```mermaid aux couleurs du thème. Les schémas plus riches s’ouvrent dans leur application native.',

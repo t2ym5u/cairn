@@ -58,13 +58,13 @@ describe('demonstration vault', () => {
     // exactly the set of indicators this vault brings to life.
     const cles = resume(readEntries(), WHEN.getTime()).map((s) => s.key)
     expect([...cles].sort()).toEqual([
-      'attente',
-      'aujourdhui',
-      'dormants',
+      'dormant',
       'inbox',
-      'retard',
-      'reunions',
-      'semaine',
+      'meetings',
+      'overdue',
+      'thisWeek',
+      'today',
+      'waiting',
     ])
   })
 

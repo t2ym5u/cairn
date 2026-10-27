@@ -76,7 +76,7 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
         out.push({
           line: i,
           gravite: 'information',
-          cle: 'formatting.lint.niveauSaute',
+          cle: 'formatting.lint.skippedLevel',
           params: { de: lastLevel, a: level },
         })
       }
@@ -88,7 +88,7 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
         out.push({
           line: i,
           gravite: 'information',
-          cle: 'formatting.lint.titreEnDouble',
+          cle: 'formatting.lint.duplicateHeading',
           params: { titre: t[2].trim(), line: seenHeadings.get(textOf)! + 1 },
         })
       } else if (textOf) {
@@ -101,7 +101,7 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
       out.push({
         line: i,
         gravite: 'information',
-        cle: 'formatting.lint.tacheVide',
+        cle: 'formatting.lint.emptyTask',
         params: {},
       })
     }
@@ -112,14 +112,14 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
         out.push({
           line: i,
           gravite: 'alerte',
-          cle: 'formatting.lint.lienVide',
+          cle: 'formatting.lint.emptyLink',
           params: {},
         })
       } else if (!ctx.existing.has(c)) {
         out.push({
           line: i,
           gravite: 'alerte',
-          cle: 'formatting.lint.lienMort',
+          cle: 'formatting.lint.deadLink',
           params: { target: c },
         })
       }

@@ -11,8 +11,8 @@ export const EDITORS = ['vscode', 'cursor', 'systemDark'] as const
 export type CodeEditor = (typeof EDITORS)[number]
 
 export const EDITOR_LABEL: Record<CodeEditor, string> = {
-  vscode: 'editeur.vscode',
-  cursor: 'editeur.cursor',
+  vscode: 'editor.vscode',
+  cursor: 'editor.cursor',
   systemDark: 'editeur.systemDark',
 }
 

@@ -227,7 +227,7 @@ export class MockVault implements VaultPort {
 
   async ecrireBinaire(path: string, bytes: Uint8Array): Promise<string> {
     void bytes
-    throw new DisplayableError('erreur.ecritureBinaireFactice', { path: path })
+    throw new DisplayableError('error.binaryWriteInFake', { path: path })
   }
 
   async listerFichiers(): Promise<string[]> {
@@ -239,7 +239,7 @@ export class MockVault implements VaultPort {
   }
 
   async lireBinaire(path: string): Promise<Uint8Array> {
-    throw new DisplayableError('erreur.lectureBinaireFactice', { path: path })
+    throw new DisplayableError('error.binaryReadInFake', { path: path })
   }
 
   async watch(rappel: (e: VaultEvent[]) => void) {

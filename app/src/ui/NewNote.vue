@@ -49,10 +49,10 @@ function commit() {
   <div class="relative">
     <button
       class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-      :title="t('newNote.nouvelleNote')"
+      :title="t('newNote.newNote')"
       @click="isOpen ? (isOpen = false) : open()"
     >
-      {{ t('newNote.nouvelle') }}
+      {{ t('newNote.new') }}
     </button>
 
     <div
@@ -77,7 +77,7 @@ function commit() {
         ref="champ"
         v-model="title"
         type="text"
-        :placeholder="t('newNote.titre')"
+        :placeholder="t('newNote.title')"
         class="w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
         @keydown.enter="commit"
         @keydown.esc="isOpen = false"
@@ -101,12 +101,12 @@ function commit() {
         v-model="template"
         class="mt-2 w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none focus:border-focus"
       >
-        <option value="">{{ t('newNote.sansModele') }}</option>
+        <option value="">{{ t('newNote.noTemplate') }}</option>
         <option v-for="m in availableOnes" :key="m.id" :value="m.id">{{ m.name }}</option>
       </select>
 
       <p class="mt-1.5 text-xs text-doux">
-        {{ t('newNote.champsObligatoiresPreRemplisUn') }}
+        {{ t('newNote.hint') }}
       </p>
 
       <button
@@ -114,7 +114,7 @@ function commit() {
         :disabled="!title.trim()"
         @click="commit"
       >
-        {{ t('newNote.creer') }}
+        {{ t('newNote.create') }}
       </button>
     </div>
   </div>

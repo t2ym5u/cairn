@@ -247,12 +247,12 @@ onBeforeUnmount(() => {
     <pre
       v-if="error"
       class="mb-3 overflow-x-auto whitespace-pre-wrap rounded-md border border-erreur-bordure bg-erreur-fond p-3 text-xs text-erreur"
-      >{{ t('blockEditor.echecDemarrage') }}
+      >{{ t('blockEditor.startFailed') }}
 
 {{ error }}</pre>
 
     <p v-else-if="!ready" class="py-4 text-sm text-doux">
-      {{ t('blockEditor.chargementDeLEditeur') }}
+      {{ t('blockEditor.loading') }}
     </p>
 
     <div v-show="ready && !error" ref="hote" class="relative min-h-[50vh]" />
@@ -268,7 +268,7 @@ onBeforeUnmount(() => {
     >
       <button
         class="rounded px-1 text-sm leading-none hover:bg-survol hover:text-texte"
-        :title="t('blockEditor.insererUnBlocEnDessous')"
+        :title="t('blockEditor.insertBlockBelow')"
         @click="addAfter"
       >
         +
@@ -276,7 +276,7 @@ onBeforeUnmount(() => {
       <span
         draggable="true"
         class="cursor-grab rounded px-1 text-sm leading-none hover:bg-survol hover:text-texte active:cursor-grabbing"
-        :title="t('blockEditor.deplacerLeBloc')"
+        :title="t('blockEditor.moveBlock')"
         >⠿</span
       >
     </div>

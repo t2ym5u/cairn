@@ -7,17 +7,17 @@ const en: Messages = {
   'review.label': 'Review',
   'review.description':
     'The moment where scatter gets looked at. A dashboard shows; a review asks, and ends.',
-  'review.titre': 'Review',
+  'review.title': 'Review',
   'review.intro':
     'Every figure on the dashboard becomes a question, and every question is settled here. A few minutes, and it is done.',
-  'review.avancement': 'Step {n} of {total}',
-  'review.resteARegler': '{n} to settle | {n} to settle',
-  'review.rienARegler': 'Nothing to settle.',
-  'review.rienARglerAide':
+  'review.progress': 'Step {n} of {total}',
+  'review.leftToSettle': '{n} to settle | {n} to settle',
+  'review.nothingToSettle': 'Nothing to settle.',
+  'review.nothingToSettleHint':
     'No capture waiting, no loose note, no action without a date, no sleeping project.',
-  'review.terminer': 'Finish the review',
+  'review.finish': 'Finish the review',
   'review.next': 'Next',
-  'review.precedente': 'Previous',
+  'review.previous': 'Previous',
   'review.last': 'last review on {date}',
   'review.etape.inbox': 'Captures to sort',
   'review.etape.orphans': 'Notes attached to nothing',
@@ -37,34 +37,34 @@ const en: Messages = {
     'Active on paper, with no activity in practice. Pause it rather than let the status lie.',
   'review.aide.tropDeProjets':
     'Beyond the limit you set yourself. The least recently touched are offered first.',
-  'review.enAction': '→ action',
-  'review.garderEnNote': 'keep as a note',
-  'review.rattacherA': 'attach to…',
-  'review.aujourdhui': 'today',
-  'review.cetteSemaine': 'in 7 days',
-  'review.abandonner': 'drop it',
-  'review.resume': 'I am taking it back',
-  'review.regle': 'it is settled',
-  'review.mettreEnPause': 'pause',
-  'review.clore': 'close',
-  'review.jeMyRemets': 'back on it',
+  'review.toAction': '→ action',
+  'review.keepAsNote': 'keep as a note',
+  'review.attachTo': 'attach to…',
+  'review.today': 'today',
+  'review.thisWeek': 'in 7 days',
+  'review.drop': 'drop it',
+  'review.takeBack': 'I am taking it back',
+  'review.settled': 'it is settled',
+  'review.pause': 'pause',
+  'review.close': 'close',
+  'review.backOnIt': 'back on it',
   'review.due': 'Review due',
-  'review.dueDepuis': 'Last review {n} day ago | Last review {n} days ago',
-  'review.jamais': 'No review done yet',
-  'review.limite.titre': 'One project too many',
-  'review.limite.explication':
+  'review.dueSince': 'Last review {n} day ago | Last review {n} days ago',
+  'review.never': 'No review done yet',
+  'review.limit.title': 'One project too many',
+  'review.limit.explanation':
     'You already have {actifs} active projects, and you set yourself a limit of {limite}.',
-  'review.limite.pourquoi':
+  'review.limit.why':
     'Choosing now which one stops costs a few seconds. Finding out in a year that twelve are half-done costs the year.',
-  'review.limite.tousDomaines':
+  'review.limit.allAreas':
     'The limit counts every area: some of these projects are not in the one you are looking at.',
-  'review.limite.quelLiberer': 'Which one to pause?',
-  'review.limite.renoncer': 'Actually, no',
-  'review.limite.reglage': 'Active projects at most',
-  'review.limite.reglageAide':
+  'review.limit.whichToFree': 'Which one to pause?',
+  'review.limit.cancel': 'Actually, no',
+  'review.limit.setting': 'Active projects at most',
+  'review.limit.settingHint':
     'Beyond that, opening a project requires pausing one. The number is adjustable; its existence is not.',
-  'review.limite.cadence': 'Review every',
-  'review.limite.jours': 'days',
+  'review.limit.cadence': 'Review every',
+  'review.limit.days': 'days',
 }
 
 export default en

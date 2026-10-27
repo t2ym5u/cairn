@@ -84,12 +84,12 @@ onBeforeUnmount(() => clearInterval(pulse))
       class="absolute right-0 z-20 mt-1 w-80 rounded-lg border border-bordure bg-surface p-3 shadow-lg"
     >
       <p class="mb-2 text-xs text-doux">
-        {{ t('audio.selectionneLeMicroEtPour') }}
+        {{ t('audio.deviceHint') }}
       </p>
 
       <p v-if="error" class="mb-2 text-xs text-alerte">{{ error }}</p>
       <p v-if="!devices.length" class="text-xs text-doux">
-        {{ t('audio.aucuneEntreeAudioDetectee') }}
+        {{ t('audio.noInput') }}
       </p>
 
       <label
@@ -102,7 +102,7 @@ onBeforeUnmount(() => clearInterval(pulse))
         <span
           v-if="p.sonSysteme"
           class="shrink-0 rounded bg-actif px-1.5 py-0.5 text-xs text-doux"
-          >{{ t('audio.sonSysteme') }}</span
+          >{{ t('audio.systemAudio') }}</span
         >
       </label>
 
@@ -111,7 +111,7 @@ onBeforeUnmount(() => clearInterval(pulse))
         :disabled="!chosen.length"
         @click="start"
       >
-        {{ t('audio.demarrerLEnregistrement') }}
+        {{ t('audio.startRecording') }}
       </button>
     </div>
 
@@ -128,7 +128,7 @@ onBeforeUnmount(() => clearInterval(pulse))
           :style="{ width: `${state.level * 100}%`, background: 'var(--viz-serie-1)' }"
         />
       </div>
-      <p class="mt-1 text-center text-xs text-doux">{{ t('audio.niveauDEntree') }}</p>
+      <p class="mt-1 text-center text-xs text-doux">{{ t('audio.inputLevel') }}</p>
     </div>
   </div>
 </template>

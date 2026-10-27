@@ -399,7 +399,7 @@ async function onRecorded(path: string) {
   try {
     // A default title is prose, not format: it follows the interface language.
     // The frontmatter's `type: reunion`, on the other hand, never moves.
-    const title = i18n.value.t('app.reunionDu', {
+    const title = i18n.value.t('app.meetingOf', {
       date: new Date().toLocaleDateString(bcp47Tag(i18n.value.locale)),
     })
     const base = newEntity(
@@ -607,7 +607,7 @@ async function createDemoVault() {
     if (!path) return
     const entries = await plat.vault.inspect(path)
     if (shapeOf(entries) !== 'empty') {
-      report(new DisplayableError('erreur.demoDossierOccupe'))
+      report(new DisplayableError('error.demoFolderNotEmpty'))
       return
     }
     for (const f of demoVault(new Date(), i18n.value.locale)) {
@@ -808,7 +808,7 @@ function onExport(path: string) {
   // The file is in the vault: the watcher will not see it, it is not a
   // `.md`. So we say so explicitly.
   error.value = undefined
-  message.value = i18n.value.t('export.ecrit', { path })
+  message.value = i18n.value.t('export.written', { path })
 }
 
 /* --------------------------------------------------- la limite de projets */
@@ -1182,7 +1182,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         <button
           v-if="active"
           class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
-          :title="t('app.afficherLaNoteCouranteDans')"
+          :title="t('app.revealCurrentNote')"
           @click="revealCurrent"
         >
           ◎
@@ -1214,7 +1214,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           />
           <button
             class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-            :title="t('app.reglages')"
+            :title="t('app.settings')"
             @click="navigate('reglages')"
           >
             ⚙

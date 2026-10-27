@@ -117,12 +117,12 @@ export function propose(notes: RawNote[], seuilTaches = 3): Proposal[] {
     const folder = folderOf(n.id).toLowerCase()
 
     if (MEETING_FOLDERS.includes(folder) || DATE_NAME.test(n.id)) {
-      out.push({ id: n.id, type: 'reunion', pattern: 'import.motif.reunion' })
+      out.push({ id: n.id, type: 'reunion', pattern: 'import.pattern.meeting' })
       continue
     }
 
     if (PROJECT_FOLDERS.includes(folder)) {
-      out.push({ id: n.id, type: 'projet', pattern: 'import.motif.dossier' })
+      out.push({ id: n.id, type: 'projet', pattern: 'import.pattern.folder' })
       continue
     }
 
@@ -131,7 +131,7 @@ export function propose(notes: RawNote[], seuilTaches = 3): Proposal[] {
       out.push({
         id: n.id,
         type: 'projet',
-        pattern: 'import.motif.taches',
+        pattern: 'import.pattern.tasks',
         nombre: taches,
       })
     }

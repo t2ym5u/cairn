@@ -141,7 +141,7 @@ function onClick(e: MouseEvent) {
         class="rounded px-1.5 py-0.5 text-xs text-faible hover:bg-survol hover:text-doux"
         @click="toggleAll"
       >
-        {{ t(allFolded ? 'preview.toutDeplier' : 'preview.toutReplier') }}
+        {{ t(allFolded ? 'preview.expandAll' : 'preview.collapseAll') }}
       </button>
     </div>
 
@@ -152,7 +152,7 @@ function onClick(e: MouseEvent) {
           <button
             class="shrink-0 rounded px-0.5 text-xs text-faible opacity-0 transition-opacity hover:bg-survol group-hover:opacity-100"
             :class="foldedIds.has(r.section.id) ? 'opacity-100' : ''"
-            :title="t(foldedIds.has(r.section.id) ? 'preview.deplier' : 'preview.replier')"
+            :title="t(foldedIds.has(r.section.id) ? 'preview.expandSection' : 'preview.collapseSection')"
             :aria-expanded="!foldedIds.has(r.section.id)"
             @click="toggle(r.section.id)"
           >
@@ -207,7 +207,7 @@ function onClick(e: MouseEvent) {
               class="my-4 rounded-lg border border-alerte-bordure bg-alerte-fond p-3"
             >
               <p class="text-sm font-medium text-alerte">
-                {{ t('preview.blocHubInvalide') }} {{ s.message }}
+                {{ t('preview.invalidHubBlock') }} {{ s.message }}
               </p>
               <pre class="mt-2 overflow-x-auto font-mono text-xs text-alerte">{{
                 s.source

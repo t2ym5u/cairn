@@ -81,16 +81,16 @@ async function startIndexing() {
 <template>
   <div class="mt-3 border-t border-bordure pt-3">
     <div class="mb-2 flex items-baseline gap-2">
-      <span class="text-sm">{{ t('semantic.indexation') }}</span>
+      <span class="text-sm">{{ t('semantic.indexing') }}</span>
       <span class="ml-auto font-mono text-xs text-faible">{{ model }}</span>
     </div>
 
     <p v-if="!available" class="mb-2 text-xs text-alerte">
-      {{ t('semantic.modeleAbsent', { model }) }}
+      {{ t('semantic.modelMissing', { model }) }}
     </p>
 
     <p class="mb-2 text-xs text-doux">
-      {{ t('semantic.etat', { aJour: compte.aJour, total: entities.length }) }}
+      {{ t('semantic.state', { aJour: compte.aJour, total: entities.length }) }}
     </p>
 
     <div v-if="busy" class="mb-2">
@@ -104,7 +104,7 @@ async function startIndexing() {
         />
       </div>
       <p class="mt-1 text-xs text-doux">
-        {{ t('semantic.enCours', { faits, total }) }}
+        {{ t('semantic.inProgress', { faits, total }) }}
       </p>
     </div>
 

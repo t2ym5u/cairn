@@ -141,7 +141,7 @@ describe('resume', () => {
     // An empty digest beats a list of zeroes.
     const e: Entity[] = [project('p'), action('a', { due: day(-1) })]
     const s = resume(e, NOW)
-    expect(s.map((x) => x.key)).toEqual(['retard'])
+    expect(s.map((x) => x.key)).toEqual(['overdue'])
     expect(s[0].nombre).toBe(1)
   })
 
@@ -152,8 +152,8 @@ describe('resume', () => {
 
   it('flags dormant projects against the given threshold', () => {
     const e: Entity[] = [project('p', { modified: day(-90) })]
-    expect(resume(e, NOW, 30).map((s) => s.key)).toContain('dormants')
-    expect(resume(e, NOW, 365).map((s) => s.key)).not.toContain('dormants')
+    expect(resume(e, NOW, 30).map((s) => s.key)).toContain('dormant')
+    expect(resume(e, NOW, 365).map((s) => s.key)).not.toContain('dormant')
   })
 })
 
@@ -229,7 +229,7 @@ describe('the day’s summary, and waiting', () => {
       action('a1', { status: 'en-attente', attendDe: 'Marie' }),
       action('a2', { status: 'en-attente' }),
     ]
-    const signal = resume(vault, NOW).find((s) => s.key === 'attente')
+    const signal = resume(vault, NOW).find((s) => s.key === 'waiting')
     expect(signal).toMatchObject({ nombre: 2, gravite: 'information' })
   })
 })

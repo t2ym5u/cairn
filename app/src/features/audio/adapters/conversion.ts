@@ -29,14 +29,14 @@ export async function toMono16k(bytes: Uint8Array): Promise<AudioDecode> {
     decode = await context.decodeAudioData(bytes.slice().buffer as ArrayBuffer)
   } catch (e) {
     await context.close()
-    throw new DisplayableError('erreur.audioNonDecodable', {
+    throw new DisplayableError('error.audioNotDecodable', {
       detail: e instanceof Error ? e.message : String(e),
     })
   }
   await context.close()
 
   const length = Math.ceil(decode.duration * WHISPER_RATE)
-  if (!length) throw new DisplayableError('erreur.enregistrementVide')
+  if (!length) throw new DisplayableError('error.emptyRecording')
 
   const outside = new OfflineAudioContext(1, length, WHISPER_RATE)
   const source = outside.createBufferSource()

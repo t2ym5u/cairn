@@ -313,7 +313,7 @@ const apports = computed(() =>
           <h1 class="mt-0.5 truncate text-2xl font-semibold">{{ entity.title }}</h1>
           <button
             class="mt-1 font-mono text-xs text-faible underline-offset-2 hover:underline"
-            :title="t('noteView.ouvrirDansLApplicationPar')"
+            :title="t('noteView.openInDefaultApp')"
             @click="platform.shell.ouvrirChemin(entity.id)"
           >
             {{ entity.id }}
@@ -322,12 +322,12 @@ const apports = computed(() =>
 
         <div class="flex shrink-0 items-center gap-2">
           <span class="text-xs" :class="enregistre ? 'text-faible' : 'text-alerte'">{{
-            t(enregistre ? 'noteView.enregistre' : 'noteView.modificationEnCours')
+            t(enregistre ? 'noteView.saved' : 'noteView.unsaved')
           }}</span>
           <div class="relative">
             <button
               class="rounded px-2 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
-              :title="t('noteView.actionsSurLaNote')"
+              :title="t('noteView.noteActions')"
               @click="menu = !menu"
             >
               ⋯
@@ -340,13 +340,13 @@ const apports = computed(() =>
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
                 @click="openRename"
               >
-                {{ t('noteView.renommerOuDeplacer') }}
+                {{ t('noteView.renameOrMoveMenu') }}
               </button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
                 @click="askExport"
               >
-                {{ t('export.exporter') }}
+                {{ t('export.export') }}
               </button>
               <button
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
@@ -358,7 +358,7 @@ const apports = computed(() =>
                 class="block w-full px-3 py-1.5 text-left text-sm text-erreur hover:bg-erreur-fond"
                 @click="askDeletion"
               >
-                {{ t('noteView.supprimer') }}
+                {{ t('noteView.deleteMenu') }}
               </button>
             </div>
           </div>
@@ -379,8 +379,8 @@ const apports = computed(() =>
     </header>
 
     <div v-if="renaming" class="mb-5 rounded-lg border border-bordure bg-surface p-4">
-      <p class="mb-2 text-sm font-medium">{{ t('noteView.renommerOuDeplacer2') }}</p>
-      <label class="mb-1 block text-xs text-doux">{{ t('noteView.titre') }}</label>
+      <p class="mb-2 text-sm font-medium">{{ t('noteView.renameOrMove') }}</p>
+      <label class="mb-1 block text-xs text-doux">{{ t('noteView.title') }}</label>
       <input
         v-model="newTitle"
         type="text"
@@ -388,7 +388,7 @@ const apports = computed(() =>
         @keydown.enter="commitRename"
         @keydown.esc="renaming = false"
       />
-      <label class="mb-1 block text-xs text-doux">{{ t('noteView.dossier') }}</label>
+      <label class="mb-1 block text-xs text-doux">{{ t('noteView.folder') }}</label>
       <input
         v-model="newFolder"
         type="text"
@@ -397,7 +397,7 @@ const apports = computed(() =>
         @keydown.esc="renaming = false"
       />
       <p class="mt-1.5 text-xs text-doux">
-        {{ t('noteView.siLeCheminChangeLes') }}
+        {{ t('noteView.renameWarning') }}
       </p>
       <div class="mt-3 flex gap-2">
         <button
@@ -405,7 +405,7 @@ const apports = computed(() =>
           :disabled="!newTitle.trim()"
           @click="commitRename"
         >
-          {{ t('noteView.appliquer') }}
+          {{ t('noteView.apply') }}
         </button>
         <button
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
@@ -424,14 +424,14 @@ const apports = computed(() =>
         {{ t('noteView.deleteNote', { titre: entity.title }) }}
       </p>
       <p class="mt-1 text-xs text-erreur">
-        {{ t('noteView.lesLiensQuiLaVisent') }}
+        {{ t('noteView.danglingWarning') }}
       </p>
       <div class="mt-3 flex gap-2">
         <button
           class="rounded-md bg-erreur-plein px-3 py-1.5 text-sm font-medium text-sur-plein hover:opacity-90"
           @click="confirmDeletion"
         >
-          {{ t('noteView.supprimer2') }}
+          {{ t('noteView.delete') }}
         </button>
         <button
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
@@ -453,7 +453,7 @@ const apports = computed(() =>
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
         @click="platform.shell.ouvrirProjet(projectWithRepo!.repo!, settings.editeurCode)"
       >
-        {{ t('noteView.ouvrirLeDepot') }}
+        {{ t('noteView.openRepo') }}
       </button>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
@@ -480,7 +480,7 @@ const apports = computed(() =>
         class="rounded-md border border-bordure bg-surface px-2.5 py-1 text-xs shadow-lg hover:bg-survol"
         @click="createAction"
       >
-        {{ t('noteView.nouvelleAction') }}
+        {{ t('noteView.newAction') }}
       </button>
     </div>
 
@@ -507,7 +507,7 @@ const apports = computed(() =>
         v-if="dropHover"
         class="pointer-events-none absolute inset-x-0 top-2 text-center text-xs text-lien"
       >
-        {{ t('noteView.deposerPourJoindreAuCoffre') }}
+        {{ t('noteView.dropToAttach') }}
       </p>
       <BlockEditor
         v-if="mode === 'edition'"
@@ -540,13 +540,13 @@ const apports = computed(() =>
 
     <section class="mt-8 border-t border-bordure pt-4">
       <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-doux">
-        {{ t('noteView.retroliens') }}
+        {{ t('noteView.backlinks') }}
       </h2>
       <p v-if="backlinkError" class="text-sm text-alerte">
         {{ backlinkError }}
       </p>
       <p v-else-if="!backlinks.length" class="text-sm text-doux">
-        {{ t('noteView.aucuneNoteNePointeVers') }}
+        {{ t('noteView.noBacklinks') }}
       </p>
       <ul v-else class="space-y-1">
         <li v-for="r in backlinks" :key="r.id">

@@ -31,26 +31,26 @@ const VIEWS: { key: View; label: string }[] = [
   { key: 'agenda', label: 'sidebar.agenda' },
   { key: 'gantt', label: 'sidebar.gantt' },
   { key: 'decisions', label: 'sidebar.decisions' },
-  { key: 'recherche', label: 'sidebar.recherche' },
-  { key: 'entretien', label: 'sidebar.entretien' },
+  { key: 'recherche', label: 'sidebar.search' },
+  { key: 'entretien', label: 'sidebar.housekeeping' },
 ]
 
 const SECTIONS: { type: EntityType; label: string }[] = [
-  { type: 'projet', label: 'sidebar.projets' },
+  { type: 'projet', label: 'sidebar.projects' },
   { type: 'action', label: 'sidebar.actions' },
-  { type: 'reunion', label: 'sidebar.reunions' },
+  { type: 'reunion', label: 'sidebar.meetings' },
   { type: 'decision', label: 'sidebar.decisions' },
   { type: 'note', label: 'sidebar.notes' },
-  { type: 'personne', label: 'sidebar.personnes' },
+  { type: 'personne', label: 'sidebar.people' },
 ]
 
 type Sort = 'titre' | 'cree' | 'modifie' | 'echeance'
 
 const SORTS: { key: Sort; label: string }[] = [
-  { key: 'modifie', label: 'sidebar.modifie' },
-  { key: 'cree', label: 'sidebar.cree' },
-  { key: 'echeance', label: 'sidebar.echeance' },
-  { key: 'titre', label: 'sidebar.titre' },
+  { key: 'modifie', label: 'sidebar.modified' },
+  { key: 'cree', label: 'sidebar.created' },
+  { key: 'echeance', label: 'sidebar.due' },
+  { key: 'titre', label: 'sidebar.title' },
 ]
 
 const nav = ref<HTMLElement>()
@@ -176,7 +176,7 @@ const toggle = (key: string) => {
       <input
         v-model="search"
         type="search"
-        :placeholder="t('sidebar.filtrer')"
+        :placeholder="t('sidebar.filter')"
         class="w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
       />
 
@@ -196,14 +196,14 @@ const toggle = (key: string) => {
         <select
           v-model="tri"
           class="min-w-0 flex-1 rounded-md border border-forte bg-transparent px-1.5 py-1 text-xs outline-none"
-          :title="t('sidebar.trierPar')"
+          :title="t('sidebar.sortBy')"
         >
           <option v-for="o in SORTS" :key="o.key" :value="o.key">{{ t(o.label) }}</option>
         </select>
         <button
           class="rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol disabled:opacity-40"
           :disabled="tri === 'titre'"
-          :title="t(descendant ? 'sidebar.plusRecentDAbord' : 'sidebar.plusAncienDAbord')"
+          :title="t(descendant ? 'sidebar.newestFirst' : 'sidebar.oldestFirst')"
           @click="descendant = !descendant"
         >
           {{ descendant ? '↓' : '↑' }}
@@ -219,13 +219,13 @@ const toggle = (key: string) => {
       <template v-else-if="results">
         <div class="flex items-baseline justify-between px-2 py-1">
           <p class="text-xs text-doux">
-            {{ t('sidebar.resultats', { n: results.length }) }}
+            {{ t('sidebar.results', { n: results.length }) }}
           </p>
           <button
             class="text-xs text-lien underline-offset-2 hover:underline"
             @click="emit('navigate', 'recherche')"
           >
-            {{ t('sidebar.toutVoir') }}
+            {{ t('sidebar.showAll') }}
           </button>
         </div>
         <button

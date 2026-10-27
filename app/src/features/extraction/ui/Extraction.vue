@@ -84,7 +84,7 @@ function create() {
 <template>
   <section class="mb-6 rounded-lg border border-bordure p-4">
     <div class="flex flex-wrap items-center gap-3">
-      <span class="text-sm font-medium">{{ t('extraction.actionsEtDecisions') }}</span>
+      <span class="text-sm font-medium">{{ t('extraction.actionsAndDecisions') }}</span>
 
       <select
         v-model="engine"
@@ -106,7 +106,7 @@ function create() {
     <p v-if="!engines.length" class="mt-2 text-xs text-doux">
       <!-- The markup is part of the message: a sentence does not translate in pieces. -->
       <!-- v-html : message du catalogue : notre texte -->
-      <span v-html="t('extraction.aucunMoteurDisponible')" />
+      <span v-html="t('extraction.noEngine')" />
     </p>
 
     <pre
@@ -116,7 +116,7 @@ function create() {
 
     <div v-if="drafts.length" class="mt-4 border-t border-bordure pt-3">
       <p class="mb-2 text-xs text-doux">
-        {{ t('extraction.relisAvantDeCreerLes') }}
+        {{ t('extraction.reviewHint') }}
       </p>
 
       <ul class="mb-3 space-y-1">
@@ -143,7 +143,7 @@ function create() {
                 <template v-if="e.genre === 'decision' && e.choice">
                   · {{ e.choice }}
                 </template>
-                <template v-if="e.already"> {{ t('extraction.dejaCreee') }}</template>
+                <template v-if="e.already"> {{ t('extraction.alreadyCreated') }}</template>
               </span>
             </span>
           </label>
@@ -156,13 +156,13 @@ function create() {
           :disabled="!keptCount"
           @click="create"
         >
-          {{ t('extraction.creerEntites', { n: keptCount }) }}
+          {{ t('extraction.createEntities', { n: keptCount }) }}
         </button>
         <button
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
           @click="drafts = []"
         >
-          {{ t('extraction.ignorer') }}
+          {{ t('extraction.dismiss') }}
         </button>
       </div>
     </div>

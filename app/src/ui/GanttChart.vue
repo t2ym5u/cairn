@@ -89,7 +89,7 @@ const tooltip = (l: (typeof diagramme.value.rows)[number]) => {
   <div>
     <p v-if="!diagramme.rows.length" class="text-sm text-doux">
       <!-- v-html : message du catalogue : notre texte, jamais une saisie -->
-      <span v-html="t('gantt.rienAAfficher')" />
+      <span v-html="t('gantt.empty')" />
     </p>
 
     <div v-else class="overflow-x-auto rounded-lg border border-bordure">
@@ -239,11 +239,11 @@ const tooltip = (l: (typeof diagramme.value.rows)[number]) => {
           class="h-2 w-2 rotate-45 border"
           :style="{ background: 'var(--th-texte)', borderColor: 'var(--th-texte)' }"
         />
-        {{ t('gantt.jalonReached') }}
+        {{ t('gantt.milestoneReached') }}
       </span>
       <span class="flex items-center gap-1.5">
         <span class="h-3 w-px" :style="{ background: 'var(--viz-serie-1)' }" />
-        {{ t('gantt.aujourdHui2') }}
+        {{ t('gantt.todayLower') }}
       </span>
       <span class="flex items-center gap-1.5">
         <span class="font-mono"

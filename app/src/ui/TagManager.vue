@@ -46,7 +46,7 @@ function remove(tag: string) {
   <div class="relative">
     <button
       class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-      :title="t('tagManager.unifierLesTagsDuCoffre')"
+      :title="t('tagManager.subtitle')"
       @click="isOpen = !isOpen"
     >
       {{ t('tagManager.tags') }}
@@ -57,11 +57,11 @@ function remove(tag: string) {
       class="absolute right-0 z-20 mt-1 max-h-96 w-80 overflow-y-auto rounded-lg border border-bordure bg-surface p-3 shadow-lg"
     >
       <p class="mb-2 text-xs text-doux">
-        {{ t('tagManager.renommerVersUnTagExistant') }}
+        {{ t('tagManager.mergeWarning') }}
       </p>
 
       <p v-if="!tags.length" class="text-sm text-doux">
-        {{ t('tagManager.aucunTagDansLeCoffre') }}
+        {{ t('tagManager.empty') }}
       </p>
 
       <div
@@ -82,10 +82,10 @@ function remove(tag: string) {
           </button>
           <button
             class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
-            :title="t('tagManager.retirerCeTagDeToutes')"
+            :title="t('tagManager.removeFromAll')"
             @click="remove(e.tag)"
           >
-            {{ t('tagManager.supprimer') }}
+            {{ t('tagManager.delete') }}
           </button>
         </div>
 

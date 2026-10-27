@@ -40,19 +40,19 @@ const acrossAreas = computed(() => {
     <div
       class="w-[32rem] max-w-full rounded-xl border border-bordure bg-surface p-5 shadow-xl"
     >
-      <h2 class="text-sm font-semibold">{{ t('review.limite.titre') }}</h2>
+      <h2 class="text-sm font-semibold">{{ t('review.limit.title') }}</h2>
       <p class="mt-1 text-sm text-doux">
         {{
-          t('review.limite.explication', { actifs: refusal.actifs, limite: refusal.limite })
+          t('review.limit.explanation', { actifs: refusal.actifs, limite: refusal.limite })
         }}
       </p>
       <p v-if="acrossAreas" class="mt-2 text-xs text-doux">
-        {{ t('review.limite.tousDomaines') }}
+        {{ t('review.limit.allAreas') }}
       </p>
-      <p class="mt-2 text-xs text-doux">{{ t('review.limite.pourquoi') }}</p>
+      <p class="mt-2 text-xs text-doux">{{ t('review.limit.why') }}</p>
 
       <p class="mb-1 mt-4 text-xs font-semibold uppercase tracking-wide text-doux">
-        {{ t('review.limite.quelLiberer') }}
+        {{ t('review.limit.whichToFree') }}
       </p>
       <ul
         class="mb-4 max-h-64 divide-y divide-douce overflow-y-auto rounded-lg border border-bordure"
@@ -80,7 +80,7 @@ const acrossAreas = computed(() => {
         class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
         @click="emit('cancel')"
       >
-        {{ t('review.limite.renoncer') }}
+        {{ t('review.limit.cancel') }}
       </button>
     </div>
   </div>

@@ -297,7 +297,7 @@ export class SqliteIndex implements IndexPort {
     const rows = await db.select<{ id: string; vecteur: number[] }[]>(
       'SELECT id, vecteur FROM embeddings',
     )
-    if (!rows.length) throw new DisplayableError('erreur.aucunEmbedding')
+    if (!rows.length) throw new DisplayableError('error.noEmbedding')
 
     const neighbours = nearest(
       vecteur,

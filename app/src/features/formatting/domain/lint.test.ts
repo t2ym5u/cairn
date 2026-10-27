@@ -17,7 +17,7 @@ describe('liens', () => {
     const d = parse('Voir [[notes/absente]].', ctx)
     expect(d).toHaveLength(1)
     expect(d[0]).toMatchObject({
-      cle: 'formatting.lint.lienMort',
+      cle: 'formatting.lint.deadLink',
       gravite: 'alerte',
       line: 0,
     })
@@ -33,7 +33,7 @@ describe('liens', () => {
   })
 
   it('flags an empty link', () => {
-    expect(cles('[[  ]]')).toEqual(['formatting.lint.lienVide'])
+    expect(cles('[[  ]]')).toEqual(['formatting.lint.emptyLink'])
   })
 
   /**
@@ -52,7 +52,7 @@ describe('liens', () => {
 describe('titres', () => {
   it('flags a skipped level', () => {
     const d = parse('# Un\n\n### Trois\n', ctx)
-    expect(d.map((x) => x.cle)).toEqual(['formatting.lint.niveauSaute'])
+    expect(d.map((x) => x.cle)).toEqual(['formatting.lint.skippedLevel'])
     expect(d[0].params).toEqual({ de: 1, a: 3 })
   })
 
@@ -62,14 +62,14 @@ describe('titres', () => {
 
   it('flags two identical headings, and says where the first one was', () => {
     const d = parse('## Notes\n\ndu texte\n\n## notes\n', ctx)
-    expect(d.map((x) => x.cle)).toEqual(['formatting.lint.titreEnDouble'])
+    expect(d.map((x) => x.cle)).toEqual(['formatting.lint.duplicateHeading'])
     expect(d[0].params.line).toBe(1)
   })
 })
 
 describe('tâches', () => {
   it('flags a checkbox with no text', () => {
-    expect(cles('- [ ] \n- [x] faite\n')).toEqual(['formatting.lint.tacheVide'])
+    expect(cles('- [ ] \n- [x] faite\n')).toEqual(['formatting.lint.emptyTask'])
   })
 })
 

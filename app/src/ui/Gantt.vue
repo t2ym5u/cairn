@@ -11,9 +11,9 @@ const emit = defineEmits<{ choose: [id: string] }>()
 
 /** Zoom: width of a day in pixels, and span of the window. */
 const SCALES = [
-  { key: 'serre', label: 'gantt.1Mois', weeks: 6, width: 20 },
-  { key: 'moyen', label: 'gantt.3Mois', weeks: 14, width: 10 },
-  { key: 'large', label: 'gantt.6Mois', weeks: 28, width: 5 },
+  { key: 'serre', label: 'gantt.1month', weeks: 6, width: 20 },
+  { key: 'moyen', label: 'gantt.3months', weeks: 14, width: 10 },
+  { key: 'large', label: 'gantt.6months', weeks: 28, width: 5 },
 ] as const
 
 const echelle = ref<(typeof SCALES)[number]>(SCALES[1])
@@ -34,7 +34,7 @@ function move(sens: -1 | 1) {
 
       <label class="flex items-center gap-1.5 text-xs text-doux">
         <input v-model="whole" type="checkbox" />
-        {{ t('gantt.projetsClos') }}
+        {{ t('gantt.closedProjects') }}
       </label>
 
       <div class="ml-auto flex items-center gap-2">
@@ -48,7 +48,7 @@ function move(sens: -1 | 1) {
           class="rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
           @click="anchor = new Date()"
         >
-          {{ t('gantt.aujourdHui') }}
+          {{ t('gantt.today') }}
         </button>
 
         <div class="flex rounded-md border border-forte">

@@ -11,9 +11,9 @@ const fr: Messages = {
   'export.label': 'Export',
   'export.description':
     'Sort une note ou un ensemble de notes en PDF ou en Word, avec une mise en page faite pour le papier.',
-  'export.titre': 'Exporter',
-  'export.combien': '{n} note | {n} notes',
-  'export.nom': 'Titre du document',
+  'export.title': 'Exporter',
+  'export.count': '{n} note | {n} notes',
+  'export.documentTitle': 'Titre du document',
   'export.groupBy': 'Grouper par type',
   'export.resolveBlocks': 'Remplacer les blocs de requête par leur résultat',
   'export.resolveBlocksHelp':
@@ -21,10 +21,10 @@ const fr: Messages = {
   'export.pdf': 'PDF',
   'export.docx': 'Word (.docx)',
   'export.cancel': 'Annuler',
-  'export.pdfAide':
+  'export.pdfHint':
     'Le PDF passe par le dialogue d’impression du système — « Enregistrer au format PDF ». Le .docx est écrit dans `_exports/` du coffre.',
-  'export.exporter': 'Exporter…',
-  'export.ecrit': 'Écrit dans {chemin}',
+  'export.export': 'Exporter…',
+  'export.written': 'Écrit dans {chemin}',
 }
 
 export default fr

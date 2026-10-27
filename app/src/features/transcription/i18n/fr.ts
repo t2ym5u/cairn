@@ -8,21 +8,21 @@
 import type { Messages } from '../../../domain/i18n'
 
 const fr: Messages = {
-  'transcription.allemand': 'allemand',
-  'transcription.anglais': 'anglais',
-  'transcription.attribuerChaquePassageAUn': 'Attribuer chaque passage à un intervenant',
-  'transcription.espagnol': 'espagnol',
-  'transcription.francais': 'français',
-  'transcription.identificationDesIntervenants': 'Identification des intervenants…',
+  'transcription.german': 'allemand',
+  'transcription.english': 'anglais',
+  'transcription.attributeToSpeaker': 'Attribuer chaque passage à un intervenant',
+  'transcription.spanish': 'espagnol',
+  'transcription.french': 'français',
+  'transcription.identifyingSpeakers': 'Identification des intervenants…',
   'transcription.speakers': 'intervenants',
-  'transcription.ouvrirLEnregistrementDansL':
+  'transcription.openRecording':
     "Ouvrir l'enregistrement dans l'application par défaut",
   'transcription.transcribe': 'Transcrire',
-  'transcription.retranscrire': 'Retranscrire',
-  'transcription.voixDistinguees':
+  'transcription.transcribeAgain': 'Retranscrire',
+  'transcription.voicesIdentified':
     '{n} intervenant distingué. Les noms sont génériques : remplace-les dans la note, et ajoute les participants dans les propriétés de la réunion. | {n} intervenants distingués. Les noms sont génériques : remplace-les dans la note, et ajoute les participants dans les propriétés de la réunion.',
-  'transcription.aucuneParoleDetectee': "Aucune parole détectée dans l'enregistrement.",
-  'transcription.diarisationEchouee':
+  'transcription.noSpeechDetected': "Aucune parole détectée dans l'enregistrement.",
+  'transcription.diarisationFailed':
     'Transcription réussie, diarisation échouée : {erreur}',
   'transcription.label': 'Transcription',
   'transcription.description':

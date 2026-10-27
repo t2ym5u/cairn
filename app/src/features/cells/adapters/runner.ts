@@ -28,7 +28,7 @@ export class DenoRunner implements RunnerPort {
     permissions: string[] = [],
   ): Promise<QueryOutput> {
     if (permissions.length) {
-      throw new DisplayableError('erreur.permissionsNonSupportees', {
+      throw new DisplayableError('error.permissionsUnsupported', {
         permissions: permissions.join(', '),
       })
     }
@@ -54,7 +54,7 @@ export class DenoRunner implements RunnerPort {
     try {
       result = await command.execute()
     } catch (e) {
-      throw new DisplayableError('erreur.denoIntrouvable', {
+      throw new DisplayableError('error.denoNotFound', {
         detail: e instanceof Error ? e.message : String(e),
       })
     }

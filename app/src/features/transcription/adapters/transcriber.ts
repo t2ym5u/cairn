@@ -57,11 +57,11 @@ export class WhisperTranscriber implements TranscriberPort {
     // The language code reaches the arguments, so it is validated here too,
     // not solely relying on the capabilities' own validation.
     if (!/^[a-z]{2}$/.test(spokenLang))
-      throw new DisplayableError('erreur.codeLangueInvalide', { spokenLang })
+      throw new DisplayableError('error.invalidLanguageCode', { spokenLang })
 
     const template = await modelPath()
     if (!(await exists(template))) {
-      throw new DisplayableError('erreur.modeleWhisperIntrouvable', { path: template })
+      throw new DisplayableError('error.whisperModelNotFound', { path: template })
     }
 
     const bytes = await this.#read(cheminAudio)
@@ -103,7 +103,7 @@ export class WhisperTranscriber implements TranscriberPort {
     const code = await new Promise<number>((resolve, rejeter) => {
       command.on('close', (d: { code: number | null }) => resolve(d.code ?? -1))
       command.on('error', (e: string) =>
-        rejeter(new DisplayableError('erreur.whisperIntrouvable', { detail: String(e) })),
+        rejeter(new DisplayableError('error.whisperNotFound', { detail: String(e) })),
       )
       command.spawn().catch(rejeter)
     })
@@ -112,7 +112,7 @@ export class WhisperTranscriber implements TranscriberPort {
     if (last) segments.push(last)
 
     if (code !== 0 && !segments.length) {
-      throw new DisplayableError('erreur.whisperEchec', {
+      throw new DisplayableError('error.whisperFailed', {
         code,
         detail: errors.split('\n').slice(-5).join('\n'),
       })

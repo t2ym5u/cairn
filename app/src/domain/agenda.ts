@@ -56,11 +56,11 @@ export type DueBucket = 'retard' | 'aujourdhui' | 'semaine' | 'plus-tard' | 'san
  * testable without a catalogue.
  */
 export const BUCKETS: { key: DueBucket; labelKey: string }[] = [
-  { key: 'retard', labelKey: 'bucket.retard' },
-  { key: 'aujourdhui', labelKey: 'bucket.aujourdhui' },
-  { key: 'semaine', labelKey: 'bucket.semaine' },
-  { key: 'plus-tard', labelKey: 'bucket.plus-tard' },
-  { key: 'sans-date', labelKey: 'bucket.sans-date' },
+  { key: 'retard', labelKey: 'bucket.overdue' },
+  { key: 'aujourdhui', labelKey: 'bucket.today' },
+  { key: 'semaine', labelKey: 'bucket.thisWeek' },
+  { key: 'plus-tard', labelKey: 'bucket.later' },
+  { key: 'sans-date', labelKey: 'bucket.noDueDate' },
 ]
 
 /** Sorts a date into a bucket, relative to today. */
@@ -278,31 +278,31 @@ export function resume(
   // the interface's business, since it alone knows which one is active.
   const signals: Signal[] = [
     {
-      key: 'retard',
+      key: 'overdue',
       gravite: 'alerte',
       nombre: overdue.length,
       params: { n: overdue.length },
     },
     {
-      key: 'aujourdhui',
+      key: 'today',
       gravite: 'information',
       nombre: aujourdhui.length,
       params: { n: aujourdhui.length },
     },
     {
-      key: 'reunions',
+      key: 'meetings',
       gravite: 'information',
       nombre: meetingsToday.length,
       params: { n: meetingsToday.length },
     },
     {
-      key: 'semaine',
+      key: 'thisWeek',
       gravite: 'information',
       nombre: week.length,
       params: { n: week.length },
     },
     {
-      key: 'dormants',
+      key: 'dormant',
       gravite: 'alerte',
       nombre: dormantOnes.length,
       params: { n: dormantOnes.length, dayCount: dormantThreshold },
@@ -320,7 +320,7 @@ export function resume(
     },
     // What is waiting is not an alert: it is a follow-up to consider.
     {
-      key: 'attente',
+      key: 'waiting',
       gravite: 'information',
       nombre: attente.length,
       params: { n: attente.length },

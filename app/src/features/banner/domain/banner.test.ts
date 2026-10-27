@@ -42,7 +42,7 @@ describe('actions', () => {
       ),
       { entities: [], now: NOW },
     )
-    expect(m[0]).toMatchObject({ cle: 'banner.attendDepuis', ton: 'information' })
+    expect(m[0]).toMatchObject({ cle: 'banner.waitingSince', ton: 'information' })
     expect(m[0].params).toEqual({ qui: 'Marie', n: 12 })
   })
 
@@ -57,7 +57,7 @@ describe('actions', () => {
         now: NOW,
       },
     )
-    expect(m[0]).toMatchObject({ cle: 'banner.enRetard', ton: 'alerte' })
+    expect(m[0]).toMatchObject({ cle: 'banner.overdue', ton: 'alerte' })
     expect(m[0].params.n).toBe(4)
   })
 
@@ -69,7 +69,7 @@ describe('actions', () => {
           `type: action\nstatut: a-faire\necheance: ${ilYA(-1)}\nprojet: p.md\ncree: ${ilYA(200)}`,
         ),
       ),
-    ).toContain('banner.ensablee')
+    ).toContain('banner.stuck')
   })
 
   it('stays quiet about a closed action going stale', () => {
@@ -91,8 +91,8 @@ describe('projects', () => {
       entities: actions,
       now: NOW,
     })
-    expect(m.map((x) => x.cle)).toEqual(['banner.projetEnAttente', 'banner.avancement'])
-    expect(m.find((x) => x.cle === 'banner.avancement')!.params).toEqual({
+    expect(m.map((x) => x.cle)).toEqual(['banner.projectWaiting', 'banner.progress'])
+    expect(m.find((x) => x.cle === 'banner.progress')!.params).toEqual({
       faites: 1,
       total: 3,
     })
@@ -101,20 +101,20 @@ describe('projects', () => {
   /** An active project with no action at all is an intention, not a project. */
   it('alerts on a project with not one action', () => {
     expect(cles(n('p.md', `type: projet\nstatut: actif\nmodifie: ${ilYA(1)}`))).toEqual([
-      'banner.aucuneAction',
+      'banner.noAction',
     ])
   })
 
   it('flags an active project that is asleep', () => {
     expect(
       cles(n('p.md', `type: projet\nstatut: actif\nmodifie: ${ilYA(90)}`), actions),
-    ).toContain('banner.dort')
+    ).toContain('banner.dormant')
   })
 
   it('does not hold its sleep against a paused project', () => {
     expect(
       cles(n('p.md', `type: projet\nstatut: en-pause\nmodifie: ${ilYA(90)}`), actions),
-    ).not.toContain('banner.dort')
+    ).not.toContain('banner.dormant')
   })
 })
 
@@ -124,21 +124,21 @@ describe('meetings', () => {
       entities: [n('a.md', 'type: action\nstatut: a-faire\nreunion: r.md\nprojet: p.md')],
       now: NOW,
     })
-    expect(m[0]).toMatchObject({ cle: 'banner.actionsNees' })
+    expect(m[0]).toMatchObject({ cle: 'banner.actionsBorn' })
     expect(m[0].params.n).toBe(1)
   })
 
   /** A meeting nothing came out of is the question the tool should ask. */
   it('says so too when nothing came out of it', () => {
     expect(cles(n('r.md', 'type: reunion\ndate: 2026-10-01'))).toEqual([
-      'banner.aucuneActionNee',
+      'banner.noActionBorn',
     ])
   })
 
   it('reminds of an untranscribed recording', () => {
     expect(
       cles(n('r.md', 'type: reunion\ndate: 2026-10-01\naudio: _audio/a.webm')),
-    ).toContain('banner.pasTranscrite')
+    ).toContain('banner.notTranscribed')
   })
 })
 
@@ -156,7 +156,7 @@ describe('l’ordre', () => {
 describe('captures', () => {
   it('flags an untriaged capture, as an alert', () => {
     expect(cles(n('inbox/c.md', 'type: note\ntags: [capture]'))).toEqual([
-      'banner.captureNonTriee',
+      'banner.unsortedCapture',
     ])
   })
 })

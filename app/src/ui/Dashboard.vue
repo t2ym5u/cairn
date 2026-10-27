@@ -57,8 +57,8 @@ const dormantOnes = computed(() =>
       <span class="text-xs text-doux">
         {{
           settings.derniereRevue
-            ? t('review.dueDepuis', { n: daysSince(settings.derniereRevue) ?? 0 })
-            : t('review.jamais')
+            ? t('review.dueSince', { n: daysSince(settings.derniereRevue) ?? 0 })
+            : t('review.never')
         }}
       </span>
       <span class="ml-auto text-xs text-lien">→</span>
@@ -75,21 +75,21 @@ const dormantOnes = computed(() =>
         :label="t('dashboard.actionableActions')"
         :value="kpi.actionableActions"
       />
-      <Tuile :label="t('dashboard.projetsActifs')" :value="kpi.projetsActifs" />
-      <Tuile :label="t('dashboard.actionsOuvertes')" :value="kpi.actionsOuvertes" />
+      <Tuile :label="t('dashboard.activeProjects')" :value="kpi.projetsActifs" />
+      <Tuile :label="t('dashboard.openActions')" :value="kpi.actionsOuvertes" />
       <Tuile
-        :label="t('dashboard.ageMoyen')"
+        :label="t('dashboard.averageAge')"
         :value="kpi.meanAgeOfOpenActions"
-        :unite="t('dashboard.j')"
+        :unite="t('dashboard.dayUnit')"
       />
       <Tuile :label="t('dashboard.decisions')" :value="kpi.decisions" />
       <Tuile
-        :label="t('dashboard.sansEcheance')"
+        :label="t('dashboard.noDueDate')"
         :value="kpi.actionsWithoutDue"
         :warning="kpi.actionsWithoutDue > 0"
       />
       <Tuile
-        :label="t('dashboard.enRetard')"
+        :label="t('dashboard.overdue')"
         :value="kpi.overdueActions"
         :warning="kpi.overdueActions > 0"
       />
@@ -110,7 +110,7 @@ const dormantOnes = computed(() =>
         {{ t('dashboard.activeProjectProgress') }}
       </h2>
       <p v-if="!progress.length" class="px-4 py-3 text-sm text-doux">
-        {{ t('dashboard.aucunProjectActif') }}
+        {{ t('dashboard.noActiveProject') }}
       </p>
       <ul v-else class="divide-y divide-douce">
         <li v-for="a in progress" :key="a.project.id" class="px-4 py-3">
@@ -148,13 +148,13 @@ const dormantOnes = computed(() =>
     -->
     <section v-if="attentes.length" class="mb-6">
       <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-doux">
-        {{ t('dashboard.enAttenteDe') }}
+        {{ t('dashboard.waitingOn') }}
       </h2>
       <ul class="divide-y divide-douce rounded-lg border border-bordure">
         <li v-for="g in attentes" :key="g.qui || '__sans__'" class="px-4 py-2">
           <p class="mb-1 flex items-baseline gap-2 text-sm">
             <span :class="g.qui ? 'font-medium' : 'text-doux'">
-              {{ g.qui || t('dashboard.sansDestinataire') }}
+              {{ g.qui || t('dashboard.nobodyNamed') }}
             </span>
             <span class="text-xs tabular-nums text-faible">{{ g.actions.length }}</span>
           </p>
@@ -175,25 +175,25 @@ const dormantOnes = computed(() =>
       <Liste
         :title="t('dashboard.actionsWithoutDue')"
         :entities="actionsWithoutDue(entities)"
-        :empty="t('dashboard.toutEstDate')"
+        :empty="t('dashboard.everythingDated')"
         @choose="emit('choose', $event)"
       />
       <Liste
         :title="t('dashboard.overdueActions')"
         :entities="overdueActions(entities)"
-        :empty="t('dashboard.rienEnRetard')"
+        :empty="t('dashboard.nothingOverdue')"
         @choose="emit('choose', $event)"
       />
       <Liste
         :title="t('dashboard.dormantProjects')"
         :entities="dormantOnes"
-        :empty="t('dashboard.aucunProjetEnSommeil')"
+        :empty="t('dashboard.noDormantProject')"
         @choose="emit('choose', $event)"
       />
       <Liste
         :title="t('dashboard.orphanNotes')"
         :entities="orphanNotes(entities)"
-        :empty="t('dashboard.toutesLesNotesSontRattachees')"
+        :empty="t('dashboard.everyNoteAttached')"
         @choose="emit('choose', $event)"
       />
     </div>

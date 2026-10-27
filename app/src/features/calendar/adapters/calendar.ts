@@ -24,10 +24,10 @@ export class IcsCalendar implements CalendarPort {
     try {
       host = new URL(url).hostname
     } catch {
-      throw new DisplayableError('erreur.urlCalendrierInvalide', { url })
+      throw new DisplayableError('error.invalidCalendarUrl', { url })
     }
     if (!ALLOWED_HOSTS.includes(host)) {
-      throw new DisplayableError('erreur.hoteNonAutorise', {
+      throw new DisplayableError('error.hostNotAllowed', {
         host,
         autorises: ALLOWED_HOSTS.join(', '),
       })
@@ -35,7 +35,7 @@ export class IcsCalendar implements CalendarPort {
 
     const r = await fetchTauri(url, { method: 'GET' })
     if (!r.ok) {
-      throw new DisplayableError('erreur.calendrierStatut', { statut: r.status })
+      throw new DisplayableError('error.calendarStatus', { statut: r.status })
     }
     return r.text()
   }

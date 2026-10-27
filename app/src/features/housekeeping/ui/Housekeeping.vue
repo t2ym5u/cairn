@@ -46,13 +46,13 @@ const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)
 
 <template>
   <div class="mx-auto max-w-3xl px-8 py-6">
-    <h1 class="mb-1 text-xl font-semibold">{{ t('housekeeping.titre') }}</h1>
+    <h1 class="mb-1 text-xl font-semibold">{{ t('housekeeping.title') }}</h1>
     <p class="mb-5 max-w-prose text-sm text-doux">{{ t('housekeeping.intro') }}</p>
 
     <!-- ------------------------------------------------------ archivage -->
     <section class="mb-6 rounded-lg border border-bordure p-4">
       <div class="mb-2 flex items-baseline gap-2">
-        <h2 class="text-sm font-medium">{{ t('housekeeping.aArchiver') }}</h2>
+        <h2 class="text-sm font-medium">{{ t('housekeeping.toArchive') }}</h2>
         <button
           v-if="candidates.length"
           class="ml-auto rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
@@ -62,11 +62,11 @@ const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)
         </button>
       </div>
       <p class="mb-3 text-xs text-doux">
-        {{ t('housekeeping.aArchiverAide', { dayCount: seuil }) }}
+        {{ t('housekeeping.toArchiveHint', { dayCount: seuil }) }}
       </p>
 
       <p v-if="!candidates.length" class="text-sm text-doux">
-        {{ t('housekeeping.rienAArchiver') }}
+        {{ t('housekeeping.nothingToArchive') }}
       </p>
 
       <ul v-else class="mb-3 space-y-0.5">
@@ -125,7 +125,7 @@ const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)
       <p class="mb-3 text-xs text-doux">{{ t('housekeeping.orphansHelp') }}</p>
 
       <p v-if="!orphans.length" class="text-sm text-doux">
-        {{ t('housekeeping.rienDOrphelin') }}
+        {{ t('housekeeping.noOrphan') }}
       </p>
 
       <template v-else>
@@ -149,7 +149,7 @@ const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)
           :disabled="!keptOrphans.size"
           @click="emit('deleteFiles', [...keptOrphans])"
         >
-          {{ t('housekeeping.supprimer', { n: keptOrphans.size }) }}
+          {{ t('housekeeping.delete', { n: keptOrphans.size }) }}
         </button>
       </template>
     </section>

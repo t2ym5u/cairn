@@ -79,7 +79,7 @@ async function viaOllama(transcription: string): Promise<Extraction> {
     }),
   })
   if (!r.ok) {
-    throw new DisplayableError('erreur.ollamaStatut', { statut: r.status })
+    throw new DisplayableError('error.ollamaStatus', { statut: r.status })
   }
   const corps = (await r.json()) as { message?: { content?: string } }
   const text = corps.message?.content ?? ''
@@ -87,7 +87,7 @@ async function viaOllama(transcription: string): Promise<Extraction> {
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new DisplayableError('erreur.jsonInexploitable', { model: template })
+    throw new DisplayableError('error.unusableJson', { model: template })
   }
   return normalise(raw)
 }
@@ -95,7 +95,7 @@ async function viaOllama(transcription: string): Promise<Extraction> {
 async function viaClaude(transcription: string): Promise<Extraction> {
   const apiKey = await keychainKey()
   if (!apiKey) {
-    throw new DisplayableError('erreur.cleApiAbsente', {
+    throw new DisplayableError('error.apiKeyMissing', {
       service: KEYCHAIN_SERVICE,
       compte: KEYCHAIN_ACCOUNT,
     })
@@ -122,10 +122,10 @@ async function viaClaude(transcription: string): Promise<Extraction> {
   })
 
   if (reponse.stop_reason === 'refusal') {
-    throw new DisplayableError('erreur.requeteDeclinee')
+    throw new DisplayableError('error.requestDeclined')
   }
   if (!reponse.parsed_output) {
-    throw new DisplayableError('erreur.reponseNonConforme')
+    throw new DisplayableError('error.responseOffSchema')
   }
   return normalise(reponse.parsed_output)
 }
@@ -141,7 +141,7 @@ export class Extractor implements ExtractorPort {
 
   async extract(transcription: string, engine: ExtractionEngine): Promise<Extraction> {
     const text = transcription.trim()
-    if (!text) throw new DisplayableError('erreur.transcriptionVide')
+    if (!text) throw new DisplayableError('error.emptyTranscript')
     return engine === 'claude' ? viaClaude(text) : viaOllama(text)
   }
 }

@@ -27,12 +27,12 @@ const signals = computed(() =>
     class="mb-6 rounded-lg border border-bordure bg-surface p-4"
   >
     <div class="mb-2 flex items-baseline justify-between gap-4">
-      <h2 class="text-sm font-semibold">{{ t('digest.aujourdHui') }}</h2>
+      <h2 class="text-sm font-semibold">{{ t('digest.today') }}</h2>
       <button
         class="text-xs text-lien underline-offset-2 hover:underline"
         @click="emit('agenda')"
       >
-        {{ t('digest.voirLAgenda') }}
+        {{ t('digest.openAgenda') }}
       </button>
     </div>
 

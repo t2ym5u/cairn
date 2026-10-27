@@ -227,13 +227,13 @@ const fieldClass =
                 type="checkbox"
                 class="shrink-0"
                 :checked="j.reached"
-                :title="t(j.reached ? 'properties.franchi' : 'properties.aFranchir')"
+                :title="t(j.reached ? 'properties.reached' : 'properties.notReached')"
                 @change="toggleMilestone(i, $event)"
               />
               <input
                 type="text"
                 :value="j.title"
-                :placeholder="t('properties.intituleDuJalon')"
+                :placeholder="t('properties.milestoneName')"
                 :class="`${fieldClass} min-w-0 flex-1`"
                 :style="j.reached ? 'text-decoration: line-through' : ''"
                 @input="
@@ -249,7 +249,7 @@ const fieldClass =
               />
               <button
                 class="shrink-0 rounded px-1 py-0.5 text-xs text-faible hover:bg-erreur-fond hover:text-erreur"
-                :title="t('properties.retirerCeJalon')"
+                :title="t('properties.removeMilestone')"
                 @click="deleteMilestone(i)"
               >
                 ✕
@@ -260,7 +260,7 @@ const fieldClass =
             class="rounded px-1 py-0.5 text-xs text-doux hover:bg-survol"
             @click="milestoneDraft = addMilestone(milestoneRows)"
           >
-            {{ t('properties.jalon') }}
+            {{ t('properties.milestone') }}
           </button>
         </div>
 
@@ -294,7 +294,7 @@ const fieldClass =
           </li>
         </ul>
         <p class="px-1 text-xs text-faible">
-          {{ t('properties.modifiableDansLEditeurMarkdown') }}
+          {{ t('properties.editedInMarkdown') }}
         </p>
       </dd>
     </template>

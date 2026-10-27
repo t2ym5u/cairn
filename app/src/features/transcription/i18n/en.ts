@@ -4,21 +4,21 @@
 import type { Messages } from '../../../domain/i18n'
 
 const en: Messages = {
-  'transcription.allemand': 'German',
-  'transcription.anglais': 'English',
-  'transcription.attribuerChaquePassageAUn': 'Attribute each passage to a speaker',
-  'transcription.espagnol': 'Spanish',
-  'transcription.francais': 'French',
-  'transcription.identificationDesIntervenants': 'Identifying speakers…',
+  'transcription.german': 'German',
+  'transcription.english': 'English',
+  'transcription.attributeToSpeaker': 'Attribute each passage to a speaker',
+  'transcription.spanish': 'Spanish',
+  'transcription.french': 'French',
+  'transcription.identifyingSpeakers': 'Identifying speakers…',
   'transcription.speakers': 'speakers',
-  'transcription.ouvrirLEnregistrementDansL':
+  'transcription.openRecording':
     'Open the recording in the default application',
   'transcription.transcribe': 'Transcribe',
-  'transcription.retranscrire': 'Transcribe again',
-  'transcription.voixDistinguees':
+  'transcription.transcribeAgain': 'Transcribe again',
+  'transcription.voicesIdentified':
     '{n} speaker identified. The names are generic: replace them in the note, and add the participants in the meeting’s properties. | {n} speakers identified. The names are generic: replace them in the note, and add the participants in the meeting’s properties.',
-  'transcription.aucuneParoleDetectee': 'No speech detected in the recording.',
-  'transcription.diarisationEchouee':
+  'transcription.noSpeechDetected': 'No speech detected in the recording.',
+  'transcription.diarisationFailed':
     'Transcription succeeded, diarisation failed: {erreur}',
   'transcription.label': 'Transcription',
   'transcription.description':

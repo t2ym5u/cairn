@@ -119,13 +119,13 @@ const field =
 
 <template>
   <div class="mx-auto max-w-3xl px-8 py-6">
-    <h1 class="mb-4 text-xl font-semibold">{{ t('search.recherche') }}</h1>
+    <h1 class="mb-4 text-xl font-semibold">{{ t('search.search') }}</h1>
 
     <div class="flex items-center gap-2">
       <input
         v-model="text"
         type="search"
-        :placeholder="t('search.chercherDansToutesLesNotes')"
+        :placeholder="t('search.placeholder')"
         class="min-w-0 flex-1 rounded-lg border border-forte bg-transparent px-3 py-2 outline-none placeholder:text-faible focus:border-focus"
       />
       <!-- The toggle only appears when search by meaning is usable. -->
@@ -135,12 +135,12 @@ const field =
           :class="byDirection ? 'hover:bg-survol' : 'bg-actif'"
           @click="byDirection = false"
         >
-          {{ t('search.mots') }}
+          {{ t('search.words') }}
         </button>
         <button
           class="rounded-r-md px-2.5 py-1 text-sm"
           :class="byDirection ? 'bg-actif' : 'hover:bg-survol'"
-          :title="t('semantic.modeAide')"
+          :title="t('semantic.modeHint')"
           @click="byDirection = true"
         >
           {{ t('semantic.mode') }}
@@ -149,9 +149,9 @@ const field =
     </div>
 
     <p class="mt-1 text-xs text-doux">
-      <template v-if="byDirection">{{ t('semantic.modeAide') }}</template>
+      <template v-if="byDirection">{{ t('semantic.modeHint') }}</template>
       <!-- v-html : message du catalogue : notre texte -->
-      <span v-else v-html="t('search.grammaire')" />
+      <span v-else v-html="t('search.grammar')" />
     </p>
 
     <section class="mt-4 rounded-lg border border-bordure p-3">
@@ -191,19 +191,19 @@ const field =
 
       <div class="flex flex-wrap items-center gap-2">
         <select v-model="project" :class="field">
-          <option value="">{{ t('search.tousLesProjets') }}</option>
+          <option value="">{{ t('search.allProjects') }}</option>
           <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.title }}</option>
         </select>
-        <span class="text-xs text-doux">{{ t('search.modifieEntre') }}</span>
+        <span class="text-xs text-doux">{{ t('search.modifiedBetween') }}</span>
         <input v-model="depuis" type="date" :class="field" />
-        <span class="text-xs text-doux">{{ t('search.et') }}</span>
+        <span class="text-xs text-doux">{{ t('search.and') }}</span>
         <input v-model="jusqu" type="date" :class="field" />
         <button
           v-if="active"
           class="ml-auto text-xs text-doux underline-offset-2 hover:underline"
           @click="reset"
         >
-          {{ t('search.toutEffacer') }}
+          {{ t('search.clearAll') }}
         </button>
       </div>
     </section>
@@ -213,7 +213,7 @@ const field =
     </p>
 
     <p v-else-if="!active" class="mt-6 text-sm text-doux">
-      {{ t('search.saisisUnTermeOuChoisis') }}
+      {{ t('search.hint') }}
     </p>
 
     <template v-else>
@@ -227,7 +227,7 @@ const field =
 
       <ul class="mt-2 divide-y divide-douce rounded-lg border border-bordure">
         <li v-if="!results.length && !search" class="px-4 py-3 text-sm text-doux">
-          {{ t('search.aucuneNoteNeCorrespond') }}
+          {{ t('search.empty') }}
         </li>
         <li v-for="r in results" :key="r.entity.id">
           <button
