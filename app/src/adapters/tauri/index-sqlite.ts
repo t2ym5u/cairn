@@ -8,7 +8,15 @@
  */
 import Database from '@tauri-apps/plugin-sql'
 import type { Entity } from '../../domain/types'
-import type { Critere, CritereAgrege, Groupe, IndexPort, Resultat } from '../../ports'
+import type {
+  Champ,
+  Critere,
+  CritereAgrege,
+  Groupe,
+  IndexPort,
+  Resultat,
+} from '../../ports'
+import { lireChamp } from '../../domain/fields'
 import { requeteAgregation, requeteRecherche } from './sql'
 import { ErreurAffichable } from '../../domain/errors'
 import {
@@ -70,8 +78,18 @@ const SCHEMA = [
    )`,
 ]
 
-const field = (e: Entity, name: string): string | null => {
-  const v = (e as unknown as Record<string, unknown>)[name]
+/**
+ * Reads an entity field named by its **query** vocabulary.
+ *
+ * Indispensable, and it had been lost: the columns are named after what the
+ * user types — `projet`, `statut` — while the entity's own fields are
+ * English. Reading `e['projet']` yielded `undefined`, so every column but the
+ * identifier, the type, the title and the dates was indexed as NULL — and
+ * every filter on them silently matched nothing. `CHAMP_VERS_CODE` is the one
+ * place that translation is allowed to happen.
+ */
+const field = (e: Entity, champ: Champ): string | null => {
+  const v = lireChamp(e, champ)
   return v === undefined || v === null ? null : String(v)
 }
 
@@ -240,7 +258,7 @@ export class SqliteIndex implements IndexPort {
   async retroliens(id: string): Promise<Entity[]> {
     const db = await this.#base()
     const rows = await db.select<{ data: string }[]>(
-      `SELECT e.donnees AS donnees FROM liens l
+      `SELECT e.donnees AS data FROM liens l
        JOIN entites e ON e.id = l.source
        WHERE l.cible = $1 ORDER BY e.modifie DESC`,
       [id],
@@ -293,11 +311,11 @@ export class SqliteIndex implements IndexPort {
     if (!voisins.length) return []
 
     const trous = voisins.map((_, i) => `$${i + 1}`).join(', ')
-    const notes = await db.select<{ id: string; donnees: string }[]>(
-      `SELECT id, donnees FROM entites WHERE id IN (${trous})`,
+    const notes = await db.select<{ id: string; data: string }[]>(
+      `SELECT id, donnees AS data FROM entites WHERE id IN (${trous})`,
       voisins.map((v) => v.id),
     )
-    const par = new Map(notes.map((n) => [n.id, JSON.parse(n.donnees) as Entity]))
+    const par = new Map(notes.map((n) => [n.id, JSON.parse(n.data) as Entity]))
 
     // L'ordre vient du score, pas de SQL : `IN` ne le préserve pas. Et une
     // note disparue de l'index entre-temps est ignorée plutôt que rendue vide.

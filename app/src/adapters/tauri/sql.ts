@@ -143,7 +143,7 @@ export function requeteRecherche(c: Critere): Fragment {
   const tri = ordre(c.sort, fts ? 'score DESC' : 'e.modifie DESC')
 
   return {
-    sql: `SELECT e.donnees AS donnees, ${score} AS score, ${extracted} AS extrait
+    sql: `SELECT e.donnees AS data, ${score} AS score, ${extracted} AS extracted
           FROM ${source} ${where}
           ORDER BY ${tri}
           LIMIT $${params.length}`,
@@ -182,10 +182,10 @@ export function requeteAgregation(c: CritereAgrege): Fragment {
 
   params.push(Math.min(c.limite ?? 100, 1000))
   return {
-    sql: `SELECT ${key} AS cle, ${value} AS valeur
+    sql: `SELECT ${key} AS key, ${value} AS value
           FROM ${source} ${where}
           GROUP BY ${key}
-          ORDER BY valeur DESC
+          ORDER BY value DESC
           LIMIT $${params.length}`,
     params,
   }
