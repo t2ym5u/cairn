@@ -395,6 +395,11 @@ const en: Messages = {
   'dashboard.sansDestinataire': 'nobody named',
   'field.attendDe': 'Waiting on',
   'signal.attente': '{n} action waiting on someone | {n} actions waiting on someone',
+  'search.mots': 'Words',
+  'erreur.ollamaInjoignable':
+    'Ollama is not answering. Check it is running (ollama serve). ({detail})',
+  'erreur.lotIncomplet':
+    'Ollama returned {recu} vectors for {attendu} notes. Indexing stopped rather than misaligned.',
 }
 
 export default en

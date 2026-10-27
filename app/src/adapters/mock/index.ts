@@ -24,6 +24,8 @@ import { MockVault } from './vault'
 import { MockJournal } from '../../features/journal/adapters/journal-mock'
 import { mockDiarizer } from '../../features/transcription/adapters/diarizer-mock'
 import { ErreurAffichable } from '../../domain/errors'
+import { plusProches } from '../../features/semantic/domain/embedding'
+import { mockEmbedder } from '../../features/semantic/adapters/embedder-mock'
 
 const absent = (quoi: string) => (): never => {
   throw new ErreurAffichable('erreur.indisponibleEnFactice', { quoi })
@@ -100,7 +102,35 @@ class MockIndex implements IndexPort {
       .slice(0, critere.limite ?? 100)
   }
 
-  chercherSemantique = absent('Recherche sémantique')
+  /** Les vecteurs du coffre factice, en mémoire : pas de SQLite à simuler. */
+  readonly vecteurs = new Map<
+    string,
+    { vecteur: Float32Array; modele: string; maj: string }
+  >()
+
+  async majEmbedding(id: string, vecteur: Float32Array, modele: string, maj: string) {
+    this.vecteurs.set(id, { vecteur, modele, maj })
+  }
+
+  async etatEmbeddings() {
+    return Object.fromEntries(
+      [...this.vecteurs].map(([id, v]) => [id, { modele: v.modele, maj: v.maj }]),
+    )
+  }
+
+  async chercherSemantique(vecteur: Float32Array, limite = 20): Promise<Resultat[]> {
+    const voisins = plusProches(
+      vecteur,
+      [...this.vecteurs].map(([id, v]) => ({ id, vecteur: v.vecteur })),
+      limite,
+    )
+    const out: Resultat[] = []
+    for (const v of voisins) {
+      const entity = this.#entities.find((e) => e.id === v.id)
+      if (entity) out.push({ entity, score: v.score })
+    }
+    return out
+  }
   async retroliens(id: string) {
     const nu = id.replace(/\.md$/i, '')
     return this.#entities.filter((e) => e.links.some((l) => l === id || l === nu))
@@ -148,6 +178,7 @@ export function creerMockPlatform(): Platform {
     capture: mockCapture,
     calendrier: mockCalendrier,
     journal: new MockJournal(),
+    embedder: mockEmbedder,
     diarizer: mockDiarizer,
   }
 }

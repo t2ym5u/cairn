@@ -11,6 +11,11 @@ import type { Entity } from '../../domain/types'
 import type { Critere, CritereAgrege, Groupe, IndexPort, Resultat } from '../../ports'
 import { requeteAgregation, requeteRecherche } from './sql'
 import { ErreurAffichable } from '../../domain/errors'
+import {
+  plusProches,
+  versOctets,
+  versVecteur,
+} from '../../features/semantic/domain/embedding'
 
 const PREFIXE = 'sqlite:cairn-index'
 
@@ -243,35 +248,64 @@ export class SqliteIndex implements IndexPort {
     return rows.map((l) => JSON.parse(l.data) as Entity)
   }
 
-  /** Cosinus en force brute : quelques milliers de notes se comparent en ms (ADR-0005). */
-  async chercherSemantique(text: string, limite = 20): Promise<Resultat[]> {
-    void text
-    void limite
+  async majEmbedding(
+    id: string,
+    vecteur: Float32Array,
+    modele: string,
+    maj: string,
+  ): Promise<void> {
     const db = await this.#base()
-    const [{ n }] = await db.select<{ n: number }[]>(
-      'SELECT COUNT(*) AS n FROM embeddings',
+    await db.execute(
+      `INSERT INTO embeddings (id, modele, vecteur, maj) VALUES ($1, $2, $3, $4)
+       ON CONFLICT(id) DO UPDATE SET modele = $2, vecteur = $3, maj = $4`,
+      [id, modele, versOctets(vecteur), maj],
     )
-    if (!n) {
-      throw new ErreurAffichable('erreur.aucunEmbedding')
+  }
+
+  async etatEmbeddings(): Promise<Record<string, { modele: string; maj: string }>> {
+    const db = await this.#base()
+    const rows = await db.select<{ id: string; modele: string; maj: string }[]>(
+      'SELECT id, modele, maj FROM embeddings',
+    )
+    return Object.fromEntries(rows.map((r) => [r.id, { modele: r.modele, maj: r.maj }]))
+  }
+
+  /**
+   * Cosinus en force brute : quelques milliers de notes se comparent en
+   * millisecondes (ADR-0005).
+   *
+   * Les vecteurs sont chargés d'un coup. Un index vectoriel ne commencerait à
+   * payer qu'à plusieurs centaines de milliers de documents — hors de portée
+   * d'un coffre personnel, et il faudrait du Rust.
+   */
+  async chercherSemantique(vecteur: Float32Array, limite = 20): Promise<Resultat[]> {
+    const db = await this.#base()
+    const rows = await db.select<{ id: string; vecteur: number[] }[]>(
+      'SELECT id, vecteur FROM embeddings',
+    )
+    if (!rows.length) throw new ErreurAffichable('erreur.aucunEmbedding')
+
+    const voisins = plusProches(
+      vecteur,
+      rows.map((r) => ({ id: r.id, vecteur: versVecteur(r.vecteur) })),
+      limite,
+    )
+    if (!voisins.length) return []
+
+    const trous = voisins.map((_, i) => `$${i + 1}`).join(', ')
+    const notes = await db.select<{ id: string; donnees: string }[]>(
+      `SELECT id, donnees FROM entites WHERE id IN (${trous})`,
+      voisins.map((v) => v.id),
+    )
+    const par = new Map(notes.map((n) => [n.id, JSON.parse(n.donnees) as Entity]))
+
+    // L'ordre vient du score, pas de SQL : `IN` ne le préserve pas. Et une
+    // note disparue de l'index entre-temps est ignorée plutôt que rendue vide.
+    const out: Resultat[] = []
+    for (const v of voisins) {
+      const entity = par.get(v.id)
+      if (entity) out.push({ entity, score: v.score })
     }
-    throw new ErreurAffichable('erreur.embeddingsNonCables')
+    return out
   }
-}
-
-/** Rebuilds a vector from a SQLite BLOB, returned as a byte array. */
-export const versVecteur = (octets: number[]): Float32Array =>
-  new Float32Array(new Uint8Array(octets).buffer)
-
-export function cosinus(a: Float32Array, b: Float32Array): number {
-  if (a.length !== b.length) return 0
-  let produit = 0
-  let normeA = 0
-  let normeB = 0
-  for (let i = 0; i < a.length; i++) {
-    produit += a[i] * b[i]
-    normeA += a[i] * a[i]
-    normeB += b[i] * b[i]
-  }
-  const d = Math.sqrt(normeA) * Math.sqrt(normeB)
-  return d === 0 ? 0 : produit / d
 }

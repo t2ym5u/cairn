@@ -7,12 +7,12 @@ dans `ADR/` — ce document ne recense que ce qui reste ouvert.
 
 ## Prochain
 
-### Recherche sémantique
+### Tests des adaptateurs Tauri
 
-Le réglage existe et **ne fait rien** : `chercherSemantique` lève une erreur et
-aucun composant ne l'appelle. Soit on câble les embeddings Ollama et le cosinus
-en TypeScript (la décision est prise, ADR-0005), soit on retire la bascule.
-Promettre une fonctionnalité absente est pire que son absence.
+`TauriVault` et `SqliteIndex` — le seul code qui **écrit dans le coffre** — ne
+sont couverts par aucun test, quand le domaine l'est par plus de quatre cents.
+C'est l'inverse du risque réel. Un système de fichiers en mémoire derrière les
+appels `plugin-fs` suffirait à les tester sans Tauri.
 
 ---
 

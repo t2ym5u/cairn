@@ -889,6 +889,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         <Recherche
           v-else-if="vuePrincipale === 'recherche'"
           :index="platform.index"
+          :embedder="settings.rechercheSemantique ? platform.embedder : undefined"
           :entities="entitesVisibles"
           :context="contexteActif"
           @choose="choose"
@@ -915,6 +916,9 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         <ReglagesPanneau
           v-else-if="vuePrincipale === 'reglages'"
           :journal="platform!.journal"
+          :entities="entities"
+          :index="platform!.index"
+          :embedder="platform!.embedder"
           :settings="settings"
           @update="majReglages"
           @reset="settings = { ...DEFAUTS }"

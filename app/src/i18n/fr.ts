@@ -400,6 +400,11 @@ const fr: Messages = {
   'field.attendDe': 'En attente de',
   'signal.attente':
     '{n} action en attente de quelqu’un | {n} actions en attente de quelqu’un',
+  'search.mots': 'Mots',
+  'erreur.ollamaInjoignable':
+    'Ollama ne répond pas. Vérifier qu’il tourne (ollama serve). ({detail})',
+  'erreur.lotIncomplet':
+    'Ollama a rendu {recu} vecteurs pour {attendu} notes. Indexation interrompue plutôt que désalignée.',
 }
 
 export default fr

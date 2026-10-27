@@ -3,13 +3,19 @@ import { computed, ref, watch } from 'vue'
 import { inventaireTags } from '../domain/fields'
 import { TYPES, type Entity, type EntityType } from '../domain/types'
 import { decouperExtrait } from '../domain/search'
-import type { Critere, IndexPort, Resultat } from '../ports'
+import type { Critere, EmbedderPort, IndexPort, Resultat } from '../ports'
 import { useT } from './i18n-context'
 import { messageDe } from '../domain/errors'
 
 const t = useT()
 
-const props = defineProps<{ index: IndexPort; entities: Entity[]; context?: string }>()
+const props = defineProps<{
+  index: IndexPort
+  entities: Entity[]
+  context?: string
+  /** Absent quand la recherche sémantique est désactivée. */
+  embedder?: EmbedderPort
+}>()
 const emit = defineEmits<{ choose: [id: string] }>()
 
 const text = ref('')
@@ -21,6 +27,16 @@ const jusqu = ref('')
 const results = ref<Resultat[]>([])
 const error = ref<string>()
 const cherche = ref(false)
+
+/**
+ * Deux modes, un seul champ.
+ *
+ * « Mots » interroge FTS5, « Sens » les vecteurs. Les filtres — type, tag,
+ * projet, dates — ne s'appliquent qu'au premier : un filtre sur une recherche
+ * vectorielle réduirait un classement déjà approximatif et donnerait
+ * l'illusion d'une précision qu'il n'a pas.
+ */
+const parSens = ref(false)
 
 const tousTags = computed(() => inventaireTags(props.entities))
 const projects = computed(() =>
@@ -47,9 +63,12 @@ const active = computed(() => {
 })
 
 let jeton = 0
+
+// Le mode et le critère déclenchent la même recherche : changer de mode ne
+// change pas ce qu'on cherche, seulement comment.
 watch(
-  critere,
-  async (c) => {
+  [critere, parSens],
+  async ([c]) => {
     if (!active.value) {
       results.value = []
       error.value = undefined
@@ -58,7 +77,12 @@ watch(
     const mien = ++jeton
     cherche.value = true
     try {
-      const r = await props.index.chercher(c)
+      const r =
+        parSens.value && props.embedder
+          ? await props.index.chercherSemantique(
+              (await props.embedder.plonger([text.value]))[0],
+            )
+          : await props.index.chercher(c)
       // An older query must not overwrite a newer one.
       if (mien === jeton) {
         results.value = r
@@ -97,15 +121,37 @@ const field =
   <div class="mx-auto max-w-3xl px-8 py-6">
     <h1 class="mb-4 text-xl font-semibold">{{ t('search.recherche') }}</h1>
 
-    <input
-      v-model="text"
-      type="search"
-      :placeholder="t('search.chercherDansToutesLesNotes')"
-      class="w-full rounded-lg border border-forte bg-transparent px-3 py-2 outline-none placeholder:text-faible focus:border-focus"
-    />
+    <div class="flex items-center gap-2">
+      <input
+        v-model="text"
+        type="search"
+        :placeholder="t('search.chercherDansToutesLesNotes')"
+        class="min-w-0 flex-1 rounded-lg border border-forte bg-transparent px-3 py-2 outline-none placeholder:text-faible focus:border-focus"
+      />
+      <!-- La bascule n'apparaît que si la recherche par le sens est utilisable. -->
+      <div v-if="embedder" class="flex shrink-0 rounded-md border border-forte">
+        <button
+          class="rounded-l-md px-2.5 py-1 text-sm"
+          :class="parSens ? 'hover:bg-survol' : 'bg-actif'"
+          @click="parSens = false"
+        >
+          {{ t('search.mots') }}
+        </button>
+        <button
+          class="rounded-r-md px-2.5 py-1 text-sm"
+          :class="parSens ? 'bg-actif' : 'hover:bg-survol'"
+          :title="t('semantic.modeAide')"
+          @click="parSens = true"
+        >
+          {{ t('semantic.mode') }}
+        </button>
+      </div>
+    </div>
+
     <p class="mt-1 text-xs text-doux">
-      <!-- eslint-disable-next-line vue/no-v-html -- message du catalogue : notre texte, jamais une saisie -->
-      <span v-html="t('search.grammaire')" />
+      <template v-if="parSens">{{ t('semantic.modeAide') }}</template>
+      <!-- eslint-disable-next-line vue/no-v-html -- message du catalogue : notre texte -->
+      <span v-else v-html="t('search.grammaire')" />
     </p>
 
     <section class="mt-4 rounded-lg border border-bordure p-3">

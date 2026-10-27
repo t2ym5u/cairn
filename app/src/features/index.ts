@@ -18,6 +18,7 @@ import { extraction } from './extraction/feature'
 import { formatting } from './formatting/feature'
 import { hub } from './hub/feature'
 import { journal } from './journal/feature'
+import { semantic } from './semantic/feature'
 import { quickCapture } from './quick-capture/feature'
 import { transcription } from './transcription/feature'
 import type { Fonctionnalite } from './types'
@@ -34,6 +35,7 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
   formatting,
   hub,
   quickCapture,
+  semantic,
 ]
 
 export { activee, apportsNote } from './types'

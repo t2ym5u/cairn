@@ -13,6 +13,7 @@ import { SherpaDiarizer } from '../../features/transcription/adapters/diarizer'
 import { Extracteur } from '../../features/extraction/adapters/extractor'
 import { SqliteIndex } from './index-sqlite'
 import { JournalFichier } from '../../features/journal/adapters/journal'
+import { OllamaEmbedder } from '../../features/semantic/adapters/embedder'
 import { DenoRunner } from '../../features/cells/adapters/runner'
 import { WhisperTranscriber } from '../../features/transcription/adapters/transcriber'
 import { TauriShell } from './shell'
@@ -31,6 +32,7 @@ export function creerTauriPlatform(): Platform {
     capture: new RaccourciCapture(),
     calendrier: new CalendrierIcs(),
     journal: new JournalFichier(),
+    embedder: new OllamaEmbedder(),
     diarizer: new SherpaDiarizer((path) => vault.lireBinaire(path)),
   }
 }

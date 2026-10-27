@@ -141,7 +141,16 @@ export interface IndexPort {
   /** Aggregation, computed in SQL so a custom page never loads the whole vault. */
   agreger(critere: CritereAgrege): Promise<Groupe[]>
   /** Semantic search: embeddings as BLOBs, cosine similarity in TypeScript (ADR-0005). */
-  chercherSemantique(text: string, limite?: number): Promise<Resultat[]>
+  chercherSemantique(vecteur: Float32Array, limite?: number): Promise<Resultat[]>
+  /** Stores a note's vector. Replaces the previous one. */
+  majEmbedding(
+    id: string,
+    vecteur: Float32Array,
+    modele: string,
+    maj: string,
+  ): Promise<void>
+  /** What is stored, to decide what has to be recomputed. */
+  etatEmbeddings(): Promise<Record<string, { modele: string; maj: string }>>
   /** Entities whose body links to `id` through a wikilink. */
   retroliens(id: string): Promise<Entity[]>
 }
@@ -289,6 +298,22 @@ export interface DiarizerPort {
 }
 
 /**
+ * Embeddings, for semantic search (ADR-0005).
+ *
+ * A port of its own rather than a method on the index: the index stores the
+ * vectors and compares them, the model produces them, and the two fail in
+ * completely different ways — a missing model is not a corrupt index.
+ */
+export interface EmbedderPort {
+  /** Identifier of the model in use. Changing it invalidates every vector. */
+  readonly modele: string
+  /** Whether the model is installed and answering. Never throws. */
+  disponible(): Promise<boolean>
+  /** One vector per text, in the same order. Throws if the batch comes back short. */
+  plonger(textes: string[]): Promise<Float32Array[]>
+}
+
+/**
  * The log of operations that changed the vault.
  *
  * Deliberately separate from `VaultPort`: this file lives in the application's
@@ -316,4 +341,5 @@ export interface Platform {
   calendrier: CalendrierPort
   journal: JournalPort
   diarizer: DiarizerPort
+  embedder: EmbedderPort
 }

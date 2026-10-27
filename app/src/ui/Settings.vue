@@ -19,7 +19,9 @@ import {
 import type { Encadre } from '../domain/callouts'
 import type { ReglesFormat } from '../features/formatting/domain/format'
 import { LANGUES_UI, type LangueUI } from '../domain/i18n'
-import type { JournalPort } from '../ports'
+import type { EmbedderPort, IndexPort, JournalPort } from '../ports'
+import type { Entity } from '../domain/types'
+import Embeddings from '../features/semantic/ui/Embeddings.vue'
 import Journal from '../features/journal/ui/Journal.vue'
 import { useT } from './i18n-context'
 import { ref } from 'vue'
@@ -123,7 +125,14 @@ const LIBELLE_LANGUE_UI: Record<LangueUI, string> = {
   en: 'English',
 }
 
-const props = defineProps<{ settings: Reglages; journal: JournalPort }>()
+const props = defineProps<{
+  settings: Reglages
+  journal: JournalPort
+  /** Pour l'indexation sémantique, qui se pilote depuis ici. */
+  entities: Entity[]
+  index: IndexPort
+  embedder: EmbedderPort
+}>()
 const emit = defineEmits<{ update: [patch: Partial<Reglages>]; reset: [] }>()
 
 const LIBELLE_THEME: Record<(typeof THEMES)[number], string> = {
@@ -832,8 +841,8 @@ const field =
               <span class="block text-sm font-medium">{{
                 t('settings.rechercheSemantique')
               }}</span>
-              <span class="block text-xs text-alerte">
-                {{ t('settings.embeddingsOllamaPasEncoreCablee') }}
+              <span class="block text-xs text-doux">
+                {{ t('semantic.description') }}
               </span>
             </span>
             <input
@@ -845,6 +854,17 @@ const field =
               "
             />
           </label>
+
+          <div v-if="settings.rechercheSemantique">
+            <label class="mt-3 mb-1 block text-sm">{{ t('semantic.modele') }}</label>
+            <input
+              type="text"
+              :class="`${field} w-full font-mono text-xs`"
+              :value="settings.modeleEmbedding"
+              @change="set('modeleEmbedding', ($event.target as HTMLInputElement).value)"
+            />
+            <Embeddings :entities="entities" :index="index" :embedder="embedder" />
+          </div>
         </div>
 
         <!-- Raccourcis -->

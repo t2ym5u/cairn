@@ -129,6 +129,14 @@ export interface Reglages {
   /** Whether ```mermaid fences are rendered. */
   diagrammes: boolean
   rechercheSemantique: boolean
+  /**
+   * Ollama model producing the vectors.
+   *
+   * `nomic-embed-text` by default: multilingual, small, and the one Ollama
+   * documents for this job. Changing it invalidates every stored vector —
+   * two models do not share a space.
+   */
+  modeleEmbedding: string
 
   // Preferences
   /** Interface language. The vault's own vocabulary never follows it. */
@@ -201,6 +209,7 @@ export const DEFAUTS: Reglages = {
   blocsHub: true,
   diagrammes: true,
   rechercheSemantique: false,
+  modeleEmbedding: 'nomic-embed-text',
 
   langueUI: 'systeme',
   formatageAuto: true,
@@ -296,6 +305,10 @@ export function normalise(raw: unknown): Reglages {
     blocsHub: booleen(o.blocsHub, DEFAUTS.blocsHub),
     diagrammes: booleen(o.diagrammes, DEFAUTS.diagrammes),
     rechercheSemantique: booleen(o.rechercheSemantique, DEFAUTS.rechercheSemantique),
+    modeleEmbedding:
+      typeof o.modeleEmbedding === 'string' && o.modeleEmbedding.trim()
+        ? o.modeleEmbedding.trim()
+        : DEFAUTS.modeleEmbedding,
 
     langueUI: dans(LANGUES_UI, o.langueUI, DEFAUTS.langueUI),
     formatageAuto: booleen(o.formatageAuto, DEFAUTS.formatageAuto),
