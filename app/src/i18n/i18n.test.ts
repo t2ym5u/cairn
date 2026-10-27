@@ -1,10 +1,10 @@
 /**
- * Les règles du multi-langue, vérifiées plutôt qu'écrites.
+ * The multi-language rules, checked rather than written down.
  *
- * Une traduction se dégrade en silence : une chaîne ajoutée en dur dans un
- * gabarit reste française pour toujours sans que rien ne proteste, et une clé
- * de fonctionnalité glissée dans le catalogue global ne se voit qu'au moment
- * de supprimer la fonctionnalité. Ces quatre tests sont le filet.
+ * A translation decays silently: a string hard-coded into a template stays
+ * French for ever with nothing to protest, and a feature key slipped into the
+ * global catalogue only shows up on the day the feature is deleted. These four
+ * tests are the net.
  */
 import { describe, expect, it } from 'vitest'
 import { FEATURES } from '../features'
@@ -12,7 +12,7 @@ import { catalogue } from './index'
 import en from './en'
 import fr from './fr'
 
-/** Les gabarits *et* les modules : une table de libellés vit dans un `.ts`. */
+/** Templates *and* modules: a label table lives in a `.ts`. */
 const SOURCES = import.meta.glob(['../**/*.vue', '../**/*.ts'], {
   query: '?raw',
   import: 'default',
@@ -26,7 +26,7 @@ const camel = (id: string) =>
     .join('')
 
 describe('les catalogues', () => {
-  it('couvrent les mêmes clés dans les deux langues', () => {
+  it('cover the same keys in both languages', () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort())
     for (const f of FEATURES) {
       if (!f.messages) continue
@@ -37,11 +37,11 @@ describe('les catalogues', () => {
   })
 
   /**
-   * La règle posée avec l'isolation : une fonctionnalité porte ses chaînes.
-   * Sans ce test, rien n'empêche d'en déposer une dans le catalogue global —
-   * et la supprimer laisserait alors une clé orpheline.
+   * The rule laid down with the isolation: a feature carries its own strings.
+   * Without this test, nothing stops one being dropped in the global
+   * catalogue — and deleting the feature would then leave an orphan key.
    */
-  it('rangent chaque clé de fonctionnalité sous son freeId', () => {
+  it('file every feature key under its id', () => {
     for (const f of FEATURES) {
       for (const langue of Object.values(f.messages ?? {})) {
         for (const cle of Object.keys(langue)) {
@@ -51,13 +51,13 @@ describe('les catalogues', () => {
     }
   })
 
-  it('ne laissent aucune clé de fonctionnalité dans le catalogue du noyau', () => {
+  it('leave no feature key in the core catalogue', () => {
     const prefixes = FEATURES.map((f) => `${camel(f.id)}.`)
     const intruses = Object.keys(fr).filter((c) => prefixes.some((p) => c.startsWith(p)))
     expect(intruses).toEqual([])
   })
 
-  it('fusionnent noyau et fonctionnalités sans perdre de clé', () => {
+  it('merge core and features without losing a key', () => {
     const tout = catalogue('en')
     expect(Object.keys(tout).length).toBeGreaterThan(Object.keys(en).length)
     for (const c of Object.keys(en)) expect(tout).toHaveProperty(c)
@@ -66,23 +66,23 @@ describe('les catalogues', () => {
     }
   })
 
-  it('n’ont aucune clé morte : tout ce qui est traduit est appelé', () => {
-    // On relève toute chaîne en forme de clé, et pas seulement les `t('…')` :
-    // une clé passe aussi par un ternaire ou une variable. Trop large rend le
-    // test indulgent, ce qui est le bon sens de l'erreur pour une clé morte.
+  it('have no dead key: everything translated is called', () => {
+    // We pick up every key-shaped string, not only the `t('…')` ones: a key
+    // also travels through a ternary or a variable. Too wide makes the test
+    // lenient, which is the right way to err for a dead key.
     const appels = new Set<string>()
     for (const [chemin, texte] of Object.entries(SOURCES)) {
-      // Les catalogues eux-mêmes ne comptent pas : une clé n'est pas vivante
-      // parce qu'elle est traduite, mais parce que quelqu'un la demande.
+      // The catalogues themselves do not count: a key is not alive because it
+      // is translated, but because someone asks for it.
       if (/\/i18n\/(fr|en)\.ts$/.test(chemin)) continue
       for (const m of texte.matchAll(/'([a-z][\w-]*(?:\.[\w-]+)+)'/g)) appels.add(m[1])
-      // Les clés construites, comme `settings.langue.${l}`. Le motif est
-      // ancré sur le dos-d'accent : sans ancrage, un fragment quelconque de
-      // littéral gabarit — un « s » — devenait un préfixe qui validait tout.
+      // Built keys, such as `settings.langue.${l}`. The pattern is anchored on
+      // the backtick: without that anchor, any fragment of a template literal
+      // — an « s » — became a prefix that validated everything.
       for (const m of texte.matchAll(/`([a-z][\w-]*(?:\.[\w-]+)*\.)\$\{/g))
         appels.add(m[1])
-      // Les options d'un `select` sont traduites sous leur préfixe, par une
-      // clé entièrement construite : `${c.optionsPrefixe}.${o}`.
+      // A `select`'s options are translated under their prefix, by a key built
+      // entirely: `${c.optionsPrefixe}.${o}`.
       for (const m of texte.matchAll(/optionsPrefixe: '(\w+)'/g)) appels.add(`${m[1]}.`)
     }
     const vivante = (c: string) =>
@@ -98,14 +98,14 @@ describe('les catalogues', () => {
 
 describe('les scripts', () => {
   /**
-   * Les tables de libellés sont le second endroit où le français repousse.
+   * Label tables are the second place where French grows back.
    *
-   * Une exception assumée : les noms de langues, écrits dans leur propre
-   * langue — quelqu'un tombé dans la mauvaise doit reconnaître la sienne.
+   * One exception we own up to: language names, written in their own language
+   * — someone who fell into the wrong one must recognise theirs.
    */
   const TOLERE = ['Système / System', 'Français']
 
-  it('ne gardent aucun libellé français en dur', () => {
+  it('keep no hard-coded French label', () => {
     const fautifs: string[] = []
     for (const [chemin, brut] of Object.entries(SOURCES)) {
       if (!chemin.endsWith('.vue')) continue
@@ -126,13 +126,13 @@ describe('les scripts', () => {
 
 describe('les gabarits', () => {
   /**
-   * Le test qui empêche la traduction de pourrir.
+   * The test that keeps the translation from rotting.
    *
-   * Un accent dans un nœud de texte ou un `title=` signifie une chaîne écrite
-   * en dur : elle resterait française dans l'interface anglaise. Les
-   * commentaires HTML et le contenu de `<code>` ne comptent pas.
+   * An accent in a text node or a `title=` means a hard-coded string: it would
+   * stay French in the English interface. HTML comments and the content of
+   * `<code>` do not count.
    */
-  it('ne contiennent plus de français en dur', () => {
+  it('no longer contain hard-coded French', () => {
     const fautifs: string[] = []
     for (const [chemin, brut] of Object.entries(SOURCES)) {
       if (!chemin.endsWith('.vue')) continue
@@ -144,7 +144,7 @@ describe('les gabarits', () => {
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/<code[\s\S]*?<\/code>/g, '')
         .replace(/<pre[\s\S]*?<\/pre>/g, '')
-        // Les expressions Vue sont du code, pas du texte affiché.
+        // Vue expressions are code, not displayed text.
         .replace(/\{\{[\s\S]*?\}\}/g, '')
         .replace(/\s(?::|@|v-)[\w:.-]+="[^"]*"/g, '')
       for (const ligne of tpl.split('\n')) {

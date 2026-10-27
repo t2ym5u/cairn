@@ -1,14 +1,14 @@
 /**
- * Ce que Biome ne voit pas dans un gabarit Vue.
+ * What Biome cannot see in a Vue template.
  *
- * Biome ne lit que le bloc `<script>` d'un fichier `.vue` — la moitié du code
- * de ce répertoire lui échappe. Deux règles d'`eslint-plugin-vue` y attrapaient
- * de vrais défauts, et elles deviennent donc des tests : c'est la convention
- * du dépôt pour tout ce qui lui est propre (`architecture.test.ts`,
+ * Biome only reads the `<script>` block of a `.vue` file — half the code in
+ * that directory escapes it. Two `eslint-plugin-vue` rules were catching real
+ * defects there, so they become tests instead: that is this repository's
+ * convention for everything specific to it (`architecture.test.ts`,
  * `i18n/i18n.test.ts`).
  *
- * La troisième chose perdue — le formatage des gabarits — n'a pas d'équivalent
- * et c'est une dette assumée, inscrite dans la ROADMAP.
+ * The third thing lost — template formatting — has no equivalent, and is a
+ * debt we own up to, recorded in the ROADMAP.
  */
 import { describe, expect, it } from 'vitest'
 
@@ -31,15 +31,15 @@ const BOUCLE = /v-for="\(?\s*([\w$]+)/g
 
 describe('les gabarits', () => {
   /**
-   * Le défaut qui a mordu quatre fois.
+   * The defect that bit four times.
    *
-   * `v-for="t in tags"` éclipse le translator injecté : l'appel `t('…')`
-   * appelle alors le tag. Rien ne plante — la chaîne s'affiche brute, ou le
-   * type s'affiche à la place de son libellé — et c'est pour ça que ça passe
-   * inaperçu. Corrigé à la main dans `TagManager`, `Tags`, `NewNote` et
-   * `Settings` ; découvert dans `Search` par le linteur, trois fois.
+   * `v-for="t in tags"` shadows the injected translator: the call `t('…')`
+   * then calls the tag. Nothing crashes — the string shows up raw, or the
+   * type shows up instead of its label — and that is why it goes unnoticed.
+   * Fixed by hand in `TagManager`, `Tags`, `NewNote` and `Settings`; found in
+   * `Search` by the linter, three times over.
    */
-  it('ne laissent aucune boucle éclipser une liaison injectée', () => {
+  it('let no loop shadow an injected binding', () => {
     const fautifs: string[] = []
     for (const [chemin, brut] of Object.entries(SOURCES)) {
       for (const m of gabarit(brut).matchAll(BOUCLE)) {
@@ -50,21 +50,21 @@ describe('les gabarits', () => {
   })
 
   /**
-   * Le défaut qui a mis le tableau de bord en bas de all les notes.
+   * The defect that put the dashboard underneath every note.
    *
-   * Deux panneaux en surimpression s'étaient glissés **au milieu** d'une
-   * chaîne de vues. La chaîne restait syntaxiquement valide — Vue n'a rien
-   * dit, le typage non plus — mais elle avait changé de tête : les branches
-   * suivantes se rattachaient à `v-if="refusProjet"`, et le `v-else` final,
-   * le tableau de bord, s'affichait dès qu'aucun refus n'était en cours.
+   * Two overlay panels had slipped **into the middle** of a chain of views.
+   * The chain stayed syntactically valid — Vue said nothing, nor did the type
+   * checker — but it had changed its head: the following branches now hung off
+   * `v-if="refusProjet"`, and the final `v-else`, the dashboard, showed up
+   * whenever no refusal was in progress.
    *
-   * La chaîne cassée n'est donc pas détectable en tant que telle. Ce qui
-   * l'est, c'est la cause : **une surimpression n'a rien à faire dans une
-   * chaîne de vues.** Elle flotte au-dessus de tout, sa condition ne regarde
-   * qu'elle, et un `v-else` sur elle ne veut rien dire.
+   * The broken chain is therefore not detectable as such. What is, is the
+   * cause: **an overlay has no business inside a chain of views.** It floats
+   * above everything, its condition concerns only itself, and a `v-else` on it
+   * means nothing.
    */
-  it('ne mettent aucune surimpression dans une chaîne de vues', () => {
-    // Les composants dont la racine est `fixed inset-0`.
+  it('put no overlay inside a chain of views', () => {
+    // The components whose root is `fixed inset-0`.
     const surimpressions = new Set<string>()
     for (const [chemin, brut] of Object.entries(SOURCES)) {
       const premier = gabarit(brut).trim().split('\n').slice(0, 4).join(' ')
@@ -79,7 +79,7 @@ describe('les gabarits', () => {
     const fautifs: string[] = []
     for (const [chemin, brut] of Object.entries(SOURCES)) {
       const lignes = gabarit(brut).split('\n')
-      /** Dernière balise ouvrante vue à chaque niveau d'indentation. */
+      /** Last opening tag seen at each indentation level. */
       const precedent = new Map<number, string>()
 
       lignes.forEach((ligne, i) => {
@@ -91,8 +91,8 @@ describe('les gabarits', () => {
           .join('\n')
           .split('>')[0]
 
-        // Une surimpression porte sa propre condition ; ce qui la suit ne
-        // doit pas s'y enchaîner.
+        // An overlay carries its own condition; what follows it must not
+        // chain onto it.
         if (
           /\sv-else(-if)?[=\s>]/.test(balise) &&
           estSurimpression(precedent.get(indent) ?? '')
@@ -106,19 +106,19 @@ describe('les gabarits', () => {
   })
 
   /**
-   * `v-html` reste permis, mais jamais sans sa raison écrite.
+   * `v-html` stays allowed, but never without its reason written down.
    *
-   * C'était l'intérêt de garder la règle active plutôt que de l'éteindre :
-   * elle force à écrire l'argument. Trois catégories vérifiées à ce jour — le
-   * logo, le Markdown rendu avec `html: false`, et les messages du catalogue.
+   * That was the point of keeping the rule on rather than switching it off: it
+   * forces the argument to be written. Three categories checked so far — the
+   * logo, Markdown rendered with `html: false`, and catalogue messages.
    */
   it('justifient chaque `v-html`', () => {
     const fautifs: string[] = []
     for (const [chemin, brut] of Object.entries(SOURCES)) {
       const lignes = gabarit(brut).split('\n')
       lignes.forEach((ligne, i) => {
-        // `v-html=` et non `v-html` : la ligne de justification contient le
-        // mot elle aussi, et se signalait donc comme une faute.
+        // `v-html=` and not `v-html`: the justification line contains the word
+        // too, and so flagged itself as a fault.
         if (!ligne.includes('v-html=')) return
         const amont = lignes.slice(Math.max(0, i - 8), i).join('\n')
         if (!/<!--\s*v-html\s*:/.test(amont)) fautifs.push(`${chemin}:${i + 1}`)

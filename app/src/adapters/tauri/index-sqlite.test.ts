@@ -1,12 +1,13 @@
 /**
- * `SqliteIndex`, sur **du vrai SQLite**.
+ * `SqliteIndex`, against **real SQLite**.
  *
- * `node:sqlite` remplace `plugin-sql` : même moteur, FTS5 compris. Simuler la
- * base aurait testé l'imitation plutôt que le schéma — or c'est le schéma, les
- * requêtes et l'accentuation qui cassent en silence.
+ * `node:sqlite` stands in for `plugin-sql`: same engine, FTS5 included.
+ * Simulating the database would have tested the imitation rather than the
+ * schema — and it is the schema, the queries and the accent folding that break
+ * silently.
  *
- * L'index est reconstructible (ADR-0001) : rien ici ne vérifie qu'il survit,
- * seulement qu'il répond juste.
+ * The index is rebuildable (ADR-0001): nothing here checks that it survives,
+ * only that it answers correctly.
  */
 import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -18,9 +19,9 @@ import type { Entity } from '../../domain/types'
 let brute: DatabaseSync
 
 /**
- * `plugin-sql` numérote ses paramètres (`$1`), `node:sqlite` les veut
- * positionnels. Un même `$n` peut revenir plusieurs fois — dans un `UPSERT`
- * notamment — donc on reconstruit la liste dans l'ordre des occurrences.
+ * `plugin-sql` numbers its parameters (`$1`), `node:sqlite` wants them
+ * positional. The same `$n` can come back several times — in an `UPSERT`
+ * notably — so the list is rebuilt in order of occurrence.
  */
 function place(sql: string, params: unknown[]): [string, unknown[]] {
   const ordered: unknown[] = []
@@ -54,7 +55,7 @@ vi.mock('@tauri-apps/plugin-sql', () => ({
   },
 }))
 
-/** Les tableaux d'octets voyagent en BLOB ; le reste tel quel. */
+/** Byte arrays travel as BLOBs; everything else as it stands. */
 const toSql = (v: unknown) =>
   Array.isArray(v) ? new Uint8Array(v as number[]) : (v as never)
 
@@ -86,7 +87,7 @@ describe('recherche plein texte', () => {
     note('b.md', 'type: note\ntitre: Autre chose', 'du contenu sans rapport'),
   ]
 
-  it('trouve par le titre et par le corps', async () => {
+  it('finds by title and by body', async () => {
     const i = await index(coffre)
     expect((await i.chercher({ text: 'réunion' })).map((r) => r.entity.id)).toEqual([
       'a.md',
@@ -97,10 +98,10 @@ describe('recherche plein texte', () => {
   })
 
   /**
-   * `remove_diacritics 2` : chercher « reunion » doit trouver « réunion ».
-   * C'est le genre de réglage qu'on croit posé et qui ne l'est pas.
+   * `remove_diacritics 2`: searching « reunion » must find « réunion ».
+   * The kind of setting one believes is set, and is not.
    */
-  it('ignore les accents, dans les deux sens', async () => {
+  it('ignores accents, in both directions', async () => {
     const i = await index(coffre)
     expect((await i.chercher({ text: 'reunion' })).map((r) => r.entity.id)).toEqual([
       'a.md',
@@ -145,8 +146,8 @@ describe('filtres', () => {
   })
 })
 
-describe('rétroliens', () => {
-  it('trouve qui pointe vers une note, dans les deux écritures du lien', async () => {
+describe('backlinks', () => {
+  it('finds who points at a note, in both spellings of the link', async () => {
     const i = await index([
       note('cible.md', 'type: note\ntitre: Cible'),
       note('x.md', 'type: note\ntitre: X', 'voir [[cible]]'),
@@ -160,8 +161,8 @@ describe('rétroliens', () => {
   })
 })
 
-describe('mise à jour incrémentale', () => {
-  it('remplace une entrée sans toucher aux autres', async () => {
+describe('incremental update', () => {
+  it('replaces one entry without touching the others', async () => {
     const i = await index([
       note('a.md', 'type: note\ntitre: Avant'),
       note('b.md', 'type: note\ntitre: Bee'),
@@ -171,13 +172,13 @@ describe('mise à jour incrémentale', () => {
     expect((await i.chercher({ text: 'apres' })).map((r) => r.entity.id)).toEqual([
       'a.md',
     ])
-    // L'ancien titre ne doit plus répondre : un index FTS qui garde les deux
-    // rend des résultats fantômes.
+    // The old title must no longer answer: an FTS index that keeps both
+    // returns phantom results.
     expect(await i.chercher({ text: 'avant' })).toEqual([])
     expect((await i.chercher({ text: 'bee' })).map((r) => r.entity.id)).toEqual(['b.md'])
   })
 
-  it('retire une entrée et ses liens', async () => {
+  it('removes an entry and its links', async () => {
     const i = await index([
       note('a.md', 'type: note\ntitre: A', 'voir [[b]]'),
       note('b.md', 'type: note\ntitre: B'),
@@ -188,7 +189,7 @@ describe('mise à jour incrémentale', () => {
   })
 })
 
-describe('agrégation', () => {
+describe('aggregation', () => {
   it('compte par groupe', async () => {
     const i = await index([
       note('a.md', 'type: action\ntitre: A\nstatut: a-faire'),
@@ -210,7 +211,7 @@ describe('agrégation', () => {
 describe('embeddings', () => {
   const v = (x: number, y: number) => new Float32Array([x, y])
 
-  it('stocke un vecteur et le relit à l’identique', async () => {
+  it('stores a vector and reads it back identical', async () => {
     const i = await index([note('a.md', 'type: note\ntitre: A')])
     await i.majEmbedding('a.md', v(0.5, -0.25), 'm', '2026-03-01')
     expect(await i.etatEmbeddings()).toEqual({
@@ -218,7 +219,7 @@ describe('embeddings', () => {
     })
   })
 
-  it('remplace le vecteur d’une note déjà indexée', async () => {
+  it('replaces the vector of an already indexed note', async () => {
     const i = await index([note('a.md', 'type: note\ntitre: A')])
     await i.majEmbedding('a.md', v(1, 0), 'm', '2026-03-01')
     await i.majEmbedding('a.md', v(0, 1), 'm2', '2026-03-02')
@@ -227,7 +228,7 @@ describe('embeddings', () => {
     })
   })
 
-  it('classe par proximité, et rend les entités', async () => {
+  it('ranks by closeness, and returns the entities', async () => {
     const i = await index([
       note('proche.md', 'type: note\ntitre: Proche'),
       note('loin.md', 'type: note\ntitre: Loin'),
@@ -240,16 +241,16 @@ describe('embeddings', () => {
     expect(r[0].score).toBeGreaterThan(0.9)
   })
 
-  it('refuse plutôt que de render vide quand rien n’est indexé', async () => {
+  it('refuses rather than returning empty when nothing is indexed', async () => {
     const i = await index([note('a.md', 'type: note\ntitre: A')])
     await expect(i.chercherSemantique(v(1, 0))).rejects.toThrow(/aucunEmbedding/)
   })
 
   /**
-   * Les vectors survivent à une reconstruction : recalculer une
-   * transcription entière coûte des minutes. Seuls les orphans partent.
+   * The vectors survive a rebuild: recomputing a whole transcription costs
+   * minutes. Only the orphans go.
    */
-  it('survit à une reconstruction, sauf les orphans', async () => {
+  it('survives a rebuild, except the orphans', async () => {
     const i = await index([
       note('a.md', 'type: note\ntitre: A'),
       note('b.md', 'type: note\ntitre: B'),

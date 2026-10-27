@@ -8,22 +8,22 @@ describe('urlEditeur', () => {
     )
   })
 
-  it('utilise le schéma de Cursor', () => {
+  it('uses Cursor’s scheme', () => {
     expect(urlEditeur('cursor', '/a/b')).toBe('cursor://file/a/b')
   })
 
-  it("rend null pour l'application par défaut", () => {
+  it("returns null for the default application", () => {
     expect(urlEditeur('systeme', '/a/b')).toBeNull()
   })
 
-  it('encode segment par segment, sans échapper les séparateurs', () => {
+  it('encodes segment by segment, without escaping the separators', () => {
     // Encoding the whole path would destroy the path's structure.
     expect(urlEditeur('vscode', '/Users/moi/mon projet/sous dossier')).toBe(
       'vscode://file/Users/moi/mon%20projet/sous%20dossier',
     )
   })
 
-  it('tolère les barres obliques superflues', () => {
+  it('tolerates superfluous slashes', () => {
     expect(urlEditeur('vscode', '//a//b/')).toBe('vscode://file/a/b')
   })
 })

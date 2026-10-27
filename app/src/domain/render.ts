@@ -97,7 +97,7 @@ md.core.ruler.push('taches', (state) => {
     const ligne = tokens[i].map?.[0]
     if (ligne === undefined) continue
 
-    // Le contenu du premier paragraphe de l'élément.
+    // The content of the item's first paragraph.
     const inline = tokens.slice(i + 1, i + 4).find((j) => j.type === 'inline')
     if (!inline) continue
     const m = inline.content.match(INLINE_TASK)

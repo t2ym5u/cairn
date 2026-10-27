@@ -275,8 +275,8 @@ export function resume(
   const languishing = languishingCaptures(entities, seuilInbox, maintenant)
   const noProject = entities.filter(isProject).length === 0
 
-  // Un signal porte sa clé et ses paramètres ; l'accord et la langue sont
-  // l'affaire de l'interface, qui seule sait laquelle est active.
+  // A signal carries its key and its parameters; agreement and language are
+  // the interface's business, since it alone knows which one is active.
   const signals: Signal[] = [
     {
       key: 'retard',
@@ -309,9 +309,9 @@ export function resume(
       params: { n: dormants.length, jours: dormantThreshold },
     },
     /*
-     * L'inbox s'aggrave avec le temps : une capture d'hier est normale, une
-     * capture de la semaine dernière est une idée qu'on est en train de
-     * perdre. C'est la seule gravité variable du résumé, et c'est voulu.
+     * The inbox gets worse with time: yesterday's capture is normal, last
+     * week's is an idea in the process of being lost. It is the only signal in
+     * the summary whose severity varies, and that is deliberate.
      */
     {
       key: 'inbox',
@@ -319,7 +319,7 @@ export function resume(
       nombre: captures.length,
       params: { n: captures.length },
     },
-    // Ce qui attend n'est pas une alerte : c'est une relance à envisager.
+    // What is waiting is not an alert: it is a follow-up to consider.
     {
       key: 'attente',
       gravite: 'information',

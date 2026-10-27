@@ -126,12 +126,12 @@ const SEEDS: Record<
 export function seedFiles(now = new Date(), locale: Locale = 'fr'): SeedFile[] {
   const d = today(now)
   /**
-   * Tout ce qui est semé est une `note`, et c'est une règle.
+   * Everything seeded is a `note`, and that is a rule.
    *
-   * Semer une décision ou un projet d'exemple ajouterait une unité au
-   * compteur correspondant — et corromprait les indicateurs mêmes que
-   * l'application existe pour render fiables. Les exemples **montrent** les
-   * autres types ; ils n'en fabriquent pas.
+   * Seeding an example decision or project would add one to the matching
+   * counter — and corrupt the very indicators this application exists to make
+   * trustworthy. The examples **show** the other types; they do not
+   * manufacture any.
    */
   const front = (title: string, extra = '') =>
     `---\ntype: note\ntitre: ${title}\n${extra}cree: ${d}\nmodifie: ${d}\n---\n`

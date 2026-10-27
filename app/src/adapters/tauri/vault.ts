@@ -89,7 +89,7 @@ export class TauriVault implements VaultPort {
         })),
       )
     } catch {
-      // Un dossier illisible est rapporté vide : l'accueil doit rester utilisable.
+      // An unreadable folder is reported empty: onboarding must stay usable.
       return []
     }
   }

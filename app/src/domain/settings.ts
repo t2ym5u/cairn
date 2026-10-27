@@ -58,7 +58,7 @@ export type Engine = (typeof ENGINES)[number]
 export { EDITEURS, LIBELLE_EDITEUR, type CodeEditor } from './external-editor'
 
 export interface Coffre {
-  /** Identifiant local : sert de nom de fichier d'index. */
+  /** Local identifier: doubles as the index file name. */
   id: string
   name: string
   path: string
@@ -507,9 +507,9 @@ export function apply(r: Settings, root: HTMLElement): void {
   root.style.setProperty('--taille-note', `${r.tailleTexte}px`)
 
   /*
-   * Les encadrés passent par une feuille générée : une règle par type, ce
-   * qu'aucun style en ligne ne peut faire depuis un rendu Markdown pur.
-   * L'élément est réutilisé, jamais empilé.
+   * Callouts go through a generated stylesheet: one rule per type, which no
+   * inline style can do from a pure Markdown render. The element is reused,
+   * never stacked.
    */
   const doc = root.ownerDocument
   const id = 'callouts-perso'

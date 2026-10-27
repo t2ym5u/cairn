@@ -146,8 +146,8 @@ export function flux(entities: Entity[], weeks = 12, maintenant = Date.now()): W
 
   for (const e of entities) {
     if (isAction(e)) {
-      // `dans()` n'est appelée qu'une fois par relevé : l'écrire deux fois
-      // dans un `&&` la faisait chercher le seau deux fois pour rien.
+      // `dans()` is called once per reading: writing it twice inside an `&&`
+      // made it look the bucket up twice for nothing.
       const ouverte = dans(e.created)
       if (ouverte) ouverte.ouvertes++
       if (e.status === 'fait') {
@@ -210,7 +210,7 @@ export function enAttente(entities: Entity[]): { qui: string; actions: Action[] 
   return (
     [...par]
       .map(([qui, actions]) => ({ qui, actions }))
-      // Qui bloque le plus d'abord ; « personne nommée » en dernier.
+      // Whoever blocks the most first; « nobody named » last.
       .sort(
         (x, y) =>
           Number(!x.qui) - Number(!y.qui) ||

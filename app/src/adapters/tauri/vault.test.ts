@@ -1,17 +1,17 @@
 /**
  * @vitest-environment jsdom
  *
- * `TauriVault` — le seul code qui **écrit dans le coffre de l'utilisateur**.
+ * `TauriVault` — the only code that **writes into the user's vault**.
  *
- * Il n'était couvert par aucun test quand le domaine l'était par plus de
- * quatre cents : l'inverse du risque réel. Le système de fichiers de
- * `plugin-fs` est remplacé par une implémentation en mémoire, ce qui suffit à
- * exercer tout ce qui compte ici — les chemins écrits, les dossiers ignorés,
- * et le filtrage de nos propres écritures.
+ * It was covered by no test at all while the domain was covered by more than
+ * four hundred: the inverse of where the risk is. `plugin-fs`'s file system is
+ * replaced by an in-memory one, which is enough to exercise everything that
+ * matters here — the paths written, the folders skipped, and the filtering of
+ * our own writes.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-/* ------------------------------------- un système de fichiers en mémoire */
+/* --------------------------------------------- an in-memory file system */
 
 interface Faux {
   fichiers: Map<string, string | Uint8Array>
@@ -24,7 +24,7 @@ const parent = (p: string) => p.split('/').slice(0, -1).join('/')
 vi.mock('@tauri-apps/plugin-fs', () => ({
   exists: async (p: string) => fs.fichiers.has(p) || fs.dossiers.has(p),
   mkdir: async (p: string) => {
-    // `recursive`: chaque segment compte comme créé.
+    // `recursive`: every segment counts as created.
     const parts = p.split('/')
     for (let i = 1; i <= parts.length; i++) fs.dossiers.add(parts.slice(0, i).join('/'))
   },
@@ -95,21 +95,21 @@ beforeEach(() => {
 /* ------------------------------------------------------------------ tests */
 
 describe('ouverture', () => {
-  it('refuse un dossier qui n’existe pas, plutôt que de l’adopter', async () => {
+  it('refuses a folder that does not exist, rather than adopting it', async () => {
     const v = new TauriVault()
     await expect(v.open('/nexiste/pas')).rejects.toThrow(/coffreIntrouvable/)
   })
 
   /**
-   * Les enregistrements audio n'ont rien à faire dans l'historique Git, et
-   * c'est irréversible une fois commité.
+   * Audio recordings have no business in the Git history, and that is
+   * irreversible once committed.
    */
-  it('complète le `.gitignore` à l’ouverture', async () => {
+  it('completes the `.gitignore` on opening', async () => {
     await coffre()
     expect(fs.fichiers.get('/coffre/.gitignore')).toContain('_audio/')
   })
 
-  it('ne le complète pas deux fois', async () => {
+  it('does not complete it twice', async () => {
     await coffre()
     const premier = fs.fichiers.get('/coffre/.gitignore') as string
     const v = new TauriVault()
@@ -117,7 +117,7 @@ describe('ouverture', () => {
     expect(fs.fichiers.get('/coffre/.gitignore')).toBe(premier)
   })
 
-  it('reste ouvrable même si le `.gitignore` ne peut pas être écrit', async () => {
+  it('stays openable even when the `.gitignore` cannot be written', async () => {
     const v = new TauriVault()
     fs.dossiers.add(RACINE)
     fs.fichiers.set('/coffre/.gitignore', new Uint8Array([1]) as never)
@@ -125,8 +125,8 @@ describe('ouverture', () => {
   })
 })
 
-describe('écriture', () => {
-  it('écrit au chemin de l’entité, et crée le dossier manquant', async () => {
+describe('writing', () => {
+  it('writes at the entity’s path, and creates the missing folder', async () => {
     const v = await coffre()
     await v.write({
       id: 'projets/refonte.md',
@@ -142,7 +142,7 @@ describe('écriture', () => {
     expect(fs.fichiers.get('/coffre/projets/refonte.md')).toContain('titre: Refonte')
   })
 
-  it('fait un aller-retour : ce qui est écrit se relit', async () => {
+  it('round-trips: what is written reads back', async () => {
     const v = await coffre()
     const ecrite = await v.write({
       id: 'a.md',
@@ -157,23 +157,23 @@ describe('écriture', () => {
     const relue = await v.read('a.md')
     expect(relue).toMatchObject({ id: 'a.md', title: 'A', tags: ['veille'] })
     expect(relue!.content).toBe('# A\n')
-    // `modifie` est posé à l'écriture, pas repris de l'entrée.
+    // `modifie` is stamped on write, not taken from the entry.
     expect(ecrite.modified).not.toBe('2026-01-01')
   })
 
-  it('rend null pour une note absente, plutôt que de lever', async () => {
+  it('returns null for a missing note, rather than throwing', async () => {
     const v = await coffre()
     await expect(v.read('absente.md')).resolves.toBeNull()
   })
 
-  it('refuse d’écrire sans coffre ouvert', async () => {
+  it('refuses to write with no vault open', async () => {
     const v = new TauriVault()
     await expect(v.read('a.md')).rejects.toThrow(/aucunCoffreOuvert/)
   })
 })
 
 describe('lister', () => {
-  it('ne rend que des `.md`, et descend dans les sous-dossiers', async () => {
+  it('returns `.md` files only, and walks into subfolders', async () => {
     const v = await coffre()
     writeFile('/coffre/a.md', '---\ntitre: A\n---\n')
     writeFile('/coffre/projets/b.md', '---\ntitre: B\n---\n')
@@ -181,7 +181,7 @@ describe('lister', () => {
     expect((await v.lister()).map((e) => e.id).sort()).toEqual(['a.md', 'projets/b.md'])
   })
 
-  /** Un coffre Obsidian ouvert tel quel ne doit pas ramener sa configuration. */
+  /** An Obsidian vault opened as it stands must not drag its configuration in. */
   it('ignore `.obsidian`, `.git`, `.trash` et `node_modules`', async () => {
     const v = await coffre()
     writeFile('/coffre/.obsidian/plugins/x.md', 'x')
@@ -194,17 +194,17 @@ describe('lister', () => {
 })
 
 describe('inspect', () => {
-  it('rend une liste vide sur un dossier illisible : l’accueil doit rester utilisable', async () => {
+  it('returns an empty list for an unreadable folder: onboarding must stay usable', async () => {
     const v = new TauriVault()
     await expect(v.inspect('/nexiste/pas')).resolves.toEqual([])
   })
 
-  it('marque les dossiers d’une barre oblique, et ne filtre rien', async () => {
+  it('marks folders with a slash, and filters nothing', async () => {
     const v = await coffre()
     writeFile('/coffre/notes/a.md', 'x')
     writeFile('/coffre/b.md', 'x')
-    // `inspect` sert l'écran d'accueil : il rend ce qui est là, tel quel —
-    // c'est `lister` qui décide ce qui est une note.
+    // `inspect` serves the welcome screen: it returns what is there, as it is —
+    // it is `lister` that decides what counts as a note.
     expect((await v.inspect(RACINE)).sort()).toEqual(['.gitignore', 'b.md', 'notes/'])
   })
 })
@@ -214,10 +214,10 @@ describe('le surveillant', () => {
     ecouteur!({ type: suppression ? { remove: {} } : 'any', paths })
 
   /**
-   * Le filtrage de nos propres écritures : sans lui, chaque enregistrement
-   * déclenchait un rechargement de ce qu'on venait d'écrire.
+   * The filtering of our own writes: without it, every save triggered a
+   * reload of what we had just written.
    */
-  it('n’écoute pas ce que nous venons d’écrire', async () => {
+  it('does not listen to what we have just written', async () => {
     const v = await coffre()
     const vus: unknown[] = []
     await v.watch((e) => vus.push(...e))
@@ -236,7 +236,7 @@ describe('le surveillant', () => {
     expect(vus).toEqual([])
   })
 
-  it('écoute une modification venue d’ailleurs', async () => {
+  it('listens to a change that came from elsewhere', async () => {
     const v = await coffre()
     const vus: unknown[] = []
     await v.watch((e) => vus.push(...e))
@@ -252,7 +252,7 @@ describe('le surveillant', () => {
     expect(vus).toEqual([{ id: 'partie.md', genre: 'suppression' }])
   })
 
-  it('écarte ce qui n’est pas une note du coffre', async () => {
+  it('drops what is not a note of the vault', async () => {
     const v = await coffre()
     const vus: unknown[] = []
     await v.watch((e) => vus.push(...e))
@@ -265,7 +265,7 @@ describe('le surveillant', () => {
     expect(vus).toEqual([])
   })
 
-  it('rouvre l’écoute d’un fichier passé la fenêtre d’écriture', async () => {
+  it('listens again to a file once the write window has passed', async () => {
     vi.useFakeTimers()
     try {
       const v = await coffre()

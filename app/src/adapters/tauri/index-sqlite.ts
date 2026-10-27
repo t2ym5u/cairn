@@ -55,7 +55,14 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS idx_entites_statut ON entites(statut)`,
   `CREATE INDEX IF NOT EXISTS idx_entites_contexte ON entites(contexte)`,
   `CREATE INDEX IF NOT EXISTS idx_entites_modifie ON entites(modifie)`,
-  // remove_diacritics 2: searching « reunion » finds « réunion ».
+  /**
+   * Brute-force cosine: a few thousand notes compare in milliseconds
+   * (ADR-0005).
+   *
+   * The vectors are loaded in one go. A vector index would only start paying
+   * off at several hundred thousand documents — out of reach for a personal
+   * vault, and it would take Rust.
+   */
   // Tags are indexed with the rest: searching « documentation » must surface
   // the notes carrying that tag, not only those that mention the word.
   `CREATE VIRTUAL TABLE IF NOT EXISTS entites_fts USING fts5(
@@ -284,14 +291,7 @@ export class SqliteIndex implements IndexPort {
     return Object.fromEntries(rows.map((r) => [r.id, { modele: r.modele, maj: r.maj }]))
   }
 
-  /**
-   * Cosinus en force brute : quelques milliers de notes se comparent en
-   * millisecondes (ADR-0005).
-   *
-   * Les vectors sont chargés d'un coup. Un index vectoriel ne commencerait à
-   * payer qu'à plusieurs centaines de milliers de documents — hors de portée
-   * d'un coffre personnel, et il faudrait du Rust.
-   */
+  // The order comes from the score, not from SQL: `IN` does not preserve it.
   async chercherSemantique(vecteur: Float32Array, limite = 20): Promise<SearchHit[]> {
     const db = await this.#base()
     const rows = await db.select<{ id: string; vecteur: number[] }[]>(
@@ -313,7 +313,7 @@ export class SqliteIndex implements IndexPort {
     )
     const par = new Map(notes.map((n) => [n.id, JSON.parse(n.data) as Entity]))
 
-    // L'ordre vient du score, pas de SQL : `IN` ne le préserve pas. Et une
+    // And a note gone from the index meanwhile is skipped, not returned empty.
     // note disparue de l'index entre-temps est ignorée plutôt que rendue vide.
     const out: SearchHit[] = []
     for (const v of voisins) {

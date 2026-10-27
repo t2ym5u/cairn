@@ -102,7 +102,7 @@ class MockIndex implements IndexPort {
       .slice(0, criterion.limite ?? 100)
   }
 
-  /** Les vectors du coffre factice, en mémoire : pas de SQLite à simuler. */
+  /** The mock vault's vectors, in memory: no SQLite to simulate. */
   readonly vectors = new Map<
     string,
     { vecteur: Float32Array; modele: string; maj: string }

@@ -1,15 +1,15 @@
 /**
- * À quelle échelle les hypothèses tiennent-elles ?
+ * At what scale do the assumptions hold?
  *
- * Tout a été conçu pour « quelques milliers de notes » — rechargement
- * incrémental, cosine en force brute — et rien n'avait jamais tourné sur un
- * coffre de cette taille. Ce fichier mesure, sur du vrai SQLite.
+ * Everything was designed for « a few thousand notes » — incremental reload,
+ * brute-force cosine — and none of it had ever run on a vault that size. This
+ * file measures, against real SQLite.
  *
- * Ce n'est pas un test de performance au sens strict : une machine partagée ne
- * donne pas de chiffre reproductible. Les bounds sont **larges** à dessein —
- * elles attrapent un effondrement d'ordre de grandeur, pas une régression de
- * dix pour cent. Un seuil serré ici serait un test qui échoue au hasard, et un
- * test qui échoue au hasard finit désactivé.
+ * It is not a performance test in the strict sense: a shared machine gives no
+ * reproducible number. The bounds are **wide** on purpose — they catch a
+ * collapse by an order of magnitude, not a ten-percent regression. A tight
+ * threshold here would be a test that fails at random, and a test that fails
+ * at random ends up switched off.
  */
 import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -48,7 +48,7 @@ vi.mock('@tauri-apps/plugin-sql', () => ({
 
 const { SqliteIndex } = await import('./index-sqlite')
 
-/** Un coffre plus gros que celui de quiconque, pour voir où ça plie. */
+/** A vault bigger than anybody's, to see where it bends. */
 const TAILLE = 5000
 
 const MOTS = [
@@ -119,7 +119,7 @@ describe(`un coffre de ${TAILLE} notes`, () => {
         `agrégat ${agregat | 0} ms\n`,
     )
 
-    // Bornes larges : on attrape un ordre de grandeur, pas dix pour cent.
+    // Wide bounds: we catch an order of magnitude, not ten percent.
     expect(construction).toBeLessThan(30_000)
     for (const [quoi, ms] of [
       ['plein texte', fullText],
@@ -130,11 +130,11 @@ describe(`un coffre de ${TAILLE} notes`, () => {
       expect({ [quoi]: ms < 2000 }).toEqual({ [quoi]: true })
     }
 
-    // Et les résultats sont justes, pas seulement rapides.
+    // And the results are right, not merely fast.
     expect((await index.chercher({ text: 'passerelle' })).length).toBeGreaterThan(0)
   }, 120_000)
 
-  it('compare les vectors en force brute sans s’écrouler', async () => {
+  it('compares the vectors by brute force without collapsing', async () => {
     // 768 dimensions : la taille que rend `nomic-embed-text`.
     const vectors = Array.from({ length: TAILLE }, (_, i) => ({
       id: `n${i}`,
@@ -145,7 +145,7 @@ describe(`un coffre de ${TAILLE} notes`, () => {
     const ms = await chrono(async () => nearest(requete, vectors, 20))
     console.log(`  cosine sur ${TAILLE} vectors de 768 — ${ms | 0} ms\n`)
 
-    // ADR-0005 parie que la force brute suffit à cette échelle. Voici la borne.
+    // ADR-0005 bets brute force is enough at this scale. Here is the bound.
     expect(ms).toBeLessThan(2000)
   }, 60_000)
 })

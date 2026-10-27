@@ -1,16 +1,16 @@
 /**
- * Les règles de couches, vérifiées plutôt qu'écrites.
+ * The layering rules, checked rather than written down.
  *
- * ADR-0002 pose une règle d'hygiène — « aucun import de `@tauri-apps/*` hors
- * des adaptateurs » — qui n'a tenu jusqu'ici que par discipline. Une règle qui
- * ne tient que par discipline est exactement ce que ce produit reproche à
- * Obsidian ; autant l'appliquer à son propre code.
+ * ADR-0002 states a hygiene rule — « no `@tauri-apps/*` import outside the
+ * adapters » — which until now held by discipline alone. A rule that holds by
+ * discipline alone is exactly what this product holds against Obsidian; it may
+ * as well apply to its own code.
  */
 import { describe, expect, it } from 'vitest'
 
 /**
- * Les sources lues par Vite plutôt que par `node:fs` : la règle porte sur ce
- * que le bundler résout, et le test n'a alors besoin d'aucune API Node.
+ * Sources read through Vite rather than `node:fs`: the rule is about what the
+ * bundler resolves, and the test then needs no Node API at all.
  */
 const SOURCES = import.meta.glob('./**/*.{ts,vue}', {
   query: '?raw',
@@ -26,7 +26,7 @@ const importe = (texte: string, motif: RegExp): boolean =>
   [...texte.matchAll(/from\s+['"]([^'"]+)['"]/g)].some((m) => motif.test(m[1]))
 
 describe('les couches', () => {
-  it('ne laisse les API Tauri que dans les adaptateurs', () => {
+  it('leaves the Tauri APIs in the adapters only', () => {
     const fautifs = TOUS.filter(
       (f) =>
         importe(f.texte, /^@tauri-apps\//) &&
@@ -36,7 +36,7 @@ describe('les couches', () => {
     expect(fautifs).toEqual([])
   })
 
-  it('garde le domaine pur : il ne connaît ni interface ni adaptateur', () => {
+  it('keeps the domain pure: it knows neither interface nor adapter', () => {
     const fautifs = TOUS.filter(
       (f) =>
         /(^|\/)domain\//.test(f.rel) &&
@@ -45,15 +45,15 @@ describe('les couches', () => {
     expect(fautifs).toEqual([])
   })
 
-  it('ne laisse aucune fonctionnalité en importer une autre directement', () => {
+  it('lets no feature import another one directly', () => {
     const fautifs: string[] = []
     for (const f of TOUS) {
       const m = f.rel.match(/^features\/([^/]+)\//)
       if (!m) continue
       for (const spec of f.texte.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
         const autre = spec[1].match(/(?:^|\/)features\/([^/]+)\//)
-        // Une dépendance assumée : la transcription réutilise la conversion
-        // audio plutôt que d'en garder une seconde copie.
+        // One dependency we own up to: transcription reuses the audio conversion
+        // rather than keeping a second copy of it.
         if (
           autre &&
           autre[1] !== m[1] &&
@@ -66,13 +66,13 @@ describe('les couches', () => {
     expect(fautifs).toEqual([])
   })
 
-  it('donne un manifeste à chaque fonctionnalité du registre', async () => {
+  it('gives every feature in the registry a manifest', async () => {
     const { FEATURES } = await import('./features')
     const dossiers = new Set(
       TOUS.map((f) => f.rel.match(/^features\/([^/]+)\//)?.[1]).filter(Boolean),
     )
-    // L'inverse n'est pas vrai : diagrammes, blocs hub et capture rapide
-    // contribuent ailleurs que dans le registre et n'ont pas de manifeste.
+    // The converse is not true: diagrams, hub blocks and quick capture
+    // contribute outside the registry and have no manifest.
     for (const f of FEATURES) expect([...dossiers]).toContain(f.id)
   })
 })

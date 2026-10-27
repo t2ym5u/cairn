@@ -74,8 +74,8 @@ export function splitSections(markdown: string): NoteSection[] {
     courante.offsetBy = bodyStart
     courante.ligneDebut = bodyLine
     corps.length = 0
-    // Un préambule vide n'existe pas : une note qui commence par un titre
-    // n'a pas à gagner une section fantôme.
+    // An empty preamble does not exist: a note that opens on a heading
+    // has no business gaining a phantom section.
     if (courante.level > 0 || courante.corps.trim()) sections.push(courante)
   }
 

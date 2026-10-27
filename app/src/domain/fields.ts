@@ -142,7 +142,7 @@ export const editableFields = (type: EntityType): EditableField[] => [
  */
 export const NOT_EDITABLE = new Set(['summary'])
 
-/* ------------------------------------------------- vocabulaire de requête */
+/* ------------------------------------------------------ query vocabulary */
 
 /**
  * Query vocabulary → entity field.
