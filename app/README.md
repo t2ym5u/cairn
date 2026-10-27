@@ -111,17 +111,23 @@ Conséquences pratiques :
   de pluriel — « 0 note » en français, « 0 notes » en anglais. C'est cette
   règle qui justifie un module plutôt qu'un littéral.
 - **Le domaine n'apprend aucune langue.** Il expose des clés (`field.due`,
-  `tranche.retard`, `signal.dormants`) et reçoit un traducteur quand il doit
+  `bucket.overdue`, `signal.dormant`) et reçoit un traducteur quand il doit
   composer du texte. Il reste testable sans catalogue.
 - **Les messages d'une fonctionnalité vivent dans `features/<id>/i18n/`.** La
   supprimer emporte ses chaînes ; un greffon pourra livrer les siennes.
 - Une erreur affichée porte une clé, pas une phrase (`domain/errors.ts`) : un
   adaptateur sait _ce qui_ a échoué, pas dans quelle langue on le lit.
 
-Quatre tests tiennent l'ensemble (`src/i18n/i18n.test.ts`) : clés alignées
+Cinq tests tiennent l'ensemble (`src/i18n/i18n.test.ts`) : clés alignées
 entre langues, clés de fonctionnalité rangées sous leur identifiant, aucune
-clé morte, aucun français en dur dans un gabarit ou une table de libellés.
-Une traduction se dégrade en silence ; sans eux elle pourrirait.
+clé morte, **aucune clé manquante**, aucun français en dur dans un gabarit ou
+une table de libellés. Une traduction se dégrade en silence ; sans eux elle
+pourrirait.
+
+Les deux sens comptent, et pour des raisons différentes. Une clé morte est du
+poids mort. Une clé manquante, elle, **s'affiche** : l'interface met le nom de
+la clé là où un libellé devait être. C'est ce qu'un renommage à moitié fait
+produit, et ce que l'ADR-0015 raconte en détail.
 
 ### Les règles de couches sont testées, pas écrites
 

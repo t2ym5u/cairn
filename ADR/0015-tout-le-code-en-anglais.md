@@ -90,3 +90,44 @@ bord » et « Notes orphans ».
   au modèle pour une réunion tenue en français, et sa dernière ligne lui
   demande de répondre dans cette langue. Le faire suivre la langue de la
   transcription est une fonctionnalité, pas un renommage.
+
+## Suite : ce que la passe avait laissé derrière elle
+
+Écrit après coup, parce que les conséquences ci-dessus affirment une chose
+fausse et qu'une ADR qui se trompe sur son propre bilan est pire qu'une ADR
+absente.
+
+**Le test des clés mortes n'avait rien rattrapé du tout.** Il cherchait à
+exclure les catalogues de son balayage avec un motif exigeant le segment
+`i18n/` ; or le glob rend les catalogues du noyau sous la forme `./fr.ts`, et
+seuls ceux des fonctionnalités portent `../features/x/i18n/fr.ts`. Les clés du
+noyau se validaient donc elles-mêmes : chaque clé était « appelée » par sa
+propre ligne de traduction. Le test était vert et ne regardait rien.
+
+**Les catalogues étant exclus du renommage, les appels sont partis seuls.** La
+passe a renommé `t('onboarding.ouvrir')` en `t('onboarding.open2')` sans
+toucher à la clé traduite, et rien ne s'en est plaint : le compilateur ne voit
+pas une chaîne, et le seul test qui aurait pu était aveugle. À l'écran, le
+bouton affichait `onboarding.open2`. Sept clés étaient dans ce cas.
+
+**Le mot `trier` a été perdu.** La grammaire des blocs ` ```hub ` acceptait
+`sortBy` au milieu de `texte`, `types`, `depuis`, `limite`. C'est précisément
+ce que la règle de cette ADR interdit : `trier:` est tapé à la main dans les
+notes, les README le documentent, et toute note qui s'en servait ne compilait
+plus. Le mot est rendu à la grammaire.
+
+Trois corrections en découlent :
+
+1. le filtre d'exclusion reconnaît les deux formes de chemin ;
+2. un second test prend le problème par l'autre bout — **toute clé appelée doit
+   être traduite**. C'est celui qui voit ce que l'utilisateur voit, puisqu'une
+   clé manquante s'affiche telle quelle. Il a trouvé six clés cassées de plus ;
+3. les catalogues sont passés à l'anglais à la main, clé par clé, en gelant les
+   familles dont le suffixe vient du coffre — `statut.`, `origine.`, `type.`,
+   `recurrence.`, `token.`, `field.`, les étapes de revue et les règles de
+   formatage, qui sont des valeurs stockées et non des mots de code.
+
+La leçon n'est pas « il fallait renommer les catalogues aussi ». C'est qu'un
+renommage qui épargne une moitié d'un couple doit être tenu par un test qui
+regarde les deux moitiés — et qu'un test vert n'est une preuve que si on l'a
+vu rouge une fois.

@@ -282,7 +282,11 @@ Fait :
 - récurrence (une note réglée repart à sa date suivante) ;
 - entretien du coffre : archivage par déplacement sous `archive/`, et pièces
   jointes orphelines listées sans être supprimées ;
-- 545 tests.
+- clés d'interface passées à l'anglais, et le filet qui manquait : le test des
+  clés mortes était aveugle au catalogue du noyau, et rien ne vérifiait
+  l'inverse — une clé appelée mais jamais traduite s'affichait telle quelle à
+  l'écran (ADR-0015, section « Suite ») ;
+- 664 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.
