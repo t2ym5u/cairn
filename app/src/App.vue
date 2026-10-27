@@ -19,6 +19,8 @@ import {
 import { corpsAction, type Esquisse } from './features/extraction/domain/entities'
 import { cheminJoint, markdownJoint } from './domain/attachments'
 import { appliquerModele, templates as relever, modelesDeBloc } from './domain/templates'
+import { coffreDemo } from './domain/demo'
+import { ErreurAffichable } from './domain/errors'
 import { seedFiles, shapeOf } from './domain/onboarding'
 import {
   actionDepuisNote,
@@ -601,6 +603,31 @@ async function creerCoffre() {
   }
 }
 
+/**
+ * Creates a vault full of invented data, for trying the application out.
+ *
+ * Same guard as `creerCoffre`: an empty folder only. Pouring fake projects
+ * over someone's notes is exactly the accident this refusal exists to prevent.
+ */
+async function creerCoffreDemo() {
+  try {
+    const plat = platform.value!
+    const path = await plat.vault.open()
+    if (!path) return
+    const entries = await plat.vault.inspect(path)
+    if (shapeOf(entries) !== 'empty') {
+      signaler(new ErreurAffichable('erreur.demoDossierOccupe'))
+      return
+    }
+    for (const f of coffreDemo(new Date(), i18n.value.locale)) {
+      await plat.vault.ecrireBinaire(f.path, encoder.encode(f.content))
+    }
+    await adopterCoffre(path)
+  } catch (e) {
+    signaler(e)
+  }
+}
+
 const encoder = new TextEncoder()
 
 /** Records the vault in the settings, points the index at it, and loads it. */
@@ -1121,6 +1148,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
     :chargement="lectureEnCours"
     @ouvrir-existant="ouvrirExistant"
     @creer-nouveau="creerCoffre"
+    @creer-demo="creerCoffreDemo"
     @terminer="terminerAccueil"
     @annuler="annulerAccueil"
   />

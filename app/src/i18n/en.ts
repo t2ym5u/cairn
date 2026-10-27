@@ -312,6 +312,8 @@ const en: Messages = {
   'theme.clair': 'Light',
   'theme.sombre': 'Dark',
   'theme.custom': 'Custom',
+  'erreur.demoDossierOccupe':
+    'This folder already holds notes. A demonstration vault can only be created in an empty folder: its data is invented, and mixing it into yours could not be undone.',
   'erreur.codeLangueInvalide': 'Invalid language code: {langue}',
   'erreur.mediaRecorderIndisponible':
     'MediaRecorder is not available in this environment.',
@@ -427,6 +429,9 @@ const en: Messages = {
   'onboarding.creer': 'Create a vault',
   'onboarding.creerAide':
     'In an empty folder. Cairn drops two templates and two example notes — no invented projects or actions.',
+  'onboarding.demo': 'Create a demonstration vault',
+  'onboarding.demoAide':
+    'In an empty folder, a wholly invented vault — projects, actions, meetings, decisions — to see every view working before you put your own notes anywhere.',
   'onboarding.masquer': 'Hide',
   'onboarding.queVaEcrire': 'What will Cairn write into my vault?',
   'onboarding.ecrituresIntro':

@@ -35,6 +35,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   ouvrirExistant: []
   creerNouveau: []
+  /** Creates a vault full of invented data, to try the application out. */
+  creerDemo: []
   /** Applies the accepted proposals, then the chosen limits. */
   terminer: [propositions: Proposition[], limite: number, cadence: number]
   annuler: []
@@ -115,6 +117,19 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
           <span class="mt-1 block text-xs text-doux">{{ t('onboarding.creerAide') }}</span>
         </button>
       </div>
+
+      <!--
+        En retrait des deux vrais chemins : un coffre de démonstration n'est
+        pas un départ, c'est une visite. Le proposer à égalité inviterait à y
+        ranger de vraies notes, qu'il faudrait ensuite démêler des fausses.
+      -->
+      <button
+        class="mt-4 self-start text-left text-xs text-doux hover:text-texte"
+        @click="emit('creerDemo')"
+      >
+        <span class="font-medium underline underline-offset-2">{{ t('onboarding.demo') }}</span>
+        <span class="mt-0.5 block max-w-prose">{{ t('onboarding.demoAide') }}</span>
+      </button>
 
       <button
         v-if="native"

@@ -315,6 +315,8 @@ const fr: Messages = {
   'theme.clair': 'Clair',
   'theme.sombre': 'Sombre',
   'theme.custom': 'Perso',
+  'erreur.demoDossierOccupe':
+    'Ce dossier contient déjà des notes. Un coffre de démonstration ne peut être créé que dans un dossier vide : ses données sont inventées, et les mêler aux tiennes serait irréparable.',
   'erreur.codeLangueInvalide': 'Code langue invalide : {langue}',
   'erreur.mediaRecorderIndisponible':
     "MediaRecorder n'est pas disponible dans cet environnement.",
@@ -432,6 +434,9 @@ const fr: Messages = {
   'onboarding.creer': 'Créer un coffre',
   'onboarding.creerAide':
     'Dans un dossier vide. Cairn y dépose deux modèles et deux notes d’exemple — aucun projet ni action inventés.',
+  'onboarding.demo': 'Créer un coffre de démonstration',
+  'onboarding.demoAide':
+    'Dans un dossier vide, un coffre entièrement inventé — projets, actions, réunions, décisions — pour voir chaque vue fonctionner avant d’y mettre tes propres notes.',
   'onboarding.masquer': 'Masquer',
   'onboarding.queVaEcrire': 'Que va écrire Cairn dans mon coffre ?',
   'onboarding.ecrituresIntro':
