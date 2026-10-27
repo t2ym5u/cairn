@@ -304,6 +304,13 @@ export function resume(
       nombre: dormants.length,
       params: { n: dormants.length, jours: seuilDormant },
     },
+    // Ce qui attend n'est pas une alerte : c'est une relance à envisager.
+    {
+      key: 'attente',
+      gravite: 'information',
+      nombre: attente.length,
+      params: { n: attente.length },
+    },
   ]
 
   return sansProjet ? [] : signaux.filter((s) => s.nombre > 0)

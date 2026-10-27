@@ -221,3 +221,15 @@ describe('grilleMois', () => {
     expect(jourIso(g.start)).toBe('2026-06-01')
   })
 })
+
+describe('le résumé du jour, et l’attente', () => {
+  it('signale ce qui attend, en information et non en alerte', () => {
+    const vault: Entity[] = [
+      project('p'),
+      action('a1', { status: 'en-attente', attendDe: 'Marie' }),
+      action('a2', { status: 'en-attente' }),
+    ]
+    const signal = resume(vault, MAINTENANT).find((s) => s.key === 'attente')
+    expect(signal).toMatchObject({ nombre: 2, gravite: 'information' })
+  })
+})
