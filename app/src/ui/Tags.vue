@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { normaliserTag } from '../domain/fields'
+import { normaliseTag } from '../domain/fields'
 import { useT } from './i18n-context'
 
 const t = useT()
@@ -11,13 +11,13 @@ const emit = defineEmits<{ update: [tags: string[]] }>()
 const saisie = ref('')
 
 const suggestions = computed(() => {
-  const q = normaliserTag(saisie.value)
+  const q = normaliseTag(saisie.value)
   if (!q) return []
   return props.connus.filter((t) => t.includes(q) && !props.value.includes(t)).slice(0, 6)
 })
 
 function add(raw: string) {
-  const t = normaliserTag(raw)
+  const t = normaliseTag(raw)
   // A duplicate is not an error: it is silently ignored.
   if (t && !props.value.includes(t)) emit('update', [...props.value, t])
   saisie.value = ''

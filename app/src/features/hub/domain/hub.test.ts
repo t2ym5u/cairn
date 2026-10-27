@@ -41,8 +41,8 @@ describe('analyserBloc', () => {
   })
 
   it('rejette une limite non entière', () => {
-    expect(() => parse('limite: 0')).toThrow(/entier positif/)
-    expect(() => parse('limite: abc')).toThrow(/entier positif/)
+    expect(() => parse('limite: 0')).toThrow(/integer positif/)
+    expect(() => parse('limite: abc')).toThrow(/integer positif/)
   })
 
   it('signale un YAML invalide avec un message affichable', () => {
@@ -94,7 +94,7 @@ describe('les vues de disposition', () => {
 
   // `colonnesPar` reste dans le vocabulaire de requête, comme `colonnes` :
   // c'est ce que l'utilisateur tape, et la traduction vers le champ d'entité
-  // se fait à la lecture, par `lireChamp`.
+  // se fait à la lecture, par `readField`.
   it('donne au kanban le statut comme colonne par défaut', () => {
     expect(analyserBloc('vue: kanban\ntypes: [action]').colonnesPar).toBe('statut')
   })

@@ -12,11 +12,11 @@ import { TYPES, type Entity, type EntityType } from './types'
  * entry here would be written in English into the vault.
  */
 
-const DELIMITEUR = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/
+const DELIMITER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/
 const WIKILINK = /\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]/g
 
 /** Code field → frontmatter key. Anything absent keeps its own name. */
-const VERS_DISQUE: Record<string, string> = {
+const TO_DISK: Record<string, string> = {
   title: 'titre',
   created: 'cree',
   modified: 'modifie',
@@ -39,18 +39,18 @@ const VERS_DISQUE: Record<string, string> = {
   choice: 'choix',
 }
 
-const VERS_CODE: Record<string, string> = Object.fromEntries(
-  Object.entries(VERS_DISQUE).map(([code, disque]) => [disque, code]),
+const TO_CODE: Record<string, string> = Object.fromEntries(
+  Object.entries(TO_DISK).map(([code, disque]) => [disque, code]),
 )
 
 /** A milestone's keys; it has a nested vocabulary of its own. */
-const JALON_VERS_DISQUE: Record<string, string> = {
+const MILESTONE_TO_DISK: Record<string, string> = {
   title: 'titre',
   due: 'echeance',
   reached: 'atteint',
 }
-const JALON_VERS_CODE: Record<string, string> = Object.fromEntries(
-  Object.entries(JALON_VERS_DISQUE).map(([code, disque]) => [disque, code]),
+const MILESTONE_TO_CODE: Record<string, string> = Object.fromEntries(
+  Object.entries(MILESTONE_TO_DISK).map(([code, disque]) => [disque, code]),
 )
 
 const translate = (
@@ -67,7 +67,7 @@ const translate = (
 }
 
 /** Extracts wikilink targets: `[[target]]`, `[[target|alias]]`, `[[target#anchor]]`. */
-export function extraireLiens(markdown: string): string[] {
+export function extractLinks(markdown: string): string[] {
   const vus = new Set<string>()
   for (const m of markdown.matchAll(WIKILINK)) {
     const cible = m[1].trim()
@@ -76,14 +76,14 @@ export function extraireLiens(markdown: string): string[] {
   return [...vus]
 }
 
-export interface FichierDecoupe {
+export interface SplitFile {
   data: Record<string, unknown>
   content: string
 }
 
 /** Splits YAML frontmatter from the Markdown body. A file without any is valid. */
-export function split(raw: string): FichierDecoupe {
-  const m = raw.match(DELIMITEUR)
+export function split(raw: string): SplitFile {
+  const m = raw.match(DELIMITER)
   if (!m) return { data: {}, content: raw }
   const data = parseYaml(m[1]) ?? {}
   return {
@@ -113,22 +113,22 @@ const text = (v: unknown): string | undefined =>
  * A file with no `type` field becomes a plain note: that is what allows opening
  * an existing Obsidian vault without changing anything in it.
  */
-export function versEntite(id: string, raw: string, horodatage: string): Entity {
+export function toEntity(id: string, raw: string, horodatage: string): Entity {
   const { data: disque, content } = split(raw)
-  const d = translate(disque, VERS_CODE)
+  const d = translate(disque, TO_CODE)
 
-  const brutType = String(d.type ?? 'note')
-  const type: EntityType = (TYPES as readonly string[]).includes(brutType)
-    ? (brutType as EntityType)
+  const rawType = String(d.type ?? 'note')
+  const type: EntityType = (TYPES as readonly string[]).includes(rawType)
+    ? (rawType as EntityType)
     : 'note'
 
   const base = {
     id,
-    title: String(d.title ?? nomDeFichier(id)),
+    title: String(d.title ?? fileName(id)),
     created: String(d.created ?? horodatage),
     modified: String(d.modified ?? horodatage),
     content,
-    links: extraireLiens(content),
+    links: extractLinks(content),
     tags: tableau(d.tags),
     area: text(d.area)?.trim() || undefined,
     // `variables` keeps its name on disk: it is already the word one would
@@ -150,7 +150,7 @@ export function versEntite(id: string, raw: string, horodatage: string): Entity 
         start: text(d.start),
         due: text(d.due),
         milestones: Array.isArray(d.milestones)
-          ? (d.milestones.map((j) => translate(j, JALON_VERS_CODE)) as never)
+          ? (d.milestones.map((j) => translate(j, MILESTONE_TO_CODE)) as never)
           : [],
         repo: text(d.repo),
       }
@@ -198,14 +198,14 @@ export function versEntite(id: string, raw: string, horodatage: string): Entity 
 }
 
 /** Serialises an entity to file format. `content` and derived fields excluded. */
-export function versFichier(e: Entity): string {
+export function toFile(e: Entity): string {
   const { id: _id, content, links: _links, ...reste } = e
-  const disque = translate(reste, VERS_DISQUE)
+  const disque = translate(reste, TO_DISK)
   if (Array.isArray(disque.jalons)) {
-    disque.jalons = disque.jalons.map((j) => translate(j, JALON_VERS_DISQUE))
+    disque.jalons = disque.jalons.map((j) => translate(j, MILESTONE_TO_DISK))
   }
   return recompose(disque, content)
 }
 
-const nomDeFichier = (path: string): string =>
+const fileName = (path: string): string =>
   path.split('/').pop()?.replace(/\.md$/i, '') ?? path

@@ -33,7 +33,7 @@ describe('les gabarits', () => {
   /**
    * Le défaut qui a mordu quatre fois.
    *
-   * `v-for="t in tags"` éclipse le traducteur injecté : l'appel `t('…')`
+   * `v-for="t in tags"` éclipse le translator injecté : l'appel `t('…')`
    * appelle alors le tag. Rien ne plante — la chaîne s'affiche brute, ou le
    * type s'affiche à la place de son libellé — et c'est pour ça que ça passe
    * inaperçu. Corrigé à la main dans `TagManager`, `Tags`, `NewNote` et

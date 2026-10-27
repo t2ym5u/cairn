@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import {
-  decouperSections,
-  pliables,
-  sectionsVisibles,
-  titreDe,
-  type SectionNote,
+  splitSections,
+  foldable,
+  visibleSections,
+  headingOf,
+  type NoteSection,
 } from '../domain/outline'
-import { decouperRendu } from '../domain/render'
+import { splitRender } from '../domain/render'
 import type { IndexPort, RunnerPort } from '../ports'
 import BlocHub from '../features/hub/ui/HubBlock.vue'
 import BlocMermaid from '../features/diagrams/ui/MermaidBlock.vue'
@@ -42,17 +42,17 @@ const t = useT()
  * section. Each section renders its own body, shifted back to its absolute
  * offset — a code cell writes its output at an absolute position.
  */
-const sections = computed(() => decouperSections(props.content))
+const sections = computed(() => splitSections(props.content))
 
 const plies = ref(new Set<string>())
 
-const visibles = computed(() => sectionsVisibles(sections.value, plies.value))
+const visibles = computed(() => visibleSections(sections.value, plies.value))
 
 const rendus = computed(() =>
   sections.value.map((s) => ({
     section: s,
-    titre: s.entete ? decouperRendu(s.entete, props.base) : [],
-    segments: decouperRendu(s.corps, props.base),
+    titre: s.header ? splitRender(s.header, props.base) : [],
+    segments: splitRender(s.corps, props.base),
   })),
 )
 
@@ -65,18 +65,18 @@ function basculer(id: string) {
 
 const toutPlie = computed(
   () =>
-    pliables(sections.value).length > 0 &&
-    pliables(sections.value).every((s) => plies.value.has(s.id)),
+    foldable(sections.value).length > 0 &&
+    foldable(sections.value).every((s) => plies.value.has(s.id)),
 )
 
 /** One control for the whole note: unfolding one by one is tedious. */
 function toutBasculer() {
   plies.value = toutPlie.value
     ? new Set()
-    : new Set(pliables(sections.value).map((s) => s.id))
+    : new Set(foldable(sections.value).map((s) => s.id))
 }
 
-const libelle = (s: SectionNote) => titreDe(s)
+const libelle = (s: NoteSection) => headingOf(s)
 
 /** A disabled feature renders the block as it stands, rather than hiding it. */
 const raw = (text: string) => text
@@ -108,7 +108,7 @@ function surClic(e: MouseEvent) {
 
 <template>
   <div @click="surClic">
-    <div v-if="pliables(sections).length" class="mb-2 flex justify-end">
+    <div v-if="foldable(sections).length" class="mb-2 flex justify-end">
       <button
         class="rounded px-1.5 py-0.5 text-xs text-faible hover:bg-survol hover:text-doux"
         @click="toutBasculer"

@@ -7,12 +7,12 @@
  *
  * House rule: no `import` from `@tauri-apps/*` outside `src/adapters/tauri/`.
  */
-import type { EditeurCode } from '../domain/external-editor'
+import type { CodeEditor } from '../domain/external-editor'
 import type { TourParole } from '../features/transcription/domain/diarization'
 import type { Entree, Operation } from '../features/journal/domain/journal'
 import type { Entity, EntityType } from '../domain/types'
 
-export interface EvenementCoffre {
+export interface VaultEvent {
   /** Path of the affected entity, relative to the vault root. */
   id: string
   genre: 'maj' | 'suppression'
@@ -63,14 +63,14 @@ export interface VaultPort {
    * at a time instead of re-reading the whole vault. The adapter filters out
    * its own writes.
    */
-  watch(rappel: (evenements: EvenementCoffre[]) => void): Promise<() => void>
+  watch(rappel: (evenements: VaultEvent[]) => void): Promise<() => void>
 }
 
 /**
- * Queryable fields. A closed list: since `Critere` is written by hand in the
+ * Queryable fields. A closed list: since `Criterion` is written by hand in the
  * user's notes, no arbitrary column name may ever reach the SQL (ADR-0006).
  */
-export const CHAMPS = [
+export const QUERY_FIELDS = [
   'type',
   'titre',
   'statut',
@@ -83,10 +83,10 @@ export const CHAMPS = [
   'cree',
   'modifie',
 ] as const
-export type Champ = (typeof CHAMPS)[number]
+export type QueryField = (typeof QUERY_FIELDS)[number]
 
-export interface Tri {
-  field: Champ
+export interface Sort {
+  field: QueryField
   sens: 'asc' | 'desc'
 }
 
@@ -94,7 +94,7 @@ export interface Tri {
  * The only way into the data (ADR-0006). Declarative and serialisable: no SQL
  * is ever exposed, neither to query blocks nor to code cells.
  */
-export interface Critere {
+export interface Criterion {
   /** Full-text search over title, body and tags. */
   text?: string
   types?: EntityType[]
@@ -104,30 +104,30 @@ export interface Critere {
   statuts?: string[]
   tags?: string[]
   /** Inclusive lower bound on a date field. */
-  depuis?: { field: Champ; value: string }
+  depuis?: { field: QueryField; value: string }
   /** Inclusive upper bound on a date field. */
-  jusqu?: { field: Champ; value: string }
-  sort?: Tri[]
+  jusqu?: { field: QueryField; value: string }
+  sort?: Sort[]
   limite?: number
 }
 
-export type Agregat = 'compte' | 'somme' | 'moyenne' | 'min' | 'max'
+export type Aggregate = 'compte' | 'somme' | 'moyenne' | 'min' | 'max'
 
-export interface CritereAgrege extends Critere {
-  grouperPar: Champ
+export interface AggregateCriterion extends Criterion {
+  grouperPar: QueryField
   /** Defaults to `compte`. */
-  agregat?: Agregat
+  agregat?: Aggregate
   /** The aggregated field. Required for every aggregate except `compte`. */
-  sur?: Champ
+  sur?: QueryField
 }
 
-export interface Groupe {
+export interface Group {
   /** `null` when the grouping field is empty on that entity. */
   key: string | null
   value: number
 }
 
-export interface Resultat {
+export interface SearchHit {
   entity: Entity
   /** Relevance score; by convention, higher is better. */
   score: number
@@ -152,11 +152,11 @@ export interface IndexPort {
   majEntite(entity: Entity): Promise<void>
   without(id: string): Promise<void>
   /** Recherche plein texte (FTS5). */
-  chercher(critere: Critere): Promise<Resultat[]>
+  chercher(critere: Criterion): Promise<SearchHit[]>
   /** Aggregation, computed in SQL so a custom page never loads the whole vault. */
-  agreger(critere: CritereAgrege): Promise<Groupe[]>
+  agreger(critere: AggregateCriterion): Promise<Group[]>
   /** Semantic search: embeddings as BLOBs, cosine similarity in TypeScript (ADR-0005). */
-  chercherSemantique(vecteur: Float32Array, limite?: number): Promise<Resultat[]>
+  chercherSemantique(vecteur: Float32Array, limite?: number): Promise<SearchHit[]>
   /** Stores a note's vector. Replaces the previous one. */
   majEmbedding(
     id: string,
@@ -170,14 +170,14 @@ export interface IndexPort {
   retroliens(id: string): Promise<Entity[]>
 }
 
-export interface Peripherique {
+export interface Device {
   id: string
   name: string
   /** True for a virtual device such as BlackHole, which carries system audio. */
   sonSysteme: boolean
 }
 
-export interface EtatCapture {
+export interface CaptureState {
   enCours: boolean
   /** Elapsed time, in seconds. */
   duree: number
@@ -190,12 +190,12 @@ export interface EtatCapture {
  * BlackHole exposes system audio as an ordinary input device (ADR-0005).
  */
 export interface AudioPort {
-  peripheriques(): Promise<Peripherique[]>
+  peripheriques(): Promise<Device[]>
   /** Starts capturing. Several `ids` are mixed — that is how a call is caught whole. */
   demarrer(ids: string[]): Promise<void>
   /** Stops and returns the path of the recording written into the vault. */
   arreter(): Promise<string>
-  etat(): EtatCapture
+  etat(): CaptureState
 }
 
 export interface Segment {
@@ -221,15 +221,15 @@ export interface Extraction {
   participants: string[]
 }
 
-export type MoteurExtraction = 'ollama' | 'claude'
+export type ExtractionEngine = 'ollama' | 'claude'
 
 /**
  * Extracts actions and decisions from a transcript.
  * Two implementations, chosen at runtime (ADR-0004).
  */
 export interface ExtractorPort {
-  moteursDisponibles(): Promise<MoteurExtraction[]>
-  extraire(transcription: string, moteur: MoteurExtraction): Promise<Extraction>
+  moteursDisponibles(): Promise<ExtractionEngine[]>
+  extraire(transcription: string, moteur: ExtractionEngine): Promise<Extraction>
 }
 
 /** Opens a document in its native application. No web equivalent (ADR-0002). */
@@ -244,7 +244,7 @@ export interface ShellPort {
    * The path may start with `~/`: the adapter expands it, since the front end
    * has no idea where the home directory is.
    */
-  ouvrirProjet(path: string, editeur: EditeurCode): Promise<void>
+  ouvrirProjet(path: string, editeur: CodeEditor): Promise<void>
   /**
    * URL prefix the webview needs to read a file from the vault.
    *
@@ -255,7 +255,7 @@ export interface ShellPort {
   urlCoffre(): Promise<string>
 }
 
-export interface Sortie {
+export interface QueryOutput {
   stdout: string
   stderr: string
   code: number
@@ -270,7 +270,7 @@ export interface RunnerPort {
     code: string,
     langage: 'typescript' | 'javascript',
     permissions?: string[],
-  ): Promise<Sortie>
+  ): Promise<QueryOutput>
 }
 
 /**
@@ -292,7 +292,7 @@ export interface CapturePort {
  * constrained by the Tauri capabilities, and the front end has no business
  * reaching outside the sandbox (ADR-0002).
  */
-export interface CalendrierPort {
+export interface CalendarPort {
   /** Returns the raw ICS feed. Throws if the host is not allow-listed. */
   recuperer(url: string): Promise<string>
 }
@@ -353,7 +353,7 @@ export interface Platform {
   shell: ShellPort
   runner: RunnerPort
   capture: CapturePort
-  calendrier: CalendrierPort
+  calendrier: CalendarPort
   journal: JournalPort
   diarizer: DiarizerPort
   embedder: EmbedderPort

@@ -2,13 +2,13 @@
 import { nextTick, ref } from 'vue'
 import { computed } from 'vue'
 import { LIBELLE } from '../domain/creation'
-import { modelesDeNote, type Modele } from '../domain/templates'
+import { noteTemplates, type Template } from '../domain/templates'
 import { TYPES, type EntityType } from '../domain/types'
 import { useT } from './i18n-context'
 
 const t = useT()
 
-const props = defineProps<{ folders: string[]; templates: Modele[] }>()
+const props = defineProps<{ folders: string[]; templates: Template[] }>()
 const emit = defineEmits<{
   create: [type: EntityType, title: string, folder?: string, template?: string]
 }>()
@@ -20,7 +20,7 @@ const folder = ref('')
 const template = ref('')
 const field = ref<HTMLInputElement>()
 
-const disponibles = computed(() => modelesDeNote(props.templates, type.value))
+const disponibles = computed(() => noteTemplates(props.templates, type.value))
 
 async function open() {
   ouvert.value = true

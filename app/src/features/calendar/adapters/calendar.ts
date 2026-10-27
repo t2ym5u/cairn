@@ -7,7 +7,7 @@
  * protection that keeps a compromised dependency from exfiltrating the API key.
  */
 import { fetch as fetchTauri } from '@tauri-apps/plugin-http'
-import type { CalendrierPort } from '../../../ports'
+import type { CalendarPort } from '../../../ports'
 import { ErreurAffichable } from '../../../domain/errors'
 
 /** Hosts that publish calendars, mirroring the Tauri capabilities. */
@@ -18,7 +18,7 @@ export const HOTES_AUTORISES = [
   'outlook.live.com',
 ]
 
-export class CalendrierIcs implements CalendrierPort {
+export class CalendrierIcs implements CalendarPort {
   async recuperer(url: string): Promise<string> {
     let hote: string
     try {

@@ -9,9 +9,9 @@
 import exemples from '../../seed/examples.md?raw'
 import modeleChecklist from '../../seed/template-checklist.md?raw'
 import modeleReunion from '../../seed/template-meeting.md?raw'
-import { versEntite } from '../../domain/frontmatter'
+import { toEntity } from '../../domain/frontmatter'
 import type { Entity } from '../../domain/types'
-import type { EvenementCoffre, VaultPort } from '../../ports'
+import type { VaultEvent, VaultPort } from '../../ports'
 import { ErreurAffichable } from '../../domain/errors'
 
 const days = (n: number): string =>
@@ -188,7 +188,7 @@ Voir [[projets/personal-hub]].
 export class MockVault implements VaultPort {
   #files = new Map(Object.entries(FICHIERS))
   #root: string | null = '/coffre-exemple'
-  #subscribers = new Set<(e: EvenementCoffre[]) => void>()
+  #subscribers = new Set<(e: VaultEvent[]) => void>()
 
   async root() {
     return this.#root
@@ -205,18 +205,18 @@ export class MockVault implements VaultPort {
 
   async lister(): Promise<Entity[]> {
     const maintenant = new Date().toISOString()
-    return [...this.#files].map(([id, raw]) => versEntite(id, raw, maintenant))
+    return [...this.#files].map(([id, raw]) => toEntity(id, raw, maintenant))
   }
 
   async read(id: string) {
     const raw = this.#files.get(id)
-    return raw ? versEntite(id, raw, new Date().toISOString()) : null
+    return raw ? toEntity(id, raw, new Date().toISOString()) : null
   }
 
   async write(entity: Entity) {
-    const { versFichier } = await import('../../domain/frontmatter')
+    const { toFile } = await import('../../domain/frontmatter')
     const update = { ...entity, modified: new Date().toISOString() }
-    this.#files.set(update.id, versFichier(update))
+    this.#files.set(update.id, toFile(update))
     return update
   }
 
@@ -242,12 +242,12 @@ export class MockVault implements VaultPort {
     throw new ErreurAffichable('erreur.lectureBinaireFactice', { chemin: path })
   }
 
-  async watch(rappel: (e: EvenementCoffre[]) => void) {
+  async watch(rappel: (e: VaultEvent[]) => void) {
     this.#subscribers.add(rappel)
     return () => this.#subscribers.delete(rappel)
   }
 
-  #notify(evenements: EvenementCoffre[] = []) {
+  #notify(evenements: VaultEvent[] = []) {
     for (const r of this.#subscribers) r(evenements)
   }
 }

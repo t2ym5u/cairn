@@ -14,7 +14,7 @@ import type { IndexPort, VaultPort } from '../../../ports'
 import { useLocale, useT } from '../../../ui/i18n-context'
 import { versDocx } from '../adapters/docx'
 import { imprimer } from '../adapters/pdf'
-import { construire, nomDeFichier } from '../domain/document'
+import { construire, fileName } from '../domain/document'
 import { resoudreBlocs } from '../domain/resolve'
 
 const props = defineProps<{
@@ -75,7 +75,7 @@ async function enDocx() {
   error.value = undefined
   try {
     const doc = await document()
-    const chemin = `_exports/${nomDeFichier(doc.titre, 'docx')}`
+    const chemin = `_exports/${fileName(doc.titre, 'docx')}`
     await props.vault.ecrireBinaire(chemin, await versDocx(doc))
     emit('ecrit', chemin)
     emit('fermer')

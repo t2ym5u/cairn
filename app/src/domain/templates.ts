@@ -11,9 +11,9 @@
  */
 import type { Entity, EntityType } from './types'
 
-export const DOSSIER_MODELES = '_modeles'
+export const TEMPLATES_FOLDER = '_modeles'
 
-export interface Modele {
+export interface Template {
   id: string
   name: string
   /** Entity type targeted, for a note template. */
@@ -27,9 +27,9 @@ const field = (e: Entity, name: string): unknown =>
   (e as unknown as Record<string, unknown>)[name]
 
 /** Picks the templates out of the vault's entities. */
-export function templates(entities: Entity[]): Modele[] {
+export function templates(entities: Entity[]): Template[] {
   return entities
-    .filter((e) => e.id.startsWith(`${DOSSIER_MODELES}/`))
+    .filter((e) => e.id.startsWith(`${TEMPLATES_FOLDER}/`))
     .map((e) => ({
       id: e.id,
       name: e.title,
@@ -40,10 +40,10 @@ export function templates(entities: Entity[]): Modele[] {
     .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 }
 
-export const modelesDeNote = (list: Modele[], type: EntityType): Modele[] =>
+export const noteTemplates = (list: Template[], type: EntityType): Template[] =>
   list.filter((m) => !m.block && (m.pourType === undefined || m.pourType === type))
 
-export const modelesDeBloc = (list: Modele[]): Modele[] => list.filter((m) => m.block)
+export const blockTemplates = (list: Template[]): Template[] => list.filter((m) => m.block)
 
 export interface Variables {
   title?: string
@@ -52,7 +52,7 @@ export interface Variables {
   [key: string]: unknown
 }
 
-const deuxChiffres = (n: number) => String(n).padStart(2, '0')
+const twoDigits = (n: number) => String(n).padStart(2, '0')
 
 /**
  * Substitutes a template's `{{variables}}`.
@@ -60,11 +60,11 @@ const deuxChiffres = (n: number) => String(n).padStart(2, '0')
  * An unknown variable is **left as it stands** rather than replaced by nothing:
  * a typo should show up in the resulting note, not vanish.
  */
-export function appliquerModele(content: string, variables: Variables = {}): string {
+export function applyTemplate(content: string, variables: Variables = {}): string {
   const d = variables.maintenant ?? new Date()
   const connues: Record<string, string> = {
-    date: `${d.getFullYear()}-${deuxChiffres(d.getMonth() + 1)}-${deuxChiffres(d.getDate())}`,
-    heure: `${deuxChiffres(d.getHours())}:${deuxChiffres(d.getMinutes())}`,
+    date: `${d.getFullYear()}-${twoDigits(d.getMonth() + 1)}-${twoDigits(d.getDate())}`,
+    heure: `${twoDigits(d.getHours())}:${twoDigits(d.getMinutes())}`,
     // Variables typed by hand in a template: `{{titre}}`, not `{{title}}`.
     titre: variables.title ?? '',
     ...Object.fromEntries(
@@ -73,7 +73,7 @@ export function appliquerModele(content: string, variables: Variables = {}): str
         .map(([key, v]) => [key, String(v)]),
     ),
   }
-  return content.replace(/\{\{\s*([a-zA-Z0-9_-]+)\s*\}\}/g, (entier, name: string) =>
-    name in connues ? connues[name] : entier,
+  return content.replace(/\{\{\s*([a-zA-Z0-9_-]+)\s*\}\}/g, (integer, name: string) =>
+    name in connues ? connues[name] : integer,
   )
 }

@@ -10,20 +10,20 @@
  * Diagnostics carry a **translation key**, never a sentence: the domain learns
  * no language (ADR-0012).
  */
-import { extraireLiens } from '../../../domain/frontmatter'
+import { extractLinks } from '../../../domain/frontmatter'
 
-export type Gravite = 'alerte' | 'information'
+export type Severity = 'alerte' | 'information'
 
 export interface Diagnostic {
   /** 0-based line in the note, or `null` when it concerns the note as a whole. */
   ligne: number | null
-  gravite: Gravite
+  gravite: Severity
   /** `formatting.lint.<rule>`, resolved by the interface. */
   cle: string
   params: Record<string, string | number>
 }
 
-const CLOTURE = /^\s{0,3}(`{3,}|~{3,})/
+const CODE_FENCE = /^\s{0,3}(`{3,}|~{3,})/
 const TITRE = /^(#{1,6})\s+(.*)$/
 const TACHE_VIDE = /^\s*(?:[-*+]|\d+[.)])\s+\[[ xX]\]\s*$/
 const WIKILINK = /\[\[([^\]|#\n]+)(?:[#|][^\]\n]*)?\]\]/g
@@ -57,7 +57,7 @@ export function analyser(markdown: string, ctx: ContexteLint): Diagnostic[] {
   const titresVus = new Map<string, number>()
 
   lignes.forEach((ligne, i) => {
-    const f = ligne.match(CLOTURE)
+    const f = ligne.match(CODE_FENCE)
     if (f) {
       if (cloture === null) cloture = f[1][0]
       else if (f[1][0] === cloture) cloture = null
@@ -141,6 +141,6 @@ export function identifiants(ids: string[]): Set<string> {
 
 /** Targets a note points at that do not exist. Used by the vault-wide report. */
 export const liensMorts = (markdown: string, existants: Set<string>): string[] =>
-  extraireLiens(markdown)
+  extractLinks(markdown)
     .map(cible)
     .filter((c) => c && !existants.has(c))

@@ -25,7 +25,7 @@ export const without = (list: Entity[], id: string): Entity[] =>
  * `active` is left alone while it is still alive; otherwise we fall back to the
  * last remaining tab, or to nothing at all.
  */
-export function reconcilierOnglets(
+export function reconcileTabs(
   openIds: string[],
   active: string | undefined,
   vivants: Iterable<string>,

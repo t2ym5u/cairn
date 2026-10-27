@@ -28,7 +28,7 @@ function build(block: Insertion['block'], schema: Schema): Node | null {
       const p = paragraph()
       return p && n.blockquote ? n.blockquote.create(null, p) : null
     }
-    case 'separateur':
+    case 'separator':
       return n.hr?.create() ?? null
     case 'liste':
     case 'taches': {

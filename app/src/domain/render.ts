@@ -7,7 +7,7 @@
  */
 import MarkdownIt from 'markdown-it'
 import { parse as parseYaml } from 'yaml'
-import type { Critere, CritereAgrege } from '../ports'
+import type { Criterion, AggregateCriterion } from '../ports'
 import {
   analyserBloc,
   construireCritere,
@@ -15,13 +15,13 @@ import {
   type BlocHub,
 } from '../features/hub/domain/hub'
 
-export type Langage = 'typescript' | 'javascript'
+export type Language = 'typescript' | 'javascript'
 
-export interface Cellule {
+export interface Cell {
   code: string
-  langage: Langage
+  langage: Language
   /** Queries declared at the head of the cell, injected before it runs. */
-  requetes: Record<string, Critere | CritereAgrege>
+  queries: Record<string, Criterion | AggregateCriterion>
   /** Offset just past the fence, used to write the output back into the note. */
   end: number
 }
@@ -29,14 +29,14 @@ export interface Cellule {
 export type Segment =
   | { genre: 'markdown'; html: string }
   | { genre: 'hub'; block: BlocHub }
-  | { genre: 'cellule'; cell: Cellule }
+  | { genre: 'cellule'; cell: Cell }
   | { genre: 'mermaid'; source: string }
   | { genre: 'erreur'; message: string; source: string }
 
 const FENCE = /^[ \t]*```([^\n`]*)\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/gm
-const INFO_CODE = /^(ts|typescript|js|javascript)\s+run$/i
+const CODE_INFO = /^(ts|typescript|js|javascript)\s+run$/i
 /** Query declaration at the head of a cell: `/* hub … *\/`. */
-const ENTETE_HUB = /^\s*\/\*\s*hub\s*\r?\n([\s\S]*?)\*\//
+const HUB_HEADER = /^\s*\/\*\s*hub\s*\r?\n([\s\S]*?)\*\//
 
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false })
 
@@ -88,26 +88,26 @@ export function resolveAsset(src: string, base?: string): string {
  * `data-ligne` is relative to the string being rendered. The preview renders
  * section by section, so it adds the section's own line offset back.
  */
-const TACHE_INLINE = /^\[( |x|X)\]\s/
+const INLINE_TASK = /^\[( |x|X)\]\s/
 
 md.core.ruler.push('taches', (state) => {
-  const jetons = state.tokens
-  for (let i = 0; i < jetons.length; i++) {
-    if (jetons[i].type !== 'list_item_open') continue
-    const ligne = jetons[i].map?.[0]
+  const tokens = state.tokens
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type !== 'list_item_open') continue
+    const ligne = tokens[i].map?.[0]
     if (ligne === undefined) continue
 
     // Le contenu du premier paragraphe de l'élément.
-    const inline = jetons.slice(i + 1, i + 4).find((j) => j.type === 'inline')
+    const inline = tokens.slice(i + 1, i + 4).find((j) => j.type === 'inline')
     if (!inline) continue
-    const m = inline.content.match(TACHE_INLINE)
+    const m = inline.content.match(INLINE_TASK)
     if (!m) continue
 
     const fait = m[1].toLowerCase() === 'x'
     inline.content = inline.content.slice(m[0].length)
     const premier = inline.children?.[0]
     if (premier && premier.type === 'text') {
-      premier.content = premier.content.replace(TACHE_INLINE, '')
+      premier.content = premier.content.replace(INLINE_TASK, '')
     }
 
     const checkbox = new state.Token('html_inline', '', 0)
@@ -115,7 +115,7 @@ md.core.ruler.push('taches', (state) => {
       `<input type="checkbox" class="tache" data-ligne="${ligne}"` +
       `${fait ? ' checked' : ''}> `
     inline.children = [checkbox, ...(inline.children ?? [])]
-    jetons[i].attrJoin('class', 'tache-item')
+    tokens[i].attrJoin('class', 'tache-item')
   }
   return true
 })
@@ -133,33 +133,33 @@ md.core.ruler.push('taches', (state) => {
  * is the user's, and inventing a rule about which words are allowed would only
  * produce surprises.
  */
-const MARQUEUR = /^\[!(\w+)\]\s*/
+const MARKER = /^\[!(\w+)\]\s*/
 
-md.core.ruler.push('encadres', (state) => {
-  const jetons = state.tokens
-  for (let i = 0; i < jetons.length; i++) {
-    if (jetons[i].type !== 'blockquote_open') continue
-    const inline = jetons.slice(i + 1, i + 4).find((j) => j.type === 'inline')
+md.core.ruler.push('callouts', (state) => {
+  const tokens = state.tokens
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type !== 'blockquote_open') continue
+    const inline = tokens.slice(i + 1, i + 4).find((j) => j.type === 'inline')
     if (!inline) continue
 
-    const m = inline.content.match(MARQUEUR)
+    const m = inline.content.match(MARKER)
     if (!m) continue
 
     inline.content = inline.content.slice(m[0].length)
     const premier = inline.children?.[0]
     if (premier && premier.type === 'text') {
-      premier.content = premier.content.replace(MARQUEUR, '')
+      premier.content = premier.content.replace(MARKER, '')
     }
-    jetons[i].attrJoin('class', `encadre encadre-${m[1].toLowerCase()}`)
+    tokens[i].attrJoin('class', `encadre encadre-${m[1].toLowerCase()}`)
   }
   return true
 })
 
-md.renderer.rules.image = (jetons, i, options, env, self) => {
-  const jeton = jetons[i]
-  const src = String(jeton.attrGet('src') ?? '')
-  jeton.attrSet('src', resolveAsset(src, (env as { base?: string })?.base))
-  return self.renderToken(jetons, i, options)
+md.renderer.rules.image = (tokens, i, options, env, self) => {
+  const token = tokens[i]
+  const src = String(token.attrGet('src') ?? '')
+  token.attrSet('src', resolveAsset(src, (env as { base?: string })?.base))
+  return self.renderToken(tokens, i, options)
 }
 
 // Inline rule for wikilinks: emits a link carrying `data-lien`, which the
@@ -191,17 +191,17 @@ md.inline.ruler.before('link', 'wikilink', (state, silent) => {
   return true
 })
 
-function analyserCellule(info: string, corps: string, end: number): Cellule {
+function parseCell(info: string, corps: string, end: number): Cell {
   const mot = info.trim().split(/\s+/)[0].toLowerCase()
-  const langage: Langage =
+  const langage: Language =
     mot === 'js' || mot === 'javascript' ? 'javascript' : 'typescript'
 
-  const entete = corps.match(ENTETE_HUB)
-  if (!entete) return { code: corps, langage, requetes: {}, end }
+  const header = corps.match(HUB_HEADER)
+  if (!header) return { code: corps, langage, queries: {}, end }
 
   let raw: unknown
   try {
-    raw = parseYaml(entete[1]) ?? {}
+    raw = parseYaml(header[1]) ?? {}
   } catch (e) {
     throw new ErreurBloc(
       `En-tête hub invalide : ${e instanceof Error ? e.message : String(e)}`,
@@ -211,14 +211,14 @@ function analyserCellule(info: string, corps: string, end: number): Cellule {
     throw new ErreurBloc("L'en-tête hub attend un objet « nom: critère ».")
   }
 
-  const requetes: Record<string, Critere | CritereAgrege> = {}
+  const queries: Record<string, Criterion | AggregateCriterion> = {}
   for (const [name, critere] of Object.entries(raw as Record<string, unknown>)) {
     if (typeof critere !== 'object' || critere === null || Array.isArray(critere)) {
       throw new ErreurBloc(`La requête « ${name} » attend un objet.`)
     }
-    requetes[name] = construireCritere(critere as Record<string, unknown>)
+    queries[name] = construireCritere(critere as Record<string, unknown>)
   }
-  return { code: corps, langage, requetes, end }
+  return { code: corps, langage, queries, end }
 }
 
 /**
@@ -227,11 +227,11 @@ function analyserCellule(info: string, corps: string, end: number): Cellule {
  * `base` is the URL under which the webview can read the vault; it resolves
  * images referenced by a relative path.
  */
-export function decouperRendu(content: string, base?: string): Segment[] {
+export function splitRender(content: string, base?: string): Segment[] {
   const segments: Segment[] = []
   let dernier = 0
 
-  const pousserMarkdown = (jusqua: number) => {
+  const pushMarkdown = (jusqua: number) => {
     const before = content.slice(dernier, jusqua)
     if (before.trim())
       segments.push({ genre: 'markdown', html: md.render(before, { base }) })
@@ -240,22 +240,22 @@ export function decouperRendu(content: string, base?: string): Segment[] {
   FENCE.lastIndex = 0
   for (const m of content.matchAll(FENCE)) {
     const info = m[1].trim()
-    const estHub = info === 'hub'
-    const estCode = INFO_CODE.test(info)
-    const estMermaid = info.toLowerCase() === 'mermaid'
+    const isHub = info === 'hub'
+    const isCode = CODE_INFO.test(info)
+    const isMermaid = info.toLowerCase() === 'mermaid'
     // Other fences stay Markdown: markdown-it renders them itself.
-    if (!estHub && !estCode && !estMermaid) continue
+    if (!isHub && !isCode && !isMermaid) continue
 
     const i = m.index!
     const end = i + m[0].length
-    pousserMarkdown(i)
+    pushMarkdown(i)
     try {
-      if (estMermaid) segments.push({ genre: 'mermaid', source: m[2] })
+      if (isMermaid) segments.push({ genre: 'mermaid', source: m[2] })
       else {
         segments.push(
-          estHub
+          isHub
             ? { genre: 'hub', block: analyserBloc(m[2]) }
-            : { genre: 'cellule', cell: analyserCellule(info, m[2], end) },
+            : { genre: 'cellule', cell: parseCell(info, m[2], end) },
         )
       }
     } catch (e) {
@@ -268,11 +268,11 @@ export function decouperRendu(content: string, base?: string): Segment[] {
     dernier = end
   }
 
-  pousserMarkdown(content.length)
+  pushMarkdown(content.length)
   return segments
 }
 
-const FENCE_SORTIE = /^[ \t]*```sortie[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*$\r?\n?/m
+const OUTPUT_FENCE = /^[ \t]*```sortie[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*$\r?\n?/m
 
 /**
  * Inserts a cell's output just below it, as a ` ```sortie ` fence (ADR-0003) —
@@ -286,32 +286,32 @@ const FENCE_SORTIE = /^[ \t]*```sortie[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*$\r?\n?
  * code here: paper executes nothing. A caller that wants a query's *result*
  * on paper resolves it before calling, which `features/export` does.
  */
-export function rendre(content: string, base?: string): string {
-  return decouperRendu(content, base)
+export function render(content: string, base?: string): string {
+  return splitRender(content, base)
     .map((s) => {
       if (s.genre === 'markdown') return s.html
       if (s.genre === 'cellule')
-        return `<pre><code>${echapperHtml(s.cell.code)}</code></pre>`
+        return `<pre><code>${escapeHtml(s.cell.code)}</code></pre>`
       if (s.genre === 'mermaid')
-        return `<pre><code>${echapperHtml(s.source)}</code></pre>`
+        return `<pre><code>${escapeHtml(s.source)}</code></pre>`
       if (s.genre === 'hub') {
-        return `<pre><code>${echapperHtml(JSON.stringify(s.block.critere, null, 2))}</code></pre>`
+        return `<pre><code>${escapeHtml(JSON.stringify(s.block.critere, null, 2))}</code></pre>`
       }
-      return `<pre><code>${echapperHtml(s.source)}</code></pre>`
+      return `<pre><code>${escapeHtml(s.source)}</code></pre>`
     })
     .join('\n')
 }
 
-const echapperHtml = (s: string): string =>
+const escapeHtml = (s: string): string =>
   s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c)
 
-export function insererSortie(content: string, end: number, output: string): string {
+export function insertOutput(content: string, end: number, output: string): string {
   const before = content.slice(0, end)
   let after = content.slice(end)
 
-  const separateur = after.match(/^\r?\n\s*/)?.[0] ?? '\n'
-  const reste = after.slice(separateur.length)
-  after = FENCE_SORTIE.test(reste) ? reste.replace(FENCE_SORTIE, '') : reste
+  const separator = after.match(/^\r?\n\s*/)?.[0] ?? '\n'
+  const reste = after.slice(separator.length)
+  after = OUTPUT_FENCE.test(reste) ? reste.replace(OUTPUT_FENCE, '') : reste
 
   const block = `\`\`\`sortie\n${output.replace(/\s+$/, '')}\n\`\`\`\n`
   return `${before}\n\n${block}${after.startsWith('\n') ? after : `\n${after}`}`

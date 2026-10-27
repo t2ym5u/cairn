@@ -9,36 +9,36 @@ import {
   watch,
 } from 'vue'
 import { creerPlatform } from './adapters'
-import { inventaireTags, renommerTag } from './domain/fields'
-import { fusionner, reconcilierOnglets, without } from './domain/vault'
+import { tagInventory, renameTag } from './domain/fields'
+import { fusionner, reconcileTabs, without } from './domain/vault'
 import {
   analyserIcs,
   doitRafraichir,
   type EvenementCalendrier,
 } from './features/calendar/domain/calendar'
 import { corpsAction, type Esquisse } from './features/extraction/domain/entities'
-import { cheminJoint, markdownJoint } from './domain/attachments'
-import { appliquerModele, templates as relever, modelesDeBloc } from './domain/templates'
-import { coffreDemo } from './domain/demo'
+import { attachmentPath, attachmentMarkdown } from './domain/attachments'
+import { applyTemplate, templates as survey, blockTemplates } from './domain/templates'
+import { demoVault } from './domain/demo'
 import { ErreurAffichable } from './domain/errors'
 import { seedFiles, shapeOf } from './domain/onboarding'
 import {
-  actionDepuisNote,
-  dossiersExistants,
-  identifiant,
-  nouvelleEntite,
+  actionFromNote,
+  existingFolders,
+  freeId,
+  newEntity,
 } from './domain/creation'
-import { remplacerLiens } from './domain/rename'
+import { replaceLinks } from './domain/rename'
 import type { Entity, Meeting, EntityType } from './domain/types'
 import { decrire, dossierDe } from './features/journal/domain/journal'
 import {
   apply,
   load,
-  DEFAUTS,
+  DEFAULTS,
   save as enregistrerReglages,
-  type Reglages,
+  type Settings,
 } from './domain/settings'
-import type { EvenementCoffre, Platform } from './ports'
+import type { VaultEvent, Platform } from './ports'
 import { fournirI18n } from './ui/i18n-context'
 import { fournirReglages } from './ui/settings-context'
 import Enregistreur from './features/audio/ui/Recorder.vue'
@@ -58,9 +58,9 @@ import Onglets from './ui/Tabs.vue'
 import Sidebar from './ui/Sidebar.vue'
 import TableauDeBord from './ui/Dashboard.vue'
 import { useT } from './ui/i18n-context'
-import { etiquetteBcp47, resoudreLocale, traducteur } from './domain/i18n'
+import { bcp47Tag, resolveLocale, translator } from './domain/i18n'
 import { catalogue } from './i18n'
-import { versEntite, versFichier } from './domain/frontmatter'
+import { toEntity, toFile } from './domain/frontmatter'
 import { formater } from './features/formatting/domain/format'
 import fr from './i18n/fr'
 import { messageDe } from './domain/errors'
@@ -70,15 +70,15 @@ import { cheminArchive, estArchivee } from './features/housekeeping/domain/archi
 import { orphelins as chercherOrphelins } from './features/housekeeping/domain/orphans'
 import Entretien from './features/housekeeping/ui/Housekeeping.vue'
 import Revue from './features/review/ui/Review.vue'
-import { peutOuvrirProjet, type Refus } from './domain/creation'
+import { canOpenProject, type Refusal } from './domain/creation'
 import LimiteProjets from './features/review/ui/LimiteProjets.vue'
 import ExportPanneau from './features/export/ui/Export.vue'
-import type { NoteBrute, Proposition } from './domain/import'
+import type { RawNote, Proposal } from './domain/import'
 import Accueil from './ui/Onboarding.vue'
 
 const t = useT()
 
-const settings = ref<Reglages>(load())
+const settings = ref<Settings>(load())
 fournirReglages(settings)
 
 /**
@@ -89,8 +89,8 @@ fournirReglages(settings)
  * follows it: it is the file format (ADR-0012).
  */
 const i18n = computed(() => {
-  const locale = resoudreLocale(settings.value.langueUI, navigator.language)
-  return { locale, t: traducteur(catalogue(locale), fr, locale) }
+  const locale = resolveLocale(settings.value.langueUI, navigator.language)
+  return { locale, t: translator(catalogue(locale), fr, locale) }
 })
 fournirI18n(i18n)
 
@@ -110,7 +110,7 @@ watch(
   { immediate: true, deep: true },
 )
 
-const majReglages = (patch: Partial<Reglages>) => {
+const majReglages = (patch: Partial<Settings>) => {
   settings.value = { ...settings.value, ...patch }
 }
 
@@ -198,7 +198,7 @@ async function recharger() {
  * the application unusable past a few thousand notes: a keystroke cost
  * thousands of disk reads and SQL inserts.
  */
-async function appliquerEvenements(evenements: EvenementCoffre[]) {
+async function appliquerEvenements(evenements: VaultEvent[]) {
   if (!platform.value) return
   try {
     for (const evenement of evenements) {
@@ -222,7 +222,7 @@ async function appliquerEvenements(evenements: EvenementCoffre[]) {
 
 /** A note gone from the vault must not leave a ghost tab behind. */
 function nettoyerOnglets() {
-  const r = reconcilierOnglets(
+  const r = reconcileTabs(
     openIds.value,
     active.value,
     entities.value.map((e) => e.id),
@@ -319,7 +319,7 @@ async function save(entity: Entity) {
     (entity as { status?: string }).status === 'actif' &&
     (avant as { status?: string } | undefined)?.status !== 'actif'
   if (rouvre) {
-    const refus = peutOuvrirProjet(
+    const refus = canOpenProject(
       entities.value,
       settings.value.limiteProjets,
       entity.id,
@@ -340,7 +340,7 @@ async function ecrire(entity: Entity) {
      * une case à cocher passe toute par là, et reçoit donc le même traitement.
      */
     const propre = settings.value.formatageAuto
-      ? { ...entity, content: formater(entity.content, settings.value.reglesFormat) }
+      ? { ...entity, content: formater(entity.content, settings.value.formatRules) }
       : entity
     /*
      * Une note récurrente réglée **repart** à sa date suivante au lieu de
@@ -378,7 +378,7 @@ async function creerVraiment(
   templateId?: string,
 ) {
   try {
-    const base = nouvelleEntite(
+    const base = newEntity(
       type,
       title,
       entities.value.map((e) => e.id),
@@ -388,7 +388,7 @@ async function creerVraiment(
       ? entities.value.find((e) => e.id === templateId)
       : undefined
     const entity = template
-      ? { ...base, content: appliquerModele(template.content, { title }) }
+      ? { ...base, content: applyTemplate(template.content, { title }) }
       : base
     const ecrite = await platform.value!.vault.write(entity)
     await platform.value!.index.majEntite(ecrite)
@@ -409,9 +409,9 @@ async function surEnregistrement(path: string) {
     // Un titre par défaut est de la prose, pas du format : il suit la langue
     // de l'interface. Le `type: reunion` du frontmatter, lui, ne bouge jamais.
     const title = i18n.value.t('app.reunionDu', {
-      date: new Date().toLocaleDateString(etiquetteBcp47(i18n.value.locale)),
+      date: new Date().toLocaleDateString(bcp47Tag(i18n.value.locale)),
     })
-    const base = nouvelleEntite(
+    const base = newEntity(
       'reunion',
       title,
       entities.value.map((e) => e.id),
@@ -475,13 +475,13 @@ watch(
 /** Turns a selected passage into an action attached to its source. */
 async function creerActionDepuis(source: Entity, passage: string) {
   try {
-    const draft = actionDepuisNote(passage, {
+    const draft = actionFromNote(passage, {
       id: source.id,
       title: source.title,
       type: source.type,
       project: (source as { project?: string }).project,
     })
-    const base = nouvelleEntite(
+    const base = newEntity(
       'action',
       draft.title,
       entities.value.map((e) => e.id),
@@ -520,7 +520,7 @@ const sansCoffre = computed(() => natif.value && !root.value)
 
 /** The vault being examined, before anything is written to it. */
 const coffrePressenti = ref('')
-const notesPressenties = ref<NoteBrute[]>([])
+const notesPressenties = ref<RawNote[]>([])
 const lectureEnCours = ref(false)
 
 /**
@@ -547,7 +547,7 @@ async function ouvrirExistant() {
 
 /** Applies the accepted proposals, then the chosen limits, then opens. */
 async function terminerAccueil(
-  propositions: Proposition[],
+  propositions: Proposal[],
   limiteProjets: number,
   cadenceRevue: number,
 ) {
@@ -619,7 +619,7 @@ async function creerCoffreDemo() {
       signaler(new ErreurAffichable('erreur.demoDossierOccupe'))
       return
     }
-    for (const f of coffreDemo(new Date(), i18n.value.locale)) {
+    for (const f of demoVault(new Date(), i18n.value.locale)) {
       await plat.vault.ecrireBinaire(f.path, encoder.encode(f.content))
     }
     await adopterCoffre(path)
@@ -669,7 +669,7 @@ async function creerDepuisExtraction(meeting: Meeting, drafts: Esquisse[]) {
     const creees: string[] = []
 
     for (const draft of drafts) {
-      const base = nouvelleEntite(draft.genre, draft.title, pris)
+      const base = newEntity(draft.genre, draft.title, pris)
       pris.add(base.id)
 
       const entity = (
@@ -724,11 +724,11 @@ async function joindreFichiers(files: File[], inserer: (markdown: string) => voi
     const pris = new Set<string>()
     const rows: string[] = []
     for (const file of files) {
-      const path = cheminJoint(file.type, file.name, pris)
+      const path = attachmentPath(file.type, file.name, pris)
       pris.add(path)
       const octets = new Uint8Array(await file.arrayBuffer())
       await platform.value!.vault.ecrireBinaire(path, octets)
-      rows.push(markdownJoint(path, file.type, file.name))
+      rows.push(attachmentMarkdown(path, file.type, file.name))
     }
     if (rows.length) inserer(rows.join('\n\n'))
     error.value = undefined
@@ -757,11 +757,11 @@ async function annulerDerniere(): Promise<string | null> {
       case 'renommer': {
         const note = entities.value.find((e) => e.id === r.de)
         if (!note) return 'perime'
-        await renommerNote(note, nomDeFichier(r.vers), dossierDe(r.vers) || undefined)
+        await renommerNote(note, fileName(r.vers), dossierDe(r.vers) || undefined)
         break
       }
       case 'recreer': {
-        const entity = versEntite(r.id, r.contenu, new Date().toISOString())
+        const entity = toEntity(r.id, r.contenu, new Date().toISOString())
         const ecrite = await plat.vault.write(entity)
         await plat.index.majEntite(ecrite)
         entities.value = fusionner(entities.value, ecrite)
@@ -800,7 +800,7 @@ async function annulerDerniere(): Promise<string | null> {
   }
 }
 
-const nomDeFichier = (id: string) => id.split('/').pop()!.replace(/\.md$/i, '')
+const fileName = (id: string) => id.split('/').pop()!.replace(/\.md$/i, '')
 
 /* ---------------------------------------------------------------- export */
 
@@ -826,7 +826,7 @@ function surExport(chemin: string) {
  * The refusal in flight: what was being attempted, and what has to be freed
  * first. `null` when nothing is blocked.
  */
-const refusProjet = ref<{ refus: Refus; reprendre: () => void } | null>(null)
+const refusProjet = ref<{ refus: Refusal; reprendre: () => void } | null>(null)
 
 /**
  * Runs `action` unless the project limit says no.
@@ -836,7 +836,7 @@ const refusProjet = ref<{ refus: Refus; reprendre: () => void } | null>(null)
  * extraction all come through here.
  */
 function sousLimite(action: () => void, sauf?: string) {
-  const refus = peutOuvrirProjet(entities.value, settings.value.limiteProjets, sauf)
+  const refus = canOpenProject(entities.value, settings.value.limiteProjets, sauf)
   if (!refus) {
     action()
     return
@@ -944,7 +944,7 @@ async function supprimerNote(id: string) {
     void platform.value!.journal.consigner({
       kind: 'delete',
       id,
-      contenu: avant ? versFichier(avant) : undefined,
+      contenu: avant ? toFile(avant) : undefined,
     })
     error.value = undefined
   } catch (e) {
@@ -961,7 +961,7 @@ async function renommerNote(entity: Entity, title: string, folder?: string) {
   try {
     const plat = platform.value!
     const pris = entities.value.filter((e) => e.id !== entity.id).map((e) => e.id)
-    const newId = identifiant(entity.type, title, pris, folder)
+    const newId = freeId(entity.type, title, pris, folder)
     const deplace = newId !== entity.id
 
     if (!deplace) {
@@ -985,7 +985,7 @@ async function renommerNote(entity: Entity, title: string, folder?: string) {
 
     const reecrites: string[] = []
     for (const referent of referents) {
-      const content = remplacerLiens(referent.content, entity.id, newId)
+      const content = replaceLinks(referent.content, entity.id, newId)
       if (content === referent.content) continue
       const update = await plat.vault.write({ ...referent, content })
       await plat.index.majEntite(update)
@@ -1018,7 +1018,7 @@ async function renommerTagPartout(depuis: string, vers: string) {
     for (const e of touchees) {
       const ecrite = await platform.value!.vault.write({
         ...e,
-        tags: renommerTag(e.tags, depuis, vers),
+        tags: renameTag(e.tags, depuis, vers),
       })
       await platform.value!.index.majEntite(ecrite)
       entities.value = fusionner(entities.value, ecrite)
@@ -1041,7 +1041,7 @@ async function renommerTagPartout(depuis: string, vers: string) {
   }
 }
 
-const tagsConnus = computed(() => inventaireTags(entities.value).map((t) => t.tag))
+const tagsConnus = computed(() => tagInventory(entities.value).map((t) => t.tag))
 
 const evenementsCalendrier = ref<EvenementCalendrier[]>([])
 const erreursCalendrier = ref<string[]>([])
@@ -1118,16 +1118,16 @@ watch(
   { deep: true },
 )
 
-const allTemplates = computed(() => relever(entities.value))
+const allTemplates = computed(() => survey(entities.value))
 const templateBlocks = computed(() =>
-  modelesDeBloc(allTemplates.value).map((m) => ({
+  blockTemplates(allTemplates.value).map((m) => ({
     id: m.id,
     name: m.name,
     content: m.content,
   })),
 )
 
-const folders = computed(() => dossiersExistants(entities.value.map((e) => e.id)))
+const folders = computed(() => existingFolders(entities.value.map((e) => e.id)))
 
 onBeforeUnmount(() => window.removeEventListener('keydown', surRaccourci))
 
@@ -1314,7 +1314,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :embedder="platform!.embedder"
           :settings="settings"
           @update="majReglages"
-          @reset="settings = { ...DEFAUTS }"
+          @reset="settings = { ...DEFAULTS }"
           @annuler="async (r) => r(await annulerDerniere())"
         />
 

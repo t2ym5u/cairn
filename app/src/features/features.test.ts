@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import permissions from '../../src-tauri/capabilities/default.json'
-import { DEFAUTS } from '../domain/settings'
-import { versEntite } from '../domain/frontmatter'
+import { DEFAULTS } from '../domain/settings'
+import { toEntity } from '../domain/frontmatter'
 import type { Entity, Meeting } from '../domain/types'
 import { FONCTIONNALITES } from './index'
 import { activee, apportsNote, type ContexteNote } from './types'
 
 const reunion = (audio?: string): Meeting =>
-  versEntite(
+  toEntity(
     'r.md',
     `---\ntype: reunion\n${audio ? `audio: ${audio}\n` : ''}---\n`,
     '2026-01-01',
@@ -17,7 +17,7 @@ const contexte = (over: Partial<ContexteNote> = {}): ContexteNote => ({
   entity: reunion('_audio/a.webm'),
   entities: [],
   mode: 'apercu',
-  settings: DEFAUTS,
+  settings: DEFAULTS,
   platform: {} as never,
   transcription: '',
   evenements: {},
@@ -25,14 +25,14 @@ const contexte = (over: Partial<ContexteNote> = {}): ContexteNote => ({
 })
 
 describe('le registre', () => {
-  it('n’a pas deux fonctionnalités du même identifiant', () => {
+  it('n’a pas deux fonctionnalités du même freeId', () => {
     const ids = FONCTIONNALITES.map((f) => f.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
   it('ne déclare que des réglages qui existent', () => {
     for (const f of FONCTIONNALITES) {
-      if (f.reglage) expect(DEFAUTS).toHaveProperty(f.reglage)
+      if (f.reglage) expect(DEFAULTS).toHaveProperty(f.reglage)
     }
   })
 
@@ -61,13 +61,13 @@ describe('le registre', () => {
 describe('activee', () => {
   it('une fonctionnalité sans réglage est toujours active', () => {
     const calendrier = FONCTIONNALITES.find((f) => f.id === 'calendar')!
-    expect(activee(calendrier, DEFAUTS)).toBe(true)
+    expect(activee(calendrier, DEFAULTS)).toBe(true)
   })
 
   it('suit le réglage quand il y en a un', () => {
     const t = FONCTIONNALITES.find((f) => f.id === 'transcription')!
-    expect(activee(t, DEFAUTS)).toBe(true)
-    expect(activee(t, { ...DEFAUTS, transcription: false })).toBe(false)
+    expect(activee(t, DEFAULTS)).toBe(true)
+    expect(activee(t, { ...DEFAULTS, transcription: false })).toBe(false)
   })
 })
 
@@ -79,7 +79,7 @@ describe('apportsNote', () => {
     expect(ids(contexte({ mode: 'edition' }))).not.toContain('transcription')
     expect(ids(contexte({ entity: reunion() }))).not.toContain('transcription')
     expect(
-      ids(contexte({ entity: versEntite('n.md', '', '2026-01-01') as Entity })),
+      ids(contexte({ entity: toEntity('n.md', '', '2026-01-01') as Entity })),
     ).not.toContain('transcription')
   })
 
@@ -108,7 +108,7 @@ describe('apportsNote', () => {
   it('retire ce qui est désactivé dans les réglages', () => {
     const ids = apportsNote(
       FONCTIONNALITES,
-      contexte({ settings: { ...DEFAUTS, transcription: false } }),
+      contexte({ settings: { ...DEFAULTS, transcription: false } }),
     ).map((a) => a.id)
     expect(ids).not.toContain('transcription')
   })

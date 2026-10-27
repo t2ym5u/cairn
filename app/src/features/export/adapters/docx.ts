@@ -112,7 +112,7 @@ function versParagraphes(bloc: Bloc): (Paragraph | Table)[] {
             spacing: { after: 0 },
           }),
       )
-    case 'separateur':
+    case 'separator':
       return [
         new Paragraph({
           text: '',
@@ -128,7 +128,7 @@ function versParagraphes(bloc: Bloc): (Paragraph | Table)[] {
         }),
       ]
     case 'tableau': {
-      const [entete, ...corps] = bloc.lignes
+      const [header, ...corps] = bloc.lignes
       const ligne = (cellules: string[], gras: boolean) =>
         new TableRow({
           children: cellules.map(
@@ -143,7 +143,7 @@ function versParagraphes(bloc: Bloc): (Paragraph | Table)[] {
       return [
         new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
-          rows: [ligne(entete, true), ...corps.map((l) => ligne(l, false))],
+          rows: [ligne(header, true), ...corps.map((l) => ligne(l, false))],
         }),
       ]
     }

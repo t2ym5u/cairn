@@ -119,7 +119,7 @@ const toutRetenir = () => (retenus.value = new Set(candidats.value.map((e) => e.
       </button>
     </section>
 
-    <!-- ------------------------------------------- pièces jointes orphelines -->
+    <!-- ------------------------------------------- pièces jointes orphans -->
     <section class="rounded-lg border border-bordure p-4">
       <h2 class="mb-2 text-sm font-medium">{{ t('housekeeping.orphelins') }}</h2>
       <p class="mb-3 text-xs text-doux">{{ t('housekeeping.orphelinsAide') }}</p>

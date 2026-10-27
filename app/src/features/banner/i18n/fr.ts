@@ -14,7 +14,7 @@ const fr: Messages = {
   'banner.enRetard': 'en retard d’{n} jour | en retard de {n} jours',
   'banner.sansEcheance': 'sans échéance',
   'banner.ensablee': 'ouverte depuis {n} jours',
-  'banner.sansProjet': 'rattachée à aucun projet',
+  'banner.noProject': 'rattachée à aucun projet',
   'banner.avancement':
     '{faites} action faite sur {total} | {faites} actions faites sur {total}',
   'banner.projetEnAttente':

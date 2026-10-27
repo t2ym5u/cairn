@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { etiquetteBcp47 } from '../domain/i18n'
+import { bcp47Tag } from '../domain/i18n'
 import { computed, ref } from 'vue'
-import { journalDecisions } from '../domain/agenda'
+import { decisionLog } from '../domain/agenda'
 import type { Entity } from '../domain/types'
 import { useT, useLocale } from './i18n-context'
 
@@ -20,11 +20,11 @@ const projects = computed(() =>
 )
 
 const months = computed(() =>
-  journalDecisions(props.entities, project.value || undefined),
+  decisionLog(props.entities, project.value || undefined),
 )
 
 const libelleMois = (key: string) =>
-  new Date(`${key}-01T12:00:00`).toLocaleDateString(etiquetteBcp47(locale.value), {
+  new Date(`${key}-01T12:00:00`).toLocaleDateString(bcp47Tag(locale.value), {
     month: 'long',
     year: 'numeric',
   })

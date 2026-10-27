@@ -8,9 +8,9 @@
  * System audio goes through BlackHole, which presents itself as an ordinary
  * input device — no native code required.
  */
-import type { AudioPort, EtatCapture, Peripherique } from '../../../ports'
+import type { AudioPort, CaptureState, Device } from '../../../ports'
 import { ErreurAffichable } from '../../../domain/errors'
-import { DOSSIER_AUDIO } from '../../../domain/attachments'
+import { AUDIO_FOLDER } from '../../../domain/attachments'
 
 /** Recordings folder, at the vault root. */
 
@@ -59,7 +59,7 @@ export class CaptureAudio implements AudioPort {
    * permission grant: we ask for it up front, otherwise the list is anonymous
    * and BlackHole becomes undetectable.
    */
-  async peripheriques(): Promise<Peripherique[]> {
+  async peripheriques(): Promise<Device[]> {
     try {
       const amorce = await navigator.mediaDevices.getUserMedia({ audio: true })
       for (const t of amorce.getTracks()) t.stop()
@@ -133,10 +133,10 @@ export class CaptureAudio implements AudioPort {
 
     this.#cleanup()
     if (!octets.length) throw new ErreurAffichable('erreur.enregistrementVideSansSon')
-    return this.#write(`${DOSSIER_AUDIO}/${horodatage()}.${this.#ext}`, octets)
+    return this.#write(`${AUDIO_FOLDER}/${horodatage()}.${this.#ext}`, octets)
   }
 
-  etat(): EtatCapture {
+  etat(): CaptureState {
     if (!this.#enregistreur) return { enCours: false, duree: 0, level: 0 }
     return {
       enCours: true,
@@ -152,8 +152,8 @@ export class CaptureAudio implements AudioPort {
     this.#analyseur.getByteTimeDomainData(tampon)
     let somme = 0
     for (const v of tampon) {
-      const ecart = (v - 128) / 128
-      somme += ecart * ecart
+      const span = (v - 128) / 128
+      somme += span * span
     }
     return Math.min(1, Math.sqrt(somme / tampon.length) * 4)
   }

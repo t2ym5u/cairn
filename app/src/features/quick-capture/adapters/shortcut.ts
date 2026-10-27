@@ -17,11 +17,11 @@ export class RaccourciCapture implements CapturePort {
     await register(combinaison, async (evenement) => {
       // Without this guard the callback also fires on key release.
       if (evenement.state !== 'Pressed') return
-      const fenetre = await Window.getByLabel('capture')
-      if (!fenetre) return
-      await fenetre.center()
-      await fenetre.show()
-      await fenetre.setFocus()
+      const window = await Window.getByLabel('capture')
+      if (!window) return
+      await window.center()
+      await window.show()
+      await window.setFocus()
     })
     this.#actuel = combinaison
   }

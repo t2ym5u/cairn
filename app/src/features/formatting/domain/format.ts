@@ -18,7 +18,7 @@
  * presumptuous.
  */
 
-export interface ReglesFormat {
+export interface FormatRules {
   /** Unify list bullets on `-`. */
   puces: boolean
   /** Strip trailing whitespace, hard line breaks excepted. */
@@ -31,7 +31,7 @@ export interface ReglesFormat {
   finDeFichier: boolean
 }
 
-export const REGLES_PAR_DEFAUT: ReglesFormat = {
+export const REGLES_PAR_DEFAUT: FormatRules = {
   puces: true,
   espacesFinaux: true,
   lignesVides: true,
@@ -40,7 +40,7 @@ export const REGLES_PAR_DEFAUT: ReglesFormat = {
 }
 
 const DELIMITEUR_YAML = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/
-const CLOTURE = /^\s{0,3}(`{3,}|~{3,})/
+const CODE_FENCE = /^\s{0,3}(`{3,}|~{3,})/
 const TITRE = /^#{1,6}\s/
 const PUCE = /^(\s*)([*+])(\s+)/
 
@@ -58,11 +58,11 @@ const retourDur = (lignes: string[], i: number): boolean =>
   FIN_ESPACEE.test(lignes[i]) && !!lignes[i + 1]?.trim()
 
 /** Splits the frontmatter off, so no rule can reach it. */
-function separer(markdown: string): { entete: string; corps: string } {
+function separer(markdown: string): { header: string; corps: string } {
   const m = markdown.match(DELIMITEUR_YAML)
   return m
-    ? { entete: m[0], corps: markdown.slice(m[0].length) }
-    : { entete: '', corps: markdown }
+    ? { header: m[0], corps: markdown.slice(m[0].length) }
+    : { header: '', corps: markdown }
 }
 
 /** Marks each line of the body: inside a fence, or not. */
@@ -70,7 +70,7 @@ function horsCloture(lignes: string[]): boolean[] {
   const out: boolean[] = []
   let cloture: string | null = null
   for (const ligne of lignes) {
-    const f = ligne.match(CLOTURE)
+    const f = ligne.match(CODE_FENCE)
     if (f) {
       // The fence line itself belongs to the fence, opening or closing.
       out.push(false)
@@ -85,9 +85,9 @@ function horsCloture(lignes: string[]): boolean[] {
 
 export function formater(
   markdown: string,
-  regles: ReglesFormat = REGLES_PAR_DEFAUT,
+  regles: FormatRules = REGLES_PAR_DEFAUT,
 ): string {
-  const { entete, corps } = separer(markdown)
+  const { header, corps } = separer(markdown)
   let lignes = corps.split('\n')
   const libre = horsCloture(lignes)
 
@@ -130,5 +130,5 @@ export function formater(
   if (regles.finDeFichier) out = `${out.replace(/\n+$/, '')}\n`
   // Une note vide le reste : `\n` seul serait du bruit dans Git.
   if (!out.trim()) out = ''
-  return entete + out
+  return header + out
 }

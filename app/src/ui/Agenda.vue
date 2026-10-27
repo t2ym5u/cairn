@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { etiquetteBcp47 } from '../domain/i18n'
+import { bcp47Tag } from '../domain/i18n'
 import { computed, ref } from 'vue'
 import {
   agenda,
   decaler,
-  grilleMois,
-  jourIso,
-  lundiDe,
-  parJour,
-  TRANCHES,
-  tranche,
-  type Echeance,
+  monthGrid,
+  isoDay,
+  mondayOf,
+  byDay,
+  BUCKETS,
+  bucket,
+  type DueBucket,
 } from '../domain/agenda'
 import type { EvenementCalendrier } from '../features/calendar/domain/calendar'
 import { isMeeting, type Entity } from '../domain/types'
@@ -39,7 +39,7 @@ const view = ref<View>('liste')
 /** Reference date for the calendar views. The list starts from now instead. */
 const anchor = ref(new Date())
 
-const aujourdhui = jourIso(new Date())
+const aujourdhui = isoDay(new Date())
 
 /* ------------------------------------------------------------ navigation */
 
@@ -54,17 +54,17 @@ function move(sens: -1 | 1) {
 
 const periode = computed(() => {
   if (view.value === 'semaine') {
-    const lundi = lundiDe(anchor.value)
+    const lundi = mondayOf(anchor.value)
     const dimanche = decaler(lundi, 6)
     const meme = lundi.getMonth() === dimanche.getMonth()
     const fmt = (d: Date, months: boolean) =>
-      d.toLocaleDateString(etiquetteBcp47(locale.value), {
+      d.toLocaleDateString(bcp47Tag(locale.value), {
         day: 'numeric',
         ...(months ? { month: 'long' } : {}),
       })
     return `${fmt(lundi, !meme)} – ${fmt(dimanche, true)} ${dimanche.getFullYear()}`
   }
-  return anchor.value.toLocaleDateString(etiquetteBcp47(locale.value), {
+  return anchor.value.toLocaleDateString(bcp47Tag(locale.value), {
     month: 'long',
     year: 'numeric',
   })
@@ -75,39 +75,39 @@ const periode = computed(() => {
 const groupes = computed(() => agenda(props.entities))
 
 const parTrancheCalendrier = computed(() => {
-  const seaux = new Map<Echeance, EvenementCalendrier[]>()
+  const buckets = new Map<DueBucket, EvenementCalendrier[]>()
   for (const e of props.evenements) {
-    const t = tranche(e.start.slice(0, 10))
+    const t = bucket(e.start.slice(0, 10))
     // A past appointment took place: it is not « overdue ».
     if (t === 'retard' || t === 'sans-date') continue
-    seaux.set(t, [...(seaux.get(t) ?? []), e])
+    buckets.set(t, [...(buckets.get(t) ?? []), e])
   }
-  return seaux
+  return buckets
 })
 
-const evenementsDe = (key: Echeance) =>
+const evenementsDe = (key: DueBucket) =>
   (parTrancheCalendrier.value.get(key) ?? []).sort((a, b) =>
     a.start.localeCompare(b.start),
   )
 
 const tranchesVisibles = computed(() =>
-  TRANCHES.filter(
+  BUCKETS.filter(
     (t) =>
       groupes.value.some((g) => g.key === t.key) ||
       (parTrancheCalendrier.value.get(t.key)?.length ?? 0) > 0,
   ),
 )
 
-const lignesDe = (key: Echeance) => groupes.value.find((g) => g.key === key)?.rows ?? []
+const lignesDe = (key: DueBucket) => groupes.value.find((g) => g.key === key)?.rows ?? []
 
 /* --------------------------------------------------------- vues calendaires */
 
 const days = computed(() => {
   if (view.value === 'semaine') {
-    return parJour(props.entities, props.evenements, lundiDe(anchor.value), 7)
+    return byDay(props.entities, props.evenements, mondayOf(anchor.value), 7)
   }
-  const g = grilleMois(anchor.value)
-  return parJour(props.entities, props.evenements, g.start, g.nbJours)
+  const g = monthGrid(anchor.value)
+  return byDay(props.entities, props.evenements, g.start, g.nbJours)
 })
 
 const moisAncre = computed(() => anchor.value.getMonth())
@@ -128,7 +128,7 @@ const titreProjet = (id?: string) =>
 const jourCourt = (iso?: string) =>
   iso
     ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(
-        etiquetteBcp47(locale.value),
+        bcp47Tag(locale.value),
         {
           weekday: 'short',
           day: 'numeric',
@@ -141,7 +141,7 @@ const jourCourt = (iso?: string) =>
 const majLe = computed(() =>
   props.chargeA === null
     ? ''
-    : new Date(props.chargeA).toLocaleTimeString(etiquetteBcp47(locale.value), {
+    : new Date(props.chargeA).toLocaleTimeString(bcp47Tag(locale.value), {
         hour: '2-digit',
         minute: '2-digit',
       }),
@@ -150,7 +150,7 @@ const majLe = computed(() =>
 const heure = (e: EvenementCalendrier) =>
   e.journeeEntiere
     ? t('agenda.journee')
-    : new Date(e.start).toLocaleTimeString(etiquetteBcp47(locale.value), {
+    : new Date(e.start).toLocaleTimeString(bcp47Tag(locale.value), {
         hour: '2-digit',
         minute: '2-digit',
       })

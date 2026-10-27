@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
-  actionsEnRetard,
-  actionsSansEcheance,
+  overdueActions,
+  actionsWithoutDue,
   enAttente,
-  avancementParProjet,
-  notesOrphelines,
-  projetsDormants,
+  progressByProject,
+  orphanNotes,
+  dormantProjects,
   tableau,
 } from '../domain/kpi'
 import type { Entity } from '../domain/types'
@@ -31,11 +31,11 @@ const settings = useReglages()
 const kpi = computed(() =>
   tableau(props.entities, Date.now(), settings.value.seuilDormant),
 )
-const avancements = computed(() =>
-  avancementParProjet(props.entities).filter((a) => a.project.status === 'actif'),
+const progress = computed(() =>
+  progressByProject(props.entities).filter((a) => a.project.status === 'actif'),
 )
 const dormants = computed(() =>
-  projetsDormants(props.entities, settings.value.seuilDormant).map((d) => d.project),
+  dormantProjects(props.entities, settings.value.seuilDormant).map((d) => d.project),
 )
 </script>
 
@@ -73,36 +73,36 @@ const dormants = computed(() =>
         autres comptent.
       -->
       <Tuile
-        :label="t('dashboard.actionsActionnables')"
-        :value="kpi.actionsActionnables"
+        :label="t('dashboard.actionableActions')"
+        :value="kpi.actionableActions"
       />
       <Tuile :label="t('dashboard.projetsActifs')" :value="kpi.projetsActifs" />
       <Tuile :label="t('dashboard.actionsOuvertes')" :value="kpi.actionsOuvertes" />
       <Tuile
         :label="t('dashboard.ageMoyen')"
-        :value="kpi.ageMoyenActionsOuvertes"
+        :value="kpi.meanAgeOfOpenActions"
         :unite="t('dashboard.j')"
       />
       <Tuile :label="t('dashboard.decisions')" :value="kpi.decisions" />
       <Tuile
         :label="t('dashboard.sansEcheance')"
-        :value="kpi.actionsSansEcheance"
-        :warning="kpi.actionsSansEcheance > 0"
+        :value="kpi.actionsWithoutDue"
+        :warning="kpi.actionsWithoutDue > 0"
       />
       <Tuile
         :label="t('dashboard.enRetard')"
-        :value="kpi.actionsEnRetard"
-        :warning="kpi.actionsEnRetard > 0"
+        :value="kpi.overdueActions"
+        :warning="kpi.overdueActions > 0"
       />
       <Tuile
-        :label="t('dashboard.projetsDormants')"
-        :value="kpi.projetsDormants"
-        :warning="kpi.projetsDormants > 0"
+        :label="t('dashboard.dormantProjects')"
+        :value="kpi.dormantProjects"
+        :warning="kpi.dormantProjects > 0"
       />
       <Tuile
-        :label="t('dashboard.notesOrphelines')"
-        :value="kpi.notesOrphelines"
-        :warning="kpi.notesOrphelines > 0"
+        :label="t('dashboard.orphanNotes')"
+        :value="kpi.orphanNotes"
+        :warning="kpi.orphanNotes > 0"
       />
     </div>
 
@@ -110,11 +110,11 @@ const dormants = computed(() =>
       <h2 class="border-b border-bordure px-4 py-2 text-sm font-semibold">
         {{ t('dashboard.avancementDesProjectsActifs') }}
       </h2>
-      <p v-if="!avancements.length" class="px-4 py-3 text-sm text-doux">
+      <p v-if="!progress.length" class="px-4 py-3 text-sm text-doux">
         {{ t('dashboard.aucunProjectActif') }}
       </p>
       <ul v-else class="divide-y divide-douce">
-        <li v-for="a in avancements" :key="a.project.id" class="px-4 py-3">
+        <li v-for="a in progress" :key="a.project.id" class="px-4 py-3">
           <div class="flex items-baseline justify-between gap-4">
             <button
               class="text-left text-sm hover:underline"
@@ -123,7 +123,7 @@ const dormants = computed(() =>
               {{ a.project.title }}
             </button>
             <span class="text-xs tabular-nums text-doux">
-              {{ a.ratio === null ? 'aucune action' : `${a.terminees}/${a.total}` }}
+              {{ a.ratio === null ? 'aucune action' : `${a.done}/${a.total}` }}
             </span>
           </div>
           <div
@@ -174,26 +174,26 @@ const dormants = computed(() =>
 
     <div class="grid gap-4 sm:grid-cols-2">
       <Liste
-        :title="t('dashboard.actionsSansEcheance')"
-        :entities="actionsSansEcheance(entities)"
+        :title="t('dashboard.actionsWithoutDue')"
+        :entities="actionsWithoutDue(entities)"
         :empty="t('dashboard.toutEstDate')"
         @choose="emit('choose', $event)"
       />
       <Liste
-        :title="t('dashboard.actionsEnRetard')"
-        :entities="actionsEnRetard(entities)"
+        :title="t('dashboard.overdueActions')"
+        :entities="overdueActions(entities)"
         :empty="t('dashboard.rienEnRetard')"
         @choose="emit('choose', $event)"
       />
       <Liste
-        :title="t('dashboard.projetsDormants')"
+        :title="t('dashboard.dormantProjects')"
         :entities="dormants"
         :empty="t('dashboard.aucunProjetEnSommeil')"
         @choose="emit('choose', $event)"
       />
       <Liste
-        :title="t('dashboard.notesOrphelines')"
-        :entities="notesOrphelines(entities)"
+        :title="t('dashboard.orphanNotes')"
+        :entities="orphanNotes(entities)"
         :empty="t('dashboard.toutesLesNotesSontRattachees')"
         @choose="emit('choose', $event)"
       />

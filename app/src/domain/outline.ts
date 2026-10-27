@@ -16,15 +16,15 @@
 const TITRE = /^(#{1,6})\s+(.*)$/
 
 /** A fence opening or closing. Headings inside one are code, not structure. */
-const CLOTURE = /^\s{0,3}(`{3,}|~{3,})/
+const CODE_FENCE = /^\s{0,3}(`{3,}|~{3,})/
 
-export interface SectionNote {
+export interface NoteSection {
   /** Stable across renders: the heading's line number. */
   id: string
   /** 1 to 6. **Zero** for the text before the first heading. */
   level: number
   /** The raw heading line, Markdown included. Empty for the preamble. */
-  entete: string
+  header: string
   /** Everything under the heading, up to the next heading of any level. */
   corps: string
   /**
@@ -51,13 +51,13 @@ export interface SectionNote {
  * The text before the first heading becomes a level-0 section, which is never
  * foldable: there is no heading to click on.
  */
-export function decouperSections(markdown: string): SectionNote[] {
+export function splitSections(markdown: string): NoteSection[] {
   const lignes = markdown.split('\n')
-  const sections: SectionNote[] = []
-  let courante: SectionNote = {
+  const sections: NoteSection[] = []
+  let courante: NoteSection = {
     id: 'preambule',
     level: 0,
-    entete: '',
+    header: '',
     corps: '',
     decalage: 0,
     ligneDebut: 0,
@@ -66,13 +66,13 @@ export function decouperSections(markdown: string): SectionNote[] {
   let cloture: string | null = null
   /** Offset of the line being read; `+ 1` for the newline `split` removed. */
   let offset = 0
-  let debutCorps = 0
-  let ligneCorps = 0
+  let bodyStart = 0
+  let bodyLine = 0
 
   const fermer = () => {
     courante.corps = corps.join('\n')
-    courante.decalage = debutCorps
-    courante.ligneDebut = ligneCorps
+    courante.decalage = bodyStart
+    courante.ligneDebut = bodyLine
     corps.length = 0
     // Un préambule vide n'existe pas : une note qui commence par un titre
     // n'a pas à gagner une section fantôme.
@@ -80,13 +80,13 @@ export function decouperSections(markdown: string): SectionNote[] {
   }
 
   lignes.forEach((ligne, i) => {
-    const debutLigne = offset
+    const lineStart = offset
     offset += ligne.length + 1
     if (!corps.length) {
-      debutCorps = debutLigne
-      ligneCorps = i
+      bodyStart = lineStart
+      bodyLine = i
     }
-    const f = ligne.match(CLOTURE)
+    const f = ligne.match(CODE_FENCE)
     if (f) {
       if (cloture === null) cloture = f[1][0]
       else if (f[1][0] === cloture) cloture = null
@@ -107,13 +107,13 @@ export function decouperSections(markdown: string): SectionNote[] {
     courante = {
       id: `l${i}`,
       level: m[1].length,
-      entete: ligne,
+      header: ligne,
       corps: '',
-      decalage: debutLigne + ligne.length + 1,
+      decalage: lineStart + ligne.length + 1,
       ligneDebut: i + 1,
     }
-    debutCorps = courante.decalage
-    ligneCorps = i + 1
+    bodyStart = courante.decalage
+    bodyLine = i + 1
   })
   fermer()
 
@@ -126,23 +126,23 @@ export function decouperSections(markdown: string): SectionNote[] {
  * A section is hidden when **any** section above it, at a shallower level, is
  * folded — folding a `##` takes its `###` with it, which is the whole point.
  */
-export function sectionsVisibles(
-  sections: SectionNote[],
+export function visibleSections(
+  sections: NoteSection[],
   plies: ReadonlySet<string>,
 ): boolean[] {
   /** The level of the shallowest fold currently in effect, or null. */
-  let masqueDepuis: number | null = null
+  let hiddenFrom: number | null = null
 
   return sections.map((s) => {
-    if (masqueDepuis !== null && s.level > masqueDepuis) return false
-    masqueDepuis = plies.has(s.id) ? s.level : null
+    if (hiddenFrom !== null && s.level > hiddenFrom) return false
+    hiddenFrom = plies.has(s.id) ? s.level : null
     return true
   })
 }
 
 /** The heading text, stripped of its `#` marks — for a title attribute. */
-export const titreDe = (s: SectionNote): string => s.entete.replace(TITRE, '$2').trim()
+export const headingOf = (s: NoteSection): string => s.header.replace(TITRE, '$2').trim()
 
 /** Every foldable section. The preamble has no heading to click. */
-export const pliables = (sections: SectionNote[]): SectionNote[] =>
+export const foldable = (sections: NoteSection[]): NoteSection[] =>
   sections.filter((s) => s.level > 0)

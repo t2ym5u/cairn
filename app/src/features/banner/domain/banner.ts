@@ -91,7 +91,7 @@ export function bandeau(e: Entity, ctx: ContexteBandeau): Mention[] {
       })
     }
     if (!e.project) {
-      out.push({ cle: 'banner.sansProjet', params: {}, ton: 'information' })
+      out.push({ cle: 'banner.noProject', params: {}, ton: 'information' })
     }
   }
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { appliquerModele, templates, modelesDeBloc, modelesDeNote } from './templates'
+import { applyTemplate, templates, blockTemplates, noteTemplates } from './templates'
 import type { Entity } from './types'
 
-// Default title: the file name without extension, as `versEntite` does.
+// Default title: the file name without extension, as `toEntity` does.
 const note = (id: string, extra: Record<string, unknown> = {}): Entity =>
   ({
     id,
@@ -31,25 +31,25 @@ describe('modeles', () => {
 
   it('propose un modèle typé au seul type visé', () => {
     const tous = templates(vault)
-    expect(modelesDeNote(tous, 'reunion').map((m) => m.name)).toEqual([
+    expect(noteTemplates(tous, 'reunion').map((m) => m.name)).toEqual([
       'libre',
       'reunion-hebdo',
     ])
-    expect(modelesDeNote(tous, 'action').map((m) => m.name)).toEqual(['libre'])
+    expect(noteTemplates(tous, 'action').map((m) => m.name)).toEqual(['libre'])
   })
 
   it('sépare les blocs des modèles de note', () => {
     const tous = templates(vault)
-    expect(modelesDeBloc(tous).map((m) => m.name)).toEqual(['checklist'])
-    expect(modelesDeNote(tous, 'note').map((m) => m.name)).not.toContain('checklist')
+    expect(blockTemplates(tous).map((m) => m.name)).toEqual(['checklist'])
+    expect(noteTemplates(tous, 'note').map((m) => m.name)).not.toContain('checklist')
   })
 })
 
-describe('appliquerModele', () => {
+describe('applyTemplate', () => {
   const quand = new Date('2026-10-21T09:05:00')
 
   it('substitue date, heure et titre', () => {
-    const r = appliquerModele('{{date}} {{heure}} — {{titre}}', {
+    const r = applyTemplate('{{date}} {{heure}} — {{titre}}', {
       title: 'Point hebdo',
       maintenant: quand,
     })
@@ -57,24 +57,24 @@ describe('appliquerModele', () => {
   })
 
   it('accepte des variables libres', () => {
-    expect(appliquerModele('{{projet}}', { projet: 'Alpha', maintenant: quand })).toBe(
+    expect(applyTemplate('{{projet}}', { projet: 'Alpha', maintenant: quand })).toBe(
       'Alpha',
     )
   })
 
   it('laisse une variable inconnue telle quelle', () => {
     // A typo should show up in the resulting note, not vanish.
-    expect(appliquerModele('{{inexistant}}', { maintenant: quand })).toBe(
+    expect(applyTemplate('{{inexistant}}', { maintenant: quand })).toBe(
       '{{inexistant}}',
     )
   })
 
   it('tolère les espaces dans les accolades', () => {
-    expect(appliquerModele('{{  date  }}', { maintenant: quand })).toBe('2026-10-21')
+    expect(applyTemplate('{{  date  }}', { maintenant: quand })).toBe('2026-10-21')
   })
 
   it('substitue toutes les occurrences', () => {
-    expect(appliquerModele('{{date}}/{{date}}', { maintenant: quand })).toBe(
+    expect(applyTemplate('{{date}}/{{date}}', { maintenant: quand })).toBe(
       '2026-10-21/2026-10-21',
     )
   })

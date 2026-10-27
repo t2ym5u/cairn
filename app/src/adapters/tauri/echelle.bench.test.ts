@@ -13,13 +13,13 @@
  */
 import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { versEntite } from '../../domain/frontmatter'
+import { toEntity } from '../../domain/frontmatter'
 import type { Entity } from '../../domain/types'
 import { plusProches } from '../../features/semantic/domain/embedding'
 
 let brute: DatabaseSync
 
-function positionner(sql: string, params: unknown[]): [string, unknown[]] {
+function place(sql: string, params: unknown[]): [string, unknown[]] {
   const ordonnes: unknown[] = []
   const out = sql.replace(/\$(\d+)/g, (_m, n: string) => {
     ordonnes.push(params[Number(n) - 1])
@@ -35,11 +35,11 @@ vi.mock('@tauri-apps/plugin-sql', () => ({
   default: {
     load: async () => ({
       execute: async (sql: string, params: unknown[] = []) => {
-        const [q, p] = positionner(sql, params)
+        const [q, p] = place(sql, params)
         brute.prepare(q).run(...(p.map(versSql) as never[]))
       },
       select: async (sql: string, params: unknown[] = []) => {
-        const [q, p] = positionner(sql, params)
+        const [q, p] = place(sql, params)
         return brute.prepare(q).all(...(p.map(versSql) as never[]))
       },
     }),
@@ -74,7 +74,7 @@ function coffreSynthetique(n: number): Entity[] {
       (_, k) => `${MOTS[(i + k) % MOTS.length]} ligne ${k} du contenu`,
     ).join('\n')
     out.push(
-      versEntite(
+      toEntity(
         `dossier${i % 20}/note-${i}.md`,
         `---\ntype: ${type}\ntitre: ${mot} ${i}\nstatut: ${
           i % 3 === 0 ? 'a-faire' : 'fait'

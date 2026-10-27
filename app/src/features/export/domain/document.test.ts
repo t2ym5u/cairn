@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { versEntite } from '../../../domain/frontmatter'
+import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
-import { construire, nomDeFichier, sommaire } from './document'
+import { construire, fileName, sommaire } from './document'
 
 const n = (id: string, front: string, corps = ''): Entity =>
-  versEntite(id, `---\n${front}\n---\n${corps}`, '2026-01-01')
+  toEntity(id, `---\n${front}\n---\n${corps}`, '2026-01-01')
 
 const LE_27 = new Date('2026-10-27T12:00:00Z')
 const BASE = { titre: 'Export', locale: 'fr' as const, maintenant: LE_27 }
@@ -77,18 +77,18 @@ describe('sommaire', () => {
   })
 })
 
-describe('nomDeFichier', () => {
+describe('fileName', () => {
   it('survit à tout système de fichiers', () => {
-    expect(nomDeFichier('Compte rendu — réunion du 12/03', 'pdf')).toBe(
+    expect(fileName('Compte rendu — réunion du 12/03', 'pdf')).toBe(
       'compte-rendu-reunion-du-12-03.pdf',
     )
   })
 
   it('borne la longueur', () => {
-    expect(nomDeFichier('a'.repeat(200), 'docx').length).toBeLessThanOrEqual(65)
+    expect(fileName('a'.repeat(200), 'docx').length).toBeLessThanOrEqual(65)
   })
 
   it('ne rend jamais un nom vide', () => {
-    expect(nomDeFichier('???', 'pdf')).toBe('export.pdf')
+    expect(fileName('???', 'pdf')).toBe('export.pdf')
   })
 })

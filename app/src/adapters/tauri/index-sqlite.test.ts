@@ -10,7 +10,7 @@
  */
 import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { versEntite } from '../../domain/frontmatter'
+import { toEntity } from '../../domain/frontmatter'
 import type { Entity } from '../../domain/types'
 
 /* ------------------------------- `plugin-sql` au-dessus de `node:sqlite` */
@@ -22,7 +22,7 @@ let brute: DatabaseSync
  * positionnels. Un même `$n` peut revenir plusieurs fois — dans un `UPSERT`
  * notamment — donc on reconstruit la liste dans l'ordre des occurrences.
  */
-function positionner(sql: string, params: unknown[]): [string, unknown[]] {
+function place(sql: string, params: unknown[]): [string, unknown[]] {
   const ordonnes: unknown[] = []
   const out = sql.replace(/\$(\d+)/g, (_m, n: string) => {
     ordonnes.push(params[Number(n) - 1])
@@ -38,11 +38,11 @@ vi.mock('@tauri-apps/plugin-sql', () => ({
   default: {
     load: async () => ({
       execute: async (sql: string, params: unknown[] = []) => {
-        const [q, p] = positionner(sql, params)
+        const [q, p] = place(sql, params)
         brute.prepare(q).run(...(p.map(versSql) as never[]))
       },
       select: async (sql: string, params: unknown[] = []) => {
-        const [q, p] = positionner(sql, params)
+        const [q, p] = place(sql, params)
         return brute
           .prepare(q)
           .all(...(p.map(versSql) as never[]))
@@ -61,7 +61,7 @@ const versSql = (v: unknown) =>
 const { SqliteIndex } = await import('./index-sqlite')
 
 const note = (id: string, front: string, corps = ''): Entity =>
-  versEntite(id, `---\n${front}\n---\n${corps}`, '2026-01-01')
+  toEntity(id, `---\n${front}\n---\n${corps}`, '2026-01-01')
 
 async function index(entities: Entity[]) {
   const i = new SqliteIndex()
@@ -240,7 +240,7 @@ describe('embeddings', () => {
     expect(r[0].score).toBeGreaterThan(0.9)
   })
 
-  it('refuse plutôt que de rendre vide quand rien n’est indexé', async () => {
+  it('refuse plutôt que de render vide quand rien n’est indexé', async () => {
     const i = await index([note('a.md', 'type: note\ntitre: A')])
     await expect(i.chercherSemantique(v(1, 0))).rejects.toThrow(/aucunEmbedding/)
   })

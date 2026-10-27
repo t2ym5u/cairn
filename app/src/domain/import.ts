@@ -14,41 +14,41 @@
  */
 import { split } from './frontmatter'
 
-export interface NoteBrute {
+export interface RawNote {
   /** Path relative to the vault root. */
   id: string
   contenu: string
 }
 
-export interface Releve {
+export interface Survey {
   total: number
   /** Already carrying a `type:` — typically written by Cairn before. */
   deja: number
   /** With unchecked task boxes: the strongest signal of a project. */
-  avecTaches: number
+  withTasks: number
   /** Top-level folders, with their note counts, biggest first. */
   dossiers: { nom: string; notes: number }[]
   /** Tags found, most frequent first. */
   tags: { tag: string; nombre: number }[]
 }
 
-const TACHE = /^\s*(?:[-*+]|\d+[.)])\s+\[ \]/m
-const COMPTE_TACHES = /^\s*(?:[-*+]|\d+[.)])\s+\[[ xX]\]/gm
+const TASK = /^\s*(?:[-*+]|\d+[.)])\s+\[ \]/m
+const TASK_COUNT = /^\s*(?:[-*+]|\d+[.)])\s+\[[ xX]\]/gm
 const TAG_INLINE = /(?:^|\s)#([\w-]{2,})/g
 
 const dossierDe = (id: string): string => (id.includes('/') ? id.split('/')[0] : '')
 
 /** Reads the vault without changing anything. */
-export function relever(notes: NoteBrute[]): Releve {
+export function survey(notes: RawNote[]): Survey {
   const dossiers = new Map<string, number>()
   const tags = new Map<string, number>()
   let deja = 0
-  let avecTaches = 0
+  let withTasks = 0
 
   for (const n of notes) {
     const { data, content } = split(n.contenu)
     if (data.type) deja++
-    if (TACHE.test(content)) avecTaches++
+    if (TASK.test(content)) withTasks++
 
     const d = dossierDe(n.id)
     if (d) dossiers.set(d, (dossiers.get(d) ?? 0) + 1)
@@ -67,17 +67,17 @@ export function relever(notes: NoteBrute[]): Releve {
   return {
     total: notes.length,
     deja,
-    avecTaches,
+    withTasks,
     dossiers: trier(dossiers, (nom, notes_) => ({ nom, notes: notes_ })),
     tags: trier(tags, (tag, nombre) => ({ tag, nombre })),
   }
 }
 
-export type TypePropose = 'projet' | 'reunion'
+export type ProposedType = 'projet' | 'reunion'
 
-export interface Proposition {
+export interface Proposal {
   id: string
-  type: TypePropose
+  type: ProposedType
   /** Why, as a translation key. The reason is what makes the proposal judgeable. */
   motif: string
   /** Supporting figure, when there is one. */
@@ -85,8 +85,8 @@ export interface Proposition {
 }
 
 /** Folder names that have meant « project » long before this application. */
-const DOSSIERS_PROJET = ['projets', 'projects', 'project', 'projet']
-const DOSSIERS_REUNION = [
+const PROJECT_FOLDERS = ['projets', 'projects', 'project', 'projet']
+const MEETING_FOLDERS = [
   'reunions',
   'réunions',
   'meetings',
@@ -96,7 +96,7 @@ const DOSSIERS_REUNION = [
 ]
 
 /** A date at the head of a file name: `2026-03-10-point-hebdo.md`. */
-const NOM_DATE = /(?:^|\/)(\d{4}-\d{2}-\d{2})[-_ ]/
+const DATE_NAME = /(?:^|\/)(\d{4}-\d{2}-\d{2})[-_ ]/
 
 /**
  * What the vault's shape suggests.
@@ -107,8 +107,8 @@ const NOM_DATE = /(?:^|\/)(\d{4}-\d{2}-\d{2})[-_ ]/
  *
  * Notes that already carry a type are never proposed: they have been settled.
  */
-export function proposer(notes: NoteBrute[], seuilTaches = 3): Proposition[] {
-  const out: Proposition[] = []
+export function propose(notes: RawNote[], seuilTaches = 3): Proposal[] {
+  const out: Proposal[] = []
 
   for (const n of notes) {
     const { data, content } = split(n.contenu)
@@ -116,17 +116,17 @@ export function proposer(notes: NoteBrute[], seuilTaches = 3): Proposition[] {
 
     const dossier = dossierDe(n.id).toLowerCase()
 
-    if (DOSSIERS_REUNION.includes(dossier) || NOM_DATE.test(n.id)) {
+    if (MEETING_FOLDERS.includes(dossier) || DATE_NAME.test(n.id)) {
       out.push({ id: n.id, type: 'reunion', motif: 'import.motif.reunion' })
       continue
     }
 
-    if (DOSSIERS_PROJET.includes(dossier)) {
+    if (PROJECT_FOLDERS.includes(dossier)) {
       out.push({ id: n.id, type: 'projet', motif: 'import.motif.dossier' })
       continue
     }
 
-    const taches = [...content.matchAll(COMPTE_TACHES)].length
+    const taches = [...content.matchAll(TASK_COUNT)].length
     if (taches >= seuilTaches) {
       out.push({
         id: n.id,
@@ -148,5 +148,5 @@ export function proposer(notes: NoteBrute[], seuilTaches = 3): Proposition[] {
  * starts at what is there, and the review is what brings it down — the limit
  * is a discipline to adopt, not a punishment for the past.
  */
-export const limiteDeDepart = (candidats: number, recommande = 5): number =>
+export const startingLimit = (candidats: number, recommande = 5): number =>
   Math.max(recommande, Math.min(candidats, 50))

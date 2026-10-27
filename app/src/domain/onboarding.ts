@@ -58,7 +58,7 @@ const today = (now: Date) => now.toISOString().slice(0, 10)
  * per user would make the vault unportable (ADR-0001, ADR-0012). The English
  * example note says so where a reader will wonder.
  */
-const SEMENCES: Record<
+const SEEDS: Record<
   Locale,
   { chemin: string; titre: string; extra: string; corps: string }[]
 > = {
@@ -130,13 +130,13 @@ export function seedFiles(now = new Date(), locale: Locale = 'fr'): SeedFile[] {
    *
    * Semer une décision ou un projet d'exemple ajouterait une unité au
    * compteur correspondant — et corromprait les indicateurs mêmes que
-   * l'application existe pour rendre fiables. Les exemples **montrent** les
+   * l'application existe pour render fiables. Les exemples **montrent** les
    * autres types ; ils n'en fabriquent pas.
    */
   const front = (title: string, extra = '') =>
     `---\ntype: note\ntitre: ${title}\n${extra}cree: ${d}\nmodifie: ${d}\n---\n`
 
-  return SEMENCES[locale].map((f) => ({
+  return SEEDS[locale].map((f) => ({
     path: f.chemin,
     content: front(f.titre, f.extra) + f.corps,
   }))

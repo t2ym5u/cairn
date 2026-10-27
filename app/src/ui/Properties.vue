@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { formaterChamp } from '../domain/display'
+import { formatField } from '../domain/display'
 import {
-  ajouterJalon,
-  champsEditables,
-  majJalon,
-  nettoyerJalons,
-  NON_EDITABLES,
-  retirerJalon,
-  trierJalons,
-  type ChampEditable,
+  addMilestone,
+  editableFields,
+  updateMilestone,
+  cleanMilestones,
+  NOT_EDITABLE,
+  removeMilestone,
+  sortMilestones,
+  type EditableField,
 } from '../domain/fields'
 import type { Entity, EntityType, Milestone } from '../domain/types'
 import Tags from './Tags.vue'
@@ -20,7 +20,7 @@ const t = useT()
 const props = defineProps<{ entity: Entity; entities: Entity[]; tagsConnus: string[] }>()
 const emit = defineEmits<{ update: [patch: Record<string, unknown>] }>()
 
-const fields = computed(() => champsEditables(props.entity.type))
+const fields = computed(() => editableFields(props.entity.type))
 
 const read = (key: string): unknown =>
   (props.entity as unknown as Record<string, unknown>)[key]
@@ -41,7 +41,7 @@ const candidats = (cible: EntityType): Entity[] =>
     .filter((e) => e.type === cible)
     .sort((a, b) => a.title.localeCompare(b.title, 'fr'))
 
-const titreDe = (id: string): string =>
+const headingOf = (id: string): string =>
   props.entities.find((e) => e.id === id)?.title ?? id
 
 /** An empty value clears the field rather than writing an empty string. */
@@ -50,13 +50,13 @@ function set(key: string, value: unknown) {
   emit('update', { [key]: clean })
 }
 
-function ajouterReference(field: ChampEditable, id: string) {
+function ajouterReference(field: EditableField, id: string) {
   if (!id) return
   const actuelles = list(field.key)
   if (!actuelles.includes(id)) set(field.key, [...actuelles, id])
 }
 
-const retirerReference = (field: ChampEditable, id: string) =>
+const retirerReference = (field: EditableField, id: string) =>
   set(
     field.key,
     list(field.key).filter((x) => x !== id),
@@ -77,7 +77,7 @@ const jalons = computed<Milestone[]>(() => {
  * field rather than writing `jalons: []`.
  */
 function ecrireJalons(suivants: Milestone[]) {
-  const propres = trierJalons(nettoyerJalons(suivants))
+  const propres = sortMilestones(cleanMilestones(suivants))
   emit('update', { milestones: propres.length ? propres : undefined })
 }
 
@@ -86,7 +86,7 @@ const brouillonJalons = ref<Milestone[] | null>(null)
 const lignesJalons = computed(() => brouillonJalons.value ?? jalons.value)
 
 function saisirJalon(i: number, patch: Partial<Milestone>) {
-  brouillonJalons.value = majJalon(lignesJalons.value, i, patch)
+  brouillonJalons.value = updateMilestone(lignesJalons.value, i, patch)
 }
 
 /*
@@ -108,11 +108,11 @@ function saisirEcheance(i: number, e: Event) {
 
 function supprimerJalon(i: number) {
   brouillonJalons.value = null
-  ecrireJalons(retirerJalon(jalons.value, i))
+  ecrireJalons(removeMilestone(jalons.value, i))
 }
 
 /** Le `<select>` d'ajout se remet à vide : il choisit, il n'affiche pas. */
-function ajouterPuisVider(field: ChampEditable, e: Event) {
+function ajouterPuisVider(field: EditableField, e: Event) {
   const select = e.target as HTMLSelectElement
   ajouterReference(field, select.value)
   select.value = ''
@@ -126,9 +126,9 @@ function validerJalons() {
 
 /** Fields present on the entity that no control knows how to edit. */
 const lectureSeule = computed(() =>
-  [...NON_EDITABLES]
+  [...NOT_EDITABLE]
     .filter((key) => read(key) !== undefined && read(key) !== null)
-    .map((key) => ({ key, rows: formaterChamp(read(key), t) }))
+    .map((key) => ({ key, rows: formatField(read(key), t) }))
     .filter((c) => c.rows.length > 0),
 )
 
@@ -199,7 +199,7 @@ const classeChamp =
             :key="id"
             class="inline-flex items-center gap-1 rounded bg-survol px-1.5 py-0.5 text-xs"
           >
-            {{ titreDe(id) }}
+            {{ headingOf(id) }}
             <button class="text-faible hover:text-texte" @click="retirerReference(c, id)">
               ✕
             </button>
@@ -258,7 +258,7 @@ const classeChamp =
           </ul>
           <button
             class="rounded px-1 py-0.5 text-xs text-doux hover:bg-survol"
-            @click="brouillonJalons = ajouterJalon(lignesJalons)"
+            @click="brouillonJalons = addMilestone(lignesJalons)"
           >
             {{ t('properties.jalon') }}
           </button>

@@ -13,7 +13,7 @@ const en: Messages = {
   'banner.enRetard': '{n} day overdue | {n} days overdue',
   'banner.sansEcheance': 'no due date',
   'banner.ensablee': 'open for {n} days',
-  'banner.sansProjet': 'attached to no project',
+  'banner.noProject': 'attached to no project',
   'banner.avancement':
     '{faites} action done out of {total} | {faites} actions done out of {total}',
   'banner.projetEnAttente':

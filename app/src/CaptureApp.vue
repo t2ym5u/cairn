@@ -5,7 +5,7 @@ import { apply, load } from './domain/settings'
 import type { Platform } from './ports'
 import CaptureRapide from './features/quick-capture/ui/CaptureRapide.vue'
 import { messageDe } from './domain/errors'
-import { resoudreLocale, traducteur } from './domain/i18n'
+import { resolveLocale, translator } from './domain/i18n'
 import { catalogue } from './i18n'
 import fr from './i18n/fr'
 import { fournirI18n } from './ui/i18n-context'
@@ -16,8 +16,8 @@ import { fournirI18n } from './ui/i18n-context'
  * separate Vue applications.
  */
 const i18n = computed(() => {
-  const locale = resoudreLocale(load().langueUI, navigator.language)
-  return { locale, t: traducteur(catalogue(locale), fr, locale) }
+  const locale = resolveLocale(load().langueUI, navigator.language)
+  return { locale, t: translator(catalogue(locale), fr, locale) }
 })
 fournirI18n(i18n)
 const t = i18n.value.t

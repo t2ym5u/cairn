@@ -21,7 +21,7 @@ import type { Entity } from '../../../domain/types'
 export const LONGUEUR_MAX = 2000
 
 const DELIMITEUR_YAML = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/
-const CLOTURE = /^```[\s\S]*?^```$/gm
+const CODE_FENCE = /^```[\s\S]*?^```$/gm
 
 /**
  * The text that represents a note.
@@ -33,7 +33,7 @@ const CLOTURE = /^```[\s\S]*?^```$/gm
 export function texteAIndexer(e: Entity): string {
   const corps = e.content
     .replace(DELIMITEUR_YAML, '')
-    .replace(CLOTURE, ' ')
+    .replace(CODE_FENCE, ' ')
     .replace(/\s+/g, ' ')
     .trim()
   const tags = e.tags.length ? ` (${e.tags.join(', ')})` : ''

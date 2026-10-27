@@ -11,7 +11,7 @@ const props = defineProps<{ entities: Entity[] }>()
 const emit = defineEmits<{ agenda: [] }>()
 
 const settings = useReglages()
-const signaux = computed(() =>
+const signals = computed(() =>
   resume(
     props.entities,
     Date.now(),
@@ -23,7 +23,7 @@ const signaux = computed(() =>
 
 <template>
   <section
-    v-if="signaux.length"
+    v-if="signals.length"
     class="mb-6 rounded-lg border border-bordure bg-surface p-4"
   >
     <div class="mb-2 flex items-baseline justify-between gap-4">
@@ -37,7 +37,7 @@ const signaux = computed(() =>
     </div>
 
     <ul class="space-y-1">
-      <li v-for="s in signaux" :key="s.key" class="flex items-baseline gap-2 text-sm">
+      <li v-for="s in signals" :key="s.key" class="flex items-baseline gap-2 text-sm">
         <span
           class="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
           :class="s.gravite === 'alerte' ? 'bg-alerte' : 'bg-faible'"

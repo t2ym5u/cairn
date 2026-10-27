@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { inventaireTags, normaliserTag } from '../domain/fields'
+import { tagInventory, normaliseTag } from '../domain/fields'
 import type { Entity } from '../domain/types'
 import { useT } from './i18n-context'
 
@@ -13,11 +13,11 @@ const ouvert = ref(false)
 const edite = ref<string>()
 const saisie = ref('')
 
-const tags = computed(() => inventaireTags(props.entities))
+const tags = computed(() => tagInventory(props.entities))
 
 /** Renaming onto an existing tag merges them: it is the same gesture. */
 const fusionne = computed(() => {
-  const cible = normaliserTag(saisie.value)
+  const cible = normaliseTag(saisie.value)
   return !!cible && cible !== edite.value && tags.value.some((t) => t.tag === cible)
 })
 
@@ -27,7 +27,7 @@ function commencer(tag: string) {
 }
 
 function valider() {
-  const cible = normaliserTag(saisie.value)
+  const cible = normaliseTag(saisie.value)
   if (!edite.value || cible === edite.value) {
     edite.value = undefined
     return

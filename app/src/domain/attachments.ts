@@ -6,7 +6,7 @@
  * if the vault moves.
  */
 
-export const DOSSIER_FICHIERS = '_fichiers'
+export const FILES_FOLDER = '_fichiers'
 
 /**
  * Where recordings go.
@@ -15,7 +15,7 @@ export const DOSSIER_FICHIERS = '_fichiers'
  * orphan report both need it, and neither has any business importing from a
  * feature.
  */
-export const DOSSIER_AUDIO = '_audio'
+export const AUDIO_FOLDER = '_audio'
 
 const EXTENSIONS: Record<string, string> = {
   'image/png': 'png',
@@ -27,18 +27,18 @@ const EXTENSIONS: Record<string, string> = {
   'application/pdf': 'pdf',
 }
 
-export const estImage = (type: string): boolean => type.startsWith('image/')
+export const isImage = (type: string): boolean => type.startsWith('image/')
 
 /** Extension from a MIME type, falling back to the original file name. */
 export function extension(type: string, name?: string): string {
   if (EXTENSIONS[type]) return EXTENSIONS[type]
   // Up to twelve characters: « drawio » is six, « excalidraw » is ten.
-  const depuisNom = name?.match(/\.([a-z0-9]{1,12})$/i)?.[1]
-  return depuisNom?.toLowerCase() ?? 'bin'
+  const fromName = name?.match(/\.([a-z0-9]{1,12})$/i)?.[1]
+  return fromName?.toLowerCase() ?? 'bin'
 }
 
 /** Transliterates into a safe file name, free of accents and spaces. */
-export function nomSur(raw: string): string {
+export function nameOn(raw: string): string {
   return (
     raw
       .replace(/\.[^.]*$/, '')
@@ -57,26 +57,26 @@ export function nomSur(raw: string): string {
  * The timestamp comes first: the folder then sorts chronologically, which is
  * the order in which one looks for an attachment.
  */
-export function cheminJoint(
+export function attachmentPath(
   type: string,
   nomOrigine: string | undefined,
   pris: Iterable<string>,
   maintenant = new Date(),
 ): string {
   const horodatage = maintenant.toISOString().slice(0, 19).replace(/[:T]/g, '-')
-  const base = nomOrigine ? nomSur(nomOrigine) : 'colle'
+  const base = nomOrigine ? nameOn(nomOrigine) : 'colle'
   const ext = extension(type, nomOrigine)
   const occupes = new Set(pris)
 
-  let candidat = `${DOSSIER_FICHIERS}/${horodatage}-${base}.${ext}`
+  let candidat = `${FILES_FOLDER}/${horodatage}-${base}.${ext}`
   for (let n = 2; occupes.has(candidat); n++) {
-    candidat = `${DOSSIER_FICHIERS}/${horodatage}-${base}-${n}.${ext}`
+    candidat = `${FILES_FOLDER}/${horodatage}-${base}-${n}.${ext}`
   }
   return candidat
 }
 
 /** Markdown to insert: an image is displayed, anything else becomes a link. */
-export const markdownJoint = (path: string, type: string, name?: string): string => {
-  const etiquette = name ? nomSur(name) : 'fichier'
-  return estImage(type) ? `![${etiquette}](${path})` : `[${etiquette}](${path})`
+export const attachmentMarkdown = (path: string, type: string, name?: string): string => {
+  const etiquette = name ? nameOn(name) : 'fichier'
+  return isImage(type) ? `![${etiquette}](${path})` : `[${etiquette}](${path})`
 }

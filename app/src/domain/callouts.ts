@@ -12,7 +12,7 @@
  * marker would rewrite notes, which ADR-0012 forbids.
  */
 
-export interface Encadre {
+export interface Callout {
   /** The marker, lower case: `note`, `attention`… */
   type: string
   /** CSS colour, or a `var(--…)` reference to a theme token. */
@@ -27,7 +27,7 @@ export interface Encadre {
  * Colours come from the semantic tokens rather than from literals, so a custom
  * palette moves the callouts with it (ADR-0010).
  */
-export const ENCADRES_PAR_DEFAUT: Encadre[] = [
+export const DEFAULT_CALLOUTS: Callout[] = [
   { type: 'note', couleur: 'var(--th-lien)', icone: 'ℹ' },
   { type: 'info', couleur: 'var(--th-lien)', icone: 'ℹ' },
   { type: 'tip', couleur: 'var(--th-succes)', icone: '✱' },
@@ -52,8 +52,8 @@ export const TYPE_VALIDE = /^[a-z][a-z0-9-]*$/
  * `attention` has to change `attention`, not create a second one that never
  * wins.
  */
-export function resoudreEncadres(perso: Encadre[] = []): Encadre[] {
-  const par = new Map(ENCADRES_PAR_DEFAUT.map((e) => [e.type, e]))
+export function resolveCallouts(perso: Callout[] = []): Callout[] {
+  const par = new Map(DEFAULT_CALLOUTS.map((e) => [e.type, e]))
   for (const e of perso) {
     const type = e.type.trim().toLowerCase()
     if (!TYPE_VALIDE.test(type)) continue
@@ -72,7 +72,7 @@ const sain = (v: string) => v.replace(/[\\<>{};"]/g, '').trim()
  * a type nobody declared, which keeps its quote shape rather than losing its
  * border.
  */
-export function cssDesEncadres(encadres: Encadre[]): string {
+export function calloutCss(callouts: Callout[]): string {
   const rows = [
     '.prose-note blockquote.encadre{' +
       'border-left-color:var(--encadre-couleur,var(--th-forte));' +
@@ -82,7 +82,7 @@ export function cssDesEncadres(encadres: Encadre[]): string {
       "content:var(--encadre-icone,'');" +
       'color:var(--encadre-couleur,inherit);margin-right:.4rem;font-weight:600}',
   ]
-  for (const e of encadres) {
+  for (const e of callouts) {
     if (!TYPE_VALIDE.test(e.type)) continue
     rows.push(
       `.prose-note blockquote.encadre-${e.type}{` +

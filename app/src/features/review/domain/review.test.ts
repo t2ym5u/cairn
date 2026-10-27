@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { versEntite } from '../../../domain/frontmatter'
+import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
 import {
   aRegler,
@@ -17,7 +17,7 @@ const ilYA = (jours: number) =>
   new Date(MAINTENANT - jours * 86_400_000).toISOString().slice(0, 10)
 
 const n = (id: string, front: string): Entity =>
-  versEntite(id, `---\n${front}\n---\n`, '2026-01-01')
+  toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
 
 const CTX = { seuilDormant: 30, limiteProjets: 5, maintenant: MAINTENANT }
 
@@ -48,7 +48,7 @@ describe('revue', () => {
   it('rend les étapes dans l’ordre, de ce qui disperse le plus', () => {
     expect(revue(coffre, CTX).map((g) => g.etape)).toEqual([
       'inbox',
-      'orphelines',
+      'orphans',
       'sansEcheance',
       'attente',
       'dormants',
@@ -65,8 +65,8 @@ describe('revue', () => {
 
   it('ne compte pas une capture deux fois', () => {
     const g = revue(coffre, CTX)
-    const orphelines = g.find((x) => x.etape === 'orphelines')!.entities.map((e) => e.id)
-    expect(orphelines).toEqual(['notes/libre.md'])
+    const orphans = g.find((x) => x.etape === 'orphans')!.entities.map((e) => e.id)
+    expect(orphans).toEqual(['notes/libre.md'])
   })
 
   it('ne retient que les actions ouvertes sans échéance', () => {
@@ -119,7 +119,7 @@ describe('la cadence', () => {
   })
 
   /** La première revue est celle qui compte le plus : attendre une semaine
-   * pour la proposer gâche cette semaine. */
+   * pour la propose gâche cette semaine. */
   it('est due quand il n’y en a jamais eu', () => {
     expect(revueDue('', 7, MAINTENANT)).toBe(true)
   })

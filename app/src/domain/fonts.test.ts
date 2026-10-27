@@ -1,50 +1,50 @@
 import { describe, expect, it } from 'vitest'
-import { CHOIX, citerFamille, PERSONNALISE, pileDe } from './fonts'
+import { CHOIX, quoteFamily, CUSTOM, stackOf } from './fonts'
 
-describe('citerFamille', () => {
+describe('quoteFamily', () => {
   it("laisse un nom d'un seul mot sans guillemets", () => {
-    expect(citerFamille('Menlo')).toBe('Menlo')
+    expect(quoteFamily('Menlo')).toBe('Menlo')
   })
 
   it('met entre guillemets un nom à plusieurs mots', () => {
-    expect(citerFamille('Berkeley Mono')).toBe('"Berkeley Mono"')
+    expect(quoteFamily('Berkeley Mono')).toBe('"Berkeley Mono"')
   })
 
   it("neutralise une tentative d'injection CSS", () => {
     // Without this scrubbing, a typed name could close the declaration and open
     // another one.
-    expect(citerFamille('a; color: red')).toBe('"a color red"')
-    expect(citerFamille('x"}')).toBe('x')
-    expect(citerFamille('url(evil.css)')).toBe('"urlevil.css"')
+    expect(quoteFamily('a; color: red')).toBe('"a color red"')
+    expect(quoteFamily('x"}')).toBe('x')
+    expect(quoteFamily('url(evil.css)')).toBe('"urlevil.css"')
   })
 
   it('accepte les accents : un nom de police peut en porter', () => {
-    expect(citerFamille('Époque')).toBe('Époque')
+    expect(quoteFamily('Époque')).toBe('Époque')
   })
 
   it('refuse une saisie vide ou démesurée', () => {
-    expect(citerFamille('   ')).toBeNull()
-    expect(citerFamille('a'.repeat(100))).toBeNull()
+    expect(quoteFamily('   ')).toBeNull()
+    expect(quoteFamily('a'.repeat(100))).toBeNull()
   })
 })
 
-describe('pileDe', () => {
+describe('stackOf', () => {
   it('rend la pile du choix demandé', () => {
-    expect(pileDe('code', 'menlo')).toContain('Menlo')
+    expect(stackOf('code', 'menlo')).toContain('Menlo')
   })
 
   it('retombe sur le premier choix si la clé est inconnue', () => {
-    expect(pileDe('interface', 'inexistante')).toBe(CHOIX.interface[0].pile)
+    expect(stackOf('interface', 'inexistante')).toBe(CHOIX.interface[0].pile)
   })
 
   it('compose une pile avec la police personnalisée et son repli', () => {
-    const p = pileDe('code', PERSONNALISE, 'Berkeley Mono')
+    const p = stackOf('code', CUSTOM, 'Berkeley Mono')
     expect(p.startsWith('"Berkeley Mono",')).toBe(true)
     expect(p).toContain('monospace')
   })
 
   it('retombe sur le défaut si le nom personnalisé est irrecevable', () => {
-    expect(pileDe('notes', PERSONNALISE, '  ')).toBe(CHOIX.notes[0].pile)
+    expect(stackOf('notes', CUSTOM, '  ')).toBe(CHOIX.notes[0].pile)
   })
 
   it('ne propose une serif que pour les notes', () => {

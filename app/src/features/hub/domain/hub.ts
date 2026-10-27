@@ -6,7 +6,7 @@
  * a typo must produce a readable message inside the note rather than a crash.
  */
 import { parse as parseYaml } from 'yaml'
-import { CHAMPS, type Champ, type Critere, type CritereAgrege } from '../../../ports'
+import { QUERY_FIELDS, type QueryField, type Criterion, type AggregateCriterion } from '../../../ports'
 import { TYPES, type EntityType } from '../../../domain/types'
 
 /**
@@ -29,16 +29,16 @@ export type View = (typeof VUES)[number]
 export interface BlocHub {
   title?: string
   view: View
-  critere: Critere | CritereAgrege
+  critere: Criterion | AggregateCriterion
   /** Columns shown in `table` view. Defaults to title, status, due date. */
-  columns: Champ[]
+  columns: QueryField[]
   /**
    * Field the `kanban` view splits into columns. Defaults to the status.
    *
    * A key of its own rather than `grouperPar`: that one turns the query into
    * an aggregate, which returns counts. A board needs the entities.
    */
-  colonnesPar?: Champ
+  colonnesPar?: QueryField
 }
 
 /** Column order per field, so a board does not sort « fait » before « à faire ». */
@@ -74,13 +74,13 @@ const AGREGATS = new Set(['compte', 'somme', 'moyenne', 'min', 'max'])
 
 export class ErreurBloc extends Error {}
 
-const estChamp = (v: unknown): v is Champ =>
-  (CHAMPS as readonly string[]).includes(String(v))
+const estChamp = (v: unknown): v is QueryField =>
+  (QUERY_FIELDS as readonly string[]).includes(String(v))
 
-const field = (v: unknown, ou: string): Champ => {
+const field = (v: unknown, ou: string): QueryField => {
   if (!estChamp(v)) {
     throw new ErreurBloc(
-      `${ou} : champ inconnu « ${String(v)} ». Attendus : ${CHAMPS.join(', ')}.`,
+      `${ou} : champ inconnu « ${String(v)} ». Attendus : ${QUERY_FIELDS.join(', ')}.`,
     )
   }
   return v
@@ -92,7 +92,7 @@ const listeDeTextes = (v: unknown, key: string): string[] => {
   throw new ErreurBloc(`« ${key} » attend une liste ou une chaîne.`)
 }
 
-const borne = (v: unknown, key: string): { field: Champ; value: string } => {
+const borne = (v: unknown, key: string): { field: QueryField; value: string } => {
   if (typeof v !== 'object' || v === null) {
     throw new ErreurBloc(`« ${key} » attend { champ, valeur }.`)
   }
@@ -105,7 +105,7 @@ const borne = (v: unknown, key: string): { field: Champ; value: string } => {
  * Validates an already decoded criteria object. Shared by ` ```hub ` blocks and
  * by the queries declared at the head of a code cell (ADR-0006).
  */
-export function construireCritere(o: Record<string, unknown>): Critere | CritereAgrege {
+export function construireCritere(o: Record<string, unknown>): Criterion | AggregateCriterion {
   for (const key of Object.keys(o)) {
     if (!CLES_CRITERE.has(key) && !CLES_AGREGE.has(key)) {
       throw new ErreurBloc(`Clé inconnue « ${key} ».`)
@@ -148,7 +148,7 @@ export function analyserBloc(yaml: string): BlocHub {
 
   const columns = o.colonnes
     ? listeDeTextes(o.colonnes, 'colonnes').map((c) => field(c, 'colonnes'))
-    : (['titre', 'statut', 'echeance'] as Champ[])
+    : (['titre', 'statut', 'echeance'] as QueryField[])
 
   return {
     // `titre:` is what the user types in the note.
@@ -157,11 +157,11 @@ export function analyserBloc(yaml: string): BlocHub {
     columns,
     colonnesPar:
       view === 'kanban' ? field(o.colonnesPar ?? 'statut', 'colonnesPar') : undefined,
-    critere: critere as Critere | CritereAgrege,
+    critere: critere as Criterion | AggregateCriterion,
   }
 }
 
-function batirCritere(o: Record<string, unknown>): Critere | CritereAgrege {
+function batirCritere(o: Record<string, unknown>): Criterion | AggregateCriterion {
   const critere: Record<string, unknown> = {}
   if (o.texte !== undefined) critere.text = String(o.texte)
   if (o.projet !== undefined) critere.project = String(o.projet)
@@ -172,7 +172,7 @@ function batirCritere(o: Record<string, unknown>): Critere | CritereAgrege {
   if (o.limite !== undefined) {
     const n = Number(o.limite)
     if (!Number.isInteger(n) || n < 1)
-      throw new ErreurBloc('« limite » attend un entier positif.')
+      throw new ErreurBloc('« limite » attend un integer positif.')
     critere.limite = n
   }
 
@@ -213,8 +213,8 @@ function batirCritere(o: Record<string, unknown>): Critere | CritereAgrege {
     if (o.sur !== undefined) critere.sur = field(o.sur, 'sur')
   }
 
-  return critere as Critere | CritereAgrege
+  return critere as Criterion | AggregateCriterion
 }
 
-export const estAgrege = (c: Critere | CritereAgrege): c is CritereAgrege =>
+export const estAgrege = (c: Criterion | AggregateCriterion): c is AggregateCriterion =>
   'grouperPar' in c && c.grouperPar !== undefined

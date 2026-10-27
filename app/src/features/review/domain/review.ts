@@ -29,7 +29,7 @@ const JOUR = 86_400_000
 /** Order matters: from what scatters most to what merely drifts. */
 export const ETAPES = [
   'inbox',
-  'orphelines',
+  'orphans',
   'sansEcheance',
   'attente',
   'dormants',
@@ -87,7 +87,7 @@ export function revue(entities: Entity[], ctx: ContexteRevue): GroupeRevue[] {
 
   const par: Record<Etape, Entity[]> = {
     inbox: entities.filter(estCapture),
-    orphelines: entities.filter(estOrpheline),
+    orphans: entities.filter(estOrpheline),
     sansEcheance: entities
       .filter(isAction)
       .filter((a) => a.status === 'a-faire' || a.status === 'en-cours')

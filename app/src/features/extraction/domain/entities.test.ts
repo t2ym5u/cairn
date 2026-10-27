@@ -68,7 +68,7 @@ describe('normaliserTitre', () => {
   })
 })
 
-describe('proposer', () => {
+describe('propose', () => {
   it('écarte les entrées sans titre', () => {
     expect(propose(extraction, meeting, [])).toHaveLength(3)
   })

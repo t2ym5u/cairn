@@ -6,15 +6,15 @@
  */
 import type { Entity } from '../../domain/types'
 import type {
-  CalendrierPort,
+  CalendarPort,
   CapturePort,
-  Critere,
-  CritereAgrege,
-  Groupe,
+  Criterion,
+  AggregateCriterion,
+  Group,
   ExtractorPort,
   IndexPort,
   Platform,
-  Resultat,
+  SearchHit,
   RunnerPort,
   ShellPort,
   TranscriberPort,
@@ -48,7 +48,7 @@ class MockIndex implements IndexPort {
   async without(id: string) {
     this.#entities = this.#entities.filter((e) => e.id !== id)
   }
-  async chercher(critere: Critere): Promise<Resultat[]> {
+  async chercher(critere: Criterion): Promise<SearchHit[]> {
     const q = critere.text?.toLowerCase().trim()
     let r = this.#entities
     if (critere.types?.length) r = r.filter((e) => critere.types!.includes(e.type))
@@ -69,18 +69,18 @@ class MockIndex implements IndexPort {
       .slice(0, critere.limite ?? 50)
       .map((entity) => ({ entity, score: entity.title.toLowerCase() === q ? 1 : 0.5 }))
   }
-  async agreger(critere: CritereAgrege): Promise<Groupe[]> {
+  async agreger(critere: AggregateCriterion): Promise<Group[]> {
     const rows = (await this.chercher({ ...critere, limite: 10_000 })).map(
       (r) => r.entity,
     )
-    const seaux = new Map<string | null, number[]>()
+    const buckets = new Map<string | null, number[]>()
     for (const e of rows) {
       const key = (e as unknown as Record<string, unknown>)[critere.grouperPar]
       const k = key === undefined || key === null ? null : String(key)
       const raw = critere.sur
         ? Number((e as unknown as Record<string, unknown>)[critere.sur])
         : 1
-      seaux.set(k, [...(seaux.get(k) ?? []), Number.isFinite(raw) ? raw : 0])
+      buckets.set(k, [...(buckets.get(k) ?? []), Number.isFinite(raw) ? raw : 0])
     }
     const reduire = (v: number[]): number => {
       switch (critere.agregat ?? 'compte') {
@@ -96,7 +96,7 @@ class MockIndex implements IndexPort {
           return v.length
       }
     }
-    return [...seaux]
+    return [...buckets]
       .map(([key, v]) => ({ key, value: reduire(v) }))
       .sort((a, b) => b.value - a.value)
       .slice(0, critere.limite ?? 100)
@@ -118,13 +118,13 @@ class MockIndex implements IndexPort {
     )
   }
 
-  async chercherSemantique(vecteur: Float32Array, limite = 20): Promise<Resultat[]> {
+  async chercherSemantique(vecteur: Float32Array, limite = 20): Promise<SearchHit[]> {
     const voisins = plusProches(
       vecteur,
       [...this.vecteurs].map(([id, v]) => ({ id, vecteur: v.vecteur })),
       limite,
     )
-    const out: Resultat[] = []
+    const out: SearchHit[] = []
     for (const v of voisins) {
       const entity = this.#entities.find((e) => e.id === v.id)
       if (entity) out.push({ entity, score: v.score })
@@ -161,7 +161,7 @@ const mockCapture: CapturePort = {
   desactiver: async () => {},
 }
 
-const mockCalendrier: CalendrierPort = { recuperer: absent('Calendrier') }
+const mockCalendrier: CalendarPort = { recuperer: absent('Calendrier') }
 
 export function creerMockPlatform(): Platform {
   const vault = new MockVault()

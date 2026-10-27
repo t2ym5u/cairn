@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { versMarkdown } from '../domain/extraction'
 import { propose, type Esquisse } from '../domain/entities'
 import type { Entity, Meeting } from '../../../domain/types'
-import type { Extraction, ExtractorPort, MoteurExtraction } from '../../../ports'
+import type { Extraction, ExtractorPort, ExtractionEngine } from '../../../ports'
 import { useReglages } from '../../../ui/settings-context'
 import { useT } from '../../../ui/i18n-context'
 import { messageDe } from '../../../domain/errors'
@@ -21,14 +21,14 @@ const emit = defineEmits<{
   create: [drafts: Esquisse[]]
 }>()
 
-const LIBELLE: Record<MoteurExtraction, string> = {
+const LIBELLE: Record<ExtractionEngine, string> = {
   ollama: 'Ollama (local)',
   claude: 'Claude (API)',
 }
 
 const settings = useReglages()
-const moteurs = ref<MoteurExtraction[]>([])
-const moteur = ref<MoteurExtraction>(settings.value.moteurExtraction)
+const moteurs = ref<ExtractionEngine[]>([])
+const moteur = ref<ExtractionEngine>(settings.value.moteurExtraction)
 const busy = ref(false)
 const error = ref<string>()
 

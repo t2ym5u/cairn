@@ -42,7 +42,7 @@ describe('analyserIcs', () => {
     const flux = ics(
       ...vevent(
         'UID:c@test',
-        'SUMMARY:Hebdo',
+        'SUMMARY:Weekly',
         'DTSTART:20261005T100000Z',
         'DTEND:20261005T103000Z',
         'RRULE:FREQ=WEEKLY',
@@ -51,7 +51,7 @@ describe('analyserIcs', () => {
     const e = analyserIcs(flux, 'Pro', DEPUIS, new Date('2026-10-31T23:59:59Z'))
     // 5, 12, 19 and 26 October: four Mondays, not an endless series.
     expect(e).toHaveLength(4)
-    expect(e.every((x) => x.title === 'Hebdo')).toBe(true)
+    expect(e.every((x) => x.title === 'Weekly')).toBe(true)
   })
 
   it('écarte ce qui tombe hors de la fenêtre', () => {
@@ -64,11 +64,11 @@ describe('analyserIcs', () => {
     ])
   })
 
-  it('donne un identifiant distinct à chaque occurrence', () => {
+  it('donne un freeId distinct à chaque occurrence', () => {
     const flux = ics(
       ...vevent(
         'UID:f@test',
-        'SUMMARY:Hebdo',
+        'SUMMARY:Weekly',
         'DTSTART:20261005T100000Z',
         'RRULE:FREQ=WEEKLY',
       ),
@@ -79,7 +79,7 @@ describe('analyserIcs', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('remplace un titre manquant plutôt que de rendre une chaîne vide', () => {
+  it('remplace un titre manquant plutôt que de render une chaîne vide', () => {
     const flux = ics(...vevent('UID:g@test', 'DTSTART:20261022T090000Z'))
     expect(analyserIcs(flux, 'Pro', DEPUIS, JUSQU)[0].title).toBe('(sans titre)')
   })

@@ -6,8 +6,8 @@
  * was created is not the day work began. Hence the `start` field, and the
  * explicit handling of its absence.
  */
-import { decaler, jourIso } from './agenda'
-import { avancementParProjet } from './kpi'
+import { decaler, isoDay } from './agenda'
+import { progressByProject } from './kpi'
 import {
   isActionOpen,
   isAction,
@@ -17,9 +17,9 @@ import {
   type Project,
 } from './types'
 
-export type EchelleGantt = 'jour' | 'semaine' | 'mois'
+export type GanttScale = 'jour' | 'semaine' | 'mois'
 
-export interface LigneGantt {
+export interface GanttRow {
   entity: Project | Action
   /** 0 for a project, 1 for one of its actions. */
   level: 0 | 1
@@ -41,14 +41,14 @@ export interface LigneGantt {
 export interface Gantt {
   start: string
   nbJours: number
-  rows: LigneGantt[]
+  rows: GanttRow[]
 }
 
 const day = (iso: string | undefined): string | null =>
   iso && /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 10) : null
 
 /** Nombre de jours entre deux dates, en jours calendaires. */
-function ecart(depuis: string, jusqu: string): number {
+function span(depuis: string, jusqu: string): number {
   const a = new Date(`${depuis}T12:00:00`)
   const b = new Date(`${jusqu}T12:00:00`)
   return Math.round((b.getTime() - a.getTime()) / 86_400_000)
@@ -60,36 +60,36 @@ function ecart(depuis: string, jusqu: string): number {
  * Returns `null` when it does not show up at all — no start, no end, no
  * overlap.
  */
-function positionner(
+function place(
   start: string | null,
   end: string | null,
-  fenetre: string,
+  window: string,
   nbJours: number,
-): Pick<LigneGantt, 'debutIndex' | 'finIndex' | 'deborde'> | null {
+): Pick<GanttRow, 'debutIndex' | 'finIndex' | 'deborde'> | null {
   // With no date at all, there is nothing to place.
   if (!start && !end) return null
 
   const dernier = nbJours - 1
 
   if (!start) {
-    const i = ecart(fenetre, end!)
+    const i = span(window, end!)
     if (i < 0 || i > dernier) return null
     return { debutIndex: null, finIndex: i, deborde: { before: false, after: false } }
   }
 
-  const brutDebut = ecart(fenetre, start)
-  const brutFin = end ? ecart(fenetre, end) : brutDebut
+  const rawStart = span(window, start)
+  const rawEnd = end ? span(window, end) : rawStart
   // Entirely outside the window, on one side or the other.
-  if (brutFin < 0 || brutDebut > dernier) return null
+  if (rawEnd < 0 || rawStart > dernier) return null
 
   return {
-    debutIndex: Math.max(0, brutDebut),
-    finIndex: Math.min(dernier, Math.max(brutFin, brutDebut)),
-    deborde: { before: brutDebut < 0, after: brutFin > dernier },
+    debutIndex: Math.max(0, rawStart),
+    finIndex: Math.min(dernier, Math.max(rawEnd, rawStart)),
+    deborde: { before: rawStart < 0, after: rawEnd > dernier },
   }
 }
 
-export interface OptionsGantt {
+export interface GanttOptions {
   /** Include finished and abandoned projects. */
   tout?: boolean
 }
@@ -104,13 +104,13 @@ export function gantt(
   entities: Entity[],
   start: Date,
   nbJours: number,
-  options: OptionsGantt = {},
+  options: GanttOptions = {},
 ): Gantt {
-  const fenetre = jourIso(start)
-  const rows: LigneGantt[] = []
+  const window = isoDay(start)
+  const rows: GanttRow[] = []
 
-  const avancements = new Map(
-    avancementParProjet(entities).map((a) => [a.project.id, a.ratio]),
+  const progress = new Map(
+    progressByProject(entities).map((a) => [a.project.id, a.ratio]),
   )
 
   const actions = entities.filter(isAction)
@@ -119,8 +119,8 @@ export function gantt(
     .filter((p) => options.tout || (p.status !== 'termine' && p.status !== 'abandonne'))
     .sort((a, b) => (a.start ?? a.due ?? '').localeCompare(b.start ?? b.due ?? ''))
 
-  const ajouterAction = (a: Action) => {
-    const pos = positionner(day(a.start), day(a.due), fenetre, nbJours)
+  const addAction = (a: Action) => {
+    const pos = place(day(a.start), day(a.due), window, nbJours)
     if (!pos) return
     rows.push({
       entity: a,
@@ -133,8 +133,8 @@ export function gantt(
   }
 
   for (const project of projects) {
-    const pos = positionner(day(project.start), day(project.due), fenetre, nbJours)
-    const siennes = actions.filter((a) => a.project === project.id)
+    const pos = place(day(project.start), day(project.due), window, nbJours)
+    const own = actions.filter((a) => a.project === project.id)
 
     if (pos) {
       rows.push({
@@ -148,29 +148,29 @@ export function gantt(
           )
           .map((j) => ({
             title: j.title,
-            index: ecart(fenetre, j.iso),
+            index: span(window, j.iso),
             reached: j.reached,
           }))
           .filter((j) => j.index >= 0 && j.index < nbJours),
-        avancement: avancements.get(project.id) ?? null,
+        avancement: progress.get(project.id) ?? null,
         finished: project.status === 'termine' || project.status === 'abandonne',
       })
     }
     // Actions follow their project even when the project itself has no place:
     // their own dates are still information.
-    siennes.forEach(ajouterAction)
+    own.forEach(addAction)
   }
 
-  const orphelines = actions.filter(
+  const orphans = actions.filter(
     (a) => !a.project || !projects.some((p) => p.id === a.project),
   )
-  orphelines.forEach(ajouterAction)
+  orphans.forEach(addAction)
 
-  return { start: fenetre, nbJours, rows }
+  return { start: window, nbJours, rows }
 }
 
 /** Default window: the Monday a fortnight ago, spanning `semaines` weeks. */
-export function fenetreDepuis(
+export function windowFrom(
   anchor: Date,
   weeks: number,
 ): { start: Date; nbJours: number } {

@@ -2,10 +2,10 @@
 import { computed, ref, watch } from 'vue'
 import { estAgrege, ORDRE_COLONNES, type BlocHub } from '../domain/hub'
 import { chronologie, colonnes, grille } from '../domain/views'
-import { CHAMP_VERS_CODE, lireChamp } from '../../../domain/fields'
-import { etiquetteBcp47 } from '../../../domain/i18n'
+import { FIELD_TO_CODE, readField } from '../../../domain/fields'
+import { bcp47Tag } from '../../../domain/i18n'
 import type { Entity } from '../../../domain/types'
-import type { Champ, Groupe, IndexPort } from '../../../ports'
+import type { QueryField, Group, IndexPort } from '../../../ports'
 import GanttChart from '../../../ui/GanttChart.vue'
 import { useLocale, useT } from '../../../ui/i18n-context'
 
@@ -16,7 +16,7 @@ const props = defineProps<{ block: BlocHub; index: IndexPort }>()
 const emit = defineEmits<{ choose: [id: string] }>()
 
 const entities = ref<Entity[]>([])
-const groupes = ref<Groupe[]>([])
+const groupes = ref<Group[]>([])
 const error = ref<string>()
 const chargement = ref(true)
 
@@ -61,7 +61,7 @@ const jours = computed(() => grille(entities.value, maintenant))
 const planches = computed(() =>
   colonnes(
     entities.value,
-    CHAMP_VERS_CODE[props.block.colonnesPar ?? 'statut'],
+    FIELD_TO_CODE[props.block.colonnesPar ?? 'statut'],
     ORDRE_COLONNES[props.block.colonnesPar ?? 'statut'] ?? [],
   ),
 )
@@ -71,7 +71,7 @@ const moments = computed(() => chronologie(entities.value))
 const numeroJour = (date: string) => Number(date.slice(8, 10))
 
 const moisLong = (mois: string) =>
-  new Date(`${mois}-01T12:00:00`).toLocaleDateString(etiquetteBcp47(locale.value), {
+  new Date(`${mois}-01T12:00:00`).toLocaleDateString(bcp47Tag(locale.value), {
     month: 'long',
     year: 'numeric',
   })
@@ -83,8 +83,8 @@ const moisLong = (mois: string) =>
  * own field names. Reading them directly yielded `undefined` on every column,
  * silently, so the table showed a wall of « — ».
  */
-const cell = (e: Entity, champ: Champ): string => {
-  const v = lireChamp(e, champ)
+const cell = (e: Entity, champ: QueryField): string => {
+  const v = readField(e, champ)
   return v === undefined || v === null || v === '' ? '—' : String(v)
 }
 

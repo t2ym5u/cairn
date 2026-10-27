@@ -7,9 +7,9 @@
  * font installed by hand.
  */
 
-export type RolePolice = 'interface' | 'notes' | 'code'
+export type FontRole = 'interface' | 'notes' | 'code'
 
-export interface Police {
+export interface Font {
   key: string
   name: string
   /** Complete CSS stack, fallbacks included. */
@@ -17,29 +17,29 @@ export interface Police {
 }
 
 /** Last-resort fallback, per role. */
-const REPLI: Record<RolePolice, string> = {
+const FALLBACK: Record<FontRole, string> = {
   interface: 'system-ui, -apple-system, "Segoe UI", sans-serif',
   notes: 'system-ui, -apple-system, "Segoe UI", sans-serif',
   code: 'ui-monospace, Menlo, monospace',
 }
 
-const SANS: Police[] = [
-  { key: 'systeme', name: 'Système', pile: `ui-sans-serif, ${REPLI.interface}` },
+const SANS: Font[] = [
+  { key: 'systeme', name: 'Système', pile: `ui-sans-serif, ${FALLBACK.interface}` },
   {
     key: 'helvetica',
     name: 'Helvetica Neue',
-    pile: `"Helvetica Neue", ${REPLI.interface}`,
+    pile: `"Helvetica Neue", ${FALLBACK.interface}`,
   },
   {
     key: 'avenir',
     name: 'Avenir Next',
-    pile: `"Avenir Next", Avenir, ${REPLI.interface}`,
+    pile: `"Avenir Next", Avenir, ${FALLBACK.interface}`,
   },
-  { key: 'optima', name: 'Optima', pile: `Optima, ${REPLI.interface}` },
-  { key: 'futura', name: 'Futura', pile: `Futura, ${REPLI.interface}` },
+  { key: 'optima', name: 'Optima', pile: `Optima, ${FALLBACK.interface}` },
+  { key: 'futura', name: 'Futura', pile: `Futura, ${FALLBACK.interface}` },
 ]
 
-const SERIF: Police[] = [
+const SERIF: Font[] = [
   { key: 'newyork', name: 'New York', pile: `ui-serif, "New York", Georgia, serif` },
   { key: 'charter', name: 'Charter', pile: `Charter, Georgia, serif` },
   {
@@ -51,12 +51,12 @@ const SERIF: Police[] = [
   { key: 'georgia', name: 'Georgia', pile: `Georgia, serif` },
 ]
 
-const MONO: Police[] = [
-  { key: 'systeme', name: 'Système', pile: `ui-monospace, "SF Mono", ${REPLI.code}` },
-  { key: 'menlo', name: 'Menlo', pile: `Menlo, ${REPLI.code}` },
-  { key: 'monaco', name: 'Monaco', pile: `Monaco, ${REPLI.code}` },
-  { key: 'courier', name: 'Courier', pile: `"Courier New", Courier, ${REPLI.code}` },
-  { key: 'andale', name: 'Andale Mono', pile: `"Andale Mono", ${REPLI.code}` },
+const MONO: Font[] = [
+  { key: 'systeme', name: 'Système', pile: `ui-monospace, "SF Mono", ${FALLBACK.code}` },
+  { key: 'menlo', name: 'Menlo', pile: `Menlo, ${FALLBACK.code}` },
+  { key: 'monaco', name: 'Monaco', pile: `Monaco, ${FALLBACK.code}` },
+  { key: 'courier', name: 'Courier', pile: `"Courier New", Courier, ${FALLBACK.code}` },
+  { key: 'andale', name: 'Andale Mono', pile: `"Andale Mono", ${FALLBACK.code}` },
 ]
 
 /**
@@ -65,14 +65,14 @@ const MONO: Police[] = [
  * Notes accept a serif: it is the one place where one reads at length, and the
  * one place where it makes a difference.
  */
-export const CHOIX: Record<RolePolice, Police[]> = {
+export const CHOIX: Record<FontRole, Font[]> = {
   interface: SANS,
   notes: [...SANS, ...SERIF],
   code: MONO,
 }
 
 /** Marker value meaning the font name is typed by hand. */
-export const PERSONNALISE = 'perso'
+export const CUSTOM = 'perso'
 
 /**
  * Makes a family name safe to drop into a CSS declaration.
@@ -81,7 +81,7 @@ export const PERSONNALISE = 'perso'
  * digits, spaces, hyphens, dots and underscores. Everything else is stripped,
  * which settles the injection question without enumerating what is dangerous.
  */
-export function citerFamille(raw: string): string | null {
+export function quoteFamily(raw: string): string | null {
   const clean = raw
     .replace(/[^\p{L}\p{N} ._-]/gu, '')
     .replace(/\s+/g, ' ')
@@ -96,10 +96,10 @@ export function citerFamille(raw: string): string | null {
  * An unknown choice, or an unacceptable custom name, falls back to the role's
  * first entry rather than producing a broken CSS rule.
  */
-export function pileDe(role: RolePolice, key: string, personnalise = ''): string {
-  if (key === PERSONNALISE) {
-    const famille = citerFamille(personnalise)
-    return famille ? `${famille}, ${REPLI[role]}` : CHOIX[role][0].pile
+export function stackOf(role: FontRole, key: string, personnalise = ''): string {
+  if (key === CUSTOM) {
+    const famille = quoteFamily(personnalise)
+    return famille ? `${famille}, ${FALLBACK[role]}` : CHOIX[role][0].pile
   }
   return (CHOIX[role].find((p) => p.key === key) ?? CHOIX[role][0]).pile
 }

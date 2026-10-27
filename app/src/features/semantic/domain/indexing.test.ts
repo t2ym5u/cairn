@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { versEntite } from '../../../domain/frontmatter'
+import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
 import { aEmbarquer, etat, lots } from './indexing'
 
 const n = (id: string, modifie: string): Entity =>
-  versEntite(id, `---\ntitre: ${id}\nmodifie: ${modifie}\n---\n`, '2026-01-01')
+  toEntity(id, `---\ntitre: ${id}\nmodifie: ${modifie}\n---\n`, '2026-01-01')
 
 const coffre = [n('a.md', '2026-03-02'), n('b.md', '2026-03-01'), n('c.md', '2026-03-03')]
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue'
-import { nouvelleEntite } from '../../../domain/creation'
+import { newEntity } from '../../../domain/creation'
 import type { Platform } from '../../../ports'
 import { useT } from '../../../ui/i18n-context'
 import { messageDe } from '../../../domain/errors'
@@ -10,7 +10,7 @@ const t = useT()
 const props = defineProps<{ platform: Platform; close: () => void }>()
 
 /** Capture folder: deliberately set apart, to be sorted later. */
-const DOSSIER = 'inbox'
+const FOLDER = 'inbox'
 
 const text = ref('')
 const field = ref<HTMLTextAreaElement>()
@@ -31,7 +31,7 @@ async function capturer() {
   try {
     const [premiere, ...reste] = raw.split('\n')
     const existants = (await props.platform.vault.lister()).map((e) => e.id)
-    const base = nouvelleEntite('note', premiere.trim(), existants, DOSSIER)
+    const base = newEntity('note', premiere.trim(), existants, FOLDER)
     const corps = reste.join('\n').trim()
     const ecrite = await props.platform.vault.write({
       ...base,
@@ -74,7 +74,7 @@ function surTouche(e: KeyboardEvent) {
 
     <div class="mt-2 flex items-center gap-2">
       <span class="text-xs text-faible">
-        {{ error ? '' : `Rangé dans ${DOSSIER}/ et marqué « capture »` }}
+        {{ error ? '' : `Rangé dans ${FOLDER}/ et marqué « capture »` }}
       </span>
       <span v-if="error" class="min-w-0 flex-1 truncate text-xs text-erreur">{{
         error

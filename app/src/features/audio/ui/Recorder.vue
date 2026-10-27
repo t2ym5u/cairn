@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
-import type { AudioPort, EtatCapture, Peripherique } from '../../../ports'
+import type { AudioPort, CaptureState, Device } from '../../../ports'
 import { useT } from '../../../ui/i18n-context'
 
 const t = useT()
@@ -9,9 +9,9 @@ const props = defineProps<{ audio: AudioPort }>()
 const emit = defineEmits<{ finished: [path: string] }>()
 
 const ouvert = ref(false)
-const peripheriques = ref<Peripherique[]>([])
+const peripheriques = ref<Device[]>([])
 const chosen = ref<string[]>([])
-const etat = ref<EtatCapture>({ enCours: false, duree: 0, level: 0 })
+const etat = ref<CaptureState>({ enCours: false, duree: 0, level: 0 })
 const error = ref<string>()
 let pouls: ReturnType<typeof setInterval> | undefined
 

@@ -14,7 +14,7 @@
  */
 import type { Locale } from './i18n'
 
-export interface FichierDemo {
+export interface DemoFile {
   path: string
   content: string
 }
@@ -28,7 +28,7 @@ function jour(now: Date, n: number): string {
   ).padStart(2, '0')}`
 }
 
-interface Textes {
+interface Texts {
   avertissement: string
   corpsAvertissement: string
   projets: [string, string][]
@@ -41,7 +41,7 @@ interface Textes {
   jalons: string[]
 }
 
-const FR: Textes = {
+const FR: Texts = {
   avertissement: 'Coffre de démonstration',
   corpsAvertissement: `**Tout ce que contient ce coffre est inventé.** Projets, actions,
 réunions, décisions, personnes : rien de tout cela n'a eu lieu.
@@ -110,7 +110,7 @@ N'y range pas tes vraies notes : crée un second coffre pour ça.`,
   jalons: ['Cadrage validé', 'Première livraison', 'Recette terminée'],
 }
 
-const EN: Textes = {
+const EN: Texts = {
   avertissement: 'Demonstration vault',
   corpsAvertissement: `**Everything in this vault is invented.** Projects, actions,
 meetings, decisions, people: none of it happened.
@@ -203,10 +203,10 @@ const front = (champs: Record<string, string | undefined>, corps: string): strin
  * a sixth active project. A demo where every indicator is green demonstrates
  * nothing — least of all a product whose job is to show scatter.
  */
-export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo[] {
+export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
   const t = locale === 'en' ? EN : FR
   const j = (n: number) => jour(now, n)
-  const out: FichierDemo[] = []
+  const out: DemoFile[] = []
 
   const ajouter = (
     chemin: string,
@@ -238,7 +238,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
 
   /* ------------------------------------------------------------------ projets */
   const [refonte, passerelle, audit, migration, doc, veille, historique] = t.projets
-  const idProjet = (p: [string, string]) => `projets/${slug(p[0])}.md`
+  const projectId = (p: [string, string]) => `projets/${slug(p[0])}.md`
 
   const jalons = (dates: number[]) =>
     t.jalons
@@ -249,7 +249,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
       .join('\n')
 
   ajouter(
-    idProjet(refonte),
+    projectId(refonte),
     {
       type: 'projet',
       titre: refonte[0],
@@ -265,7 +265,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
     refonte[1],
   )
   ajouter(
-    idProjet(passerelle),
+    projectId(passerelle),
     {
       type: 'projet',
       titre: passerelle[0],
@@ -280,7 +280,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
     passerelle[1],
   )
   ajouter(
-    idProjet(audit),
+    projectId(audit),
     {
       type: 'projet',
       titre: audit[0],
@@ -295,7 +295,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
   )
   // Celui-ci dort : actif sur le papier, sans activité depuis des mois.
   ajouter(
-    idProjet(migration),
+    projectId(migration),
     {
       type: 'projet',
       titre: migration[0],
@@ -310,7 +310,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
   )
   // Terminé et ancien : candidat à l'archivage.
   ajouter(
-    idProjet(doc),
+    projectId(doc),
     {
       type: 'projet',
       titre: doc[0],
@@ -324,7 +324,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
     doc[1],
   )
   ajouter(
-    idProjet(veille),
+    projectId(veille),
     {
       type: 'projet',
       titre: veille[0],
@@ -338,7 +338,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
   )
   // Le sixième actif : un de plus que la limite recommandée, exprès.
   ajouter(
-    idProjet(historique),
+    projectId(historique),
     {
       type: 'projet',
       titre: historique[0],
@@ -364,7 +364,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
   // En retard.
   action(0, {
     statut: 'a-faire',
-    projet: idProjet(passerelle),
+    projet: projectId(passerelle),
     echeance: j(-4),
     cree: j(-30),
     modifie: j(-4),
@@ -372,7 +372,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
   // Aujourd'hui.
   action(1, {
     statut: 'en-cours',
-    projet: idProjet(audit),
+    projet: projectId(audit),
     echeance: j(0),
     cree: j(-12),
     modifie: j(0),
@@ -380,7 +380,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
   // Cette semaine.
   action(2, {
     statut: 'a-faire',
-    projet: idProjet(refonte),
+    projet: projectId(refonte),
     echeance: j(3),
     cree: j(-9),
     modifie: j(-1),
@@ -389,7 +389,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
   action(3, {
     statut: 'en-attente',
     attendDe: t.personnes[0],
-    projet: idProjet(passerelle),
+    projet: projectId(passerelle),
     echeance: j(7),
     cree: j(-18),
     modifie: j(-11),
@@ -397,14 +397,14 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
   action(4, {
     statut: 'en-attente',
     attendDe: t.personnes[0],
-    projet: idProjet(refonte),
+    projet: projectId(refonte),
     cree: j(-25),
     modifie: j(-6),
   })
   action(5, {
     statut: 'en-attente',
     attendDe: t.personnes[1],
-    projet: idProjet(audit),
+    projet: projectId(audit),
     echeance: j(12),
     cree: j(-14),
     modifie: j(-5),
@@ -412,14 +412,14 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
   // Sans échéance : le signal d'éparpillement.
   action(6, {
     statut: 'a-faire',
-    projet: idProjet(refonte),
+    projet: projectId(refonte),
     cree: j(-40),
     modifie: j(-20),
   })
   // Récurrente : la régler la repose à la semaine suivante.
   action(7, {
     statut: 'a-faire',
-    projet: idProjet(refonte),
+    projet: projectId(refonte),
     echeance: j(2),
     recurrence: 'hebdomadaire',
     cree: j(-90),
@@ -428,14 +428,14 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
   // Faites, pour que l'avancement ne soit pas nul.
   action(8, {
     statut: 'fait',
-    projet: idProjet(refonte),
+    projet: projectId(refonte),
     echeance: j(-8),
     cree: j(-35),
     modifie: j(-8),
   })
   action(9, {
     statut: 'fait',
-    projet: idProjet(doc),
+    projet: projectId(doc),
     echeance: j(-260),
     cree: j(-300),
     modifie: j(-255),
@@ -443,17 +443,17 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
 
   /* ----------------------------------------------------------------- réunions */
   const [hebdo, cadrage, revue] = t.reunions
-  const idReunion = (r: [string, string]) => `reunions/${slug(r[0])}.md`
+  const meetingId = (r: [string, string]) => `reunions/${slug(r[0])}.md`
 
   ajouter(
-    idReunion(hebdo),
+    meetingId(hebdo),
     {
       type: 'reunion',
       titre: hebdo[0],
       // Aujourd'hui : c'est ce qui allume le signal « réunions du jour ».
       date: j(0),
       participants: `[personnes/${slug(t.personnes[0])}.md, personnes/${slug(t.personnes[1])}.md]`,
-      projets: `[${idProjet(refonte)}]`,
+      projets: `[${projectId(refonte)}]`,
       recurrence: 'hebdomadaire',
       cree: j(-90),
       modifie: j(0),
@@ -461,13 +461,13 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
     hebdo[1],
   )
   ajouter(
-    idReunion(cadrage),
+    meetingId(cadrage),
     {
       type: 'reunion',
       titre: cadrage[0],
       date: j(-12),
       participants: `[personnes/${slug(t.personnes[0])}.md]`,
-      projets: `[${idProjet(passerelle)}]`,
+      projets: `[${projectId(passerelle)}]`,
       cree: j(-12),
       modifie: j(-12),
     },
@@ -475,7 +475,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
   )
   // Aucune action n'en est née : le bandeau le dira.
   ajouter(
-    idReunion(revue),
+    meetingId(revue),
     {
       type: 'reunion',
       titre: revue[0],
@@ -496,7 +496,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
       titre: d1[0],
       // Antérieure au sommeil du projet : c'est elle qui l'a endormi.
       date: j(-150),
-      projet: idProjet(migration),
+      projet: projectId(migration),
       choix: d1[0],
       cree: j(-150),
       modifie: j(-150),
@@ -510,8 +510,8 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
       type: 'decision',
       titre: d2[0],
       date: j(-12),
-      projet: idProjet(passerelle),
-      reunion: idReunion(cadrage),
+      projet: projectId(passerelle),
+      reunion: meetingId(cadrage),
       choix: d2[0],
       cree: j(-12),
       modifie: j(-12),
@@ -525,7 +525,7 @@ export function coffreDemo(now = new Date(), locale: Locale = 'fr'): FichierDemo
     {
       type: 'note',
       titre: t.notes[0][0],
-      projet: idProjet(refonte),
+      projet: projectId(refonte),
       tags: '[dev]',
       cree: j(-22),
       modifie: j(-7),

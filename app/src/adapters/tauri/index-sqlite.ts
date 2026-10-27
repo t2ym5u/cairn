@@ -9,14 +9,14 @@
 import Database from '@tauri-apps/plugin-sql'
 import type { Entity } from '../../domain/types'
 import type {
-  Champ,
-  Critere,
-  CritereAgrege,
-  Groupe,
+  QueryField,
+  Criterion,
+  AggregateCriterion,
+  Group,
   IndexPort,
-  Resultat,
+  SearchHit,
 } from '../../ports'
-import { lireChamp } from '../../domain/fields'
+import { readField } from '../../domain/fields'
 import { requeteAgregation, requeteRecherche } from './sql'
 import { ErreurAffichable } from '../../domain/errors'
 import {
@@ -85,11 +85,11 @@ const SCHEMA = [
  * user types — `projet`, `statut` — while the entity's own fields are
  * English. Reading `e['projet']` yielded `undefined`, so every column but the
  * identifier, the type, the title and the dates was indexed as NULL — and
- * every filter on them silently matched nothing. `CHAMP_VERS_CODE` is the one
+ * every filter on them silently matched nothing. `FIELD_TO_CODE` is the one
  * place that translation is allowed to happen.
  */
-const field = (e: Entity, champ: Champ): string | null => {
-  const v = lireChamp(e, champ)
+const field = (e: Entity, champ: QueryField): string | null => {
+  const v = readField(e, champ)
   return v === undefined || v === null ? null : String(v)
 }
 
@@ -234,7 +234,7 @@ export class SqliteIndex implements IndexPort {
     await db.execute('DELETE FROM liens WHERE source = $1', [id])
   }
 
-  async chercher(critere: Critere): Promise<Resultat[]> {
+  async chercher(critere: Criterion): Promise<SearchHit[]> {
     const db = await this.#base()
     const { sql, params } = requeteRecherche(critere)
     const rows = await db.select<{ data: string; score: number; extracted: string }[]>(
@@ -248,7 +248,7 @@ export class SqliteIndex implements IndexPort {
     }))
   }
 
-  async agreger(critere: CritereAgrege): Promise<Groupe[]> {
+  async agreger(critere: AggregateCriterion): Promise<Group[]> {
     const db = await this.#base()
     const { sql, params } = requeteAgregation(critere)
     const rows = await db.select<{ key: string | null; value: number }[]>(sql, params)
@@ -296,7 +296,7 @@ export class SqliteIndex implements IndexPort {
    * payer qu'à plusieurs centaines de milliers de documents — hors de portée
    * d'un coffre personnel, et il faudrait du Rust.
    */
-  async chercherSemantique(vecteur: Float32Array, limite = 20): Promise<Resultat[]> {
+  async chercherSemantique(vecteur: Float32Array, limite = 20): Promise<SearchHit[]> {
     const db = await this.#base()
     const rows = await db.select<{ id: string; vecteur: number[] }[]>(
       'SELECT id, vecteur FROM embeddings',
@@ -319,7 +319,7 @@ export class SqliteIndex implements IndexPort {
 
     // L'ordre vient du score, pas de SQL : `IN` ne le préserve pas. Et une
     // note disparue de l'index entre-temps est ignorée plutôt que rendue vide.
-    const out: Resultat[] = []
+    const out: SearchHit[] = []
     for (const v of voisins) {
       const entity = par.get(v.id)
       if (entity) out.push({ entity, score: v.score })

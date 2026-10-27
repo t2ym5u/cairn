@@ -11,9 +11,9 @@
  */
 
 /** `- [ ] `, `* [x] `, `1. [ ] ` — the GFM shapes, indentation allowed. */
-const TACHE = /^(\s*(?:[-*+]|\d+[.)])\s+\[)( |x|X)(\]\s)/
+const TASK = /^(\s*(?:[-*+]|\d+[.)])\s+\[)( |x|X)(\]\s)/
 
-export interface Tache {
+export interface Task {
   /** 0-based line in the source. */
   ligne: number
   fait: boolean
@@ -22,7 +22,7 @@ export interface Tache {
 }
 
 /** A fence opening or closing. A `- [ ]` inside one is code, not a task. */
-const CLOTURE = /^\s{0,3}(`{3,}|~{3,})/
+const CODE_FENCE = /^\s{0,3}(`{3,}|~{3,})/
 
 /**
  * Every task in the note, code blocks excluded.
@@ -31,12 +31,12 @@ const CLOTURE = /^\s{0,3}(`{3,}|~{3,})/
  * and because « how many of these are done » is a question the product asks
  * all the time.
  */
-export function listerTaches(markdown: string): Tache[] {
-  const out: Tache[] = []
+export function listTasks(markdown: string): Task[] {
+  const out: Task[] = []
   let cloture: string | null = null
 
   markdown.split('\n').forEach((ligne, i) => {
-    const f = ligne.match(CLOTURE)
+    const f = ligne.match(CODE_FENCE)
     if (f) {
       if (cloture === null) cloture = f[1][0]
       else if (f[1][0] === cloture) cloture = null
@@ -44,7 +44,7 @@ export function listerTaches(markdown: string): Tache[] {
     }
     if (cloture !== null) return
 
-    const m = ligne.match(TACHE)
+    const m = ligne.match(TASK)
     if (m) {
       out.push({
         ligne: i,
@@ -63,16 +63,16 @@ export function listerTaches(markdown: string): Tache[] {
  * the note edited elsewhere between render and click — must do nothing rather
  * than corrupt an unrelated line.
  */
-export function basculerTache(markdown: string, ligne: number): string {
+export function toggleTask(markdown: string, ligne: number): string {
   const lignes = markdown.split('\n')
   const cible = lignes[ligne]
   if (cible === undefined) return markdown
 
-  const m = cible.match(TACHE)
+  const m = cible.match(TASK)
   if (!m) return markdown
 
   lignes[ligne] = cible.replace(
-    TACHE,
+    TASK,
     (_t, avant: string, etat: string, apres: string) =>
       `${avant}${etat === ' ' ? 'x' : ' '}${apres}`,
   )
@@ -80,10 +80,10 @@ export function basculerTache(markdown: string, ligne: number): string {
 }
 
 /** Done over total, or `null` when the note holds no task at all. */
-export function avancementTaches(
+export function taskProgress(
   markdown: string,
 ): { faites: number; total: number } | null {
-  const taches = listerTaches(markdown)
+  const taches = listTasks(markdown)
   if (!taches.length) return null
   return { faites: taches.filter((t) => t.fait).length, total: taches.length }
 }

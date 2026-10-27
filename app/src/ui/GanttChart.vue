@@ -8,9 +8,9 @@
  * the only way they stay the same thing.
  */
 import { computed } from 'vue'
-import { decaler, jourIso } from '../domain/agenda'
-import { fenetreDepuis, gantt } from '../domain/gantt'
-import { etiquetteBcp47 } from '../domain/i18n'
+import { decaler, isoDay } from '../domain/agenda'
+import { windowFrom, gantt } from '../domain/gantt'
+import { bcp47Tag } from '../domain/i18n'
 import type { Entity } from '../domain/types'
 import { useLocale, useT } from './i18n-context'
 
@@ -27,17 +27,17 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ choose: [id: string] }>()
 
-const fenetre = computed(() => fenetreDepuis(props.anchor, props.echelle.weeks))
+const window = computed(() => windowFrom(props.anchor, props.echelle.weeks))
 
 const diagramme = computed(() =>
-  gantt(props.entities, fenetre.value.start, fenetre.value.nbJours, {
+  gantt(props.entities, window.value.start, window.value.nbJours, {
     tout: props.tout ?? false,
   }),
 )
 
 const aujourdhui = computed(() => {
   const i = Math.round(
-    (new Date(jourIso(new Date())).getTime() -
+    (new Date(isoDay(new Date())).getTime() -
       new Date(diagramme.value.start).getTime()) /
       86_400_000,
   )
@@ -48,14 +48,14 @@ const aujourdhui = computed(() => {
 const months = computed(() => {
   const blocks: { key: string; label: string; days: number }[] = []
   for (let i = 0; i < diagramme.value.nbJours; i++) {
-    const d = decaler(fenetre.value.start, i)
+    const d = decaler(window.value.start, i)
     const key = `${d.getFullYear()}-${d.getMonth()}`
     const dernier = blocks.at(-1)
     if (dernier && blocks.at(-1)!.key === key) dernier.days++
     else {
       blocks.push({
         key,
-        label: d.toLocaleDateString(etiquetteBcp47(locale.value), {
+        label: d.toLocaleDateString(bcp47Tag(locale.value), {
           month: 'long',
           year: '2-digit',
         }),
@@ -70,14 +70,14 @@ const months = computed(() => {
 const lundis = computed(() => {
   const out: number[] = []
   for (let i = 0; i < diagramme.value.nbJours; i++) {
-    if (decaler(fenetre.value.start, i).getDay() === 1) out.push(i)
+    if (decaler(window.value.start, i).getDay() === 1) out.push(i)
   }
   return out
 })
 
 const largeurTotale = computed(() => `${diagramme.value.nbJours * props.echelle.width}px`)
 
-const dateDe = (i: number) => jourIso(decaler(fenetre.value.start, i))
+const dateOf = (i: number) => isoDay(decaler(window.value.start, i))
 
 const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
   const e = l.entity as { start?: string; due?: string }
@@ -248,7 +248,7 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
       </span>
       <span class="flex items-center gap-1.5">
         <span class="font-mono"
-          >{{ dateDe(0) }} → {{ dateDe(diagramme.nbJours - 1) }}</span
+          >{{ dateOf(0) }} → {{ dateOf(diagramme.nbJours - 1) }}</span
         >
       </span>
     </p>

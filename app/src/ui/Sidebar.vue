@@ -44,9 +44,9 @@ const SECTIONS: { type: EntityType; label: string }[] = [
   { type: 'personne', label: 'sidebar.personnes' },
 ]
 
-type Tri = 'titre' | 'cree' | 'modifie' | 'echeance'
+type Sort = 'titre' | 'cree' | 'modifie' | 'echeance'
 
-const TRIS: { key: Tri; label: string }[] = [
+const TRIS: { key: Sort; label: string }[] = [
   { key: 'modifie', label: 'sidebar.modifie' },
   { key: 'cree', label: 'sidebar.cree' },
   { key: 'echeance', label: 'sidebar.echeance' },
@@ -56,7 +56,7 @@ const TRIS: { key: Tri; label: string }[] = [
 const nav = ref<HTMLElement>()
 const search = ref('')
 const view = ref<'type' | 'dossier'>('type')
-const tri = ref<Tri>('modifie')
+const tri = ref<Sort>('modifie')
 const descendant = ref(true)
 const results = ref<Entity[] | null>(null)
 const error = ref<string>()
@@ -101,7 +101,7 @@ const sort = (list: Entity[]): Entity[] => {
   return descendant.value && tri.value !== 'titre' ? sorties.reverse() : sorties
 }
 
-interface Groupe {
+interface Group {
   key: string
   label: string
   entities: Entity[]
@@ -109,7 +109,7 @@ interface Groupe {
 
 // `label` porte un texte prêt à afficher : les sections sont traduites ici, les
 // dossiers portent leur chemin, qui ne se traduit pas.
-const parType = (): Groupe[] =>
+const parType = (): Group[] =>
   SECTIONS.map((s) => ({
     key: s.type,
     label: t(s.label),
@@ -117,13 +117,13 @@ const parType = (): Groupe[] =>
   })).filter((g) => g.entities.length > 0)
 
 /** Groups by parent folder. A note at the root falls under « / ». */
-const parDossier = (): Groupe[] => {
-  const seaux = new Map<string, Entity[]>()
+const parDossier = (): Group[] => {
+  const buckets = new Map<string, Entity[]>()
   for (const e of props.entities) {
     const d = e.id.split('/').slice(0, -1).join('/') || '/'
-    seaux.set(d, [...(seaux.get(d) ?? []), e])
+    buckets.set(d, [...(buckets.get(d) ?? []), e])
   }
-  return [...seaux]
+  return [...buckets]
     .sort(([a], [b]) => a.localeCompare(b, 'fr'))
     .map(([key, list]) => ({ key, label: key, entities: sort(list) }))
 }

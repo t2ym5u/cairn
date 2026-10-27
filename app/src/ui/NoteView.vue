@@ -2,7 +2,7 @@
 import { computed, defineAsyncComponent, h, ref, watch } from 'vue'
 import { isProject, type Entity, type Project, type Meeting } from '../domain/types'
 import type { Esquisse } from '../features/extraction/domain/entities'
-import { insererSortie } from '../domain/render'
+import { insertOutput } from '../domain/render'
 import type { Platform } from '../ports'
 import Apercu from './Preview.vue'
 import Proprietes from './Properties.vue'
@@ -10,7 +10,7 @@ import { useReglages } from './settings-context'
 import { apportsNote, FONCTIONNALITES } from '../features'
 import { useT } from './i18n-context'
 import { messageDe } from '../domain/errors'
-import { basculerTache } from '../domain/tasks'
+import { toggleTask } from '../domain/tasks'
 import { analyser, identifiants } from '../features/formatting/domain/lint'
 import Diagnostics from '../features/formatting/ui/Diagnostics.vue'
 
@@ -179,7 +179,7 @@ function surSaisie(content: string) {
 
 /** A cell's output is written back into the note (ADR-0003), so it persists. */
 function surSortie(end: number, text: string) {
-  const content = insererSortie(brouillon.value, end, text)
+  const content = insertOutput(brouillon.value, end, text)
   brouillon.value = content
   emit('save', { ...props.entity, content })
 }
@@ -216,7 +216,7 @@ function remplacerSection(corps: string, title: string, content: string): string
  * with the state on disk for as long as one keeps reading.
  */
 function basculerUneTache(ligne: number) {
-  const corps = basculerTache(brouillon.value, ligne)
+  const corps = toggleTask(brouillon.value, ligne)
   if (corps === brouillon.value) return
   brouillon.value = corps
   emit('save', { ...props.entity, content: corps } as Entity)

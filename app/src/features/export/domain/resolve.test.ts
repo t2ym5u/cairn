@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { versEntite } from '../../../domain/frontmatter'
+import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
 import { resoudreBlocs } from './resolve'
 
 const n = (id: string, front: string): Entity =>
-  versEntite(id, `---\n${front}\n---\n`, '2026-01-01')
+  toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
 
 const actions = [
   n('a.md', 'type: action\ntitre: Relancer\nstatut: a-faire\necheance: 2026-03-01'),

@@ -10,7 +10,7 @@
  * recoverable from the note that no longer mentions it. The list is produced,
  * the decision is the user's.
  */
-import { DOSSIER_AUDIO } from '../../../domain/attachments'
+import { AUDIO_FOLDER } from '../../../domain/attachments'
 
 /** Markdown image, Markdown link, and the `asset:` form the preview writes. */
 const REFERENCES = [
@@ -61,6 +61,6 @@ export function orphelins(
   return fichiers
     .filter((f) => !vues.has(f))
     .filter((f) => !gardes.has(f))
-    .filter((f) => !f.startsWith(`${DOSSIER_AUDIO}/`))
+    .filter((f) => !f.startsWith(`${AUDIO_FOLDER}/`))
     .sort()
 }

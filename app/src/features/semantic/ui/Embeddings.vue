@@ -34,7 +34,7 @@ const error = ref<string>()
 const compte = computed(() => etat(props.entities, stocke.value, modele.value))
 const part = computed(() => (total.value ? faits.value / total.value : 0))
 
-async function relever() {
+async function survey() {
   modele.value = props.embedder.modele
   disponible.value = await props.embedder.disponible()
   try {
@@ -45,7 +45,7 @@ async function relever() {
   }
 }
 
-onMounted(relever)
+onMounted(survey)
 
 async function indexer() {
   busy.value = true

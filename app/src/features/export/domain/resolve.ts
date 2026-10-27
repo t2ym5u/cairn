@@ -9,8 +9,8 @@
  * The substitution happens on the Markdown, before anything is rendered,
  * precisely so that both formats benefit without either knowing about `hub`.
  */
-import { lireChamp } from '../../../domain/fields'
-import type { Champ, Groupe } from '../../../ports'
+import { readField } from '../../../domain/fields'
+import type { QueryField, Group } from '../../../ports'
 import type { Entity } from '../../../domain/types'
 import { analyserBloc, estAgrege, type BlocHub } from '../../hub/domain/hub'
 
@@ -22,17 +22,17 @@ const cellule = (v: unknown): string =>
 /** A Markdown table: the one shape every exporter already knows how to draw. */
 export function versTableau(bloc: BlocHub, entities: Entity[]): string {
   const rows = entities.map((e) =>
-    bloc.columns.map((c) => cellule(lireChamp(e, c as Champ))).join(' | '),
+    bloc.columns.map((c) => cellule(readField(e, c as QueryField))).join(' | '),
   )
-  const entete = bloc.columns.join(' | ')
-  const separateur = bloc.columns.map(() => '---').join(' | ')
+  const header = bloc.columns.join(' | ')
+  const separator = bloc.columns.map(() => '---').join(' | ')
   const titre = bloc.title ? `**${bloc.title}**\n\n` : ''
   if (!rows.length) return `${titre}_—_\n`
-  return `${titre}| ${entete} |\n| ${separateur} |\n${rows.map((r) => `| ${r} |`).join('\n')}\n`
+  return `${titre}| ${header} |\n| ${separator} |\n${rows.map((r) => `| ${r} |`).join('\n')}\n`
 }
 
 /** An aggregate: one line per group, which reads better than a table of two. */
-export function versListe(bloc: BlocHub, groupes: Groupe[]): string {
+export function versListe(bloc: BlocHub, groupes: Group[]): string {
   const titre = bloc.title ? `**${bloc.title}**\n\n` : ''
   if (!groupes.length) return `${titre}_—_\n`
   return titre + groupes.map((g) => `- ${g.key ?? '—'} : ${g.value}`).join('\n') + '\n'
@@ -40,7 +40,7 @@ export function versListe(bloc: BlocHub, groupes: Groupe[]): string {
 
 export interface Resolveur {
   chercher(critere: BlocHub['critere']): Promise<{ entity: Entity }[]>
-  agreger(critere: BlocHub['critere']): Promise<Groupe[]>
+  agreger(critere: BlocHub['critere']): Promise<Group[]>
 }
 
 /**

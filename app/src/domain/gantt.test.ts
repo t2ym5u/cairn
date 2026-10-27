@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fenetreDepuis, gantt } from './gantt'
+import { windowFrom, gantt } from './gantt'
 import type { Action, Entity, Project } from './types'
 
 const FENETRE = new Date('2026-10-05T00:00:00') // a Monday
@@ -144,9 +144,9 @@ describe('gantt', () => {
   })
 })
 
-describe('fenetreDepuis', () => {
+describe('windowFrom', () => {
   it('démarre deux semaines avant le lundi courant', () => {
-    const f = fenetreDepuis(new Date('2026-10-21T12:00:00'), 8)
+    const f = windowFrom(new Date('2026-10-21T12:00:00'), 8)
     // Lundi 19 octobre, moins 14 jours.
     expect(f.start.getDate()).toBe(5)
     expect(f.nbJours).toBe(56)

@@ -3,7 +3,7 @@
  * Tauri, the file system or SQLite — so testable in isolation.
  *
  * Three of them measure the original problem head-on (scatter):
- * `actionsSansEcheance`, `projetsDormants` and `notesOrphelines`.
+ * `actionsWithoutDue`, `dormantProjects` and `orphanNotes`.
  */
 import {
   isActionnable,
@@ -23,26 +23,26 @@ const JOUR = 86_400_000
 const days = (depuis: string, maintenant: number): number =>
   Math.floor((maintenant - Date.parse(depuis)) / JOUR)
 
-export interface Avancement {
+export interface Progress {
   project: Project
   total: number
-  terminees: number
+  done: number
   /** Between 0 and 1. `null` when the project has no actions: not measurable. */
   ratio: number | null
   jalonsAtteints: number
   jalonsTotal: number
 }
 
-export function avancementParProjet(entities: Entity[]): Avancement[] {
+export function progressByProject(entities: Entity[]): Progress[] {
   const actions = entities.filter(isAction)
   return entities.filter(isProject).map((project) => {
-    const siennes = actions.filter((a) => a.project === project.id)
-    const terminees = siennes.filter((a) => a.status === 'fait').length
+    const own = actions.filter((a) => a.project === project.id)
+    const done = own.filter((a) => a.status === 'fait').length
     return {
       project,
-      total: siennes.length,
-      terminees,
-      ratio: siennes.length ? terminees / siennes.length : null,
+      total: own.length,
+      done,
+      ratio: own.length ? done / own.length : null,
       jalonsAtteints: project.milestones.filter((j) => j.reached).length,
       jalonsTotal: project.milestones.length,
     }
@@ -50,17 +50,17 @@ export function avancementParProjet(entities: Entity[]): Avancement[] {
 }
 
 /** Open actions with no due date: the most direct signal of scatter. */
-export const actionsSansEcheance = (entities: Entity[]): Action[] =>
+export const actionsWithoutDue = (entities: Entity[]): Action[] =>
   entities.filter(isAction).filter((a) => isActionOpen(a) && !a.due)
 
 /** Open actions whose due date has passed. */
-export const actionsEnRetard = (entities: Entity[], maintenant = Date.now()): Action[] =>
+export const overdueActions = (entities: Entity[], maintenant = Date.now()): Action[] =>
   entities
     .filter(isAction)
     .filter((a) => isActionOpen(a) && !!a.due && Date.parse(a.due) < maintenant)
 
 /** Mean age of open actions, in days. `null` when there are none. */
-export function ageMoyenActionsOuvertes(
+export function meanAgeOfOpenActions(
   entities: Entity[],
   maintenant = Date.now(),
 ): number | null {
@@ -75,12 +75,12 @@ export function ageMoyenActionsOuvertes(
  * A project's activity means its own modification or that of anything attached
  * to it.
  */
-export function projetsDormants(
+export function dormantProjects(
   entities: Entity[],
   seuilJours = 30,
   maintenant = Date.now(),
 ): { project: Project; days: number }[] {
-  const rattache = (e: Entity): string | undefined =>
+  const attachedTo = (e: Entity): string | undefined =>
     isAction(e) || isNote(e) || isDecision(e)
       ? e.project
       : isMeeting(e)
@@ -91,7 +91,7 @@ export function projetsDormants(
     .filter(isProject)
     .filter((p) => p.status === 'actif')
     .map((project) => {
-      const liees = entities.filter((e) => rattache(e) === project.id)
+      const liees = entities.filter((e) => attachedTo(e) === project.id)
       const dernier = Math.max(
         Date.parse(project.modified),
         ...liees.map((e) => Date.parse(e.modified)),
@@ -103,10 +103,10 @@ export function projetsDormants(
 }
 
 /** Notes attached to no project: a direct measure of the catch-all. */
-export const notesOrphelines = (entities: Entity[]): Entity[] =>
+export const orphanNotes = (entities: Entity[]): Entity[] =>
   entities.filter(isNote).filter((n) => !n.project && n.links.length === 0)
 
-export interface Hebdo {
+export interface Weekly {
   /** Monday of the week, `YYYY-MM-DD`. */
   week: string
   ouvertes: number
@@ -129,20 +129,20 @@ const lundi = (ms: number): string => {
  * Subtracting `n * 7 * 86_400_000` drifts across a daylight-saving change and
  * makes the weekly flow skip or double a week.
  */
-const semainesAvant = (ms: number, n: number): number => {
+const weeksBack = (ms: number, n: number): number => {
   const d = new Date(ms)
   d.setDate(d.getDate() - n * 7)
   return d.getTime()
 }
 
 /** Weekly flow over the last `semaines` weeks, oldest first. */
-export function flux(entities: Entity[], weeks = 12, maintenant = Date.now()): Hebdo[] {
-  const seaux = new Map<string, Hebdo>()
+export function flux(entities: Entity[], weeks = 12, maintenant = Date.now()): Weekly[] {
+  const buckets = new Map<string, Weekly>()
   for (let i = weeks - 1; i >= 0; i--) {
-    const s = lundi(semainesAvant(maintenant, i))
-    seaux.set(s, { week: s, ouvertes: 0, fermees: 0, reunions: 0 })
+    const s = lundi(weeksBack(maintenant, i))
+    buckets.set(s, { week: s, ouvertes: 0, fermees: 0, reunions: 0 })
   }
-  const dans = (iso: string): Hebdo | undefined => seaux.get(lundi(Date.parse(iso)))
+  const dans = (iso: string): Weekly | undefined => buckets.get(lundi(Date.parse(iso)))
 
   for (const e of entities) {
     if (isAction(e)) {
@@ -159,20 +159,20 @@ export function flux(entities: Entity[], weeks = 12, maintenant = Date.now()): H
       if (reunion) reunion.reunions++
     }
   }
-  return [...seaux.values()]
+  return [...buckets.values()]
 }
 
-export interface Tableau {
+export interface Board {
   projetsActifs: number
   actionsOuvertes: number
-  actionsSansEcheance: number
-  actionsEnRetard: number
-  ageMoyenActionsOuvertes: number | null
-  projetsDormants: number
-  notesOrphelines: number
+  actionsWithoutDue: number
+  overdueActions: number
+  meanAgeOfOpenActions: number | null
+  dormantProjects: number
+  orphanNotes: number
   decisions: number
   /** What can be started now: the answer, where the others are counts. */
-  actionsActionnables: number
+  actionableActions: number
   /** Open, but blocked on someone else. */
   actionsEnAttente: number
 }
@@ -186,7 +186,7 @@ export interface Tableau {
  * into noise. An action attached to nothing stays in — it is loose, not
  * blocked.
  */
-export function actionsActionnables(entities: Entity[]): Action[] {
+export function actionableActions(entities: Entity[]): Action[] {
   const dormants = new Set(
     entities
       .filter(isProject)
@@ -224,17 +224,17 @@ export function tableau(
   entities: Entity[],
   maintenant = Date.now(),
   seuilDormant = 30,
-): Tableau {
+): Board {
   return {
     projetsActifs: entities.filter(isProject).filter((p) => p.status === 'actif').length,
     actionsOuvertes: entities.filter(isAction).filter(isActionOpen).length,
-    actionsSansEcheance: actionsSansEcheance(entities).length,
-    actionsEnRetard: actionsEnRetard(entities, maintenant).length,
-    ageMoyenActionsOuvertes: ageMoyenActionsOuvertes(entities, maintenant),
-    projetsDormants: projetsDormants(entities, seuilDormant, maintenant).length,
-    notesOrphelines: notesOrphelines(entities).length,
+    actionsWithoutDue: actionsWithoutDue(entities).length,
+    overdueActions: overdueActions(entities, maintenant).length,
+    meanAgeOfOpenActions: meanAgeOfOpenActions(entities, maintenant),
+    dormantProjects: dormantProjects(entities, seuilDormant, maintenant).length,
+    orphanNotes: orphanNotes(entities).length,
     decisions: entities.filter(isDecision).length,
-    actionsActionnables: actionsActionnables(entities).length,
+    actionableActions: actionableActions(entities).length,
     actionsEnAttente: entities.filter(isAction).filter((a) => a.status === 'en-attente')
       .length,
   }

@@ -11,7 +11,7 @@
  * already there, and would break the day a panel moves. A standalone document
  * is both simpler and exactly what is wanted — a printed note has no sidebar.
  */
-import { rendre } from '../../../domain/render'
+import { render } from '../../../domain/render'
 import type { DocumentExport } from './document'
 
 /**
@@ -123,7 +123,7 @@ export function versHtml(doc: DocumentExport, base?: string): string {
       if (!s.id) return `<section><h1 class="groupe">${echapper(s.titre)}</h1></section>`
       const titre = `<h${s.niveau} class="note">${echapper(s.titre)}</h${s.niveau}>`
       const rendu = s.corps.trim()
-        ? `<div class="corps">${rendre(s.corps, base)}</div>`
+        ? `<div class="corps">${render(s.corps, base)}</div>`
         : ''
       return `<section>${titre}${rendu}</section>`
     })

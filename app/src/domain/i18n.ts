@@ -16,15 +16,15 @@
  * two languages.
  */
 
-export const LANGUES_UI = ['systeme', 'fr', 'en'] as const
-export type LangueUI = (typeof LANGUES_UI)[number]
+export const UI_LANGUAGES = ['systeme', 'fr', 'en'] as const
+export type UiLanguage = (typeof UI_LANGUAGES)[number]
 
 /** The languages actually shipped. `systeme` resolves to one of these. */
 export const LOCALES = ['fr', 'en'] as const
 export type Locale = (typeof LOCALES)[number]
 
 /** The language the vault's own vocabulary is written in. Never translated. */
-export const LOCALE_SECOURS: Locale = 'fr'
+export const FALLBACK_LOCALE: Locale = 'fr'
 
 export type Messages = Record<string, string>
 
@@ -34,12 +34,12 @@ export type Messages = Record<string, string>
  * `systeme` follows the browser, which in Tauri is the operating system's
  * setting. Anything unknown falls back rather than showing keys.
  */
-export function resoudreLocale(choix: LangueUI, navigateur?: string): Locale {
+export function resolveLocale(choix: UiLanguage, navigateur?: string): Locale {
   if (choix !== 'systeme') return choix
   const racine = (navigateur ?? '').toLowerCase().split('-')[0]
   return (LOCALES as readonly string[]).includes(racine)
     ? (racine as Locale)
-    : LOCALE_SECOURS
+    : FALLBACK_LOCALE
 }
 
 /**
@@ -57,7 +57,7 @@ export function pluriel(formes: string[], n: number, locale: Locale): string {
 const PARAM = /\{(\w+)\}/g
 
 /** Substitutes `{name}` placeholders. An unknown name is left as written. */
-export const interpoler = (
+export const interpolate = (
   modele: string,
   params: Record<string, string | number> = {},
 ): string =>
@@ -70,7 +70,7 @@ export const interpoler = (
  * Returning the key rather than an empty string is deliberate: a missing
  * translation must be visible, never silently blank.
  */
-export function traduire(
+export function translate(
   messages: Messages,
   secours: Messages,
   locale: Locale,
@@ -86,16 +86,16 @@ export function traduire(
         locale,
       )
     : modele
-  return interpoler(choisi, params)
+  return interpolate(choisi, params)
 }
 
-export type Traducteur = (cle: string, params?: Record<string, string | number>) => string
+export type Translator = (cle: string, params?: Record<string, string | number>) => string
 
 /** Binds a catalogue into a `t()` ready to be handed to the components. */
-export const traducteur =
-  (messages: Messages, secours: Messages, locale: Locale): Traducteur =>
+export const translator =
+  (messages: Messages, secours: Messages, locale: Locale): Translator =>
   (cle, params) =>
-    traduire(messages, secours, locale, cle, params ?? {})
+    translate(messages, secours, locale, cle, params ?? {})
 
 /* --------------------------------------------------------------- dates */
 
@@ -107,21 +107,21 @@ export const traducteur =
  * locale rather than stored: `fr` → `fr-FR`, `en` → `en-GB` — day before
  * month, 24-hour clock, which is what matches the rest of the interface.
  */
-const ETIQUETTE: Record<Locale, string> = { fr: 'fr-FR', en: 'en-GB' }
+const BCP47: Record<Locale, string> = { fr: 'fr-FR', en: 'en-GB' }
 
-export const etiquetteBcp47 = (locale: Locale): string => ETIQUETTE[locale]
+export const bcp47Tag = (locale: Locale): string => BCP47[locale]
 
 /** A `YYYY-MM-DD` read at midday, so no timezone can shift the day. */
-export const jourSur = (iso: string): Date => new Date(`${iso.slice(0, 10)}T12:00:00`)
+export const dayIn = (iso: string): Date => new Date(`${iso.slice(0, 10)}T12:00:00`)
 
-export const formaterDate = (
+export const formatDate = (
   iso: string,
   locale: Locale,
   options: Intl.DateTimeFormatOptions,
-): string => jourSur(iso).toLocaleDateString(ETIQUETTE[locale], options)
+): string => dayIn(iso).toLocaleDateString(BCP47[locale], options)
 
-export const formaterHeure = (date: Date | number, locale: Locale): string =>
-  new Date(date).toLocaleTimeString(ETIQUETTE[locale], {
+export const formatTime = (date: Date | number, locale: Locale): string =>
+  new Date(date).toLocaleTimeString(BCP47[locale], {
     hour: '2-digit',
     minute: '2-digit',
   })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { etiquetteBcp47 } from '../../../domain/i18n'
+import { bcp47Tag } from '../../../domain/i18n'
 import { computed, onMounted, ref } from 'vue'
 import { decrire, touchePlusieursNotes, type Entree } from '../domain/journal'
 import type { JournalPort } from '../../../ports'
@@ -54,14 +54,14 @@ onMounted(recharger)
 
 /** Groups by day: a chronology is read by day, not by timestamp. */
 const jours = computed(() => {
-  const seaux = new Map<string, Entree[]>()
+  const buckets = new Map<string, Entree[]>()
   for (const e of entrees.value) {
     const jour = e.at.slice(0, 10)
-    seaux.set(jour, [...(seaux.get(jour) ?? []), e])
+    buckets.set(jour, [...(buckets.get(jour) ?? []), e])
   }
-  return [...seaux].map(([jour, lignes]) => ({
+  return [...buckets].map(([jour, lignes]) => ({
     jour,
-    label: new Date(`${jour}T12:00:00`).toLocaleDateString(etiquetteBcp47(locale.value), {
+    label: new Date(`${jour}T12:00:00`).toLocaleDateString(bcp47Tag(locale.value), {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -71,7 +71,7 @@ const jours = computed(() => {
 })
 
 const heure = (at: string) =>
-  new Date(at).toLocaleTimeString(etiquetteBcp47(locale.value), {
+  new Date(at).toLocaleTimeString(bcp47Tag(locale.value), {
     hour: '2-digit',
     minute: '2-digit',
   })

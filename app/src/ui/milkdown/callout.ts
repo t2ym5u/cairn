@@ -42,7 +42,7 @@ function reparerCitationsEchappees(markdown: string): string {
       i++
       continue
     }
-    // Le bloc entier d'abord, puis la décision : le marqueur doit être sur sa
+    // Le bloc integer d'abord, puis la décision : le marqueur doit être sur sa
     // **première** ligne. Un marqueur apparu plus bas est du texte ordinaire
     // dans une citation littérale, et le réveiller changerait la note.
     let fin = i

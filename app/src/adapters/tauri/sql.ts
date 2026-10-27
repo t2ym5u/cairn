@@ -1,16 +1,16 @@
 /**
- * Builds the SQL from a `Critere`.
+ * Builds the SQL from a `Criterion`.
  *
- * `Critere` is written by hand in the user's notes (ADR-0006): **no value from
+ * `Criterion` is written by hand in the user's notes (ADR-0006): **no value from
  * the criteria may ever be concatenated into the SQL**. Field names go through
  * a closed lookup table, values through bound parameters.
  */
 import { MARQUE_DEBUT, MARQUE_FIN } from '../../domain/search'
-import type { Agregat, Champ, Critere, CritereAgrege, Tri } from '../../ports'
+import type { Aggregate, QueryField, Criterion, AggregateCriterion, Sort } from '../../ports'
 import { ErreurAffichable } from '../../domain/errors'
 
 /** Closed field → column mapping. Any unknown field is rejected. */
-const COLONNE: Record<Champ, string> = {
+const COLONNE: Record<QueryField, string> = {
   type: 'e.type',
   titre: 'e.titre',
   statut: 'e.statut',
@@ -24,7 +24,7 @@ const COLONNE: Record<Champ, string> = {
   modifie: 'e.modifie',
 }
 
-const column = (c: Champ): string => {
+const column = (c: QueryField): string => {
   const col = COLONNE[c]
   if (!col) throw new ErreurAffichable('erreur.champInconnu', { champ: String(c) })
   return col
@@ -50,10 +50,10 @@ export function versFts(text: string): string {
   const negatifs: string[] = []
 
   // Quoted phrases first, then the remaining words.
-  const jetons = text.match(/-?"[^"]*"|\S+/g) ?? []
-  for (const jeton of jetons) {
-    const exclu = jeton.startsWith('-')
-    const nu = exclu ? jeton.slice(1) : jeton
+  const tokens = text.match(/-?"[^"]*"|\S+/g) ?? []
+  for (const token of tokens) {
+    const exclu = token.startsWith('-')
+    const nu = exclu ? token.slice(1) : token
     if (!nu) continue
 
     if (nu.startsWith('"')) {
@@ -81,7 +81,7 @@ export interface Fragment {
 }
 
 /** Builds the WHERE clause shared by searches and aggregations. */
-function filtres(c: Critere, params: unknown[]): string[] {
+function filtres(c: Criterion, params: unknown[]): string[] {
   const clauses: string[] = []
   const lier = (v: unknown): string => {
     params.push(v)
@@ -107,7 +107,7 @@ function filtres(c: Critere, params: unknown[]): string[] {
   return clauses
 }
 
-const ordre = (tris: Tri[] | undefined, defaut: string): string => {
+const ordre = (tris: Sort[] | undefined, defaut: string): string => {
   if (!tris?.length) return defaut
   return tris
     .map((t) => `${column(t.field)} ${t.sens === 'asc' ? 'ASC' : 'DESC'}`)
@@ -115,7 +115,7 @@ const ordre = (tris: Tri[] | undefined, defaut: string): string => {
 }
 
 /** Search: join FTS5 only when free text was actually asked for. */
-export function requeteRecherche(c: Critere): Fragment {
+export function requeteRecherche(c: Criterion): Fragment {
   const params: unknown[] = []
   const clauses = filtres(c, params)
 
@@ -151,7 +151,7 @@ export function requeteRecherche(c: Critere): Fragment {
   }
 }
 
-const EXPRESSION: Record<Agregat, (col: string) => string> = {
+const EXPRESSION: Record<Aggregate, (col: string) => string> = {
   compte: () => 'COUNT(*)',
   somme: (col) => `COALESCE(SUM(CAST(${col} AS REAL)), 0)`,
   moyenne: (col) => `AVG(CAST(${col} AS REAL))`,
@@ -160,7 +160,7 @@ const EXPRESSION: Record<Agregat, (col: string) => string> = {
 }
 
 /** Aggregation computed in SQL, so a custom page never loads the whole vault. */
-export function requeteAgregation(c: CritereAgrege): Fragment {
+export function requeteAgregation(c: AggregateCriterion): Fragment {
   const params: unknown[] = []
   const clauses = filtres(c, params)
   const agregat = c.agregat ?? 'compte'

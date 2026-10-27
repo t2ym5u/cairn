@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   agenda,
-  grilleMois,
-  jourIso,
-  journalDecisions,
-  lundiDe,
-  parJour,
+  monthGrid,
+  isoDay,
+  decisionLog,
+  mondayOf,
+  byDay,
   resume,
-  tranche,
+  bucket,
 } from './agenda'
 import type { Action, Decision, Entity, Project, Meeting } from './types'
 
@@ -62,27 +62,27 @@ const decision = (id: string, p: Partial<Decision> = {}): Decision => ({
   ...p,
 })
 
-describe('tranche', () => {
+describe('bucket', () => {
   it("classe par rapport au jour, pas à l'heure", () => {
     // A due date of « today » does not turn overdue just because it is 2 p.m.
-    expect(tranche(day(0), MAINTENANT)).toBe('aujourdhui')
-    expect(tranche(day(-1), MAINTENANT)).toBe('retard')
-    expect(tranche(day(3), MAINTENANT)).toBe('semaine')
-    expect(tranche(day(7), MAINTENANT)).toBe('semaine')
-    expect(tranche(day(8), MAINTENANT)).toBe('plus-tard')
-    expect(tranche(undefined, MAINTENANT)).toBe('sans-date')
+    expect(bucket(day(0), MAINTENANT)).toBe('aujourdhui')
+    expect(bucket(day(-1), MAINTENANT)).toBe('retard')
+    expect(bucket(day(3), MAINTENANT)).toBe('semaine')
+    expect(bucket(day(7), MAINTENANT)).toBe('semaine')
+    expect(bucket(day(8), MAINTENANT)).toBe('plus-tard')
+    expect(bucket(undefined, MAINTENANT)).toBe('sans-date')
   })
 
   it('traite une date illisible comme une absence de date', () => {
-    expect(tranche('pas une date', MAINTENANT)).toBe('sans-date')
+    expect(bucket('pas une date', MAINTENANT)).toBe('sans-date')
   })
 
   it("reste juste à travers un changement d'heure", () => {
     // 25 October 2026 is the European daylight-saving change. With an addition
     // of milliseconds, « in 7 days » landed a day too early.
     const veille = Date.parse('2026-10-21T14:00:00')
-    expect(tranche('2026-10-28', veille)).toBe('semaine')
-    expect(tranche('2026-10-29', veille)).toBe('plus-tard')
+    expect(bucket('2026-10-28', veille)).toBe('semaine')
+    expect(bucket('2026-10-29', veille)).toBe('plus-tard')
   })
 })
 
@@ -98,7 +98,7 @@ describe('agenda', () => {
     expect(agenda(e, MAINTENANT)).toEqual([])
   })
 
-  it('groupe et ordonne par date dans chaque tranche', () => {
+  it('groupe et ordonne par date dans chaque bucket', () => {
     const e: Entity[] = [
       action('tard', { due: day(5) }),
       action('tot', { due: day(2) }),
@@ -115,14 +115,14 @@ describe('agenda', () => {
   })
 })
 
-describe('journalDecisions', () => {
+describe('decisionLog', () => {
   it('ordonne du plus récent au plus ancien, groupé par mois', () => {
     const e: Entity[] = [
       decision('vieille', { date: '2026-08-02' }),
       decision('recente', { date: '2026-10-15' }),
       decision('meme-mois', { date: '2026-10-03' }),
     ]
-    const j = journalDecisions(e)
+    const j = decisionLog(e)
     expect(j.map((m) => m.key)).toEqual(['2026-10', '2026-08'])
     expect(j[0].decisions.map((d) => d.id)).toEqual(['recente', 'meme-mois'])
   })
@@ -132,12 +132,12 @@ describe('journalDecisions', () => {
       decision('a', { project: 'p1' }),
       decision('b', { project: 'p2' }),
     ]
-    expect(journalDecisions(e, 'p1')[0].decisions.map((d) => d.id)).toEqual(['a'])
+    expect(decisionLog(e, 'p1')[0].decisions.map((d) => d.id)).toEqual(['a'])
   })
 })
 
 describe('resume', () => {
-  it('ne rend que les signaux non nuls', () => {
+  it('ne rend que les signals non nuls', () => {
     // An empty digest beats a list of zeroes.
     const e: Entity[] = [project('p'), action('a', { due: day(-1) })]
     const s = resume(e, MAINTENANT)
@@ -157,7 +157,7 @@ describe('resume', () => {
   })
 })
 
-describe('parJour', () => {
+describe('byDay', () => {
   const evenement = (start: string) => ({
     id: start,
     title: 'RDV',
@@ -168,7 +168,7 @@ describe('parJour', () => {
 
   it('pose chaque élément sur son jour', () => {
     const e: Entity[] = [action('a', { due: day(1) }), meeting('r', { date: day(2) })]
-    const j = parJour(e, [evenement(`${day(1)}T09:00:00`)], new Date(MAINTENANT), 3)
+    const j = byDay(e, [evenement(`${day(1)}T09:00:00`)], new Date(MAINTENANT), 3)
     expect(j[0].rows).toHaveLength(0)
     expect(j[1].rows.map((l) => l.entity.id)).toEqual(['a'])
     expect(j[1].evenements).toHaveLength(1)
@@ -176,49 +176,49 @@ describe('parJour', () => {
   })
 
   it('écarte les actions sans échéance : une grille ne sait pas où les poser', () => {
-    const j = parJour([action('sans')], [], new Date(MAINTENANT), 3)
+    const j = byDay([action('sans')], [], new Date(MAINTENANT), 3)
     expect(j.every((x) => x.rows.length === 0)).toBe(true)
   })
 
   it('écarte les actions closes', () => {
     const e: Entity[] = [action('faite', { status: 'fait', due: day(0) })]
-    expect(parJour(e, [], new Date(MAINTENANT), 1)[0].rows).toEqual([])
+    expect(byDay(e, [], new Date(MAINTENANT), 1)[0].rows).toEqual([])
   })
 
   it('rend toujours le nombre de jours demandé', () => {
-    expect(parJour([], [], new Date(MAINTENANT), 7)).toHaveLength(7)
+    expect(byDay([], [], new Date(MAINTENANT), 7)).toHaveLength(7)
   })
 
   it('ignore ce qui tombe hors de la fenêtre', () => {
     const e: Entity[] = [action('loin', { due: day(30) })]
-    const j = parJour(e, [], new Date(MAINTENANT), 7)
+    const j = byDay(e, [], new Date(MAINTENANT), 7)
     expect(j.every((x) => x.rows.length === 0)).toBe(true)
   })
 })
 
-describe('lundiDe', () => {
+describe('mondayOf', () => {
   it("recule jusqu'au lundi, et ne bouge pas un lundi", () => {
     // 2026-10-21 is a Wednesday.
-    expect(jourIso(lundiDe(new Date('2026-10-21T14:00:00')))).toBe('2026-10-19')
-    expect(jourIso(lundiDe(new Date('2026-10-19T00:00:00')))).toBe('2026-10-19')
+    expect(isoDay(mondayOf(new Date('2026-10-21T14:00:00')))).toBe('2026-10-19')
+    expect(isoDay(mondayOf(new Date('2026-10-19T00:00:00')))).toBe('2026-10-19')
   })
 
   it('traite dimanche comme la fin de semaine, pas le début', () => {
-    expect(jourIso(lundiDe(new Date('2026-10-25T10:00:00')))).toBe('2026-10-19')
+    expect(isoDay(mondayOf(new Date('2026-10-25T10:00:00')))).toBe('2026-10-19')
   })
 })
 
-describe('grilleMois', () => {
+describe('monthGrid', () => {
   it('commence au lundi précédant le 1er et fait toujours six semaines', () => {
-    const g = grilleMois(new Date('2026-10-15T12:00:00'))
+    const g = monthGrid(new Date('2026-10-15T12:00:00'))
     // 1 October 2026 is a Thursday: the grid starts on Monday 28 September.
-    expect(jourIso(g.start)).toBe('2026-09-28')
+    expect(isoDay(g.start)).toBe('2026-09-28')
     expect(g.nbJours).toBe(42)
   })
 
   it('couvre un mois commençant un lundi sans semaine vide en tête', () => {
-    const g = grilleMois(new Date('2026-06-10T12:00:00'))
-    expect(jourIso(g.start)).toBe('2026-06-01')
+    const g = monthGrid(new Date('2026-06-10T12:00:00'))
+    expect(isoDay(g.start)).toBe('2026-06-01')
   })
 })
 

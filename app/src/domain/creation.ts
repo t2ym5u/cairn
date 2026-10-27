@@ -5,7 +5,7 @@
  */
 import { isProject, type Entity, type EntityType, type Project } from './types'
 
-const DOSSIER: Record<EntityType, string> = {
+const FOLDER: Record<EntityType, string> = {
   projet: 'projets',
   action: 'actions',
   reunion: 'reunions',
@@ -15,7 +15,7 @@ const DOSSIER: Record<EntityType, string> = {
 }
 
 /** Distinct folders present in the vault, sorted. */
-export const dossiersExistants = (ids: Iterable<string>): string[] => {
+export const existingFolders = (ids: Iterable<string>): string[] => {
   const vus = new Set<string>()
   for (const id of ids) {
     const d = id.split('/').slice(0, -1).join('/')
@@ -40,7 +40,7 @@ export const dossiersExistants = (ids: Iterable<string>): string[] => {
  * Asking « which of these five do I stop? » when opening a sixth costs a few
  * seconds; discovering a year later that twelve are half-done costs the year.
  */
-export interface Refus {
+export interface Refusal {
   raison: 'trop-de-projets'
   /** How many are already active, and the limit that was set. */
   actifs: number
@@ -56,12 +56,12 @@ export interface Refus {
  * rather than in the interface is what makes it impossible to route around by
  * creating a project from somewhere else.
  */
-export function peutOuvrirProjet(
+export function canOpenProject(
   entities: Entity[],
   limite: number,
   /** The project being reopened, which does not count against itself. */
   sauf?: string,
-): Refus | null {
+): Refusal | null {
   const actifs = entities
     .filter(isProject)
     .filter((p) => p.status === 'actif')
@@ -99,7 +99,7 @@ export function slug(title: string): string {
 }
 
 /** Normalises a freely typed folder: stray slashes dropped, segments transliterated. */
-export function normaliserDossier(folder: string): string {
+export function normaliseFolder(folder: string): string {
   return folder
     .split('/')
     .map((s) => s.trim())
@@ -114,15 +114,15 @@ export function normaliserDossier(folder: string): string {
  * `dossier` allows filing somewhere other than the type's default folder:
  * that is what makes a personal tree possible.
  */
-export function identifiant(
+export function freeId(
   type: EntityType,
   title: string,
   pris: Iterable<string>,
   folder?: string,
 ): string {
   const occupes = new Set(pris)
-  const range = folder ? normaliserDossier(folder) : ''
-  const base = `${range || DOSSIER[type]}/${slug(title)}`
+  const range = folder ? normaliseFolder(folder) : ''
+  const base = `${range || FOLDER[type]}/${slug(title)}`
   if (!occupes.has(`${base}.md`)) return `${base}.md`
   for (let n = 2; ; n++) {
     const candidat = `${base}-${n}.md`
@@ -133,7 +133,7 @@ export function identifiant(
 /** Length past which an action's title is truncated. */
 const TITRE_MAX = 120
 
-export interface ActionIssueDeNote {
+export interface ActionFromNote {
   title: string
   /** Project inherited from the source note, or the note itself if it is one. */
   project?: string
@@ -148,16 +148,16 @@ export interface ActionIssueDeNote {
  * The title is the passage's first sentence, the rest goes to the body — an
  * action whose title runs ten lines is unreadable in any list.
  */
-export function actionDepuisNote(
+export function actionFromNote(
   passage: string,
   source: { id: string; title: string; type: EntityType; project?: string },
-): ActionIssueDeNote {
+): ActionFromNote {
   const clean = passage.replace(/\s+/g, ' ').trim()
-  const premierePhrase = clean.split(/(?<=[.!?])\s/)[0] ?? clean
+  const firstSentence = clean.split(/(?<=[.!?])\s/)[0] ?? clean
   const title =
-    premierePhrase.length <= TITRE_MAX
-      ? premierePhrase
-      : `${premierePhrase.slice(0, TITRE_MAX).replace(/\s\S*$/, '')}…`
+    firstSentence.length <= TITRE_MAX
+      ? firstSentence
+      : `${firstSentence.slice(0, TITRE_MAX).replace(/\s\S*$/, '')}…`
 
   const corps = [`> ${clean}`, '', `Issu de [[${source.id.replace(/\.md$/i, '')}]].`]
   return {
@@ -168,7 +168,7 @@ export function actionDepuisNote(
 }
 
 /** A fresh entity, with its type's mandatory fields already filled in. */
-export function nouvelleEntite(
+export function newEntity(
   type: EntityType,
   title: string,
   pris: Iterable<string>,
@@ -177,7 +177,7 @@ export function nouvelleEntite(
 ): Entity {
   const day = maintenant.toISOString().slice(0, 10)
   const base = {
-    id: identifiant(type, title, pris, folder),
+    id: freeId(type, title, pris, folder),
     title,
     created: day,
     modified: day,

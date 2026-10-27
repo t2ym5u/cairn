@@ -8,7 +8,7 @@ describe('enBlocs', () => {
     expect(genres('# Un\n\ndu texte\n\n---\n')).toEqual([
       'titre',
       'paragraphe',
-      'separateur',
+      'separator',
     ])
   })
 

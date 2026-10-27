@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { versEntite } from '../../../domain/frontmatter'
+import { toEntity } from '../../../domain/frontmatter'
 import {
   aReindexer,
   cosinus,
@@ -11,7 +11,7 @@ import {
 } from './embedding'
 
 const note = (front: string, corps = '') =>
-  versEntite('n.md', `---\n${front}\n---\n${corps}`, '2026-01-01')
+  toEntity('n.md', `---\n${front}\n---\n${corps}`, '2026-01-01')
 
 describe('texteAIndexer', () => {
   it('met le titre en tête : il porte le plus de sens par caractère', () => {
@@ -75,9 +75,9 @@ describe('plusProches', () => {
 
   /**
    * Sans seuil, une requête hors sujet rend quand même vingt notes, chacune
-   * avec un rang d'apparence sûre. Ne rien rendre est la réponse honnête.
+   * avec un rang d'apparence sûre. Ne rien render est la réponse honnête.
    */
-  it('préfère ne rien rendre à rendre le moins hors sujet', () => {
+  it('préfère ne rien render à render le moins hors sujet', () => {
     // Une requête orthogonale à tout le corpus ne rend rien, plutôt que son
     // moins pire.
     expect(plusProches(v(0, -1), corpus, 10, 0.3).map((x) => x.id)).toEqual([])

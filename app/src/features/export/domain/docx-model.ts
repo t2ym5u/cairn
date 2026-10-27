@@ -20,20 +20,20 @@ export type Bloc =
   | { genre: 'citation'; texte: string }
   | { genre: 'code'; texte: string }
   | { genre: 'tableau'; lignes: string[][] }
-  | { genre: 'separateur' }
+  | { genre: 'separator' }
 
 const TITRE = /^(#{1,6})\s+(.*)$/
 const PUCE = /^(\s*)[-*+]\s+(.*)$/
-const TACHE = /^\s*[-*+]\s+\[( |x|X)\]\s+(.*)$/
+const TASK = /^\s*[-*+]\s+\[( |x|X)\]\s+(.*)$/
 const NUMERO = /^\s*\d+[.)]\s+(.*)$/
 const CITATION = /^\s{0,3}>\s?(.*)$/
-const CLOTURE = /^\s{0,3}(`{3,}|~{3,})/
+const CODE_FENCE = /^\s{0,3}(`{3,}|~{3,})/
 const LIGNE_TABLEAU = /^\s*\|(.+)\|\s*$/
 const SEPARATEUR_TABLEAU = /^\s*\|[\s:|-]+\|\s*$/
 const TRAIT = /^\s{0,3}(-{3,}|\*{3,}|_{3,})\s*$/
 
 /** The callout marker is a label, not a link: it becomes the quote's opening. */
-const MARQUEUR = /^\[!(\w+)\]\s*/
+const MARKER = /^\[!(\w+)\]\s*/
 
 const cellules = (ligne: string): string[] =>
   ligne
@@ -59,7 +59,7 @@ export function enBlocs(markdown: string): Bloc[] {
   for (let i = 0; i < lignes.length; i++) {
     const ligne = lignes[i]
 
-    const f = ligne.match(CLOTURE)
+    const f = ligne.match(CODE_FENCE)
     if (f) {
       if (cloture === null) {
         viderParagraphe()
@@ -83,7 +83,7 @@ export function enBlocs(markdown: string): Bloc[] {
 
     if (TRAIT.test(ligne)) {
       viderParagraphe()
-      out.push({ genre: 'separateur' })
+      out.push({ genre: 'separator' })
       continue
     }
 
@@ -108,7 +108,7 @@ export function enBlocs(markdown: string): Bloc[] {
       continue
     }
 
-    const tache = ligne.match(TACHE)
+    const tache = ligne.match(TASK)
     if (tache) {
       viderParagraphe()
       out.push({
@@ -141,7 +141,7 @@ export function enBlocs(markdown: string): Bloc[] {
     const citation = ligne.match(CITATION)
     if (citation) {
       viderParagraphe()
-      const m = citation[1].match(MARQUEUR)
+      const m = citation[1].match(MARKER)
       out.push({
         genre: 'citation',
         texte: m

@@ -20,14 +20,14 @@ const en: Messages = {
   'review.precedente': 'Previous',
   'review.derniere': 'last review on {date}',
   'review.etape.inbox': 'Captures to sort',
-  'review.etape.orphelines': 'Notes attached to nothing',
+  'review.etape.orphans': 'Notes attached to nothing',
   'review.etape.sansEcheance': 'Actions with no date',
   'review.etape.attente': 'Waiting on someone',
   'review.etape.dormants': 'Sleeping projects',
   'review.etape.tropDeProjets': 'Too many open projects',
   'review.aide.inbox':
     'A capture is an idea caught on the fly. It becomes an action, or a note attached to a project — but it does not stay here.',
-  'review.aide.orphelines':
+  'review.aide.orphans':
     'A note attached to nothing is the most direct measure of the catch-all. Attach it, or own it as reference.',
   'review.aide.sansEcheance':
     'An action with no date is an intention, not a commitment. Give it a day, or drop it — both beat forgetting it.',

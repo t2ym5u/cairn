@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
-  actionsActionnables,
-  actionsEnRetard,
-  actionsSansEcheance,
-  avancementParProjet,
+  actionableActions,
+  overdueActions,
+  actionsWithoutDue,
+  progressByProject,
   enAttente,
-  notesOrphelines,
-  projetsDormants,
+  orphanNotes,
+  dormantProjects,
   tableau,
 } from './kpi'
 import type { Action, Entity, Note, Project } from './types'
@@ -45,9 +45,9 @@ const note = (id: string, p: Partial<Note> = {}): Note => ({
   ...p,
 })
 
-describe('avancementParProjet', () => {
+describe('progressByProject', () => {
   it("rend un ratio nul plutôt que zéro quand le projet n'a aucune action", () => {
-    const [a] = avancementParProjet([project('p')])
+    const [a] = progressByProject([project('p')])
     // Telling « not started » from « not measurable »: zero would be a lie.
     expect(a.ratio).toBeNull()
     expect(a.total).toBe(0)
@@ -60,12 +60,12 @@ describe('avancementParProjet', () => {
       action('a2', { project: 'p' }),
       action('a3', { project: 'autre', status: 'fait' }),
     ]
-    const [a] = avancementParProjet(entities)
-    expect(a).toMatchObject({ total: 2, terminees: 1, ratio: 0.5 })
+    const [a] = progressByProject(entities)
+    expect(a).toMatchObject({ total: 2, done: 1, ratio: 0.5 })
   })
 })
 
-describe('actionsSansEcheance', () => {
+describe('actionsWithoutDue', () => {
   it('ignore les actions déjà closes', () => {
     const entities: Entity[] = [
       action('ouverte'),
@@ -73,11 +73,11 @@ describe('actionsSansEcheance', () => {
       action('annulee', { status: 'annule' }),
       action('datee', { due: days(-5) }),
     ]
-    expect(actionsSansEcheance(entities).map((a) => a.id)).toEqual(['ouverte'])
+    expect(actionsWithoutDue(entities).map((a) => a.id)).toEqual(['ouverte'])
   })
 })
 
-describe('actionsEnRetard', () => {
+describe('overdueActions', () => {
   it('ne retient que les échéances dépassées des actions ouvertes', () => {
     const entities: Entity[] = [
       action('retard', { due: days(3) }),
@@ -85,49 +85,49 @@ describe('actionsEnRetard', () => {
       action('faite', { due: days(3), status: 'fait' }),
       action('sans-date'),
     ]
-    expect(actionsEnRetard(entities, MAINTENANT).map((a) => a.id)).toEqual(['retard'])
+    expect(overdueActions(entities, MAINTENANT).map((a) => a.id)).toEqual(['retard'])
   })
 })
 
-describe('projetsDormants', () => {
+describe('dormantProjects', () => {
   it("compte l'activité des entités rattachées, pas seulement celle du projet", () => {
     const entities: Entity[] = [
       project('p', { modified: days(90) }),
       action('a', { project: 'p', modified: days(2) }),
     ]
     // The project has not moved in 90 days, but one of its actions has.
-    expect(projetsDormants(entities, 30, MAINTENANT)).toEqual([])
+    expect(dormantProjects(entities, 30, MAINTENANT)).toEqual([])
   })
 
   it('signale un project actif sans aucune activité', () => {
     const entities: Entity[] = [project('p', { modified: days(90) })]
-    expect(projetsDormants(entities, 30, MAINTENANT)[0]).toMatchObject({ days: 90 })
+    expect(dormantProjects(entities, 30, MAINTENANT)[0]).toMatchObject({ days: 90 })
   })
 
   it('ignore les projects qui ne sont pas actifs', () => {
     const entities: Entity[] = [project('p', { status: 'en-pause', modified: days(90) })]
-    expect(projetsDormants(entities, 30, MAINTENANT)).toEqual([])
+    expect(dormantProjects(entities, 30, MAINTENANT)).toEqual([])
   })
 })
 
-describe('notesOrphelines', () => {
+describe('orphanNotes', () => {
   it('épargne une note rattachée à un project ou porteuse de links', () => {
     const entities: Entity[] = [
       note('seule'),
       note('rattachee', { project: 'p' }),
       { ...note('liee'), links: ['p'] },
     ]
-    expect(notesOrphelines(entities).map((n) => n.id)).toEqual(['seule'])
+    expect(orphanNotes(entities).map((n) => n.id)).toEqual(['seule'])
   })
 })
 
 describe('tableau', () => {
   it("rend un âge moyen nul quand aucune action n'est ouverte", () => {
-    expect(tableau([project('p')], MAINTENANT).ageMoyenActionsOuvertes).toBeNull()
+    expect(tableau([project('p')], MAINTENANT).meanAgeOfOpenActions).toBeNull()
   })
 })
 
-describe('actionsActionnables', () => {
+describe('actionableActions', () => {
   const vault: Entity[] = [
     project('Vivant'),
     project('En pause', { status: 'en-pause' }),
@@ -140,7 +140,7 @@ describe('actionsActionnables', () => {
   ]
 
   it('écarte ce qui est fait, ce qui attend, et ce qui dort dans un projet en pause', () => {
-    expect(actionsActionnables(vault).map((a) => a.title)).toEqual([
+    expect(actionableActions(vault).map((a) => a.title)).toEqual([
       'Prête',
       'En cours',
       'Libre',
@@ -149,7 +149,7 @@ describe('actionsActionnables', () => {
 
   /** Une action rattachée à rien est en vrac, pas bloquée : elle reste. */
   it('garde une action sans projet', () => {
-    expect(actionsActionnables(vault).map((a) => a.title)).toContain('Libre')
+    expect(actionableActions(vault).map((a) => a.title)).toContain('Libre')
   })
 })
 
@@ -190,6 +190,6 @@ describe('isActionOpen, avec l’attente', () => {
     const t = tableau([action('a', { status: 'en-attente', attendDe: 'Marie' })])
     expect(t.actionsOuvertes).toBe(1)
     expect(t.actionsEnAttente).toBe(1)
-    expect(t.actionsActionnables).toBe(0)
+    expect(t.actionableActions).toBe(0)
   })
 })

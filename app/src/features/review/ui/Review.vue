@@ -138,7 +138,7 @@ const libelle = (e: Etape) => t(`review.etape.${e}`)
               </template>
 
               <template
-                v-if="courant.etape === 'orphelines' || courant.etape === 'inbox'"
+                v-if="courant.etape === 'orphans' || courant.etape === 'inbox'"
               >
                 <select
                   :class="champ"

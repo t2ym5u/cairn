@@ -12,7 +12,7 @@
  */
 import type { Component } from 'vue'
 import type { Messages } from '../domain/i18n'
-import type { Reglages } from '../domain/settings'
+import type { Settings } from '../domain/settings'
 import type { Entity } from '../domain/types'
 import type { Platform } from '../ports'
 
@@ -28,7 +28,7 @@ export interface ContexteNote {
   entities: Entity[]
   /** `apercu` | `edition` | `source`. Most contributions only show in preview. */
   mode: string
-  settings: Reglages
+  settings: Settings
   platform: Platform
   /** The note's transcribed text, when it holds one. Empty otherwise. */
   transcription: string
@@ -54,7 +54,7 @@ export interface Fonctionnalite {
    * The settings key that switches it off. A feature with no key is always on
    * — the vault's structure does not get a toggle.
    */
-  reglage?: keyof Reglages
+  reglage?: keyof Settings
   /** Section contributed to a note view, if any. */
   note?: ApportNote
   /**
@@ -78,7 +78,7 @@ export interface Fonctionnalite {
 }
 
 /** Whether a feature is switched on in the given settings. */
-export const activee = (f: Fonctionnalite, r: Reglages): boolean =>
+export const activee = (f: Fonctionnalite, r: Settings): boolean =>
   f.reglage === undefined || r[f.reglage] !== false
 
 /** The note sections to render, in registration order. */

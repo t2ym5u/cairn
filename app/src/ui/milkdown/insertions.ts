@@ -11,7 +11,7 @@ export interface Insertion {
     | { genre: 'liste'; ordonnee: boolean }
     | { genre: 'taches' }
     | { genre: 'citation' }
-    | { genre: 'separateur' }
+    | { genre: 'separator' }
     | { genre: 'code'; langage: string; meta: string }
 }
 
@@ -54,10 +54,10 @@ export const INSERTIONS: Insertion[] = [
   },
   { key: 'citation', label: 'Citation', alias: ['quote'], block: { genre: 'citation' } },
   {
-    key: 'separateur',
+    key: 'separator',
     label: 'Séparateur',
     alias: ['trait', 'hr'],
-    block: { genre: 'separateur' },
+    block: { genre: 'separator' },
   },
   {
     key: 'hub',
@@ -67,13 +67,13 @@ export const INSERTIONS: Insertion[] = [
   },
   {
     key: 'ts',
-    label: 'Cellule TypeScript',
+    label: 'Cell TypeScript',
     alias: ['code', 'ts', 'executable'],
     block: { genre: 'code', langage: 'ts', meta: 'run' },
   },
   {
     key: 'js',
-    label: 'Cellule JavaScript',
+    label: 'Cell JavaScript',
     alias: ['code', 'js', 'executable'],
     block: { genre: 'code', langage: 'js', meta: 'run' },
   },
@@ -124,7 +124,7 @@ export const INSERTIONS: Insertion[] = [
   },
   {
     key: 'tableau',
-    label: 'Tableau',
+    label: 'Board',
     alias: ['table', 'grille'],
     block: { genre: 'markdown', markdown: '| | |\n|---|---|\n| | |\n' },
   },

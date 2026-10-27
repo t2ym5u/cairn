@@ -13,7 +13,7 @@ import { Command } from '@tauri-apps/plugin-shell'
 import { z } from 'zod'
 import { CONSIGNE, normalise, SchemaExtraction } from '../domain/extraction'
 import { load } from '../../../domain/settings'
-import type { Extraction, ExtractorPort, MoteurExtraction } from '../../../ports'
+import type { Extraction, ExtractorPort, ExtractionEngine } from '../../../ports'
 import { ErreurAffichable } from '../../../domain/errors'
 
 const OLLAMA = 'http://localhost:11434'
@@ -131,15 +131,15 @@ async function viaClaude(transcription: string): Promise<Extraction> {
 }
 
 export class Extracteur implements ExtractorPort {
-  async moteursDisponibles(): Promise<MoteurExtraction[]> {
+  async moteursDisponibles(): Promise<ExtractionEngine[]> {
     const [key, templates] = await Promise.all([cleTrousseau(), modelesOllama()])
-    const moteurs: MoteurExtraction[] = []
+    const moteurs: ExtractionEngine[] = []
     if (templates.length) moteurs.push('ollama')
     if (key) moteurs.push('claude')
     return moteurs
   }
 
-  async extraire(transcription: string, moteur: MoteurExtraction): Promise<Extraction> {
+  async extraire(transcription: string, moteur: ExtractionEngine): Promise<Extraction> {
     const text = transcription.trim()
     if (!text) throw new ErreurAffichable('erreur.transcriptionVide')
     return moteur === 'claude' ? viaClaude(text) : viaOllama(text)

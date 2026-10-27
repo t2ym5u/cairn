@@ -6,7 +6,7 @@
  * hold a calendar of *its own subject* rather than a global view the reader
  * has to filter again.
  */
-import { decaler, jourIso } from '../../../domain/agenda'
+import { decaler, isoDay } from '../../../domain/agenda'
 import { isAction, isMeeting, isProject, type Entity } from '../../../domain/types'
 
 /* ------------------------------------------------------------ calendrier */
@@ -58,7 +58,7 @@ export function grille(entities: Entity[], anchor: Date): JourGrille[] {
 
   return Array.from({ length: nbJours }, (_, i) => {
     const jour = decaler(depuis, i)
-    const date = jourIso(jour)
+    const date = isoDay(jour)
     return {
       date,
       horsMois: jour.getMonth() !== anchor.getMonth(),

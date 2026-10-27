@@ -8,17 +8,17 @@
 
 import {
   EDITEURS as EDITEURS_INTERNE,
-  type EditeurCode as EditeurCodeInterne,
+  type CodeEditor as EditeurCodeInterne,
 } from './external-editor'
-import { CHOIX, PERSONNALISE, pileDe, type RolePolice } from './fonts'
-import { cssDesEncadres, resoudreEncadres, TYPE_VALIDE, type Encadre } from './callouts'
+import { CHOIX, CUSTOM, stackOf, type FontRole } from './fonts'
+import { calloutCss, resolveCallouts, TYPE_VALIDE, type Callout } from './callouts'
 import {
   REGLES_PAR_DEFAUT,
-  type ReglesFormat,
+  type FormatRules,
 } from '../features/formatting/domain/format'
-import { LANGUES_UI, type LangueUI } from './i18n'
+import { UI_LANGUAGES, type UiLanguage } from './i18n'
 
-export { CHOIX as POLICES, PERSONNALISE, type RolePolice } from './fonts'
+export { CHOIX as POLICES, CUSTOM, type FontRole } from './fonts'
 
 export const THEMES = ['systeme', 'clair', 'sombre', 'custom'] as const
 export type Theme = (typeof THEMES)[number]
@@ -28,7 +28,7 @@ export type Theme = (typeof THEMES)[number]
  * semantic tokens cover roles that follow from the others, and handing them
  * all over would mostly produce unreadable themes.
  */
-export const JETONS = [
+export const TOKENS = [
   'fond',
   'surface',
   'survol',
@@ -37,28 +37,28 @@ export const JETONS = [
   'bordure',
   'lien',
 ] as const
-export type Jeton = (typeof JETONS)[number]
+export type Token = (typeof TOKENS)[number]
 
-export const LIBELLE_JETON: Record<Jeton, string> = {
-  fond: 'jeton.fond',
-  surface: 'jeton.surface',
-  survol: 'jeton.survol',
-  texte: 'jeton.texte',
-  doux: 'jeton.doux',
-  bordure: 'jeton.bordure',
-  lien: 'jeton.lien',
+export const TOKEN_LABEL: Record<Token, string> = {
+  fond: 'token.fond',
+  surface: 'token.surface',
+  survol: 'token.survol',
+  texte: 'token.texte',
+  doux: 'token.doux',
+  bordure: 'token.bordure',
+  lien: 'token.lien',
 }
 
-export const MODES_NOTE = ['apercu', 'edition', 'source'] as const
-export type ModeNote = (typeof MODES_NOTE)[number]
+export const NOTE_MODES = ['apercu', 'edition', 'source'] as const
+export type NoteMode = (typeof NOTE_MODES)[number]
 
-export const LANGUES = ['fr', 'en', 'de', 'es'] as const
-export type Langue = (typeof LANGUES)[number]
+export const LANGUAGES = ['fr', 'en', 'de', 'es'] as const
+export type Language = (typeof LANGUAGES)[number]
 
-export const MOTEURS = ['ollama', 'claude'] as const
-export type Moteur = (typeof MOTEURS)[number]
+export const ENGINES = ['ollama', 'claude'] as const
+export type Engine = (typeof ENGINES)[number]
 
-export { EDITEURS, LIBELLE_EDITEUR, type EditeurCode } from './external-editor'
+export { EDITEURS, LIBELLE_EDITEUR, type CodeEditor } from './external-editor'
 
 export interface Coffre {
   /** Identifiant local : sert de nom de fichier d'index. */
@@ -80,13 +80,13 @@ export interface Calendrier {
   active: boolean
 }
 
-export interface Reglages {
+export interface Settings {
   // Apparence
   theme: Theme
   /** Starting palette for the custom theme; tokens left alone come from it. */
   baseCustom: 'clair' | 'sombre'
   /** Custom-theme overrides, as hex colours. */
-  palette: Partial<Record<Jeton, string>>
+  palette: Partial<Record<Token, string>>
   /** Accent colour: links, bars, selection. */
   accent: string
   /** Text size in pixels, applied at the document root. */
@@ -95,9 +95,9 @@ export interface Reglages {
   largeurTexte: number
 
   /** Font per role: a catalogue key, or `perso` for a hand-typed one. */
-  polices: Record<RolePolice, string>
+  polices: Record<FontRole, string>
   /** Hand-typed family names, used when the key is `perso`. */
-  policesPerso: Record<RolePolice, string>
+  policesPerso: Record<FontRole, string>
 
   // Interface state, persisted so it survives a restart
   sidebarPliee: boolean
@@ -142,7 +142,7 @@ export interface Reglages {
 
   // Preferences
   /** Interface language. The vault's own vocabulary never follows it. */
-  langueUI: LangueUI
+  langueUI: UiLanguage
   /**
    * Normalise a note's Markdown when it is saved.
    *
@@ -152,7 +152,7 @@ export interface Reglages {
    */
   formatageAuto: boolean
   /** Which normalisation rules run. */
-  reglesFormat: ReglesFormat
+  formatRules: FormatRules
   /** Report problems a note cannot fix on its own: dead links, duplicates. */
   lintNotes: boolean
   /**
@@ -161,10 +161,10 @@ export interface Reglages {
    * The marker stays in the note whatever the style: a type whose definition
    * is removed falls back to the plain quote it already was.
    */
-  encadres: Encadre[]
-  modeNoteDefaut: ModeNote
-  langueTranscription: Langue
-  moteurExtraction: Moteur
+  callouts: Callout[]
+  modeNoteDefaut: NoteMode
+  langueTranscription: Language
+  moteurExtraction: Engine
   modeleWhisper: string
   /** Speaker diarisation. Off by default: it needs two models to be fetched. */
   diarisation: boolean
@@ -201,7 +201,7 @@ export interface Reglages {
   variables: Record<string, string>
 }
 
-export const DEFAUTS: Reglages = {
+export const DEFAULTS: Settings = {
   theme: 'systeme',
   baseCustom: 'clair',
   palette: {},
@@ -233,9 +233,9 @@ export const DEFAUTS: Reglages = {
 
   langueUI: 'systeme',
   formatageAuto: true,
-  reglesFormat: { ...REGLES_PAR_DEFAUT },
+  formatRules: { ...REGLES_PAR_DEFAUT },
   lintNotes: true,
-  encadres: [],
+  callouts: [],
   modeNoteDefaut: 'apercu',
   langueTranscription: 'fr',
   moteurExtraction: 'ollama',
@@ -259,45 +259,45 @@ const HEXA = /^#[0-9a-f]{6}$/i
 const dans = <T>(values: readonly T[], v: unknown, defaut: T): T =>
   values.includes(v as T) ? (v as T) : defaut
 
-const entier = (v: unknown, defaut: number, min: number, max: number): number => {
+const integer = (v: unknown, defaut: number, min: number, max: number): number => {
   const n = Number(v)
   return Number.isFinite(n) && n >= min && n <= max ? Math.round(n) : defaut
 }
 
-const booleen = (v: unknown, defaut: boolean): boolean =>
+const boolean = (v: unknown, defaut: boolean): boolean =>
   typeof v === 'boolean' ? v : defaut
 
 /** Validates any object into complete settings, field by field. */
-export function normalise(raw: unknown): Reglages {
+export function normalise(raw: unknown): Settings {
   const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<
     string,
     unknown
   >
-  const palette: Partial<Record<Jeton, string>> = {}
-  const brutPalette = (
+  const palette: Partial<Record<Token, string>> = {}
+  const rawPalette = (
     typeof o.palette === 'object' && o.palette !== null ? o.palette : {}
   ) as Record<string, unknown>
-  for (const j of JETONS) {
-    const v = brutPalette[j]
+  for (const j of TOKENS) {
+    const v = rawPalette[j]
     // An unreadable token is simply dropped: it falls back to the base palette.
     if (typeof v === 'string' && HEXA.test(v)) palette[j] = v
   }
 
   return {
-    theme: dans(THEMES, o.theme, DEFAUTS.theme),
-    baseCustom: dans(['clair', 'sombre'] as const, o.baseCustom, DEFAUTS.baseCustom),
+    theme: dans(THEMES, o.theme, DEFAULTS.theme),
+    baseCustom: dans(['clair', 'sombre'] as const, o.baseCustom, DEFAULTS.baseCustom),
     palette,
     accent:
-      typeof o.accent === 'string' && HEXA.test(o.accent) ? o.accent : DEFAUTS.accent,
-    tailleTexte: entier(o.tailleTexte, DEFAUTS.tailleTexte, 11, 24),
+      typeof o.accent === 'string' && HEXA.test(o.accent) ? o.accent : DEFAULTS.accent,
+    tailleTexte: integer(o.tailleTexte, DEFAULTS.tailleTexte, 11, 24),
     // `0` is the sentinel for full width, deliberately outside the usual range.
     polices: roles(
       o.polices,
       (role, v) =>
-        v === PERSONNALISE || CHOIX[role].some((p) => p.key === v)
+        v === CUSTOM || CHOIX[role].some((p) => p.key === v)
           ? v
-          : DEFAUTS.polices[role],
-      (role) => DEFAUTS.polices[role],
+          : DEFAULTS.polices[role],
+      (role) => DEFAULTS.polices[role],
     ),
     policesPerso: roles(
       o.policesPerso,
@@ -308,61 +308,61 @@ export function normalise(raw: unknown): Reglages {
     largeurTexte:
       Number(o.largeurTexte) === 0
         ? 0
-        : entier(o.largeurTexte, DEFAUTS.largeurTexte, 480, 1600),
+        : integer(o.largeurTexte, DEFAULTS.largeurTexte, 480, 1600),
 
-    sidebarPliee: booleen(o.sidebarPliee, DEFAUTS.sidebarPliee),
+    sidebarPliee: boolean(o.sidebarPliee, DEFAULTS.sidebarPliee),
 
-    audio: booleen(o.audio, DEFAUTS.audio),
-    transcription: booleen(o.transcription, DEFAUTS.transcription),
-    extraction: booleen(o.extraction, DEFAUTS.extraction),
-    cells: booleen(o.cells, DEFAUTS.cells),
-    raccourcisVscode: booleen(o.raccourcisVscode, DEFAUTS.raccourcisVscode),
-    captureRapide: booleen(o.captureRapide, DEFAUTS.captureRapide),
+    audio: boolean(o.audio, DEFAULTS.audio),
+    transcription: boolean(o.transcription, DEFAULTS.transcription),
+    extraction: boolean(o.extraction, DEFAULTS.extraction),
+    cells: boolean(o.cells, DEFAULTS.cells),
+    raccourcisVscode: boolean(o.raccourcisVscode, DEFAULTS.raccourcisVscode),
+    captureRapide: boolean(o.captureRapide, DEFAULTS.captureRapide),
     raccourciCapture:
       typeof o.raccourciCapture === 'string' && o.raccourciCapture.trim()
         ? o.raccourciCapture.trim()
-        : DEFAUTS.raccourciCapture,
-    editeurCode: dans(EDITEURS_INTERNE, o.editeurCode, DEFAUTS.editeurCode),
+        : DEFAULTS.raccourciCapture,
+    editeurCode: dans(EDITEURS_INTERNE, o.editeurCode, DEFAULTS.editeurCode),
     calendriers: calendriers(o.calendriers),
-    calendrierMinutes: entier(o.calendrierMinutes, DEFAUTS.calendrierMinutes, 0, 1440),
+    calendrierMinutes: integer(o.calendrierMinutes, DEFAULTS.calendrierMinutes, 0, 1440),
     vaults: vaults(o.vaults),
     coffreActif: typeof o.coffreActif === 'string' ? o.coffreActif : '',
-    bandeauNote: booleen(o.bandeauNote, DEFAUTS.bandeauNote),
-    blocsHub: booleen(o.blocsHub, DEFAUTS.blocsHub),
-    diagrammes: booleen(o.diagrammes, DEFAUTS.diagrammes),
-    rechercheSemantique: booleen(o.rechercheSemantique, DEFAUTS.rechercheSemantique),
+    bandeauNote: boolean(o.bandeauNote, DEFAULTS.bandeauNote),
+    blocsHub: boolean(o.blocsHub, DEFAULTS.blocsHub),
+    diagrammes: boolean(o.diagrammes, DEFAULTS.diagrammes),
+    rechercheSemantique: boolean(o.rechercheSemantique, DEFAULTS.rechercheSemantique),
     modeleEmbedding:
       typeof o.modeleEmbedding === 'string' && o.modeleEmbedding.trim()
         ? o.modeleEmbedding.trim()
-        : DEFAUTS.modeleEmbedding,
+        : DEFAULTS.modeleEmbedding,
 
-    langueUI: dans(LANGUES_UI, o.langueUI, DEFAUTS.langueUI),
-    formatageAuto: booleen(o.formatageAuto, DEFAUTS.formatageAuto),
-    reglesFormat: reglesFormat(o.reglesFormat),
-    lintNotes: booleen(o.lintNotes, DEFAUTS.lintNotes),
-    encadres: encadres(o.encadres),
-    modeNoteDefaut: dans(MODES_NOTE, o.modeNoteDefaut, DEFAUTS.modeNoteDefaut),
+    langueUI: dans(UI_LANGUAGES, o.langueUI, DEFAULTS.langueUI),
+    formatageAuto: boolean(o.formatageAuto, DEFAULTS.formatageAuto),
+    formatRules: formatRules(o.formatRules),
+    lintNotes: boolean(o.lintNotes, DEFAULTS.lintNotes),
+    callouts: callouts(o.callouts),
+    modeNoteDefaut: dans(NOTE_MODES, o.modeNoteDefaut, DEFAULTS.modeNoteDefaut),
     langueTranscription: dans(
-      LANGUES,
+      LANGUAGES,
       o.langueTranscription,
-      DEFAUTS.langueTranscription,
+      DEFAULTS.langueTranscription,
     ),
-    moteurExtraction: dans(MOTEURS, o.moteurExtraction, DEFAUTS.moteurExtraction),
+    moteurExtraction: dans(ENGINES, o.moteurExtraction, DEFAULTS.moteurExtraction),
     modeleWhisper:
-      typeof o.modeleWhisper === 'string' ? o.modeleWhisper : DEFAUTS.modeleWhisper,
-    diarisation: booleen(o.diarisation, DEFAUTS.diarisation),
+      typeof o.modeleWhisper === 'string' ? o.modeleWhisper : DEFAULTS.modeleWhisper,
+    diarisation: boolean(o.diarisation, DEFAULTS.diarisation),
     modeleSegmentation:
       typeof o.modeleSegmentation === 'string' ? o.modeleSegmentation : '',
     modeleEmpreinte: typeof o.modeleEmpreinte === 'string' ? o.modeleEmpreinte : '',
     modeleOllama:
       typeof o.modeleOllama === 'string' && o.modeleOllama.trim()
         ? o.modeleOllama
-        : DEFAUTS.modeleOllama,
-    seuilDormant: entier(o.seuilDormant, DEFAUTS.seuilDormant, 1, 365),
-    seuilArchive: entier(o.seuilArchive, DEFAUTS.seuilArchive, 7, 3650),
-    limiteProjets: entier(o.limiteProjets, DEFAUTS.limiteProjets, 1, 50),
-    cadenceRevue: entier(o.cadenceRevue, DEFAUTS.cadenceRevue, 1, 90),
-    seuilInbox: entier(o.seuilInbox, DEFAUTS.seuilInbox, 1, 90),
+        : DEFAULTS.modeleOllama,
+    seuilDormant: integer(o.seuilDormant, DEFAULTS.seuilDormant, 1, 365),
+    seuilArchive: integer(o.seuilArchive, DEFAULTS.seuilArchive, 7, 3650),
+    limiteProjets: integer(o.limiteProjets, DEFAULTS.limiteProjets, 1, 50),
+    cadenceRevue: integer(o.cadenceRevue, DEFAULTS.cadenceRevue, 1, 90),
+    seuilInbox: integer(o.seuilInbox, DEFAULTS.seuilInbox, 1, 90),
     derniereRevue: typeof o.derniereRevue === 'string' ? o.derniereRevue : '',
     variables: variables(o.variables),
   }
@@ -381,14 +381,14 @@ function vaults(raw: unknown): Coffre[] {
     .filter((c) => c.id && c.path)
 }
 
-const ROLES: RolePolice[] = ['interface', 'notes', 'code']
+const ROLES: FontRole[] = ['interface', 'notes', 'code']
 
 /** Validates all three roles at once, each falling back to its default. */
 function roles(
   raw: unknown,
-  valider: (role: RolePolice, value: string) => string,
-  defaut: (role: RolePolice) => string,
-): Record<RolePolice, string> {
+  valider: (role: FontRole, value: string) => string,
+  defaut: (role: FontRole) => string,
+): Record<FontRole, string> {
   const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<
     string,
     unknown
@@ -398,22 +398,22 @@ function roles(
       role,
       typeof o[role] === 'string' ? valider(role, o[role] as string) : defaut(role),
     ]),
-  ) as Record<RolePolice, string>
+  ) as Record<FontRole, string>
 }
 
 /** Each rule falls back to its default, so a partial object stays usable. */
-function reglesFormat(raw: unknown): ReglesFormat {
+function formatRules(raw: unknown): FormatRules {
   const o =
     typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
   const out = { ...REGLES_PAR_DEFAUT }
-  for (const k of Object.keys(REGLES_PAR_DEFAUT) as (keyof ReglesFormat)[]) {
-    out[k] = booleen(o[k], REGLES_PAR_DEFAUT[k])
+  for (const k of Object.keys(REGLES_PAR_DEFAUT) as (keyof FormatRules)[]) {
+    out[k] = boolean(o[k], REGLES_PAR_DEFAUT[k])
   }
   return out
 }
 
 /** A callout with no usable type is dropped rather than kept around inert. */
-function encadres(raw: unknown): Encadre[] {
+function callouts(raw: unknown): Callout[] {
   if (!Array.isArray(raw)) return []
   return raw
     .filter((e): e is Record<string, unknown> => typeof e === 'object' && e !== null)
@@ -453,16 +453,16 @@ function calendriers(raw: unknown): Calendrier[] {
     .filter((c) => c.id && /^https?:\/\//i.test(c.url))
 }
 
-export function load(): Reglages {
+export function load(): Settings {
   try {
     return normalise(JSON.parse(localStorage.getItem(CLE) ?? '{}'))
   } catch {
     // Corrupted configuration: start from the defaults rather than refuse to run.
-    return { ...DEFAUTS }
+    return { ...DEFAULTS }
   }
 }
 
-export const save = (r: Reglages): void => localStorage.setItem(CLE, JSON.stringify(r))
+export const save = (r: Settings): void => localStorage.setItem(CLE, JSON.stringify(r))
 
 /**
  * Applies the visual settings to the document.
@@ -471,10 +471,10 @@ export const save = (r: Reglages): void => localStorage.setItem(CLE, JSON.string
  * `prefers-color-scheme` decide. The custom theme sets the requested base and
  * then overrides the redefined tokens, so the rest stays coherent.
  */
-export function apply(r: Reglages, root: HTMLElement): void {
+export function apply(r: Settings, root: HTMLElement): void {
   // Start from a clean slate: without this, a token removed from the palette
   // would stay stuck on the document until the next reload.
-  for (const j of JETONS) root.style.removeProperty(`--th-${j}`)
+  for (const j of TOKENS) root.style.removeProperty(`--th-${j}`)
 
   if (r.theme === 'systeme') {
     root.removeAttribute('data-theme')
@@ -484,8 +484,8 @@ export function apply(r: Reglages, root: HTMLElement): void {
   }
 
   if (r.theme === 'custom') {
-    for (const [jeton, value] of Object.entries(r.palette)) {
-      if (value) root.style.setProperty(`--th-${jeton}`, value)
+    for (const [token, value] of Object.entries(r.palette)) {
+      if (value) root.style.setProperty(`--th-${token}`, value)
     }
   }
 
@@ -493,7 +493,7 @@ export function apply(r: Reglages, root: HTMLElement): void {
   for (const role of ROLES) {
     root.style.setProperty(
       `--police-${role}`,
-      pileDe(role, r.polices[role], r.policesPerso[role]),
+      stackOf(role, r.polices[role], r.policesPerso[role]),
     )
   }
 
@@ -517,9 +517,9 @@ export function apply(r: Reglages, root: HTMLElement): void {
    * L'élément est réutilisé, jamais empilé.
    */
   const doc = root.ownerDocument
-  const id = 'encadres-perso'
+  const id = 'callouts-perso'
   const feuille =
     doc.getElementById(id) ??
     doc.head.appendChild(Object.assign(doc.createElement('style'), { id }))
-  feuille.textContent = cssDesEncadres(resoudreEncadres(r.encadres))
+  feuille.textContent = calloutCss(resolveCallouts(r.callouts))
 }

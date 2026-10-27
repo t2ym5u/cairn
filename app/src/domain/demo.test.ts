@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { coffreDemo } from './demo'
-import { versEntite } from './frontmatter'
+import { demoVault } from './demo'
+import { toEntity } from './frontmatter'
 import { resume } from './agenda'
 import { ETAPES, revue } from '../features/review/domain/review'
 import type { Action, Entity, Project } from './types'
@@ -10,7 +10,7 @@ const horodatage = '2026-06-15'
 
 /** Reads the demo back the way the vault does, so a broken file fails here. */
 const lire = (locale: 'fr' | 'en' = 'fr'): Entity[] =>
-  coffreDemo(QUAND, locale).map((f) => versEntite(f.path, f.content, horodatage))
+  demoVault(QUAND, locale).map((f) => toEntity(f.path, f.content, horodatage))
 
 describe('coffre de démonstration', () => {
   it('se relit : chaque fichier donne une entité du type annoncé par son dossier', () => {
@@ -53,8 +53,8 @@ describe('coffre de démonstration', () => {
    * vert ne démontre rien. Chaque signal que le produit sait lever doit avoir
    * de quoi se lever.
    */
-  it('lève tous les signaux du tableau de bord', () => {
-    // `resume` ne rend que les signaux non nuls : la liste rendue est donc
+  it('lève tous les signals du tableau de bord', () => {
+    // `resume` ne rend que les signals non nuls : la liste rendue est donc
     // exactement celle des indicateurs que la démonstration fait vivre.
     const cles = resume(lire(), QUAND.getTime()).map((s) => s.key)
     expect([...cles].sort()).toEqual([
@@ -97,7 +97,7 @@ describe('coffre de démonstration', () => {
 
   it('se dit coffre de démonstration dès son premier fichier', () => {
     for (const locale of ['fr', 'en'] as const) {
-      const fichiers = coffreDemo(QUAND, locale)
+      const fichiers = demoVault(QUAND, locale)
       expect(fichiers[0].path).toBe('LISEZ-MOI.md')
       expect(fichiers[0].content.toLowerCase()).toMatch(/démonstration|demonstration/)
     }
@@ -108,8 +108,8 @@ describe('coffre de démonstration', () => {
    * même désordre. Une date en dur se verrait ici, et nulle part ailleurs.
    */
   it('décale toutes ses dates avec la date de création', () => {
-    const a = coffreDemo(new Date('2026-06-15T10:00:00Z'))
-    const b = coffreDemo(new Date('2027-01-20T10:00:00Z'))
+    const a = demoVault(new Date('2026-06-15T10:00:00Z'))
+    const b = demoVault(new Date('2027-01-20T10:00:00Z'))
     expect(a.map((f) => f.path)).toEqual(b.map((f) => f.path))
     const datesDe = (f: { content: string }) =>
       f.content.match(/\d{4}-\d{2}-\d{2}/g) ?? []
@@ -122,7 +122,7 @@ describe('coffre de démonstration', () => {
   })
 
   it('ne s’écrit que dans des fichiers Markdown, sans chemin absolu ni remontée', () => {
-    for (const f of coffreDemo(QUAND)) {
+    for (const f of demoVault(QUAND)) {
       expect(f.path).toMatch(/^[a-z0-9_\-/]+\.md$/i)
       expect(f.path).not.toContain('..')
     }

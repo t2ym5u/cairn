@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { versEntite } from '../../../domain/frontmatter'
+import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
 import { bandeau } from './banner'
 
@@ -8,7 +8,7 @@ const ilYA = (j: number) =>
   new Date(MAINTENANT - j * 86_400_000).toISOString().slice(0, 10)
 
 const n = (id: string, front: string): Entity =>
-  versEntite(id, `---\n${front}\n---\n`, '2026-01-01')
+  toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
 
 const cles = (e: Entity, autres: Entity[] = []) =>
   bandeau(e, { entities: [e, ...autres], maintenant: MAINTENANT }).map((m) => m.cle)

@@ -41,7 +41,7 @@ describe('les catalogues', () => {
    * Sans ce test, rien n'empêche d'en déposer une dans le catalogue global —
    * et la supprimer laisserait alors une clé orpheline.
    */
-  it('rangent chaque clé de fonctionnalité sous son identifiant', () => {
+  it('rangent chaque clé de fonctionnalité sous son freeId', () => {
     for (const f of FONCTIONNALITES) {
       for (const langue of Object.values(f.messages ?? {})) {
         for (const cle of Object.keys(langue)) {

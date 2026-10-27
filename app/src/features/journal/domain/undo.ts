@@ -22,7 +22,7 @@ export type Reparation =
   /** Delete the entities an extraction created. */
   | { kind: 'supprimer'; ids: string[] }
 
-export type Refus =
+export type Refusal =
   /** Nothing has been logged yet. */
   | { raison: 'rien' }
   /** The operation is not one this module knows how to reverse. */
@@ -41,7 +41,7 @@ export type Refus =
 export function reparation(
   entrees: Entree[],
   existe: (id: string) => boolean,
-): Reparation | Refus {
+): Reparation | Refusal {
   const derniere = entrees.at(-1)
   if (!derniere) return { raison: 'rien' }
   const op = derniere.op
@@ -83,4 +83,4 @@ export function reparation(
   }
 }
 
-export const estRefus = (r: Reparation | Refus): r is Refus => 'raison' in r
+export const estRefus = (r: Reparation | Refusal): r is Refusal => 'raison' in r

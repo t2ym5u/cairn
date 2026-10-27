@@ -9,10 +9,10 @@
  * The projects are offered least recently touched first, because that is the
  * recommendation and not merely a list.
  */
-import type { Refus } from '../../../domain/creation'
+import type { Refusal } from '../../../domain/creation'
 import { useT } from '../../../ui/i18n-context'
 
-defineProps<{ refus: Refus }>()
+defineProps<{ refus: Refusal }>()
 const emit = defineEmits<{
   /** Pause this project, then carry on with what was refused. */
   liberer: [id: string]

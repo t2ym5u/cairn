@@ -2,15 +2,15 @@
 import { computed, ref } from 'vue'
 import { estAgrege } from '../../hub/domain/hub'
 import { fusionnerVariables, preambule, type Variables } from '../domain/preamble'
-import type { Cellule } from '../../../domain/render'
-import type { IndexPort, RunnerPort, Sortie } from '../../../ports'
+import type { Cell } from '../../../domain/render'
+import type { IndexPort, RunnerPort, QueryOutput } from '../../../ports'
 import { useT } from '../../../ui/i18n-context'
 import { messageDe } from '../../../domain/errors'
 
 const t = useT()
 
 const props = defineProps<{
-  cell: Cellule
+  cell: Cell
   runner: RunnerPort
   index: IndexPort
   /** Vault-wide values, from the settings. */
@@ -20,7 +20,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ output: [end: number, text: string] }>()
 
-const result = ref<Sortie>()
+const result = ref<QueryOutput>()
 /** What the cell will actually see, for the badge above it. */
 const variables = computed(() =>
   fusionnerVariables(props.variablesCoffre, props.variablesNote),
@@ -40,7 +40,7 @@ async function executer() {
   result.value = undefined
   try {
     const data: Record<string, unknown> = {}
-    for (const [name, critere] of Object.entries(props.cell.requetes)) {
+    for (const [name, critere] of Object.entries(props.cell.queries)) {
       data[name] = estAgrege(critere)
         ? await props.index.agreger(critere)
         : (await props.index.chercher(critere)).map((r) => r.entity)
@@ -74,8 +74,8 @@ async function executer() {
       <span class="font-mono text-xs text-doux">
         {{ cell.langage === 'javascript' ? 'js' : 'ts' }}
       </span>
-      <span v-if="Object.keys(cell.requetes).length" class="font-mono text-xs text-faible"
-        >hub: {{ Object.keys(cell.requetes).join(', ') }}</span
+      <span v-if="Object.keys(cell.queries).length" class="font-mono text-xs text-faible"
+        >hub: {{ Object.keys(cell.queries).join(', ') }}</span
       >
       <span
         v-if="Object.keys(variables).length"

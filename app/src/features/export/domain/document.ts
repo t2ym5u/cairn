@@ -10,7 +10,7 @@
  * document handed to someone else outlives the vault state that produced it —
  * and a reader who cannot tell when it was true will assume it still is.
  */
-import { formaterDate, type Locale } from '../../../domain/i18n'
+import { formatDate, type Locale } from '../../../domain/i18n'
 import type { Entity } from '../../../domain/types'
 
 export interface SectionExport {
@@ -52,7 +52,7 @@ export interface OptionsExport {
  */
 export function construire(notes: Entity[], o: OptionsExport): DocumentExport {
   const maintenant = o.maintenant ?? new Date()
-  const jour = formaterDate(maintenant.toISOString(), o.locale, {
+  const jour = formatDate(maintenant.toISOString(), o.locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -97,7 +97,7 @@ export function sommaire(doc: DocumentExport): SectionExport[] {
  * Accents stripped, spaces hyphenated, length capped — a title is written for
  * a human, a file name has to go through macOS, Git and an email attachment.
  */
-export function nomDeFichier(titre: string, extension: string): string {
+export function fileName(titre: string, extension: string): string {
   const sans = titre
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')

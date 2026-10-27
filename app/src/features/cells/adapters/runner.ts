@@ -12,7 +12,7 @@
 import { appLocalDataDir, join } from '@tauri-apps/api/path'
 import { mkdir, writeTextFile } from '@tauri-apps/plugin-fs'
 import { Command } from '@tauri-apps/plugin-shell'
-import type { RunnerPort, Sortie } from '../../../ports'
+import type { RunnerPort, QueryOutput } from '../../../ports'
 import { ErreurAffichable } from '../../../domain/errors'
 
 const SOUS_DOSSIER = 'cellules'
@@ -26,7 +26,7 @@ export class DenoRunner implements RunnerPort {
     code: string,
     langage: 'typescript' | 'javascript',
     permissions: string[] = [],
-  ): Promise<Sortie> {
+  ): Promise<QueryOutput> {
     if (permissions.length) {
       throw new ErreurAffichable('erreur.permissionsNonSupportees', {
         permissions: permissions.join(', '),
@@ -38,7 +38,7 @@ export class DenoRunner implements RunnerPort {
     return tache
   }
 
-  async #lancer(code: string, langage: 'typescript' | 'javascript'): Promise<Sortie> {
+  async #lancer(code: string, langage: 'typescript' | 'javascript'): Promise<QueryOutput> {
     const folder = await join(await appLocalDataDir(), SOUS_DOSSIER)
     await mkdir(folder, { recursive: true })
     const path = await join(folder, NOM_FICHIER)

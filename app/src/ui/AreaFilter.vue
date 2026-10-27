@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { inventaireDomaines } from '../domain/fields'
+import { areaInventory } from '../domain/fields'
 import type { Entity } from '../domain/types'
 import { useT } from './i18n-context'
 
@@ -9,7 +9,7 @@ const t = useT()
 const props = defineProps<{ entities: Entity[]; active: string }>()
 const emit = defineEmits<{ change: [context: string] }>()
 
-const domaines = computed(() => inventaireDomaines(props.entities))
+const domaines = computed(() => areaInventory(props.entities))
 
 const sansDomaine = computed(() => props.entities.filter((e) => !e.area).length)
 </script>

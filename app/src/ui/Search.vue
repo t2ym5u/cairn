@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { inventaireTags } from '../domain/fields'
+import { tagInventory } from '../domain/fields'
 import { TYPES, type Entity, type EntityType } from '../domain/types'
 import { decouperExtrait } from '../domain/search'
-import type { Critere, EmbedderPort, IndexPort, Resultat } from '../ports'
+import type { Criterion, EmbedderPort, IndexPort, SearchHit } from '../ports'
 import { useT } from './i18n-context'
 import { messageDe } from '../domain/errors'
 
@@ -24,7 +24,7 @@ const tags = ref<string[]>([])
 const project = ref('')
 const depuis = ref('')
 const jusqu = ref('')
-const results = ref<Resultat[]>([])
+const results = ref<SearchHit[]>([])
 const error = ref<string>()
 const cherche = ref(false)
 
@@ -38,14 +38,14 @@ const cherche = ref(false)
  */
 const parSens = ref(false)
 
-const tousTags = computed(() => inventaireTags(props.entities))
+const tousTags = computed(() => tagInventory(props.entities))
 const projects = computed(() =>
   props.entities
     .filter((e) => e.type === 'projet')
     .sort((a, b) => a.title.localeCompare(b.title, 'fr')),
 )
 
-const critere = computed<Critere>(() => ({
+const critere = computed<Criterion>(() => ({
   text: text.value.trim() || undefined,
   types: types.value.length ? types.value : undefined,
   tags: tags.value.length ? tags.value : undefined,
@@ -62,7 +62,7 @@ const active = computed(() => {
   return !!(c.text || c.types || c.tags || c.project || c.depuis || c.jusqu)
 })
 
-let jeton = 0
+let token = 0
 
 // Le mode et le critère déclenchent la même recherche : changer de mode ne
 // change pas ce qu'on cherche, seulement comment.
@@ -74,7 +74,7 @@ watch(
       error.value = undefined
       return
     }
-    const mien = ++jeton
+    const mien = ++token
     cherche.value = true
     try {
       const r =
@@ -84,17 +84,17 @@ watch(
             )
           : await props.index.chercher(c)
       // An older query must not overwrite a newer one.
-      if (mien === jeton) {
+      if (mien === token) {
         results.value = r
         error.value = undefined
       }
     } catch (e) {
-      if (mien === jeton) {
+      if (mien === token) {
         results.value = []
         error.value = messageDe(e, t)
       }
     } finally {
-      if (mien === jeton) cherche.value = false
+      if (mien === token) cherche.value = false
     }
   },
   { deep: true },

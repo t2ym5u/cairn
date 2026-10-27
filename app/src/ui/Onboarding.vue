@@ -14,11 +14,11 @@
  */
 import { computed, ref } from 'vue'
 import {
-  limiteDeDepart,
-  proposer,
-  relever,
-  type NoteBrute,
-  type Proposition,
+  startingLimit,
+  propose,
+  survey,
+  type RawNote,
+  type Proposal,
 } from '../domain/import'
 import logo from '../assets/cairn.svg?raw'
 import { useT } from './i18n-context'
@@ -26,7 +26,7 @@ import { useT } from './i18n-context'
 const props = defineProps<{
   native: boolean
   /** Raw notes of the chosen vault, read before anything is written. */
-  notes: NoteBrute[]
+  notes: RawNote[]
   /** Set once a folder has been chosen. */
   chemin: string
   /** True while the vault is being read. */
@@ -38,7 +38,7 @@ const emit = defineEmits<{
   /** Creates a vault full of invented data, to try the application out. */
   creerDemo: []
   /** Applies the accepted proposals, then the chosen limits. */
-  terminer: [propositions: Proposition[], limite: number, cadence: number]
+  terminer: [propositions: Proposal[], limite: number, cadence: number]
   annuler: []
 }>()
 
@@ -47,15 +47,15 @@ const t = useT()
 const etape = ref<1 | 2 | 3>(1)
 const details = ref(false)
 
-const releve = computed(() => relever(props.notes))
-const propositions = computed(() => proposer(props.notes))
+const releve = computed(() => survey(props.notes))
+const propositions = computed(() => propose(props.notes))
 const retenues = ref<Set<string> | null>(null)
 
 /** Everything is accepted by default; unticking is the deliberate act. */
-const estRetenue = (p: Proposition) =>
+const estRetenue = (p: Proposal) =>
   retenues.value === null ? true : retenues.value.has(p.id)
 
-function basculer(p: Proposition) {
+function basculer(p: Proposal) {
   const s = new Set(retenues.value ?? propositions.value.map((x) => x.id))
   if (s.has(p.id)) s.delete(p.id)
   else s.add(p.id)
@@ -72,10 +72,10 @@ const cadence = ref(7)
 /** A vault with nothing in it skips the migration step: there is nothing to migrate. */
 function suivante() {
   if (etape.value === 1) {
-    limite.value = limiteDeDepart(projets.value)
+    limite.value = startingLimit(projets.value)
     etape.value = propositions.value.length ? 2 : 3
   } else if (etape.value === 2) {
-    limite.value = limiteDeDepart(projets.value)
+    limite.value = startingLimit(projets.value)
     etape.value = 3
   }
 }
@@ -120,7 +120,7 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
 
       <!--
         En retrait des deux vrais chemins : un coffre de démonstration n'est
-        pas un départ, c'est une visite. Le proposer à égalité inviterait à y
+        pas un départ, c'est une visite. Le propose à égalité inviterait à y
         ranger de vraies notes, qu'il faudrait ensuite démêler des fausses.
       -->
       <button
@@ -167,9 +167,9 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
             <dt class="text-xs text-doux">{{ t('onboarding.dejaTypees') }}</dt>
             <dd class="text-lg tabular-nums">{{ releve.deja }}</dd>
           </div>
-          <div v-if="releve.avecTaches" class="rounded-lg border border-bordure p-3">
-            <dt class="text-xs text-doux">{{ t('onboarding.avecTaches') }}</dt>
-            <dd class="text-lg tabular-nums">{{ releve.avecTaches }}</dd>
+          <div v-if="releve.withTasks" class="rounded-lg border border-bordure p-3">
+            <dt class="text-xs text-doux">{{ t('onboarding.withTasks') }}</dt>
+            <dd class="text-lg tabular-nums">{{ releve.withTasks }}</dd>
           </div>
         </dl>
 

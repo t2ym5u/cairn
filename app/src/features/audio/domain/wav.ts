@@ -28,7 +28,7 @@ export function encoderWav(echantillons: Float32Array, taux = TAUX_WHISPER): Uin
   ecrireTexte(view, 8, 'WAVE')
   ecrireTexte(view, 12, 'fmt ')
   view.setUint32(16, 16, true) // size of the fmt chunk
-  view.setUint16(20, 1, true) // PCM entier
+  view.setUint16(20, 1, true) // PCM integer
   view.setUint16(22, 1, true) // mono
   view.setUint32(24, taux, true)
   view.setUint32(28, taux * 2, true) // octets par seconde

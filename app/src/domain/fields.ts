@@ -10,10 +10,10 @@
  * once, in `frontmatter.ts`. `champsCouvrentLesEntites` guards the rule.
  */
 import { CADENCES } from '../features/recurrence/domain/recurrence'
-import type { Champ } from '../ports'
+import type { QueryField } from '../ports'
 import type { EntityType, Milestone } from './types'
 
-export type Controle =
+export type Control =
   | 'texte'
   | 'date'
   | 'select'
@@ -27,11 +27,11 @@ export type Controle =
   /** Displayed, not editable. */
   | 'lecture'
 
-export interface ChampEditable {
+export interface EditableField {
   key: string
   /** Translation key — the domain names the field, the interface names it in words. */
   label: string
-  controle: Controle
+  controle: Control
   /** Allowed values for a `select`. */
   options?: readonly string[]
   /**
@@ -46,12 +46,12 @@ export interface ChampEditable {
   cible?: EntityType
 }
 
-const STATUT_PROJET = ['actif', 'en-pause', 'termine', 'abandonne'] as const
-const STATUT_ACTION = ['a-faire', 'en-cours', 'en-attente', 'fait', 'annule'] as const
-const ORIGINE = ['manuel', 'reunion', 'note'] as const
+const PROJECT_STATUSES = ['actif', 'en-pause', 'termine', 'abandonne'] as const
+const ACTION_STATUSES = ['a-faire', 'en-cours', 'en-attente', 'fait', 'annule'] as const
+const ORIGINS = ['manuel', 'reunion', 'note'] as const
 
 /** Fields every entity carries. `modified` is stamped on write. */
-const COMMUNS: ChampEditable[] = [
+const SHARED: EditableField[] = [
   { key: 'area', label: 'field.area', controle: 'texte' },
   // The frontmatter title, distinct from the file name: moving or renaming the
   // file goes through the dedicated action, which also rewrites the links.
@@ -61,13 +61,13 @@ const COMMUNS: ChampEditable[] = [
   { key: 'modified', label: 'field.modified', controle: 'lecture' },
 ]
 
-const PROPRES: Record<EntityType, ChampEditable[]> = {
+const OWN: Record<EntityType, EditableField[]> = {
   projet: [
     {
       key: 'status',
       label: 'field.status',
       controle: 'select',
-      options: STATUT_PROJET,
+      options: PROJECT_STATUSES,
       optionsPrefixe: 'statut',
     },
     { key: 'start', label: 'field.start', controle: 'date' },
@@ -80,7 +80,7 @@ const PROPRES: Record<EntityType, ChampEditable[]> = {
       key: 'status',
       label: 'field.status',
       controle: 'select',
-      options: STATUT_ACTION,
+      options: ACTION_STATUSES,
       optionsPrefixe: 'statut',
     },
     { key: 'project', label: 'field.project', controle: 'reference', cible: 'projet' },
@@ -90,7 +90,7 @@ const PROPRES: Record<EntityType, ChampEditable[]> = {
       key: 'origin',
       label: 'field.origin',
       controle: 'select',
-      options: ORIGINE,
+      options: ORIGINS,
       optionsPrefixe: 'origine',
     },
     { key: 'attendDe', label: 'field.attendDe', controle: 'texte' },
@@ -128,9 +128,9 @@ const PROPRES: Record<EntityType, ChampEditable[]> = {
   personne: [{ key: 'email', label: 'field.email', controle: 'texte' }],
 }
 
-export const champsEditables = (type: EntityType): ChampEditable[] => [
-  ...PROPRES[type],
-  ...COMMUNS,
+export const editableFields = (type: EntityType): EditableField[] => [
+  ...OWN[type],
+  ...SHARED,
 ]
 
 /**
@@ -140,19 +140,19 @@ export const champsEditables = (type: EntityType): ChampEditable[] => [
  * `milestones` left this set once it got a control of its own; `summary` stays
  * because it is prose, and prose belongs in the note body.
  */
-export const NON_EDITABLES = new Set(['summary'])
+export const NOT_EDITABLE = new Set(['summary'])
 
 /* ------------------------------------------------- vocabulaire de requête */
 
 /**
  * Query vocabulary → entity field.
  *
- * `CHAMPS` is what the user types in a `hub` block or a search — French, and
+ * `QUERY_FIELDS` is what the user types in a `hub` block or a search — French, and
  * stable because it is stored inside their notes (ADR-0012). The entity's
- * fields are English. Anything reading an entity from a `Champ` has to come
+ * fields are English. Anything reading an entity from a `QueryField` has to come
  * through here; reading `e['titre']` directly yields `undefined`, silently.
  */
-export const CHAMP_VERS_CODE: Record<Champ, string> = {
+export const FIELD_TO_CODE: Record<QueryField, string> = {
   type: 'type',
   titre: 'title',
   statut: 'status',
@@ -167,8 +167,8 @@ export const CHAMP_VERS_CODE: Record<Champ, string> = {
 }
 
 /** Reads an entity field named in the query vocabulary. */
-export const lireChamp = (e: unknown, champ: Champ): unknown =>
-  (e as Record<string, unknown>)[CHAMP_VERS_CODE[champ]]
+export const readField = (e: unknown, champ: QueryField): unknown =>
+  (e as Record<string, unknown>)[FIELD_TO_CODE[champ]]
 
 /* ----------------------------------------------------------------- jalons */
 
@@ -180,15 +180,15 @@ export const lireChamp = (e: unknown, champ: Champ): unknown =>
  * can be tested without a DOM. Each returns a new array — the caller emits it
  * as a patch and never mutates the entity.
  */
-export const ajouterJalon = (jalons: Milestone[]): Milestone[] => [
+export const addMilestone = (jalons: Milestone[]): Milestone[] => [
   ...jalons,
   { title: '', reached: false },
 ]
 
-export const retirerJalon = (jalons: Milestone[], i: number): Milestone[] =>
+export const removeMilestone = (jalons: Milestone[], i: number): Milestone[] =>
   jalons.filter((_, k) => k !== i)
 
-export const majJalon = (
+export const updateMilestone = (
   jalons: Milestone[],
   i: number,
   patch: Partial<Milestone>,
@@ -200,18 +200,18 @@ export const majJalon = (
  * The Gantt chart already draws them in this order; keeping the stored list in
  * the same order means what one reads in the note matches what one sees.
  */
-export const trierJalons = (jalons: Milestone[]): Milestone[] =>
+export const sortMilestones = (jalons: Milestone[]): Milestone[] =>
   [...jalons].sort((a, b) => (a.due ?? '\uffff').localeCompare(b.due ?? '\uffff'))
 
 /**
  * Drops milestones with no title, so an added-then-abandoned row does not
  * reach the vault.
  */
-export const nettoyerJalons = (jalons: Milestone[]): Milestone[] =>
+export const cleanMilestones = (jalons: Milestone[]): Milestone[] =>
   jalons.filter((j) => j.title.trim())
 
 /** Areas of work present in the vault, most frequent first. */
-export function inventaireDomaines(
+export function areaInventory(
   entities: { area?: string }[],
 ): { area: string; nombre: number }[] {
   const comptes = new Map<string, number>()
@@ -225,7 +225,7 @@ export function inventaireDomaines(
 }
 
 /** Every tag in the vault with its usage count, most frequent first. */
-export function inventaireTags(
+export function tagInventory(
   entities: { tags: string[] }[],
 ): { tag: string; nombre: number }[] {
   const comptes = new Map<string, number>()
@@ -239,15 +239,15 @@ export function inventaireTags(
 }
 
 /** Normalises a typed tag: lower case, spaces to hyphens, accents kept. */
-export const normaliserTag = (raw: string): string =>
+export const normaliseTag = (raw: string): string =>
   raw.trim().toLowerCase().replace(/\s+/g, '-').replace(/^#+/, '')
 
 /**
  * Applies a tag rename or merge to a list.
  * An empty target removes the tag. Duplicates created by a merge are folded.
  */
-export function renommerTag(tags: string[], depuis: string, vers: string): string[] {
-  const cible = normaliserTag(vers)
+export function renameTag(tags: string[], depuis: string, vers: string): string[] {
+  const cible = normaliseTag(vers)
   const output = tags.flatMap((t) => (t === depuis ? (cible ? [cible] : []) : [t]))
   return [...new Set(output)]
 }

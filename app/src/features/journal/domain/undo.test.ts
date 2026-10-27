@@ -56,7 +56,7 @@ describe('suppression', () => {
     expect(reparation(e(op), rien)).toEqual({ raison: 'irreversible', op })
   })
 
-  it('refuse si une note a repris l’identifiant', () => {
+  it('refuse si une note a repris l’freeId', () => {
     const op: Operation = { kind: 'delete', id: 'a.md', contenu: '# A\n' }
     expect(reparation(e(op), tout)).toEqual({ raison: 'perime', op })
   })

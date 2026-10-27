@@ -10,10 +10,10 @@ import {
   writeFile,
   writeTextFile,
 } from '@tauri-apps/plugin-fs'
-import { versEntite, versFichier } from '../../domain/frontmatter'
+import { toEntity, toFile } from '../../domain/frontmatter'
 import { completer } from '../../domain/gitignore'
 import type { Entity } from '../../domain/types'
-import type { EvenementCoffre, VaultPort } from '../../ports'
+import type { VaultEvent, VaultPort } from '../../ports'
 import { ErreurAffichable } from '../../domain/errors'
 
 const CLE_RACINE = 'personal-hub.racine'
@@ -107,7 +107,7 @@ export class TauriVault implements VaultPort {
     if (!(await exists(absolu))) return null
     const raw = await readTextFile(absolu)
     // Fallback timestamp: the real dates live in the frontmatter.
-    return versEntite(id, raw, new Date().toISOString())
+    return toEntity(id, raw, new Date().toISOString())
   }
 
   async write(entity: Entity) {
@@ -118,7 +118,7 @@ export class TauriVault implements VaultPort {
     const folder = update.id.split('/').slice(0, -1).join('/')
     if (folder) await mkdir(`${root}/${folder}`, { recursive: true })
     this.#ourWrites.set(update.id, Date.now())
-    await writeTextFile(`${root}/${update.id}`, versFichier(update))
+    await writeTextFile(`${root}/${update.id}`, toFile(update))
     return update
   }
 
@@ -165,7 +165,7 @@ export class TauriVault implements VaultPort {
     return readFile(`${this.#requireRoot()}/${path}`)
   }
 
-  async watch(rappel: (evenements: EvenementCoffre[]) => void) {
+  async watch(rappel: (evenements: VaultEvent[]) => void) {
     const root = this.#requireRoot()
     return watch(
       root,

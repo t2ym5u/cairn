@@ -1,24 +1,24 @@
 <script setup lang="ts">
 import {
-  DEFAUTS,
+  DEFAULTS,
   EDITEURS,
-  JETONS,
-  LANGUES,
+  TOKENS,
+  LANGUAGES,
   LIBELLE_EDITEUR,
-  LIBELLE_JETON,
-  MODES_NOTE,
-  MOTEURS,
+  TOKEN_LABEL,
+  NOTE_MODES,
+  ENGINES,
   THEMES,
-  PERSONNALISE,
+  CUSTOM,
   POLICES,
   type Calendrier,
-  type Jeton,
-  type Reglages,
-  type RolePolice,
+  type Token,
+  type Settings,
+  type FontRole,
 } from '../domain/settings'
-import type { Encadre } from '../domain/callouts'
-import type { ReglesFormat } from '../features/formatting/domain/format'
-import { LANGUES_UI, type LangueUI } from '../domain/i18n'
+import type { Callout } from '../domain/callouts'
+import type { FormatRules } from '../features/formatting/domain/format'
+import { UI_LANGUAGES, type UiLanguage } from '../domain/i18n'
 import type { EmbedderPort, IndexPort, JournalPort } from '../ports'
 import type { Entity } from '../domain/types'
 import Embeddings from '../features/semantic/ui/Embeddings.vue'
@@ -40,11 +40,11 @@ const deplie = ref(new Set<string>())
 
 /* ------------------------------------------------------------- formatage */
 
-const REGLES_FORMAT = Object.keys(DEFAUTS.reglesFormat) as (keyof ReglesFormat)[]
+const REGLES_FORMAT = Object.keys(DEFAULTS.formatRules) as (keyof FormatRules)[]
 
-const majRegleFormat = (regle: keyof ReglesFormat, actif: boolean) =>
+const majRegleFormat = (regle: keyof FormatRules, actif: boolean) =>
   emit('update', {
-    reglesFormat: { ...props.settings.reglesFormat, [regle]: actif },
+    formatRules: { ...props.settings.formatRules, [regle]: actif },
   })
 
 /* -------------------------------------------------------------- encadrés */
@@ -52,21 +52,21 @@ const majRegleFormat = (regle: keyof ReglesFormat, actif: boolean) =>
 /** `<input type="color">` only understands `#rrggbb`; a token is not one. */
 const couleurLisible = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888')
 
-const ecrireEncadres = (v: Encadre[]) => emit('update', { encadres: v })
+const ecrireEncadres = (v: Callout[]) => emit('update', { callouts: v })
 
 const ajouterEncadre = () =>
   ecrireEncadres([
-    ...props.settings.encadres,
+    ...props.settings.callouts,
     { type: '', couleur: '#888888', icone: '' },
   ])
 
-const majEncadre = (i: number, patch: Partial<Encadre>) =>
+const majEncadre = (i: number, patch: Partial<Callout>) =>
   ecrireEncadres(
-    props.settings.encadres.map((e, k) => (k === i ? { ...e, ...patch } : e)),
+    props.settings.callouts.map((e, k) => (k === i ? { ...e, ...patch } : e)),
   )
 
 const retirerEncadre = (i: number) =>
-  ecrireEncadres(props.settings.encadres.filter((_, k) => k !== i))
+  ecrireEncadres(props.settings.callouts.filter((_, k) => k !== i))
 
 /* ------------------------------------------------------------- variables */
 
@@ -119,14 +119,14 @@ function basculer(id: string) {
  * Language names are written in their own language, never translated: someone
  * who has landed in the wrong language must still recognise their own.
  */
-const LIBELLE_LANGUE_UI: Record<LangueUI, string> = {
+const LIBELLE_LANGUE_UI: Record<UiLanguage, string> = {
   systeme: 'Système / System',
   fr: 'Français',
   en: 'English',
 }
 
 const props = defineProps<{
-  settings: Reglages
+  settings: Settings
   journal: JournalPort
   /** Pour l'indexation sémantique, qui se pilote depuis ici. */
   entities: Entity[]
@@ -134,7 +134,7 @@ const props = defineProps<{
   embedder: EmbedderPort
 }>()
 const emit = defineEmits<{
-  update: [patch: Partial<Reglages>]
+  update: [patch: Partial<Settings>]
   reset: []
   annuler: [resolve: (raison: string | null) => void]
 }>()
@@ -146,45 +146,45 @@ const LIBELLE_THEME: Record<(typeof THEMES)[number], string> = {
   custom: 'theme.custom',
 }
 /** Transcription languages, translated like any other displayed label. */
-const libelleLangue = (l: (typeof LANGUES)[number]): string => t(`settings.langue.${l}`)
-const LIBELLE_MOTEUR: Record<(typeof MOTEURS)[number], string> = {
+const libelleLangue = (l: (typeof LANGUAGES)[number]): string => t(`settings.langue.${l}`)
+const LIBELLE_MOTEUR: Record<(typeof ENGINES)[number], string> = {
   ollama: 'Ollama (local)',
   claude: 'Claude (API)',
 }
 
-const set = (key: keyof Reglages, value: unknown) =>
-  emit('update', { [key]: value } as Partial<Reglages>)
+const set = (key: keyof Settings, value: unknown) =>
+  emit('update', { [key]: value } as Partial<Settings>)
 
 /* --------------------------------------------------------------- polices */
 
-const ROLES: { key: RolePolice; label: string; aide: string }[] = [
+const ROLES: { key: FontRole; label: string; aide: string }[] = [
   { key: 'interface', label: 'settings.interface', aide: 'settings.menusListesPanneaux' },
   { key: 'notes', label: 'settings.notes', aide: 'settings.lectureEtEditionDuCorps' },
   { key: 'code', label: 'settings.code', aide: 'settings.cheminsCellulesModeSource' },
 ]
 
-const poserPolice = (role: RolePolice, key: string) =>
+const poserPolice = (role: FontRole, key: string) =>
   emit('update', { polices: { ...props.settings.polices, [role]: key } })
 
-const poserPolicePerso = (role: RolePolice, name: string) =>
+const poserPolicePerso = (role: FontRole, name: string) =>
   emit('update', { policesPerso: { ...props.settings.policesPerso, [role]: name } })
 
 /* ------------------------------------------------------------- apparence */
 
-function couleurJeton(jeton: Jeton): string {
-  const chosen = props.settings.palette[jeton]
+function couleurJeton(token: Token): string {
+  const chosen = props.settings.palette[token]
   if (chosen) return chosen
   const calculee = getComputedStyle(document.documentElement)
-    .getPropertyValue(`--th-${jeton}`)
+    .getPropertyValue(`--th-${token}`)
     .trim()
   return /^#[0-9a-f]{6}$/i.test(calculee) ? calculee : '#808080'
 }
 
-const poserJeton = (jeton: Jeton, value: string) =>
-  emit('update', { palette: { ...props.settings.palette, [jeton]: value } })
+const poserJeton = (token: Token, value: string) =>
+  emit('update', { palette: { ...props.settings.palette, [token]: value } })
 
-const retirerJeton = (jeton: Jeton) => {
-  const { [jeton]: _retire, ...reste } = props.settings.palette
+const retirerJeton = (token: Token) => {
+  const { [token]: _retire, ...reste } = props.settings.palette
   emit('update', { palette: reste })
 }
 
@@ -200,13 +200,13 @@ const INTERVALLES = [
 ]
 
 let compteur = 0
-const newId = () => `cal-${Date.now().toString(36)}-${compteur++}`
+const freeId = () => `cal-${Date.now().toString(36)}-${compteur++}`
 
 const ajouterCalendrier = () =>
   emit('update', {
     calendriers: [
       ...props.settings.calendriers,
-      { id: newId(), name: 'Nouveau calendrier', url: '', active: true },
+      { id: freeId(), name: 'Nouveau calendrier', url: '', active: true },
     ],
   })
 
@@ -280,11 +280,11 @@ const field =
           </p>
 
           <div
-            v-for="j in JETONS"
+            v-for="j in TOKENS"
             :key="j"
             class="flex items-center justify-between gap-3 py-0.5"
           >
-            <span class="text-sm">{{ t(LIBELLE_JETON[j]) }}</span>
+            <span class="text-sm">{{ t(TOKEN_LABEL[j]) }}</span>
             <div class="flex items-center gap-2">
               <input
                 type="color"
@@ -317,7 +317,7 @@ const field =
             />
             <button
               class="text-xs text-doux underline-offset-2 hover:underline"
-              @click="set('accent', DEFAUTS.accent)"
+              @click="set('accent', DEFAULTS.accent)"
             >
               {{ t('settings.defaut') }}
             </button>
@@ -325,11 +325,11 @@ const field =
         </div>
 
         <div class="mb-3 rounded-lg border border-bordure p-3">
-          <p class="mb-2 text-sm font-medium">{{ t('settings.encadres') }}</p>
+          <p class="mb-2 text-sm font-medium">{{ t('settings.callouts') }}</p>
           <p class="mb-2 text-xs text-doux">{{ t('settings.encadresAide') }}</p>
 
           <div
-            v-for="(e, i) in settings.encadres"
+            v-for="(e, i) in settings.callouts"
             :key="i"
             class="mb-1 flex items-center gap-2"
           >
@@ -396,11 +396,11 @@ const field =
                 <option v-for="p in POLICES[r.key]" :key="p.key" :value="p.key">
                   {{ p.name }}
                 </option>
-                <option :value="PERSONNALISE">{{ t('settings.personnalisee') }}</option>
+                <option :value="CUSTOM">{{ t('settings.personnalisee') }}</option>
               </select>
             </div>
             <input
-              v-if="settings.polices[r.key] === PERSONNALISE"
+              v-if="settings.polices[r.key] === CUSTOM"
               type="text"
               :class="`${field} mt-1.5 w-full`"
               :style="{ fontFamily: `var(--police-${r.key})` }"
@@ -440,7 +440,7 @@ const field =
               min="480"
               max="1600"
               step="20"
-              :value="settings.largeurTexte || DEFAUTS.largeurTexte"
+              :value="settings.largeurTexte || DEFAULTS.largeurTexte"
               :disabled="!settings.largeurTexte"
               class="disabled:opacity-40"
               @input="
@@ -452,7 +452,7 @@ const field =
               :class="!settings.largeurTexte ? 'bg-actif' : 'hover:bg-survol'"
               :title="t('settings.occuperTouteLaLargeurDisponible')"
               @click="
-                set('largeurTexte', settings.largeurTexte ? 0 : DEFAUTS.largeurTexte)
+                set('largeurTexte', settings.largeurTexte ? 0 : DEFAULTS.largeurTexte)
               "
             >
               {{ t('settings.full') }}
@@ -469,7 +469,7 @@ const field =
         Une fonctionnalité par bloc, pliée par défaut : l'en-tête et la bascule
         viennent du registre, seuls les réglages propres restent écrits ici.
         Le manifeste ne porte pas encore de schéma de réglages — le jour où il
-        le portera, ce `v-if` par identifiant disparaîtra.
+        le portera, ce `v-if` par freeId disparaîtra.
       -->
       <section class="mb-5 rounded-lg border border-bordure p-4">
         <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-doux">
@@ -532,7 +532,7 @@ const field =
                   <input
                     type="checkbox"
                     class="shrink-0"
-                    :checked="settings.reglesFormat[r]"
+                    :checked="settings.formatRules[r]"
                     @change="
                       majRegleFormat(r, ($event.target as HTMLInputElement).checked)
                     "
@@ -665,7 +665,7 @@ const field =
                       )
                     "
                   >
-                    <option v-for="l in LANGUES" :key="l" :value="l">
+                    <option v-for="l in LANGUAGES" :key="l" :value="l">
                       {{ libelleLangue(l) }}
                     </option>
                   </select>
@@ -756,7 +756,7 @@ const field =
                       set('moteurExtraction', ($event.target as HTMLSelectElement).value)
                     "
                   >
-                    <option v-for="m in MOTEURS" :key="m" :value="m">
+                    <option v-for="m in ENGINES" :key="m" :value="m">
                       {{ LIBELLE_MOTEUR[m] }}
                     </option>
                   </select>
@@ -955,7 +955,7 @@ const field =
             :value="settings.langueUI"
             @change="set('langueUI', ($event.target as HTMLSelectElement).value)"
           >
-            <option v-for="l in LANGUES_UI" :key="l" :value="l">
+            <option v-for="l in UI_LANGUAGES" :key="l" :value="l">
               {{ LIBELLE_LANGUE_UI[l] }}
             </option>
           </select>
@@ -968,7 +968,7 @@ const field =
             :value="settings.modeNoteDefaut"
             @change="set('modeNoteDefaut', ($event.target as HTMLSelectElement).value)"
           >
-            <option v-for="m in MODES_NOTE" :key="m" :value="m">
+            <option v-for="m in NOTE_MODES" :key="m" :value="m">
               {{ t(`noteView.${m}`) }}
             </option>
           </select>

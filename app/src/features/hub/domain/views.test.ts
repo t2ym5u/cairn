@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { versEntite } from '../../../domain/frontmatter'
+import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
 import { chronologie, colonnes, dateCalendaire, grille } from './views'
 
 const e = (id: string, front: string): Entity =>
-  versEntite(id, `---\n${front}\n---\n`, '2026-01-01')
+  toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
 
 const ACTIONS = [
   e('a1.md', 'type: action\ntitre: Bêta\nstatut: a-faire\necheance: 2026-03-10'),

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { cssDesEncadres, ENCADRES_PAR_DEFAUT, resoudreEncadres } from './callouts'
+import { calloutCss, DEFAULT_CALLOUTS, resolveCallouts } from './callouts'
 
-describe('resoudreEncadres', () => {
+describe('resolveCallouts', () => {
   it('livre les types de base', () => {
-    expect(resoudreEncadres().map((e) => e.type)).toContain('attention')
-    expect(resoudreEncadres()).toHaveLength(ENCADRES_PAR_DEFAUT.length)
+    expect(resolveCallouts().map((e) => e.type)).toContain('attention')
+    expect(resolveCallouts()).toHaveLength(DEFAULT_CALLOUTS.length)
   })
 
   /**
@@ -12,18 +12,18 @@ describe('resoudreEncadres', () => {
    * type qui ne gagnerait jamais.
    */
   it('laisse l’utilisateur écraser un type livré', () => {
-    const out = resoudreEncadres([{ type: 'attention', couleur: '#f0f', icone: '!' }])
-    expect(out).toHaveLength(ENCADRES_PAR_DEFAUT.length)
+    const out = resolveCallouts([{ type: 'attention', couleur: '#f0f', icone: '!' }])
+    expect(out).toHaveLength(DEFAULT_CALLOUTS.length)
     expect(out.find((e) => e.type === 'attention')!.couleur).toBe('#f0f')
   })
 
   it('ajoute un type inédit', () => {
-    const out = resoudreEncadres([{ type: 'rituel', couleur: '#0a0', icone: '☕' }])
-    expect(out).toHaveLength(ENCADRES_PAR_DEFAUT.length + 1)
+    const out = resolveCallouts([{ type: 'rituel', couleur: '#0a0', icone: '☕' }])
+    expect(out).toHaveLength(DEFAULT_CALLOUTS.length + 1)
   })
 
   it('normalise la casse et écarte ce qui ne tiendrait pas dans un sélecteur', () => {
-    const out = resoudreEncadres([
+    const out = resolveCallouts([
       { type: '  RITUEL ', couleur: '#0a0', icone: '☕' },
       { type: 'avec espace', couleur: '#0a0', icone: '' },
       { type: '3chiffres', couleur: '#0a0', icone: '' },
@@ -34,22 +34,22 @@ describe('resoudreEncadres', () => {
   })
 })
 
-describe('cssDesEncadres', () => {
+describe('calloutCss', () => {
   it('rend une règle par type, et le cadre commun', () => {
-    const css = cssDesEncadres(resoudreEncadres())
+    const css = calloutCss(resolveCallouts())
     expect(css).toContain('.prose-note blockquote.encadre{')
     expect(css).toContain('.prose-note blockquote.encadre-attention{')
   })
 
   it('porte la couleur et l’icône du type', () => {
-    const css = cssDesEncadres([{ type: 'rituel', couleur: '#0a0', icone: '☕' }])
+    const css = calloutCss([{ type: 'rituel', couleur: '#0a0', icone: '☕' }])
     expect(css).toContain('--encadre-couleur:#0a0')
     expect(css).toContain('--encadre-icone:"☕"')
   })
 
   /** Une valeur venue des réglages ne doit pas pouvoir sortir de sa déclaration. */
   it('neutralise ce qui s’échapperait de la règle', () => {
-    const css = cssDesEncadres([
+    const css = calloutCss([
       { type: 'x', couleur: 'red}body{display:none', icone: '"' },
     ])
     expect(css).not.toContain('body{display:none')

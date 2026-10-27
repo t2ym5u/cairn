@@ -8,7 +8,7 @@ describe('ErreurAffichable', () => {
   it('reste une Error : elle se jette, se capture et se journalise', () => {
     const e = new ErreurAffichable('erreur.x')
     expect(e).toBeInstanceOf(Error)
-    // Le message porte la clé : une trace sans traducteur reste traçable.
+    // Le message porte la clé : une trace sans translator reste traçable.
     expect(e.message).toBe('erreur.x')
   })
 })

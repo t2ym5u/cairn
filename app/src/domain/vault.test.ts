@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fusionner, reconcilierOnglets, without } from './vault'
+import { fusionner, reconcileTabs, without } from './vault'
 import type { Entity } from './types'
 
 const note = (id: string, title = id): Entity => ({
@@ -33,27 +33,27 @@ describe('fusionner', () => {
 })
 
 describe('retirer', () => {
-  it('retire par identifiant', () => {
+  it('retire par freeId', () => {
     expect(without([note('a'), note('b')], 'a').map((e) => e.id)).toEqual(['b'])
   })
 })
 
-describe('reconcilierOnglets', () => {
+describe('reconcileTabs', () => {
   it("laisse l'actif en place tant qu'il existe", () => {
-    expect(reconcilierOnglets(['a', 'b'], 'a', ['a', 'b'])).toEqual({
+    expect(reconcileTabs(['a', 'b'], 'a', ['a', 'b'])).toEqual({
       openIds: ['a', 'b'],
       active: 'a',
     })
   })
 
   it('ferme les onglets dont la note a disparu', () => {
-    expect(reconcilierOnglets(['a', 'b', 'c'], 'b', ['a', 'c'])).toEqual({
+    expect(reconcileTabs(['a', 'b', 'c'], 'b', ['a', 'c'])).toEqual({
       openIds: ['a', 'c'],
       active: 'c',
     })
   })
 
   it("rend l'actif indéfini quand plus rien ne reste", () => {
-    expect(reconcilierOnglets(['a'], 'a', [])).toEqual({ openIds: [], active: undefined })
+    expect(reconcileTabs(['a'], 'a', [])).toEqual({ openIds: [], active: undefined })
   })
 })

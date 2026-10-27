@@ -44,7 +44,7 @@ describe('seedFiles', () => {
    * La règle que l'ajout de la note sur le coffre a failli enfreindre :
    * **tout ce qui est semé est une `note`**. Semer une décision d'exemple
    * ajouterait une unité au compteur de décisions, et corromprait les
-   * indicateurs mêmes que l'application existe pour rendre fiables.
+   * indicateurs mêmes que l'application existe pour render fiables.
    */
   it('ne sème que des notes, quelle que soit la langue', () => {
     for (const locale of ['fr', 'en'] as const) {
