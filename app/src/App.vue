@@ -1257,24 +1257,6 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :entities="entitesVisibles"
           @choose="choose"
         />
-        <ExportPanneau
-      v-if="aExporter"
-      :notes="aExporter"
-      :selection="selectionExport"
-      :index="platform!.index"
-      :vault="platform!.vault"
-      :base="baseCoffre"
-      @fermer="aExporter = null"
-      @ecrit="surExport"
-    />
-
-    <LimiteProjets
-          v-if="refusProjet"
-          :refus="refusProjet.refus"
-          @liberer="libererProjet"
-          @annuler="refusProjet = null"
-        />
-
         <Revue
           v-else-if="vuePrincipale === 'revue'"
           :entities="entities"
@@ -1318,5 +1300,28 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         </TableauDeBord>
       </main>
     </div>
+
+    <!--
+      Surimpressions, hors de la chaîne de vues : insérées entre deux
+      `v-else-if`, elles la coupaient en deux — et le `v-else` final, le
+      tableau de bord, se rattachait alors à leur condition.
+    -->
+    <ExportPanneau
+      v-if="aExporter"
+      :notes="aExporter"
+      :selection="selectionExport"
+      :index="platform!.index"
+      :vault="platform!.vault"
+      :base="baseCoffre"
+      @fermer="aExporter = null"
+      @ecrit="surExport"
+    />
+
+    <LimiteProjets
+      v-if="refusProjet"
+      :refus="refusProjet.refus"
+      @liberer="libererProjet"
+      @annuler="refusProjet = null"
+    />
   </div>
 </template>

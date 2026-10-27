@@ -50,6 +50,62 @@ describe('les gabarits', () => {
   })
 
   /**
+   * Le défaut qui a mis le tableau de bord en bas de toutes les notes.
+   *
+   * Deux panneaux en surimpression s'étaient glissés **au milieu** d'une
+   * chaîne de vues. La chaîne restait syntaxiquement valide — Vue n'a rien
+   * dit, le typage non plus — mais elle avait changé de tête : les branches
+   * suivantes se rattachaient à `v-if="refusProjet"`, et le `v-else` final,
+   * le tableau de bord, s'affichait dès qu'aucun refus n'était en cours.
+   *
+   * La chaîne cassée n'est donc pas détectable en tant que telle. Ce qui
+   * l'est, c'est la cause : **une surimpression n'a rien à faire dans une
+   * chaîne de vues.** Elle flotte au-dessus de tout, sa condition ne regarde
+   * qu'elle, et un `v-else` sur elle ne veut rien dire.
+   */
+  it('ne mettent aucune surimpression dans une chaîne de vues', () => {
+    // Les composants dont la racine est `fixed inset-0`.
+    const surimpressions = new Set<string>()
+    for (const [chemin, brut] of Object.entries(SOURCES)) {
+      const premier = gabarit(brut).trim().split('\n').slice(0, 4).join(' ')
+      if (/fixed inset-0/.test(premier)) {
+        surimpressions.add(chemin.split('/').pop()!.replace('.vue', ''))
+      }
+    }
+
+    const estSurimpression = (nom: string) =>
+      [...surimpressions].some((n) => nom === n || nom.endsWith(n))
+
+    const fautifs: string[] = []
+    for (const [chemin, brut] of Object.entries(SOURCES)) {
+      const lignes = gabarit(brut).split('\n')
+      /** Dernière balise ouvrante vue à chaque niveau d'indentation. */
+      const precedent = new Map<number, string>()
+
+      lignes.forEach((ligne, i) => {
+        const m = ligne.match(/^(\s*)<([A-Za-z][\w-]*)/)
+        if (!m) return
+        const indent = m[1].length
+        const balise = lignes
+          .slice(i, i + 14)
+          .join('\n')
+          .split('>')[0]
+
+        // Une surimpression porte sa propre condition ; ce qui la suit ne
+        // doit pas s'y enchaîner.
+        if (
+          /\sv-else(-if)?[=\s>]/.test(balise) &&
+          estSurimpression(precedent.get(indent) ?? '')
+        ) {
+          fautifs.push(`${chemin}:${i + 1} <${m[2]}> après <${precedent.get(indent)}>`)
+        }
+        precedent.set(indent, m[2])
+      })
+    }
+    expect(fautifs).toEqual([])
+  })
+
+  /**
    * `v-html` reste permis, mais jamais sans sa raison écrite.
    *
    * C'était l'intérêt de garder la règle active plutôt que de l'éteindre :
