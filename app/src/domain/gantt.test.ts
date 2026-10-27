@@ -33,7 +33,7 @@ const row = (g: ReturnType<typeof gantt>, id: string) =>
   g.rows.find((l) => l.entity.id === id)
 
 describe('gantt', () => {
-  it('place une barre sur ses bounds', () => {
+  it('places a bar on its bounds', () => {
     const e: Entity[] = [project('p', { start: '2026-10-05', due: '2026-10-09' })]
     expect(row(gantt(e, FENETRE, NB), 'p')).toMatchObject({
       debutIndex: 0,
@@ -42,7 +42,7 @@ describe('gantt', () => {
     })
   })
 
-  it('rogne et signale ce qui déborde de la fenêtre', () => {
+  it('clips and flags what overflows the window', () => {
     // Without the clipping the bar would spill out of the grid; without the
     // marker one would think the project starts on the first day shown.
     const e: Entity[] = [project('p', { start: '2026-09-01', due: '2026-12-01' })]
@@ -53,7 +53,7 @@ describe('gantt', () => {
     })
   })
 
-  it("rend un jalon plutôt qu'une barre quand le début manque", () => {
+  it("returns a milestone rather than a bar when the start is missing", () => {
     const e: Entity[] = [project('p', { due: '2026-10-09' })]
     expect(row(gantt(e, FENETRE, NB), 'p')).toMatchObject({
       debutIndex: null,
@@ -61,11 +61,11 @@ describe('gantt', () => {
     })
   })
 
-  it("écarte un projet sans aucune date : il n'a rien à dire sur un axe", () => {
+  it("drops a project with no date at all: it has nothing to say on an axis", () => {
     expect(gantt([project('p')], FENETRE, NB).rows).toEqual([])
   })
 
-  it('écarte ce qui tombe entièrement hors fenêtre', () => {
+  it('drops what falls entirely outside the window', () => {
     const e: Entity[] = [
       project('avant', { start: '2026-01-01', due: '2026-02-01' }),
       project('apres', { start: '2027-01-01', due: '2027-02-01' }),
@@ -85,12 +85,12 @@ describe('gantt', () => {
     ])
   })
 
-  it("garde une action datée même si son projet n'est pas plaçable", () => {
+  it("keeps a dated action even when its project cannot be placed", () => {
     const e: Entity[] = [project('p'), action('a', { project: 'p', due: '2026-10-08' })]
     expect(gantt(e, FENETRE, NB).rows.map((l) => l.entity.id)).toEqual(['a'])
   })
 
-  it('place les actions sans projet à la fin', () => {
+  it('places actions with no project at the end', () => {
     const e: Entity[] = [
       project('p', { start: '2026-10-05', due: '2026-10-20' }),
       action('orpheline', { due: '2026-10-07' }),
@@ -111,7 +111,7 @@ describe('gantt', () => {
     expect(gantt(e, FENETRE, NB, { tout: true }).rows).toHaveLength(1)
   })
 
-  it('positionne les jalons et écarte ceux qui sortent de la fenêtre', () => {
+  it('places the milestones and drops those outside the window', () => {
     const e: Entity[] = [
       project('p', {
         start: '2026-10-05',
@@ -137,7 +137,7 @@ describe('gantt', () => {
     expect(row(gantt(e, FENETRE, NB), 'p')!.avancement).toBe(0.5)
   })
 
-  it("donne une barre d'au moins un jour à une entité d'un seul jour", () => {
+  it("gives a one-day entity a bar at least one day wide", () => {
     const e: Entity[] = [project('p', { start: '2026-10-07', due: '2026-10-07' })]
     const l = row(gantt(e, FENETRE, NB), 'p')!
     expect(l.finIndex - (l.debutIndex ?? 0)).toBe(0)
@@ -145,7 +145,7 @@ describe('gantt', () => {
 })
 
 describe('windowFrom', () => {
-  it('démarre deux semaines avant le lundi courant', () => {
+  it('starts two weeks before the current Monday', () => {
     const f = windowFrom(new Date('2026-10-21T12:00:00'), 8)
     // Lundi 19 octobre, moins 14 jours.
     expect(f.start.getDate()).toBe(5)

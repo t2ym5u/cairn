@@ -11,53 +11,53 @@ describe('survey', () => {
     n('racine.md', 'sans dossier\n'),
   ]
 
-  it('compte ce qui est là, sans rien changer', () => {
+  it('counts what is there, changing nothing', () => {
     const r = survey(coffre)
     expect(r.total).toBe(4)
     expect(r.deja).toBe(1)
     expect(r.withTasks).toBe(1)
   })
 
-  it('classe les dossiers du plus gros au plus petit', () => {
+  it('orders folders from largest to smallest', () => {
     expect(survey(coffre).dossiers).toEqual([
       { nom: 'projets', notes: 2 },
       { nom: 'notes', notes: 1 },
     ])
   })
 
-  it('relève les tags du frontmatter comme ceux du corps', () => {
+  it('picks up frontmatter tags as well as body ones', () => {
     expect(survey(coffre).tags).toEqual([
       { tag: 'veille', nombre: 2 },
       { tag: 'dev', nombre: 1 },
     ])
   })
 
-  it('ne compte pas deux fois un tag répété dans une note', () => {
+  it('does not count a tag repeated in one note twice', () => {
     expect(survey([n('a.md', '#veille et encore #veille')]).tags).toEqual([
       { tag: 'veille', nombre: 1 },
     ])
   })
 
-  /** Une case déjà cochée n'annonce pas du travail à faire. */
-  it('ne compte comme « avec tâches » que ce qui reste à faire', () => {
+  /** An already ticked box announces no work to do. */
+  it('counts as « with tasks » only what is still to do', () => {
     expect(survey([n('a.md', '- [x] fini\n')]).withTasks).toBe(0)
   })
 })
 
 describe('propose', () => {
-  it('propose un projet pour ce qui vit dans un dossier de projets', () => {
+  it('proposes a project for what lives in a projects folder', () => {
     const p = propose([n('projets/refonte.md', 'du texte')])
     expect(p).toEqual([
       { id: 'projets/refonte.md', type: 'projet', motif: 'import.motif.dossier' },
     ])
   })
 
-  it('propose une réunion pour un dossier de comptes rendus, ou un nom daté', () => {
+  it('proposes a meeting for a minutes folder, or a dated name', () => {
     expect(propose([n('reunions/a.md', 'x')])[0].type).toBe('reunion')
     expect(propose([n('divers/2026-03-10-point.md', 'x')])[0].type).toBe('reunion')
   })
 
-  it('propose un projet à partir d’un nombre de tâches, et dit lequel', () => {
+  it('proposes a project from a task count, and says which', () => {
     const contenu = '- [ ] une\n- [ ] deux\n- [x] trois\n'
     expect(propose([n('notes/plan.md', contenu)])).toEqual([
       { id: 'notes/plan.md', type: 'projet', motif: 'import.motif.taches', nombre: 3 },
@@ -68,34 +68,34 @@ describe('propose', () => {
     expect(propose([n('notes/plan.md', '- [ ] une\n- [ ] deux\n')])).toEqual([])
   })
 
-  /** Une note déjà typée a été tranchée : on n'y revient pas. */
-  it('laisse tranquille ce qui porte déjà un type', () => {
+  /** An already typed note has been settled: we do not go back on it. */
+  it('leaves alone what already carries a type', () => {
     expect(propose([n('projets/refonte.md', '---\ntype: note\n---\ndu texte')])).toEqual(
       [],
     )
   })
 
-  it('ne propose rien pour une note ordinaire', () => {
+  it('proposes nothing for an ordinary note', () => {
     expect(propose([n('notes/idee.md', 'une idée')])).toEqual([])
   })
 })
 
 describe('startingLimit', () => {
   /**
-   * Un coffre qui arrive avec quarante candidats serait refusé quarante fois
-   * avant qu'on puisse rien faire. La limite est une discipline à prendre,
-   * pas une punition pour le passé.
+   * A vault arriving with forty candidates would be refused forty times over
+   * before anything could be done. The limit is a discipline to take up, not
+   * a punishment for the past.
    */
   it('ne descend jamais sous la recommandation', () => {
     expect(startingLimit(0)).toBe(5)
     expect(startingLimit(3)).toBe(5)
   })
 
-  it('part de ce qui est là quand c’est plus', () => {
+  it('starts from what is there when that is more', () => {
     expect(startingLimit(23)).toBe(23)
   })
 
-  it('reste dans ce que le réglage accepte', () => {
+  it('stays within what the setting accepts', () => {
     expect(startingLimit(900)).toBe(50)
   })
 })

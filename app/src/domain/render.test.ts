@@ -4,13 +4,13 @@ import { splitRender, insertOutput, resolveAsset } from './render'
 const cloture = (info: string, corps: string) => `\`\`\`${info}\n${corps}\n\`\`\``
 
 describe('splitRender', () => {
-  it('laisse les clôtures ordinaires au rendu Markdown', () => {
+  it('leaves ordinary fences to the Markdown renderer', () => {
     const s = splitRender(cloture('ts', 'const a = 1'))
     expect(s).toHaveLength(1)
     expect(s[0].genre).toBe('markdown')
   })
 
-  it('extrait un bloc hub et une cellule exécutable', () => {
+  it('extracts a hub block and a runnable cell', () => {
     const content = [
       'Avant',
       cloture('hub', 'types: [action]'),
@@ -25,12 +25,12 @@ describe('splitRender', () => {
     ])
   })
 
-  it('reconnaît js comme javascript', () => {
+  it('recognises js as javascript', () => {
     const [s] = splitRender(cloture('js run', 'x'))
     expect(s.genre === 'cellule' && s.cell.langage).toBe('javascript')
   })
 
-  it('analyse les requêtes déclarées en tête de cellule', () => {
+  it('parses the queries declared at the head of a cell', () => {
     const corps =
       '/* hub\nouvertes: {types: [action], statuts: [a-faire]}\n*/\nconsole.log(1)'
     const [s] = splitRender(cloture('ts run', corps))
@@ -39,7 +39,7 @@ describe('splitRender', () => {
     })
   })
 
-  it('signale une requête de cellule invalide sans casser le rendu', () => {
+  it('flags an invalid cell query without breaking the render', () => {
     const corps = '/* hub\nmauvaise: {types: [tache]}\n*/\nx'
     const [s] = splitRender(cloture('ts run', corps))
     expect(s.genre).toBe('erreur')
@@ -49,13 +49,13 @@ describe('splitRender', () => {
 describe('insertOutput', () => {
   const cell = cloture('ts run', 'console.log(1)')
 
-  it('insère la sortie juste après la cellule', () => {
+  it('inserts the output right after the cell', () => {
     const r = insertOutput(cell, cell.length, '1')
     expect(r).toContain('```sortie\n1\n```')
     expect(r.indexOf('```sortie')).toBeGreaterThan(r.indexOf('console.log'))
   })
 
-  it("remplace une sortie précédente au lieu de l'empiler", () => {
+  it("replaces a previous output instead of stacking them", () => {
     const avec = insertOutput(cell, cell.length, 'ancien')
     const after = insertOutput(avec, cell.length, 'nouveau')
     expect(after).toContain('nouveau')
@@ -63,7 +63,7 @@ describe('insertOutput', () => {
     expect(after.match(/```sortie/g)).toHaveLength(1)
   })
 
-  it('préserve le contenu qui suit', () => {
+  it('preserves the content that follows', () => {
     const content = `${cell}\n\nTexte après.`
     const r = insertOutput(content, cell.length, 'ok')
     expect(r).toContain('Texte après.')
@@ -76,13 +76,13 @@ describe('images relatives', () => {
     return s.genre === 'markdown' ? s.html : ''
   }
 
-  it('préfixe un chemin relatif par la base du coffre', () => {
+  it('prefixes a relative path with the vault base', () => {
     expect(html('![a](images/a.png)', 'asset://localhost/coffre')).toContain(
       'src="asset://localhost/coffre/images/a.png"',
     )
   })
 
-  it('laisse intactes les URL absolues et les données embarquées', () => {
+  it('leaves absolute URLs and embedded data untouched', () => {
     const base = 'asset://localhost/coffre'
     expect(html('![a](https://exemple.fr/a.png)', base)).toContain(
       'https://exemple.fr/a.png',
@@ -90,7 +90,7 @@ describe('images relatives', () => {
     expect(html('![a](data:image/png;base64,AAA)', base)).toContain('data:image/png')
   })
 
-  it('ne touche à rien sans base', () => {
+  it('touches nothing without a base', () => {
     expect(html('![a](images/a.png)')).toContain('src="images/a.png"')
   })
 
@@ -101,19 +101,19 @@ describe('images relatives', () => {
   })
 })
 
-describe('clôtures mermaid', () => {
-  it('extrait un diagramme comme segment dédié', () => {
+describe('mermaid fences', () => {
+  it('extracts a diagram as its own segment', () => {
     const s = splitRender(cloture('mermaid', 'flowchart LR\n  A --> B'))
     expect(s).toHaveLength(1)
     expect(s[0].genre).toBe('mermaid')
     expect(s[0].genre === 'mermaid' && s[0].source).toContain('flowchart LR')
   })
 
-  it("reconnaît la casse de l'information de clôture", () => {
+  it("recognises the case of the fence info", () => {
     expect(splitRender(cloture('Mermaid', 'graph TD'))[0].genre).toBe('mermaid')
   })
 
-  it("n'avale pas une clôture voisine", () => {
+  it("does not swallow a neighbouring fence", () => {
     const content = [cloture('mermaid', 'graph TD'), 'Texte.', cloture('js', 'x')].join(
       '\n\n',
     )
@@ -122,7 +122,7 @@ describe('clôtures mermaid', () => {
 })
 
 describe('resolveAsset', () => {
-  it('préfixe un chemin relatif par la base du coffre', () => {
+  it('prefixes a relative path with the vault base', () => {
     expect(resolveAsset('_fichiers/a.png', 'asset://x/coffre')).toBe(
       'asset://x/coffre/_fichiers/a.png',
     )
@@ -131,25 +131,25 @@ describe('resolveAsset', () => {
     )
   })
 
-  it('laisse intactes les URL absolues et les données embarquées', () => {
+  it('leaves absolute URLs and embedded data untouched', () => {
     for (const src of ['https://x/a.png', '//x/a.png', 'data:image/png;base64,AA']) {
       expect(resolveAsset(src, 'asset://x/coffre')).toBe(src)
     }
   })
 
-  it("sans base, ne touche à rien — l'adaptateur factice n'en a pas", () => {
+  it("without a base, touches nothing — the mock adapter has none", () => {
     expect(resolveAsset('_fichiers/a.png')).toBe('_fichiers/a.png')
   })
 })
 
-describe('les cases à cocher', () => {
+describe('the checkboxes', () => {
   const html = (md: string) =>
     splitRender(md)
       .filter((s): s is { genre: 'markdown'; html: string } => s.genre === 'markdown')
       .map((s) => s.html)
       .join('')
 
-  it('rend une vraie case, pas des crochets', () => {
+  it('renders a real box, not brackets', () => {
     const out = html('- [ ] écrire\n- [x] relire')
     expect(out).toContain('type="checkbox"')
     expect(out).not.toContain('[ ]')
@@ -162,40 +162,40 @@ describe('les cases à cocher', () => {
     expect(out).toContain('data-ligne="3"')
   })
 
-  it('reporte l’état coché', () => {
+  it('carries the ticked state over', () => {
     expect(html('- [x] fait')).toContain('checked')
     expect(html('- [ ] à faire')).not.toContain('checked')
   })
 
-  it('laisse le texte de la tâche intact', () => {
+  it('leaves the task’s text untouched', () => {
     expect(html('- [ ] relire le **contrat**')).toContain('<strong>contrat</strong>')
   })
 
-  it('ne touche pas à une liste ordinaire', () => {
+  it('does not touch an ordinary list', () => {
     expect(html('- une liste')).not.toContain('type="checkbox"')
   })
 })
 
-describe('le <br> écrit par l’éditeur par blocs', () => {
+describe('the <br> the block editor writes', () => {
   const html = (md: string) =>
     splitRender(md)
       .filter((s): s is { genre: 'markdown'; html: string } => s.genre === 'markdown')
       .map((s) => s.html)
       .join('')
 
-  it('devient un vrai saut de ligne, et non du texte', () => {
+  it('becomes a real line break, not text', () => {
     const out = html('une ligne\n\n<br />\n\nune autre')
     expect(out).toContain('<br>')
     expect(out).not.toContain('&lt;br')
   })
 
-  it('accepte les deux écritures', () => {
+  it('accepts both spellings', () => {
     expect(html('a<br>b')).toContain('<br>')
     expect(html('a<br />b')).toContain('<br>')
   })
 
-  /** La porte reste fermée pour tout le reste. */
-  it('n’ouvre pas le HTML pour autant', () => {
+  /** The door stays shut for everything else. */
+  it('does not open HTML up for all that', () => {
     const out = html('<script>alert(1)</script>\n\n<b>gras ?</b>')
     expect(out).not.toContain('<script')
     expect(out).not.toContain('<b>')
@@ -203,27 +203,27 @@ describe('le <br> écrit par l’éditeur par blocs', () => {
   })
 })
 
-describe('les encadrés', () => {
+describe('the callouts', () => {
   const html = (md: string) =>
     splitRender(md)
       .filter((s): s is { genre: 'markdown'; html: string } => s.genre === 'markdown')
       .map((s) => s.html)
       .join('')
 
-  it('marque la citation et retire le marqueur du texte', () => {
+  it('marks the quote and strips the marker from the text', () => {
     const out = html('> [!note]\n> Attention au fuseau.')
     expect(out).toContain('class="encadre encadre-note"')
     expect(out).toContain('Attention au fuseau.')
     expect(out).not.toContain('[!note]')
   })
 
-  it('accepte les types, quelle que soit la casse', () => {
+  it('accepts the types, whatever their case', () => {
     expect(html('> [!WARNING]\n> x')).toContain('encadre-warning')
     expect(html('> [!tip]\n> x')).toContain('encadre-tip')
   })
 
-  /** Un type inconnu garde le style générique : la note appartient à l'utilisateur. */
-  it('ne jette pas un type qu’il ne connaît pas', () => {
+  /** An unknown type keeps the generic style: the note belongs to the user. */
+  it('does not throw away a type it does not know', () => {
     const out = html('> [!bidule]\n> x')
     expect(out).toContain('encadre encadre-bidule')
   })

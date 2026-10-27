@@ -17,13 +17,13 @@ des notes
 `
 
 describe('splitSections', () => {
-  it('rend le préambule puis une section par titre', () => {
+  it('returns the preamble, then one section per heading', () => {
     const s = splitSections(NOTE)
     expect(s.map((x) => x.level)).toEqual([0, 2, 3, 2])
     expect(s.map(headingOf)).toEqual(['', 'Ordre du jour', 'Détail', 'Notes'])
   })
 
-  it('ne crée pas de préambule fantôme quand la note commence par un titre', () => {
+  it('creates no phantom preamble when the note opens on a heading', () => {
     expect(splitSections('## Un\n\ntexte').map((x) => x.level)).toEqual([2])
   })
 
@@ -34,20 +34,20 @@ describe('splitSections', () => {
   })
 
   /**
-   * Le piège : `# ` dans un bloc de code n'est pas un titre. Sans cela, un
-   * commentaire shell ou un titre Markdown cité coupait la note en deux.
+   * The trap: `# ` inside a code block is not a heading. Without this, a shell
+   * comment or a quoted Markdown heading cut the note in two.
    */
-  it('ignore les dièses à l’intérieur d’une clôture', () => {
+  it('ignores hashes inside a fence', () => {
     const note = '## Vrai\n\n```bash\n# pas un titre\n```\n\n## Aussi vrai'
     expect(splitSections(note).map(headingOf)).toEqual(['Vrai', 'Aussi vrai'])
   })
 
-  it('accepte les clôtures en tilde, et ne les confond pas entre elles', () => {
+  it('accepts tilde fences, and does not confuse the two kinds', () => {
     const note = '## A\n\n~~~\n# non\n~~~\n\n## B'
     expect(splitSections(note).map(headingOf)).toEqual(['A', 'B'])
   })
 
-  it('donne un freeId stable à chaque section', () => {
+  it('gives every section a stable id', () => {
     const a = splitSections(NOTE).map((s) => s.id)
     expect(new Set(a).size).toBe(a.length)
     expect(splitSections(NOTE).map((s) => s.id)).toEqual(a)
@@ -57,42 +57,42 @@ describe('splitSections', () => {
 describe('visibleSections', () => {
   const s = splitSections(NOTE)
 
-  it('montre tout quand rien n’est plié', () => {
+  it('shows everything when nothing is folded', () => {
     expect(visibleSections(s, new Set())).toEqual([true, true, true, true])
   })
 
-  it('plier un titre emporte ses sous-titres, pas ses pairs', () => {
-    // On plie « Ordre du jour » (niveau 2) : « Détail » (3) disparaît,
+  it('folding a heading takes its subheadings, not its peers', () => {
+    // Fold « Ordre du jour » (level 2): « Détail » (3) disappears,
     // « Notes » (2) reste.
     const plie = new Set([s[1].id])
     expect(visibleSections(s, plie)).toEqual([true, true, false, true])
   })
 
-  it('plier un sous-titre ne touche à rien d’autre', () => {
+  it('folding a subheading touches nothing else', () => {
     expect(visibleSections(s, new Set([s[2].id]))).toEqual([true, true, true, true])
   })
 
-  it('un titre masqué ne masque pas à son tour ce qui le suit', () => {
+  it('a hidden heading does not in turn hide what follows it', () => {
     const note = splitSections('# A\n\n## B\n\n### C\n\n# D')
-    // On plie A (1) et B (2) : B et C disparaissent, D revient.
+    // Fold A (1) and B (2): B and C disappear, D comes back.
     const vus = visibleSections(note, new Set([note[0].id, note[1].id]))
     expect(vus).toEqual([true, false, false, true])
   })
 })
 
 describe('foldable', () => {
-  it('écarte le préambule : il n’a pas de titre sur quoi cliquer', () => {
+  it('leaves out the preamble: it has no heading to click on', () => {
     expect(foldable(splitSections(NOTE))).toHaveLength(3)
   })
 })
 
-describe('le décalage', () => {
+describe('the offset', () => {
   /**
-   * Ce que ce test protège : une cellule de code réécrit sa sortie à un offset
-   * **absolu** dans la note. Rendre une section isolément sans reporter ce
-   * décalage ferait écrire chaque cellule au mauvais endroit.
+   * What this test protects: a code cell rewrites its output at an
+   * **absolute** offset in the note. Rendering a section on its own without
+   * carrying that offset back would make every cell write in the wrong place.
    */
-  it('pointe le corps de la section dans la source', () => {
+  it('points at the section’s body in the source', () => {
     for (const s of splitSections(NOTE)) {
       expect(NOTE.slice(s.offsetBy, s.offsetBy + s.corps.length)).toBe(s.corps)
     }
@@ -106,8 +106,8 @@ describe('le décalage', () => {
   })
 })
 
-describe('la ligne de départ', () => {
-  it('pointe la première ligne du corps dans la source', () => {
+describe('the starting line', () => {
+  it('points at the first line of the body in the source', () => {
     const lignes = NOTE.split('\n')
     for (const s of splitSections(NOTE)) {
       const premiere = s.corps.split('\n')[0]

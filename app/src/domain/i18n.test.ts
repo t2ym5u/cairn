@@ -16,12 +16,12 @@ const FR = {
 const EN = { bonjour: 'Hello', notes: '{n} note | {n} notes' }
 
 describe('resolveLocale', () => {
-  it('suit le système quand on le lui demande', () => {
+  it('follows the system when asked to', () => {
     expect(resolveLocale('systeme', 'en-US')).toBe('en')
     expect(resolveLocale('systeme', 'fr-CA')).toBe('fr')
   })
 
-  it('retombe sur le français pour une langue non livrée', () => {
+  it('falls back on French for a language not shipped', () => {
     expect(resolveLocale('systeme', 'de-DE')).toBe('fr')
     expect(resolveLocale('systeme', undefined)).toBe('fr')
   })
@@ -33,15 +33,15 @@ describe('resolveLocale', () => {
 
 describe('pluriel', () => {
   /**
-   * La raison d'être du module : les deux langues ne sont pas d'accord sur
-   * zéro. « 0 note » en français, “0 notes” en anglais.
+   * The reason this module exists: the two languages disagree about zero.
+   * « 0 note » in French, “0 notes” in English.
    */
-  it('traite zéro au singulier en français, au pluriel en anglais', () => {
+  it('treats zero as singular in French, plural in English', () => {
     expect(pluriel(['note', 'notes'], 0, 'fr')).toBe('note')
     expect(pluriel(['note', 'notes'], 0, 'en')).toBe('notes')
   })
 
-  it('s’accorde pareil au-delà', () => {
+  it('agrees the same way beyond that', () => {
     for (const l of ['fr', 'en'] as const) {
       expect(pluriel(['note', 'notes'], 1, l)).toBe('note')
       expect(pluriel(['note', 'notes'], 2, l)).toBe('notes')
@@ -51,33 +51,33 @@ describe('pluriel', () => {
 })
 
 describe('interpolate', () => {
-  it('substitue les paramètres connus et laisse les autres en l’état', () => {
+  it('substitutes known parameters and leaves the others alone', () => {
     expect(interpolate('{a} et {b}', { a: 'un' })).toBe('un et {b}')
     expect(interpolate('{n} sur {total}', { n: 3, total: 10 })).toBe('3 sur 10')
   })
 })
 
 describe('translate', () => {
-  it('prend la langue demandée', () => {
+  it('takes the requested language', () => {
     expect(translate(EN, FR, 'en', 'bonjour')).toBe('Hello')
   })
 
-  it('retombe sur le catalogue de référence pour une clé non traduite', () => {
+  it('falls back on the reference catalogue for an untranslated key', () => {
     expect(translate(EN, FR, 'en', 'seulFr')).toBe('propre au français')
   })
 
-  it('rend la clé pour une clé inconnue — un trou doit se voir', () => {
+  it('returns the key for an unknown key — a hole must be visible', () => {
     expect(translate(EN, FR, 'en', 'inexistante')).toBe('inexistante')
   })
 
-  it('accorde et interpole dans le même message', () => {
+  it('agrees and interpolates in the same message', () => {
     expect(translate(FR, FR, 'fr', 'notes', { n: 1 })).toBe('1 note')
     expect(translate(EN, FR, 'en', 'notes', { n: 0 })).toBe('0 notes')
   })
 })
 
 describe('translator', () => {
-  it('rend un t() prêt à passer aux composants', () => {
+  it('returns a t() ready to hand to the components', () => {
     const t = translator(EN, FR, 'en')
     expect(t('bonjour')).toBe('Hello')
     expect(t('notes', { n: 3 })).toBe('3 notes')
@@ -85,13 +85,13 @@ describe('translator', () => {
 })
 
 describe('formatDate', () => {
-  it('suit la langue de l’interface', () => {
+  it('follows the interface language', () => {
     const options = { weekday: 'long', day: 'numeric', month: 'long' } as const
     expect(formatDate('2026-10-21', 'fr', options)).toMatch(/mercredi/)
     expect(formatDate('2026-10-21', 'en', options)).toMatch(/Wednesday/)
   })
 
-  it('lit le jour à midi : aucun fuseau ne peut le décaler', () => {
+  it('reads the day at noon: no time zone can shift it', () => {
     expect(formatDate('2026-01-01', 'en', { day: 'numeric' })).toBe('1')
     expect(formatDate('2026-12-31', 'en', { day: 'numeric' })).toBe('31')
   })

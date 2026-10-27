@@ -293,7 +293,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     },
     audit[1],
   )
-  // Celui-ci dort : actif sur le papier, sans activité depuis des mois.
+  // This one is asleep: active on paper, no activity for months.
   ajouter(
     projectId(migration),
     {
@@ -308,7 +308,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     },
     migration[1],
   )
-  // Terminé et ancien : candidat à l'archivage.
+  // Finished and old: a candidate for archiving.
   ajouter(
     projectId(doc),
     {
@@ -336,7 +336,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     },
     veille[1],
   )
-  // Le sixième actif : un de plus que la limite recommandée, exprès.
+  // The sixth active one: deliberately one more than the recommended limit.
   ajouter(
     projectId(historique),
     {
@@ -409,14 +409,14 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     cree: j(-14),
     modifie: j(-5),
   })
-  // Sans échéance : le signal d'éparpillement.
+  // No due date: the scatter signal.
   action(6, {
     statut: 'a-faire',
     projet: projectId(refonte),
     cree: j(-40),
     modifie: j(-20),
   })
-  // Récurrente : la régler la repose à la semaine next.
+  // Recurring: settling it puts it back a week later.
   action(7, {
     statut: 'a-faire',
     projet: projectId(refonte),
@@ -425,7 +425,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     cree: j(-90),
     modifie: j(-5),
   })
-  // Faites, pour que l'avancement ne soit pas nul.
+  // Done, so progress is not flat zero.
   action(8, {
     statut: 'fait',
     projet: projectId(refonte),
@@ -441,7 +441,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     modifie: j(-255),
   })
 
-  /* ----------------------------------------------------------------- réunions */
+  /* ------------------------------------------------------------------ meetings */
   const [hebdo, cadrage, review] = t.reunions
   const meetingId = (r: [string, string]) => `reunions/${slug(r[0])}.md`
 
@@ -450,7 +450,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     {
       type: 'reunion',
       titre: hebdo[0],
-      // Aujourd'hui : c'est ce qui allume le signal « réunions du jour ».
+      // Today: this is what lights up the « meetings today » signal.
       date: j(0),
       participants: `[personnes/${slug(t.personnes[0])}.md, personnes/${slug(t.personnes[1])}.md]`,
       projets: `[${projectId(refonte)}]`,
@@ -473,7 +473,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     },
     cadrage[1],
   )
-  // Aucune action n'en est née : le bandeau le dira.
+  // No action came out of it: the banner will say so.
   ajouter(
     meetingId(review),
     {
@@ -487,14 +487,14 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     review[1],
   )
 
-  /* ---------------------------------------------------------------- décisions */
+  /* ----------------------------------------------------------------- decisions */
   const [d1, d2] = t.decisions
   ajouter(
     `decisions/${slug(d1[0])}.md`,
     {
       type: 'decision',
       titre: d1[0],
-      // Antérieure au sommeil du projet : c'est elle qui l'a endormi.
+      // Older than the project's sleep: this is what put it to sleep.
       date: j(-150),
       projet: projectId(migration),
       choix: d1[0],
@@ -503,7 +503,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     },
     `## Contexte\n\n${d1[1]}\n`,
   )
-  // Sans conséquences écrites : le banner le signalera.
+  // No consequences written down: the banner will flag it.
   ajouter(
     `decisions/${slug(d2[0])}.md`,
     {
@@ -544,7 +544,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     },
     t.notes[1][1],
   )
-  // Une capture qui traîne : le signal de l'inbox s'aggrave avec les jours.
+  // A capture left sitting: the inbox signal gets worse by the day.
   ajouter(
     'inbox/capture.md',
     {

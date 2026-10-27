@@ -4,12 +4,12 @@ import { attachmentPath, extension, attachmentMarkdown, nameOn } from './attachm
 const QUAND = new Date('2026-10-21T09:05:30Z')
 
 describe('extension', () => {
-  it('déduit du type MIME', () => {
+  it('infers from the MIME type', () => {
     expect(extension('image/png')).toBe('png')
     expect(extension('image/svg+xml')).toBe('svg')
   })
 
-  it('retombe sur le nom quand le type est inconnu', () => {
+  it('falls back on the name when the type is unknown', () => {
     expect(extension('application/x-truc', 'schema.drawio')).toBe('drawio')
     expect(extension('application/x-truc', 'croquis.excalidraw')).toBe('excalidraw')
   })
@@ -24,23 +24,23 @@ describe('nameOn', () => {
     expect(nameOn("Schéma d'architecture (v2).png")).toBe('schema-d-architecture-v2')
   })
 
-  it('ne rend jamais une chaîne vide', () => {
+  it('never returns an empty string', () => {
     expect(nameOn('!!!.png')).toBe('fichier')
   })
 })
 
 describe('attachmentPath', () => {
-  it("préfixe par l'horodatage pour un tri chronologique", () => {
+  it("prefixes with the timestamp, for chronological order", () => {
     expect(attachmentPath('image/png', 'Photo.PNG', [], QUAND)).toBe(
       '_fichiers/2026-10-21-09-05-30-photo.png',
     )
   })
 
-  it("nomme « colle » un contenu sans nom d'origine", () => {
+  it("names « colle » a content with no original name", () => {
     expect(attachmentPath('image/png', undefined, [], QUAND)).toContain('-colle.png')
   })
 
-  it("suffixe plutôt que d'écraser", () => {
+  it("suffixes rather than overwriting", () => {
     const pris = ['_fichiers/2026-10-21-09-05-30-a.png']
     expect(attachmentPath('image/png', 'a.png', pris, QUAND)).toBe(
       '_fichiers/2026-10-21-09-05-30-a-2.png',
@@ -49,7 +49,7 @@ describe('attachmentPath', () => {
 })
 
 describe('attachmentMarkdown', () => {
-  it('affiche une image et lie le reste', () => {
+  it('shows an image and links the rest', () => {
     expect(attachmentMarkdown('_fichiers/a.png', 'image/png', 'a.png')).toBe(
       '![a](_fichiers/a.png)',
     )

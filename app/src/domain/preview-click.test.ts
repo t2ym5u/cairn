@@ -10,37 +10,37 @@ const clic = (p: Partial<Clic> = {}): Clic => ({
 })
 
 describe('intentionDuClic', () => {
-  it('ne réclame rien quand le clic ne vise rien de particulier', () => {
+  it('claims nothing when the click aims at nothing in particular', () => {
     expect(intentionDuClic(clic())).toBeNull()
   })
 
-  it('coche en cliquant n’importe où sur la ligne de la tâche', () => {
+  it('ticks by clicking anywhere on the task’s line', () => {
     expect(intentionDuClic(clic({ dansTache: true }))).toBe('tache')
   })
 
   /*
-   * L'ordre est toute la règle : un lien dans le texte d'une tâche doit
-   * continuer de mener quelque part, pas cocher la tâche.
+   * The ordering is the whole rule: a link in a task's text must keep leading
+   * somewhere, not tick the task.
    */
-  it('laisse le lien gagner sur la ligne', () => {
+  it('lets the link win over the line', () => {
     expect(intentionDuClic(clic({ dansTache: true, surLien: true }))).toBe('lien')
   })
 
-  it('laisse la case gagner sur tout le reste', () => {
+  it('lets the box win over everything else', () => {
     expect(intentionDuClic(clic({ surCase: true, surLien: true, dansTache: true }))).toBe(
       'case',
     )
   })
 
-  it('ne coche pas au relâchement d’une sélection de texte', () => {
+  it('does not tick when a text selection is released', () => {
     expect(intentionDuClic(clic({ dansTache: true, selection: true }))).toBeNull()
   })
 
   /*
-   * La sélection ne protège que la ligne : relâcher sur la case elle-même,
-   * ou sur un lien, reste une visée délibérée.
+   * The selection only protects the line: releasing on the box itself, or on
+   * a link, is still a deliberate aim.
    */
-  it('ne laisse pas une sélection désarmer la case ni le lien', () => {
+  it('does not let a selection disarm the box or the link', () => {
     expect(intentionDuClic(clic({ surCase: true, selection: true }))).toBe('case')
     expect(intentionDuClic(clic({ surLien: true, selection: true }))).toBe('lien')
   })

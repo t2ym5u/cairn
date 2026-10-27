@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { replaceLinks, targetsEntity } from './rename'
 
 describe('targetsEntity', () => {
-  it('reconnaît un lien avec ou sans extension', () => {
+  it('recognises a link with or without its extension', () => {
     expect(targetsEntity('notes/a', 'notes/a.md')).toBe(true)
     expect(targetsEntity('notes/a.md', 'notes/a.md')).toBe(true)
   })
@@ -16,31 +16,31 @@ describe('replaceLinks', () => {
   const ancien = 'notes/ancien.md'
   const nouveau = 'archive/nouveau.md'
 
-  it("réécrit un lien simple sans ajouter d'extension", () => {
+  it("rewrites a plain link without adding an extension", () => {
     expect(replaceLinks('Voir [[notes/ancien]].', ancien, nouveau)).toBe(
       'Voir [[archive/nouveau]].',
     )
   })
 
-  it("conserve l'extension si le lien la portait", () => {
+  it("keeps the extension when the link carried one", () => {
     expect(replaceLinks('[[notes/ancien.md]]', ancien, nouveau)).toBe(
       '[[archive/nouveau.md]]',
     )
   })
 
-  it("préserve l'alias, qui appartient à l'auteur du lien", () => {
+  it("keeps the alias, which belongs to whoever wrote the link", () => {
     expect(replaceLinks('[[notes/ancien|mon texte]]', ancien, nouveau)).toBe(
       '[[archive/nouveau|mon texte]]',
     )
   })
 
-  it("préserve l'anchor", () => {
+  it("keeps the anchor", () => {
     expect(replaceLinks('[[notes/ancien#section]]', ancien, nouveau)).toBe(
       '[[archive/nouveau#section]]',
     )
   })
 
-  it('préserve anchor et alias ensemble', () => {
+  it('keeps anchor and alias together', () => {
     expect(replaceLinks('[[notes/ancien#s|texte]]', ancien, nouveau)).toBe(
       '[[archive/nouveau#s|texte]]',
     )
@@ -53,7 +53,7 @@ describe('replaceLinks', () => {
     )
   })
 
-  it('réécrit all les occurrences', () => {
+  it('rewrites every occurrence', () => {
     const c = '[[notes/ancien]] puis [[notes/ancien|bis]]'
     expect(replaceLinks(c, ancien, nouveau)).toBe(
       '[[archive/nouveau]] puis [[archive/nouveau|bis]]',

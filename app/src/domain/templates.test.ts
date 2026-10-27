@@ -24,12 +24,12 @@ describe('modeles', () => {
     note('notes/pas-un-modele.md'),
   ]
 
-  it('ne retient que le dossier des modèles', () => {
+  it('keeps only the templates folder', () => {
     expect(templates(vault).map((m) => m.id)).not.toContain('notes/pas-un-modele.md')
     expect(templates(vault)).toHaveLength(3)
   })
 
-  it('propose un modèle typé au seul type visé', () => {
+  it('offers a typed template to the one type it targets', () => {
     const tous = templates(vault)
     expect(noteTemplates(tous, 'reunion').map((m) => m.name)).toEqual([
       'libre',
@@ -38,7 +38,7 @@ describe('modeles', () => {
     expect(noteTemplates(tous, 'action').map((m) => m.name)).toEqual(['libre'])
   })
 
-  it('sépare les blocs des modèles de note', () => {
+  it('separates blocks from note templates', () => {
     const tous = templates(vault)
     expect(blockTemplates(tous).map((m) => m.name)).toEqual(['checklist'])
     expect(noteTemplates(tous, 'note').map((m) => m.name)).not.toContain('checklist')
@@ -67,7 +67,7 @@ describe('applyTemplate', () => {
     expect(applyTemplate('{{inexistant}}', { maintenant: quand })).toBe('{{inexistant}}')
   })
 
-  it('tolère les espaces dans les accolades', () => {
+  it('tolerates spaces inside the braces', () => {
     expect(applyTemplate('{{  date  }}', { maintenant: quand })).toBe('2026-10-21')
   })
 

@@ -17,19 +17,19 @@ describe('formatField', () => {
     expect(JSON.stringify(rows)).not.toContain('object Object')
   })
 
-  it("expose les champs annexes d'un jalon", () => {
+  it("exposes a milestone’s side fields", () => {
     const jalon = [{ title: 'Recette', due: '2026-12-01', reached: false }]
 
-    // Sans translator, la clé passe telle quelle : le domaine ne connaît
-    // aucune langue, et c'est ce qui le garde testable sans catalogue.
+    // With no translator the key passes through as it stands: the domain knows
+    // no language, and that is what keeps it testable without a catalogue.
     expect(formatField(jalon)[0].text).toBe('Recette · field.due 2026-12-01')
 
-    // Avec translator, aucun nom de champ du code n'atteint l'interface.
+    // With a translator, no code field name reaches the interface.
     const t = (c: string) => ({ 'field.due': 'échéance' })[c] ?? c
     expect(formatField(jalon, t)[0].text).toBe('Recette · échéance 2026-12-01')
   })
 
-  it('joint les tableaux de valeurs simples sur une ligne', () => {
+  it('joins arrays of simple values onto one line', () => {
     expect(formatField(['outil', 'perso'])).toEqual([{ text: 'outil, perso' }])
   })
 
@@ -37,7 +37,7 @@ describe('formatField', () => {
     expect(formatField([])).toEqual([])
   })
 
-  it('traduit les booléens', () => {
+  it('translates booleans', () => {
     expect(formatField(true)).toEqual([{ text: 'oui' }])
   })
 

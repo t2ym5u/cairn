@@ -16,7 +16,7 @@ const NOTE = `## Actions
 `
 
 describe('listTasks', () => {
-  it('reconnaît les formes GFM, indentées ou numérotées', () => {
+  it('recognises GFM forms, indented or numbered', () => {
     expect(listTasks(NOTE).map((t) => t.texte)).toEqual([
       'écrire',
       'relire',
@@ -26,11 +26,11 @@ describe('listTasks', () => {
     ])
   })
 
-  it('lit l’état, majuscule comprise', () => {
+  it('reads the state, uppercase included', () => {
     expect(listTasks(NOTE).map((t) => t.fait)).toEqual([false, true, false, false, true])
   })
 
-  it('ignore ce qui est dans une clôture de code', () => {
+  it('ignores anything inside a code fence', () => {
     expect(listTasks(NOTE).some((t) => t.texte.includes('du code'))).toBe(false)
   })
 })
@@ -38,7 +38,7 @@ describe('listTasks', () => {
 describe('toggleTask', () => {
   const ligneDe = (texte: string) => listTasks(NOTE).find((t) => t.texte === texte)!.ligne
 
-  it('coche et décoche, sans toucher au reste', () => {
+  it('ticks and unticks, leaving the rest alone', () => {
     const coche = toggleTask(NOTE, ligneDe('écrire'))
     expect(coche).toContain('- [x] écrire')
     expect(coche.split('\n').length).toBe(NOTE.split('\n').length)
@@ -46,16 +46,16 @@ describe('toggleTask', () => {
     expect(toggleTask(coche, ligneDe('écrire'))).toBe(NOTE)
   })
 
-  it('préserve l’indentation et la puce d’origine', () => {
+  it('keeps the original indentation and bullet', () => {
     expect(toggleTask(NOTE, ligneDe('sous-tâche'))).toContain('  - [x] sous-tâche')
     expect(toggleTask(NOTE, ligneDe('numérotée'))).toContain('1. [x] numérotée')
   })
 
   /**
-   * Le clic périmé : la note a changé entre le rendu et le clic. Ne rien
-   * faire vaut mieux que corrompre une ligne sans rapport.
+   * The stale click: the note changed between the render and the click. Doing
+   * nothing beats corrupting an unrelated line.
    */
-  it('ne fait rien sur une ligne qui n’est pas une tâche', () => {
+  it('does nothing on a line that is not a task', () => {
     expect(toggleTask(NOTE, 0)).toBe(NOTE)
     expect(toggleTask(NOTE, 9999)).toBe(NOTE)
   })
@@ -66,7 +66,7 @@ describe('taskProgress', () => {
     expect(taskProgress(NOTE)).toEqual({ faites: 2, total: 5 })
   })
 
-  it('rend null quand il n’y a aucune tâche — zéro sur zéro ne veut rien dire', () => {
+  it('returns null when there is no task — zero out of zero means nothing', () => {
     expect(taskProgress('## Rien\n\ndu texte')).toBeNull()
   })
 })

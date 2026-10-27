@@ -21,11 +21,11 @@ describe('fusionner', () => {
     expect(r[1].title).toBe('B modifié')
   })
 
-  it('ajoute une entité inconnue', () => {
+  it('adds an unknown entity', () => {
     expect(fusionner([note('a')], note('b')).map((e) => e.id)).toEqual(['a', 'b'])
   })
 
-  it("ne modifie pas la liste d'origine", () => {
+  it("does not modify the original list", () => {
     const list = [note('a')]
     fusionner(list, note('b'))
     expect(list).toHaveLength(1)
@@ -39,7 +39,7 @@ describe('retirer', () => {
 })
 
 describe('reconcileTabs', () => {
-  it("laisse l'actif en place tant qu'il existe", () => {
+  it("leaves the active one in place as long as it exists", () => {
     expect(reconcileTabs(['a', 'b'], 'a', ['a', 'b'])).toEqual({
       openIds: ['a', 'b'],
       active: 'a',
@@ -53,7 +53,7 @@ describe('reconcileTabs', () => {
     })
   })
 
-  it("rend l'actif indéfini quand plus rien ne reste", () => {
+  it("returns no active one once nothing is left", () => {
     expect(reconcileTabs(['a'], 'a', [])).toEqual({ openIds: [], active: undefined })
   })
 })

@@ -12,8 +12,8 @@ const horodatage = '2026-06-15'
 const lire = (locale: 'fr' | 'en' = 'fr'): Entity[] =>
   demoVault(QUAND, locale).map((f) => toEntity(f.path, f.content, horodatage))
 
-describe('coffre de démonstration', () => {
-  it('se relit : chaque fichier donne une entité du type annoncé par son dossier', () => {
+describe('demonstration vault', () => {
+  it('reads back: every file yields an entity of the type its folder announces', () => {
     for (const locale of ['fr', 'en'] as const) {
       for (const e of lire(locale)) {
         const dossier = e.id.split('/')[0]
@@ -32,7 +32,7 @@ describe('coffre de démonstration', () => {
     }
   })
 
-  it('les références pointent sur des fichiers qui existent', () => {
+  it('points only at files that exist', () => {
     for (const locale of ['fr', 'en'] as const) {
       const entites = lire(locale)
       const ids = new Set(entites.map((e) => e.id))
@@ -49,13 +49,13 @@ describe('coffre de démonstration', () => {
   })
 
   /*
-   * Le cœur du sujet : une démonstration dont tous les indicateurs sont au
-   * vert ne démontre rien. Chaque signal que le produit sait lever doit avoir
-   * de quoi se lever.
+   * The heart of it: a demonstration whose indicators are all green
+   * demonstrates nothing. Every signal the product can raise must have
+   * something to raise it.
    */
-  it('lève tous les signals du tableau de bord', () => {
-    // `resume` ne rend que les signals non nuls : la liste rendue est donc
-    // exactement celle des indicateurs que la démonstration fait vivre.
+  it('raises every signal on the dashboard', () => {
+    // `resume` only returns non-zero signals, so the list it gives back is
+    // exactly the set of indicators this vault brings to life.
     const cles = resume(lire(), QUAND.getTime()).map((s) => s.key)
     expect([...cles].sort()).toEqual([
       'attente',
@@ -68,17 +68,17 @@ describe('coffre de démonstration', () => {
     ])
   })
 
-  it('remplit all les étapes de la review', () => {
+  it('fills every step of the review', () => {
     const groupes = review(lire(), {
       dormantThreshold: 30,
       projectLimit: 5,
       maintenant: QUAND.getTime(),
     })
-    // Même raison : la review laisse tomber les étapes vides.
+    // Same reason: the review drops its empty steps.
     expect(groupes.map((g) => g.etape)).toEqual([...STEPS])
   })
 
-  it('a de quoi dessiner un Gantt : des projets datés, avec jalons', () => {
+  it('has something to draw a Gantt with: dated projects, and milestones', () => {
     const projets = lire().filter((e): e is Project => e.type === 'projet')
     const dates = projets.filter((p) => p.start && p.due)
     expect(dates.length).toBeGreaterThanOrEqual(3)
@@ -86,7 +86,7 @@ describe('coffre de démonstration', () => {
     expect(projets.some((p) => p.milestones.some((jalon) => jalon.reached))).toBe(true)
   })
 
-  it('couvre tous les statuts d’action, récurrence et attente comprises', () => {
+  it('covers every action status, recurrence and waiting included', () => {
     const actions = lire().filter((e): e is Action => e.type === 'action')
     const statuts = new Set(actions.map((a) => a.status))
     expect([...statuts].sort()).toEqual(['a-faire', 'en-attente', 'en-cours', 'fait'])
@@ -95,7 +95,7 @@ describe('coffre de démonstration', () => {
     expect(actions.some((a) => !a.due)).toBe(true)
   })
 
-  it('se dit coffre de démonstration dès son premier fichier', () => {
+  it('calls itself a demonstration vault in its very first file', () => {
     for (const locale of ['fr', 'en'] as const) {
       const fichiers = demoVault(QUAND, locale)
       expect(fichiers[0].path).toBe('LISEZ-MOI.md')
@@ -104,10 +104,10 @@ describe('coffre de démonstration', () => {
   })
 
   /*
-   * Les dates sont relatives : un coffre créé l'an prochain doit montrer le
-   * même désordre. Une date en dur se verrait ici, et nulle part ailleurs.
+   * Dates are relative: a vault created next year must show the same mess.
+   * A hard-coded date would show up here, and nowhere else.
    */
-  it('décale all ses dates avec la date de création', () => {
+  it('shifts all of its dates with the creation date', () => {
     const a = demoVault(new Date('2026-06-15T10:00:00Z'))
     const b = demoVault(new Date('2027-01-20T10:00:00Z'))
     expect(a.map((f) => f.path)).toEqual(b.map((f) => f.path))
@@ -121,7 +121,7 @@ describe('coffre de démonstration', () => {
     }
   })
 
-  it('ne s’écrit que dans des fichiers Markdown, sans chemin absolu ni remontée', () => {
+  it('writes only Markdown files, with no absolute path and no climbing out', () => {
     for (const f of demoVault(QUAND)) {
       expect(f.path).toMatch(/^[a-z0-9_\-/]+\.md$/i)
       expect(f.path).not.toContain('..')

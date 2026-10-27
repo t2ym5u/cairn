@@ -11,11 +11,11 @@ import {
 } from './creation'
 
 describe('slug', () => {
-  it('retire les accents et normalise la ponctuation', () => {
+  it('strips accents and normalises punctuation', () => {
     expect(slug('Réunion de cadrage — été 2026')).toBe('reunion-de-cadrage-ete-2026')
   })
 
-  it('ne rend jamais une chaîne vide', () => {
+  it('never returns an empty string', () => {
     expect(slug('!!!')).toBe('sans-titre')
     expect(slug('')).toBe('sans-titre')
   })
@@ -27,26 +27,26 @@ describe('freeId', () => {
     expect(freeId('decision', 'Cadrage', [])).toBe('decisions/cadrage.md')
   })
 
-  it("suffixe plutôt que d'écraser un fichier existant", () => {
+  it("suffixes rather than overwriting an existing file", () => {
     const pris = ['notes/idee.md', 'notes/idee-2.md']
     expect(freeId('note', 'Idée', pris)).toBe('notes/idee-3.md')
   })
 })
 
-describe('dossiers personnalisés', () => {
-  it('range la note dans le dossier demandé plutôt que celui du type', () => {
+describe('custom folders', () => {
+  it('files the note in the requested folder rather than the type’s', () => {
     expect(freeId('note', 'Idée', [], 'clients/acme')).toBe('clients/acme/idee.md')
   })
 
-  it('translittère et nettoie un dossier saisi librement', () => {
+  it('transliterates and cleans a freely typed folder', () => {
     expect(normaliseFolder('/Clients/ Été 2026 //')).toBe('clients/ete-2026')
   })
 
-  it('retombe sur le dossier du type si le dossier saisi est vide', () => {
+  it('falls back on the type’s folder when the typed one is empty', () => {
     expect(freeId('note', 'Idée', [], '   ')).toBe('notes/idee.md')
   })
 
-  it('relève les dossiers déjà présents dans le coffre', () => {
+  it('picks up the folders already present in the vault', () => {
     expect(existingFolders(['notes/a.md', 'clients/acme/b.md', 'c.md'])).toEqual([
       'clients/acme',
       'notes',
@@ -84,7 +84,7 @@ describe('actionFromNote', () => {
     project: 'projets/p.md',
   }
 
-  it('prend la première phrase comme titre et garde tout dans le corps', () => {
+  it('takes the first sentence as the title and keeps everything in the body', () => {
     const r = actionFromNote(
       'Relancer le prestataire. Il faudra aussi vérifier le devis.',
       note,
@@ -93,7 +93,7 @@ describe('actionFromNote', () => {
     expect(r.content).toContain('vérifier le devis')
   })
 
-  it('tronque un passage trop long sans couper un mot', () => {
+  it('truncates an over-long passage without cutting a word', () => {
     const long = `${'mot '.repeat(60)}fin`
     const r = actionFromNote(long, note)
     expect(r.title.length).toBeLessThanOrEqual(121)
@@ -101,15 +101,15 @@ describe('actionFromNote', () => {
     expect(r.title).not.toMatch(/\wo…$/)
   })
 
-  it('normalise les espaces et les retours à la ligne', () => {
+  it('normalises spaces and line breaks', () => {
     expect(actionFromNote('  Faire\n   ceci  ', note).title).toBe('Faire ceci')
   })
 
-  it('hérite du projet de la note source', () => {
+  it('inherits the source note’s project', () => {
     expect(actionFromNote('x', note).project).toBe('projets/p.md')
   })
 
-  it('attachedTo au projet lui-même quand la source est un projet', () => {
+  it('attaches to the project itself when the source is a project', () => {
     const p = { id: 'projets/p.md', title: 'P', type: 'projet' as const }
     expect(actionFromNote('x', p).project).toBe('projets/p.md')
   })
@@ -135,17 +135,17 @@ describe('canOpenProject', () => {
     actif('p5.md', '2026-05-01'),
   ]
 
-  it('laisse ouvrir tant que la limite n’est pas atteinte', () => {
+  it('lets you open one as long as the limit is not reached', () => {
     expect(canOpenProject(cinq.slice(0, 4), 5)).toBeNull()
   })
 
-  /** Le refus, pas l'avertissement : un avertissement qu'on peut ignorer sera ignoré. */
-  it('refuse à la limite', () => {
+  /** The refusal, not the warning: a warning you can ignore will be ignored. */
+  it('refuses at the limit', () => {
     const r = canOpenProject(cinq, 5)
     expect(r).toMatchObject({ raison: 'trop-de-projets', actifs: 5, limite: 5 })
   })
 
-  it('propose d’abord de libérer ce qu’on n’a pas touché depuis le plus longtemps', () => {
+  it('offers first to free what has gone untouched the longest', () => {
     expect(canOpenProject(cinq, 5)!.aLiberer.map((p) => p.id)).toEqual([
       'p1.md',
       'p2.md',
@@ -155,11 +155,11 @@ describe('canOpenProject', () => {
     ])
   })
 
-  it('ne compte pas contre lui-même le projet qu’on rouvre', () => {
+  it('does not count the project being reopened against itself', () => {
     expect(canOpenProject(cinq, 5, 'p3.md')).toBeNull()
   })
 
-  it('ne compte que les projets actifs', () => {
+  it('counts active projects only', () => {
     const avecPauses = [
       ...cinq.slice(0, 2),
       toEntity('x.md', '---\ntype: projet\nstatut: en-pause\n---\n', '2026-01-01'),

@@ -41,12 +41,11 @@ describe('seedFiles', () => {
   })
 
   /**
-   * La règle que l'ajout de la note sur le coffre a failli enfreindre :
-   * **tout ce qui est semé est une `note`**. Semer une décision d'exemple
-   * ajouterait une unité au compteur de décisions, et corromprait les
-   * indicateurs mêmes que l'application existe pour render fiables.
+   * The rule the vault note nearly broke: **everything seeded is a `note`**.
+   * Seeding an example decision would add one to the decision count, and
+   * corrupt the very indicators this application exists to make trustworthy.
    */
-  it('ne sème que des notes, quelle que soit la langue', () => {
+  it('seeds nothing but notes, whatever the language', () => {
     for (const locale of ['fr', 'en'] as const) {
       for (const f of seedFiles(new Date('2026-10-21'), locale)) {
         expect(f.content).toContain('type: note')
@@ -54,12 +53,12 @@ describe('seedFiles', () => {
     }
   })
 
-  /** La note d'exemple ne doit renvoyer qu'à ce qui est semé avec elle. */
+  /** The example note must point only at what is seeded alongside it. */
   it('ne contient aucun lien mort', () => {
     const semes = new Set(files.map((f) => f.path.replace(/\.md$/, '')))
     for (const f of files) {
-      // Le code n'est pas du texte : un `[[…]]` cité en exemple n'est pas un
-      // lien, et le compter en ferait un faux positif permanent.
+      // Code is not prose: a `[[…]]` quoted as an example is not a link, and
+      // counting it would make a permanent false positive.
       const prose = f.content.replace(/```[\s\S]*?```/g, '').replace(/`[^`]*`/g, '')
       for (const m of prose.matchAll(/\[\[([^\]|#]+)/g)) {
         expect({ lien: m[1].trim(), existe: semes.has(m[1].trim()) }).toEqual({
@@ -86,19 +85,19 @@ describe('seedFiles', () => {
 })
 
 describe('seedFiles, par langue', () => {
-  it('traduit la prose et laisse le format en place', () => {
+  it('translates the prose and leaves the format in place', () => {
     const en = seedFiles(new Date('2026-10-21'), 'en')
     const exemple = en.find((f) => f.path.endsWith('block-examples.md'))!
 
     // La prose suit la langue…
     expect(exemple.content).toContain('Query block')
-    // …mais les clés de frontmatter et la grammaire `hub` restent le format.
+    // …but the frontmatter keys and the `hub` grammar stay the format.
     expect(exemple.content).toContain('titre: Block examples')
     expect(exemple.content).toContain('vue: table')
     expect(exemple.content).toContain('statuts: [a-faire, en-cours]')
   })
 
-  it('garde le dossier `_modeles/`, que l’application cherche par son nom', () => {
+  it('keeps the `_modeles/` folder, which the application looks up by name', () => {
     for (const locale of ['fr', 'en'] as const) {
       const modeles = seedFiles(new Date('2026-10-21'), locale).filter((f) =>
         f.path.startsWith('_modeles/'),
@@ -107,7 +106,7 @@ describe('seedFiles, par langue', () => {
     }
   })
 
-  it('n’invente toujours aucun projet ni aucune action', () => {
+  it('still invents no project and no action', () => {
     for (const locale of ['fr', 'en'] as const) {
       for (const f of seedFiles(new Date('2026-10-21'), locale)) {
         expect(f.content).toContain('type: note')
