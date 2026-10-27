@@ -60,13 +60,13 @@ export function insert(
   insertion: Insertion,
   depuis: number,
 ): boolean {
-  let remplacement: Node | Fragment | null = build(insertion.block, view.state.schema)
-  if (!remplacement && insertion.block.genre === 'markdown') {
+  let replacement: Node | Fragment | null = build(insertion.block, view.state.schema)
+  if (!replacement && insertion.block.genre === 'markdown') {
     const doc = ctx.get(parserCtx)(insertion.block.markdown)
     if (!doc?.content.childCount) return false
-    remplacement = doc.content
+    replacement = doc.content
   }
-  if (!remplacement) return false
+  if (!replacement) return false
 
   const caret = view.state.selection.from
   let tr = view.state.tr.delete(depuis, caret)
@@ -74,7 +74,7 @@ export function insert(
   const $pos = tr.selection.$from
   const start = $pos.before($pos.depth)
   const end = $pos.after($pos.depth)
-  tr = tr.replaceWith(start, end, remplacement)
+  tr = tr.replaceWith(start, end, replacement)
 
   // Put the caret inside the new block rather than after it.
   const target = tr.doc.resolve(Math.min(start + 1, tr.doc.content.size))

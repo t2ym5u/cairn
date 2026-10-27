@@ -59,14 +59,14 @@ vi.mock('@tauri-apps/plugin-fs', () => ({
     _root: string,
     rappel: (e: { type: unknown; paths: string[] }) => void,
   ) => {
-    ecouteur = rappel
+    listener = rappel
     return () => {}
   },
 }))
 
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: async () => null }))
 
-let ecouteur: ((e: { type: unknown; paths: string[] }) => void) | null = null
+let listener: ((e: { type: unknown; paths: string[] }) => void) | null = null
 
 const { TauriVault } = await import('./vault')
 
@@ -88,7 +88,7 @@ async function vault() {
 beforeEach(() => {
   fs.fileList.clear()
   fs.folders.clear()
-  ecouteur = null
+  listener = null
   localStorage.clear()
 })
 
@@ -211,7 +211,7 @@ describe('inspect', () => {
 
 describe('the watcher', () => {
   const emitEvents = (paths: string[], removal = false) =>
-    ecouteur!({ type: removal ? { remove: {} } : 'any', paths })
+    listener!({ type: removal ? { remove: {} } : 'any', paths })
 
   /**
    * The filtering of our own writes: without it, every save triggered a

@@ -43,7 +43,7 @@ const editor = shallowRef<Editor>()
 const error = ref<string>()
 const ready = ref(false)
 const handle = ref<HTMLElement>()
-let fournisseur: BlockProvider | undefined
+let provider: BlockProvider | undefined
 const slashState = ref<SlashState | null>(null)
 const highlight = ref(0)
 
@@ -58,15 +58,15 @@ watch(propositions, () => (highlight.value = 0))
 const handleTracking = $prose(
   () =>
     new Plugin({
-      view: () => ({ update: () => fournisseur?.update() }),
+      view: () => ({ update: () => provider?.update() }),
     }),
 )
 
 async function mount(content: string) {
   ready.value = false
   error.value = undefined
-  fournisseur?.destroy()
-  fournisseur = undefined
+  provider?.destroy()
+  provider = undefined
   try {
     await editor.value?.destroy()
   } catch {
@@ -82,7 +82,7 @@ async function mount(content: string) {
       // We hand it over explicitly, and `host` is positioned, so the
       // coordinates floating-ui computes apply to it.
       const p = new BlockProvider({ ctx, content: handle.value!, root: host.value })
-      fournisseur = p
+      provider = p
 
       /**
        * **What was missing.**
@@ -168,7 +168,7 @@ function onKey(e: KeyboardEvent) {
  * choice, so it opens the same menu « / » opens, with nothing typed.
  */
 function addAfter() {
-  const active = fournisseur?.active
+  const active = provider?.active
   if (!active || !editor.value) return
   editor.value.action((ctx) => {
     const view = ctx.get(editorViewCtx)
@@ -180,7 +180,7 @@ function addAfter() {
     view.dispatch(tr.scrollIntoView())
     openMenu(view)
   })
-  fournisseur?.hide()
+  provider?.hide()
 }
 
 /**
@@ -237,7 +237,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
-  fournisseur?.destroy()
+  provider?.destroy()
   void editor.value?.destroy()
 })
 </script>

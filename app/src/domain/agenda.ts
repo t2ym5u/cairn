@@ -260,8 +260,7 @@ export function resume(
   seuilInbox = 3,
 ): Signal[] {
   const openOnes = entities.filter(isAction).filter(isActionOpen)
-  const byBucket = (t: DueBucket) =>
-    openOnes.filter((a) => bucket(a.due, now) === t)
+  const byBucket = (t: DueBucket) => openOnes.filter((a) => bucket(a.due, now) === t)
 
   const overdue = byBucket('retard')
   const aujourdhui = byBucket('aujourdhui')

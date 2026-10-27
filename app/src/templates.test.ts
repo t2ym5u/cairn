@@ -93,10 +93,7 @@ describe('the templates', () => {
 
         // An overlay carries its own condition; what follows it must not
         // chain onto it.
-        if (
-          /\sv-else(-if)?[=\s>]/.test(tag) &&
-          isOverlay(previous.get(indent) ?? '')
-        ) {
+        if (/\sv-else(-if)?[=\s>]/.test(tag) && isOverlay(previous.get(indent) ?? '')) {
           offenders.push(`${path}:${i + 1} <${m[2]}> après <${previous.get(indent)}>`)
         }
         previous.set(indent, m[2])

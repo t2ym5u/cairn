@@ -66,8 +66,8 @@ export class AudioCapture implements AudioPort {
     } catch {
       // Permission denied: list anyway, without labels.
     }
-    const tous = await navigator.mediaDevices.enumerateDevices()
-    return tous
+    const all = await navigator.mediaDevices.enumerateDevices()
+    return all
       .filter((d) => d.kind === 'audioinput')
       .map((d) => ({
         id: d.deviceId,

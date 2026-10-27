@@ -5,9 +5,9 @@
  * line between what is code and what lives on disk; this module draws the one
  * between what follows the user's language and what is part of the vault.
  * Frontmatter keys (`titre`, `statut`), field values (`actif`, `a-faire`) and
- * the `hub` query grammar stay French in every language: they are written into
- * the user's notes and read by Obsidian, so translating them per-user would
- * make a vault unportable and break ADR-0001.
+ * the `hub` query grammar stay French in every language: they are written by
+ * hand into the user's notes, so translating them per-user would produce two
+ * incompatible dialects of vault and break every note already written.
  *
  * Home-grown rather than vue-i18n: what is actually needed — lookup,
  * interpolation, a plural rule and a fallback — is eighty tested lines, and a

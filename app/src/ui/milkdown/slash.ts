@@ -46,7 +46,7 @@ function emptyParagraph(view: EditorView): boolean {
   )
 }
 
-export const slash = (ecouteur: Listener) =>
+export const slash = (listener: Listener) =>
   $prose(
     () =>
       new Plugin({
@@ -82,7 +82,7 @@ export const slash = (ecouteur: Listener) =>
           update(view) {
             const depuis = slashKey.getState(view.state) as number | null
             if (depuis === null) {
-              ecouteur(null)
+              listener(null)
               return
             }
             const caret = view.state.selection.from
@@ -98,9 +98,9 @@ export const slash = (ecouteur: Listener) =>
               return
             }
             const coords = view.coordsAtPos(depuis)
-            ecouteur({ depuis, filterOn, haut: coords.bottom, gauche: coords.left })
+            listener({ depuis, filterOn, haut: coords.bottom, gauche: coords.left })
           },
-          destroy: () => ecouteur(null),
+          destroy: () => listener(null),
         }),
       }),
   )

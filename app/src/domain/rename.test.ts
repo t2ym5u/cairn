@@ -46,11 +46,9 @@ describe('replaceLinks', () => {
     )
   })
 
-  it("leaves links to other notes untouched", () => {
+  it('leaves links to other notes untouched', () => {
     const c = '[[notes/autre]] et [[notes/ancien]]'
-    expect(replaceLinks(c, ancien, fresh)).toBe(
-      '[[notes/autre]] et [[archive/nouveau]]',
-    )
+    expect(replaceLinks(c, ancien, fresh)).toBe('[[notes/autre]] et [[archive/nouveau]]')
   })
 
   it('rewrites every occurrence', () => {

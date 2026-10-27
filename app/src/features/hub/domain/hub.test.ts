@@ -49,7 +49,7 @@ describe('parseBlock', () => {
     expect(() => parse('titre: [non fermé')).toThrow(BlockError)
   })
 
-  it("rejects anything that is not an object", () => {
+  it('rejects anything that is not an object', () => {
     expect(() => parse('- a\n- b')).toThrow(/objet YAML/)
   })
 

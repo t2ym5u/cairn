@@ -76,7 +76,14 @@ export class WhisperTranscriber implements TranscriberPort {
     let remainder = ''
     let errors = ''
 
-    const command = Command.create('whisper', ['-m', template, '-f', wav, '-l', spokenLang])
+    const command = Command.create('whisper', [
+      '-m',
+      template,
+      '-f',
+      wav,
+      '-l',
+      spokenLang,
+    ])
     command.stdout.on('data', (morceau: string) => {
       remainder += morceau
       const rows = remainder.split(/\r?\n/)

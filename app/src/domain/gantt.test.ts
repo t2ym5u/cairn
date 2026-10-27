@@ -108,7 +108,7 @@ describe('gantt', () => {
       project('p', { status: 'termine', start: '2026-10-05', due: '2026-10-09' }),
     ]
     expect(gantt(e, WINDOW, NB).rows).toEqual([])
-    expect(gantt(e, WINDOW, NB, { tout: true }).rows).toHaveLength(1)
+    expect(gantt(e, WINDOW, NB, { whole: true }).rows).toHaveLength(1)
   })
 
   it('places the milestones and drops those outside the window', () => {
@@ -128,13 +128,13 @@ describe('gantt', () => {
     ])
   })
 
-  it("reports the project’s progress", () => {
+  it('reports the project’s progress', () => {
     const e: Entity[] = [
       project('p', { start: '2026-10-05', due: '2026-10-20' }),
       action('a1', { project: 'p', status: 'fait', due: '2026-10-06' }),
       action('a2', { project: 'p', due: '2026-10-07' }),
     ]
-    expect(row(gantt(e, WINDOW, NB), 'p')!.avancement).toBe(0.5)
+    expect(row(gantt(e, WINDOW, NB), 'p')!.progressOf).toBe(0.5)
   })
 
   it('gives a one-day entity a bar at least one day wide', () => {

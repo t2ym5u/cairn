@@ -36,7 +36,7 @@ const withResults = ref(true)
 const busy = ref(false)
 const error = ref<string>()
 
-const plusieurs = computed(() => props.notes.length > 1)
+const several = computed(() => props.notes.length > 1)
 
 /** Builds the document, resolving the query blocks when asked. */
 async function document() {
@@ -101,7 +101,7 @@ const champ =
       <label class="mb-1 block text-xs text-doux">{{ t('export.nom') }}</label>
       <input v-model="titre" type="text" :class="`${champ} mb-3 w-full`" />
 
-      <label v-if="plusieurs" class="mb-2 flex cursor-pointer items-center gap-2 text-sm">
+      <label v-if="several" class="mb-2 flex cursor-pointer items-center gap-2 text-sm">
         <input v-model="groupBy" type="checkbox" />
         {{ t('export.groupBy') }}
       </label>

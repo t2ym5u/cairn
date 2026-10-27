@@ -30,18 +30,18 @@ describe('modeles', () => {
   })
 
   it('offers a typed template to the one type it targets', () => {
-    const tous = templates(vault)
-    expect(noteTemplates(tous, 'reunion').map((m) => m.name)).toEqual([
+    const all = templates(vault)
+    expect(noteTemplates(all, 'reunion').map((m) => m.name)).toEqual([
       'libre',
       'reunion-hebdo',
     ])
-    expect(noteTemplates(tous, 'action').map((m) => m.name)).toEqual(['libre'])
+    expect(noteTemplates(all, 'action').map((m) => m.name)).toEqual(['libre'])
   })
 
   it('separates blocks from note templates', () => {
-    const tous = templates(vault)
-    expect(blockTemplates(tous).map((m) => m.name)).toEqual(['checklist'])
-    expect(noteTemplates(tous, 'note').map((m) => m.name)).not.toContain('checklist')
+    const all = templates(vault)
+    expect(blockTemplates(all).map((m) => m.name)).toEqual(['checklist'])
+    expect(noteTemplates(all, 'note').map((m) => m.name)).not.toContain('checklist')
   })
 })
 
@@ -57,9 +57,7 @@ describe('applyTemplate', () => {
   })
 
   it('accepts free variables', () => {
-    expect(applyTemplate('{{projet}}', { projet: 'Alpha', now: when })).toBe(
-      'Alpha',
-    )
+    expect(applyTemplate('{{projet}}', { projet: 'Alpha', now: when })).toBe('Alpha')
   })
 
   it('leaves an unknown variable as it stands', () => {

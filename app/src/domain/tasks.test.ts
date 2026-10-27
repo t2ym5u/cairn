@@ -36,7 +36,8 @@ describe('listTasks', () => {
 })
 
 describe('toggleTask', () => {
-  const lineOf = (textOf: string) => listTasks(NOTE).find((t) => t.textOf === textOf)!.line
+  const lineOf = (textOf: string) =>
+    listTasks(NOTE).find((t) => t.textOf === textOf)!.line
 
   it('ticks and unticks, leaving the rest alone', () => {
     const ticked = toggleTask(NOTE, lineOf('écrire'))

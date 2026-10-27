@@ -170,8 +170,7 @@ export class TauriVault implements VaultPort {
     return watch(
       root,
       (event) => {
-        const removal =
-          typeof event.type === 'object' && 'remove' in event.type
+        const removal = typeof event.type === 'object' && 'remove' in event.type
         const events = event.paths
           .map((absolu) => this.#relative(root, absolu))
           .filter((id): id is string => id !== null)

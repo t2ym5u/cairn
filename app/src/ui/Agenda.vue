@@ -56,13 +56,13 @@ const period = computed(() => {
   if (view.value === 'semaine') {
     const monday = mondayOf(anchor.value)
     const dimanche = shiftBy(monday, 6)
-    const meme = monday.getMonth() === dimanche.getMonth()
+    const same = monday.getMonth() === dimanche.getMonth()
     const fmt = (d: Date, months: boolean) =>
       d.toLocaleDateString(bcp47Tag(locale.value), {
         day: 'numeric',
         ...(months ? { month: 'long' } : {}),
       })
-    return `${fmt(monday, !meme)} – ${fmt(dimanche, true)} ${dimanche.getFullYear()}`
+    return `${fmt(monday, !same)} – ${fmt(dimanche, true)} ${dimanche.getFullYear()}`
   }
   return anchor.value.toLocaleDateString(bcp47Tag(locale.value), {
     month: 'long',

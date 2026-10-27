@@ -73,9 +73,9 @@ export function parseIcs(
       continue
     }
 
-    const iterateur = event.iterator()
+    const iterator = event.iterator()
     for (let n = 0; n < MAX_OCCURRENCES; n++) {
-      const next = iterateur.next()
+      const next = iterator.next()
       if (!next) break
       const start = next.toJSDate()
       if (start > jusqu) break

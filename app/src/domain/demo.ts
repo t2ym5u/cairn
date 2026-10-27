@@ -208,11 +208,8 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
   const j = (n: number) => day(now, n)
   const out: DemoFile[] = []
 
-  const add = (
-    path: string,
-    champs: Record<string, string | undefined>,
-    corps: string,
-  ) => out.push({ path: path, content: front(champs, corps) })
+  const add = (path: string, champs: Record<string, string | undefined>, corps: string) =>
+    out.push({ path: path, content: front(champs, corps) })
 
   /* ------------------------------------------------------------ avertissement */
   add(

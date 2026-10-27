@@ -38,10 +38,7 @@ export class DenoRunner implements RunnerPort {
     return tache
   }
 
-  async #lancer(
-    code: string,
-    lang: 'typescript' | 'javascript',
-  ): Promise<QueryOutput> {
+  async #lancer(code: string, lang: 'typescript' | 'javascript'): Promise<QueryOutput> {
     const folder = await join(await appLocalDataDir(), SUBFOLDER)
     await mkdir(folder, { recursive: true })
     const path = await join(folder, FILE_NAME)

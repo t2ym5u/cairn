@@ -98,12 +98,12 @@ export function summary(doc: ExportDocument): ExportSection[] {
  * a human, a file name has to go through macOS, Git and an email attachment.
  */
 export function fileName(titre: string, extension: string): string {
-  const sans = titre
+  const without = titre
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^A-Za-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .toLowerCase()
     .slice(0, 60)
-  return `${sans || 'export'}.${extension}`
+  return `${without || 'export'}.${extension}`
 }

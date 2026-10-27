@@ -108,9 +108,7 @@ export function colonnes(
       value,
       entities: liste.sort((a, b) => a.title.localeCompare(b.title, 'fr')),
     }))
-    .sort(
-      (a, b) => rank(a.value) - rank(b.value) || a.value.localeCompare(b.value, 'fr'),
-    )
+    .sort((a, b) => rank(a.value) - rank(b.value) || a.value.localeCompare(b.value, 'fr'))
 }
 
 /* ------------------------------------------------------------ timeline */

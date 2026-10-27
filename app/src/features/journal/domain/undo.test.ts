@@ -4,7 +4,7 @@ import { isRefusal, repair } from './undo'
 
 const e = (op: Operation): Entry[] => [{ at: '2026-10-27T10:00:00.000Z', op }]
 const rien = () => false
-const tout = () => true
+const whole = () => true
 const except =
   (...absents: string[]) =>
   (id: string) =>
@@ -12,7 +12,7 @@ const except =
 
 describe('nothing to undo', () => {
   it('refuses on an empty log', () => {
-    expect(repair([], tout)).toEqual({ reason: 'rien' })
+    expect(repair([], whole)).toEqual({ reason: 'rien' })
   })
 })
 
@@ -33,7 +33,7 @@ describe('renommage', () => {
    * worse than no undo.
    */
   it('refuses when a note carries the old name again', () => {
-    expect(repair(e(op), tout)).toEqual({ reason: 'perime', op })
+    expect(repair(e(op), whole)).toEqual({ reason: 'perime', op })
   })
 
   it('refuses when the renamed note has since gone', () => {
@@ -58,7 +58,7 @@ describe('suppression', () => {
 
   it('refuses when a note has taken the id back', () => {
     const op: Operation = { kind: 'delete', id: 'a.md', content: '# A\n' }
-    expect(repair(e(op), tout)).toEqual({ reason: 'perime', op })
+    expect(repair(e(op), whole)).toEqual({ reason: 'perime', op })
   })
 })
 
@@ -70,7 +70,7 @@ describe('tags', () => {
       to: 'veille-techno',
       notes: ['a.md', 'b.md'],
     }
-    expect(repair(e(op), tout)).toEqual({
+    expect(repair(e(op), whole)).toEqual({
       kind: 'retablirTag',
       tag: 'veille',
       retirer: 'veille-techno',
@@ -80,7 +80,7 @@ describe('tags', () => {
 
   it('undoes a removal: puts the tag back, removing nothing', () => {
     const op: Operation = { kind: 'tag-delete', from: 'veille', notes: ['a.md'] }
-    expect(repair(e(op), tout)).toEqual({
+    expect(repair(e(op), whole)).toEqual({
       kind: 'retablirTag',
       tag: 'veille',
       retirer: undefined,
@@ -93,7 +93,7 @@ describe('extraction', () => {
   const op: Operation = { kind: 'extract', meeting: 'r.md', created: ['a.md', 'b.md'] }
 
   it('deletes what it created', () => {
-    expect(repair(e(op), tout)).toEqual({ kind: 'supprimer', ids: ['a.md', 'b.md'] })
+    expect(repair(e(op), whole)).toEqual({ kind: 'supprimer', ids: ['a.md', 'b.md'] })
   })
 
   /** A note already worked on again belongs to its author: hands off. */
@@ -116,7 +116,7 @@ describe('what we do not undo', () => {
       { kind: 'create', id: 'a.md' },
       { kind: 'vault', path: '/coffre' },
     ] as Operation[]) {
-      const r = repair(e(op), tout)
+      const r = repair(e(op), whole)
       expect(isRefusal(r) && r.reason).toBe('irreversible')
     }
   })
@@ -130,7 +130,7 @@ describe('undoing an undo', () => {
    */
   it('refuse', () => {
     const op: Operation = { kind: 'undo', quoi: 'un renommage' }
-    const r = repair(e(op), tout)
+    const r = repair(e(op), whole)
     expect(isRefusal(r) && r.reason).toBe('irreversible')
   })
 })

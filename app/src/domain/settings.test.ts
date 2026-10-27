@@ -57,7 +57,7 @@ describe('appliquer', () => {
     expect(el.getAttribute('data-theme')).toBe('light')
   })
 
-  it("exposes the accent as a CSS variable", () => {
+  it('exposes the accent as a CSS variable', () => {
     const el = document.createElement('html')
     apply({ ...DEFAULTS, accent: '#112233' }, el)
     expect(el.style.getPropertyValue('--th-accent')).toBe('#112233')

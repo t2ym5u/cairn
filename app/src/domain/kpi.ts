@@ -6,7 +6,7 @@
  * `actionsWithoutDue`, `dormantProjects` and `orphanNotes`.
  */
 import {
-  isActionnable,
+  isActionable,
   isActionOpen,
   isAction,
   isDecision,
@@ -142,20 +142,20 @@ export function stream(entities: Entity[], weeks = 12, now = Date.now()): Weekly
     const s = monday(weeksBack(now, i))
     buckets.set(s, { week: s, openOnes: 0, fermees: 0, reunions: 0 })
   }
-  const dans = (iso: string): Weekly | undefined => buckets.get(monday(Date.parse(iso)))
+  const oneOf = (iso: string): Weekly | undefined => buckets.get(monday(Date.parse(iso)))
 
   for (const e of entities) {
     if (isAction(e)) {
-      // `dans()` is called once per reading: writing it twice inside an `&&`
+      // `oneOf()` is called once per reading: writing it twice inside an `&&`
       // made it look the bucket up twice for nothing.
-      const openOne = dans(e.created)
+      const openOne = oneOf(e.created)
       if (openOne) openOne.openOnes++
       if (e.status === 'fait') {
-        const closed = dans(e.modified)
+        const closed = oneOf(e.modified)
         if (closed) closed.fermees++
       }
     } else if (isMeeting(e)) {
-      const reunion = dans(e.date)
+      const reunion = oneOf(e.date)
       if (reunion) reunion.reunions++
     }
   }
@@ -195,7 +195,7 @@ export function actionableActions(entities: Entity[]): Action[] {
   )
   return entities
     .filter(isAction)
-    .filter(isActionnable)
+    .filter(isActionable)
     .filter((a) => !a.project || !dormantOnes.has(a.project))
 }
 

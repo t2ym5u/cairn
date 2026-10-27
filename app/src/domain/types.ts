@@ -162,5 +162,5 @@ export const isActionOpen = (a: Action): boolean =>
  * The distinction `isActionOpen` cannot make, and the one the dashboard needs:
  * « how many do I have » is a number, « what can I do » is an answer.
  */
-export const isActionnable = (a: Action): boolean =>
+export const isActionable = (a: Action): boolean =>
   a.status === 'a-faire' || a.status === 'en-cours'

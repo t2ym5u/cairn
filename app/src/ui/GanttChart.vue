@@ -23,7 +23,7 @@ const props = defineProps<{
   echelle: { weeks: number; width: number }
   anchor: Date
   /** Whether closed projects are drawn. */
-  tout?: boolean
+  whole?: boolean
 }>()
 const emit = defineEmits<{ choose: [id: string] }>()
 
@@ -31,7 +31,7 @@ const window = computed(() => windowFrom(props.anchor, props.echelle.weeks))
 
 const diagramme = computed(() =>
   gantt(props.entities, window.value.start, window.value.dayCount, {
-    tout: props.tout ?? false,
+    whole: props.whole ?? false,
   }),
 )
 
@@ -180,10 +180,10 @@ const tooltip = (l: (typeof diagramme.value.rows)[number]) => {
             >
               <!-- avancement d'un project, en surimpression -->
               <span
-                v-if="l.level === 0 && l.avancement !== null"
+                v-if="l.level === 0 && l.progressOf !== null"
                 class="block h-full rounded-sm"
                 :style="{
-                  width: `${l.avancement * 100}%`,
+                  width: `${l.progressOf * 100}%`,
                   background: 'color-mix(in oklab, var(--th-texte) 35%, transparent)',
                 }"
               />

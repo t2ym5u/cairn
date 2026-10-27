@@ -253,7 +253,7 @@ export const DEFAULTS: Settings = {
 const CLE = 'personal-hub.reglages'
 const HEXA = /^#[0-9a-f]{6}$/i
 
-const dans = <T>(values: readonly T[], v: unknown, defaut: T): T =>
+const oneOf = <T>(values: readonly T[], v: unknown, defaut: T): T =>
   values.includes(v as T) ? (v as T) : defaut
 
 const integer = (v: unknown, defaut: number, min: number, max: number): number => {
@@ -281,8 +281,8 @@ export function normalise(raw: unknown): Settings {
   }
 
   return {
-    theme: dans(THEMES, o.theme, DEFAULTS.theme),
-    baseCustom: dans(['clair', 'sombre'] as const, o.baseCustom, DEFAULTS.baseCustom),
+    theme: oneOf(THEMES, o.theme, DEFAULTS.theme),
+    baseCustom: oneOf(['clair', 'sombre'] as const, o.baseCustom, DEFAULTS.baseCustom),
     palette,
     accent:
       typeof o.accent === 'string' && HEXA.test(o.accent) ? o.accent : DEFAULTS.accent,
@@ -319,7 +319,7 @@ export function normalise(raw: unknown): Settings {
       typeof o.raccourciCapture === 'string' && o.raccourciCapture.trim()
         ? o.raccourciCapture.trim()
         : DEFAULTS.raccourciCapture,
-    editeurCode: dans(EDITEURS_INTERNE, o.editeurCode, DEFAULTS.editeurCode),
+    editeurCode: oneOf(EDITEURS_INTERNE, o.editeurCode, DEFAULTS.editeurCode),
     calendriers: calendriers(o.calendriers),
     calendrierMinutes: integer(o.calendrierMinutes, DEFAULTS.calendrierMinutes, 0, 1440),
     vaults: vaults(o.vaults),
@@ -333,18 +333,18 @@ export function normalise(raw: unknown): Settings {
         ? o.modeleEmbedding.trim()
         : DEFAULTS.modeleEmbedding,
 
-    langueUI: dans(UI_LANGUAGES, o.langueUI, DEFAULTS.langueUI),
+    langueUI: oneOf(UI_LANGUAGES, o.langueUI, DEFAULTS.langueUI),
     formatageAuto: boolean(o.formatageAuto, DEFAULTS.formatageAuto),
     formatRules: formatRules(o.formatRules),
     lintNotes: boolean(o.lintNotes, DEFAULTS.lintNotes),
     callouts: callouts(o.callouts),
-    modeNoteDefaut: dans(NOTE_MODES, o.modeNoteDefaut, DEFAULTS.modeNoteDefaut),
-    langueTranscription: dans(
+    modeNoteDefaut: oneOf(NOTE_MODES, o.modeNoteDefaut, DEFAULTS.modeNoteDefaut),
+    langueTranscription: oneOf(
       LANGUAGES,
       o.langueTranscription,
       DEFAULTS.langueTranscription,
     ),
-    moteurExtraction: dans(ENGINES, o.moteurExtraction, DEFAULTS.moteurExtraction),
+    moteurExtraction: oneOf(ENGINES, o.moteurExtraction, DEFAULTS.moteurExtraction),
     modeleWhisper:
       typeof o.modeleWhisper === 'string' ? o.modeleWhisper : DEFAULTS.modeleWhisper,
     diarisation: boolean(o.diarisation, DEFAULTS.diarisation),

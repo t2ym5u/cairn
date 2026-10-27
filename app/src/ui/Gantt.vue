@@ -18,7 +18,7 @@ const SCALES = [
 
 const echelle = ref<(typeof SCALES)[number]>(SCALES[1])
 const anchor = ref(new Date())
-const tout = ref(false)
+const whole = ref(false)
 
 function move(sens: -1 | 1) {
   const d = new Date(anchor.value)
@@ -33,7 +33,7 @@ function move(sens: -1 | 1) {
       <h1 class="text-xl font-semibold">{{ t('gantt.gantt') }}</h1>
 
       <label class="flex items-center gap-1.5 text-xs text-doux">
-        <input v-model="tout" type="checkbox" />
+        <input v-model="whole" type="checkbox" />
         {{ t('gantt.projetsClos') }}
       </label>
 
@@ -69,7 +69,7 @@ function move(sens: -1 | 1) {
       :entities="entities"
       :echelle="echelle"
       :anchor="anchor"
-      :tout="tout"
+      :tout="whole"
       @choose="emit('choose', $event)"
     />
   </div>

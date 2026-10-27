@@ -24,7 +24,7 @@ const props = defineProps<{
 const emit = defineEmits<{ transcribed: [markdown: string] }>()
 
 const busy = ref(false)
-const avancement = ref(0)
+const progressOf = ref(0)
 const error = ref<string>()
 const settings = useSettings()
 const spokenLang = ref<string>(settings.value.langueTranscription)
@@ -38,7 +38,7 @@ const spokenLang = ref<string>(settings.value.langueTranscription)
  * only once `available()` says yes — a checkbox that always fails is worse
  * than no checkbox.
  */
-const diarisable = ref(false)
+const canDiarize = ref(false)
 const separateSpeakers = ref(settings.value.diarisation)
 /** Phase shown while running: the two tools run one after the other. */
 const phase = ref<'transcription' | 'diarisation'>('transcription')
@@ -46,26 +46,26 @@ const phase = ref<'transcription' | 'diarisation'>('transcription')
 const voices = ref<string[]>([])
 
 onMounted(async () => {
-  if (settings.value.transcription) diarisable.value = await props.diarizer.available()
+  if (settings.value.transcription) canDiarize.value = await props.diarizer.available()
 })
 
 async function transcribe() {
   if (!props.meeting.audio) return
   busy.value = true
-  avancement.value = 0
+  progressOf.value = 0
   error.value = undefined
   try {
     phase.value = 'transcription'
     const segments = await props.transcriber.transcribe(props.meeting.audio, {
       spokenLang: spokenLang.value,
-      progression: (p) => (avancement.value = p),
+      progression: (p) => (progressOf.value = p),
     })
     if (!segments.length) {
       error.value = t('transcription.aucuneParoleDetectee')
       return
     }
 
-    if (!(diarisable.value && separateSpeakers.value)) {
+    if (!(canDiarize.value && separateSpeakers.value)) {
       voices.value = []
       emit('transcribed', toMarkdown(segments))
       return
@@ -117,7 +117,7 @@ async function transcribe() {
       </select>
 
       <label
-        v-if="diarisable"
+        v-if="canDiarize"
         class="flex items-center gap-1.5 text-xs text-doux"
         :title="t('transcription.attribuerChaquePassageAUn')"
       >
@@ -154,7 +154,7 @@ async function transcribe() {
           class="h-full rounded-r-[4px] transition-[width]"
           :class="phase === 'diarisation' ? 'animate-pulse' : ''"
           :style="{
-            width: phase === 'diarisation' ? '100%' : `${avancement * 100}%`,
+            width: phase === 'diarisation' ? '100%' : `${progressOf * 100}%`,
             background: 'var(--viz-serie-1)',
           }"
         />
@@ -164,7 +164,7 @@ async function transcribe() {
           {{ t('transcription.identificationDesIntervenants') }}
         </template>
         <template v-else>
-          Transcription en cours — {{ Math.round(avancement * 100) }} %
+          Transcription en cours — {{ Math.round(progressOf * 100) }} %
         </template>
       </p>
     </div>

@@ -84,11 +84,12 @@ describe('noteContributions', () => {
   })
 
   it('shows extraction only once the transcription is written', () => {
-    const sans = noteContributions(FEATURES, contexte()).map((a) => a.id)
-    const withIt = noteContributions(FEATURES, contexte({ transcription: 'du texte' })).map(
-      (a) => a.id,
-    )
-    expect(sans).not.toContain('extraction')
+    const without = noteContributions(FEATURES, contexte()).map((a) => a.id)
+    const withIt = noteContributions(
+      FEATURES,
+      contexte({ transcription: 'du texte' }),
+    ).map((a) => a.id)
+    expect(without).not.toContain('extraction')
     expect(withIt).toContain('extraction')
   })
 
@@ -114,10 +115,7 @@ describe('noteContributions', () => {
 
   it('joins the host’s handlers to the component’s props', () => {
     const onTranscribed = () => {}
-    const apports = noteContributions(
-      FEATURES,
-      contexte({ events: { onTranscribed } }),
-    )
+    const apports = noteContributions(FEATURES, contexte({ events: { onTranscribed } }))
     const a = apports.find((x) => x.id === 'transcription')!
     expect(a.props.onTranscribed).toBe(onTranscribed)
     expect(a.props.meeting).toBeDefined()

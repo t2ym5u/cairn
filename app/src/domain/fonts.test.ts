@@ -10,7 +10,7 @@ describe('quoteFamily', () => {
     expect(quoteFamily('Berkeley Mono')).toBe('"Berkeley Mono"')
   })
 
-  it("neutralises an attempted CSS injection", () => {
+  it('neutralises an attempted CSS injection', () => {
     // Without this scrubbing, a typed name could close the declaration and open
     // another one.
     expect(quoteFamily('a; color: red')).toBe('"a color red"')

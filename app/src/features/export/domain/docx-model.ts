@@ -144,9 +144,7 @@ export function toBlocks(markdown: string): Block[] {
       const m = quote[1].match(MARKER)
       out.push({
         genre: 'citation',
-        textOf: m
-          ? `${m[1].toUpperCase()} — ${quote[1].slice(m[0].length)}`
-          : quote[1],
+        textOf: m ? `${m[1].toUpperCase()} — ${quote[1].slice(m[0].length)}` : quote[1],
       })
       continue
     }

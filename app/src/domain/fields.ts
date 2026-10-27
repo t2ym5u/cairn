@@ -111,7 +111,12 @@ const OWN: Record<EntityType, EditableField[]> = {
       controle: 'references',
       target: 'personne',
     },
-    { key: 'projects', label: 'field.projects', controle: 'references', target: 'projet' },
+    {
+      key: 'projects',
+      label: 'field.projects',
+      controle: 'references',
+      target: 'projet',
+    },
     { key: 'transcribedAt', label: 'field.transcribedAt', controle: 'lecture' },
     { key: 'audio', label: 'field.audio', controle: 'lecture' },
   ],

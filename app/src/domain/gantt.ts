@@ -34,7 +34,7 @@ export interface GanttRow {
   deborde: { before: boolean; after: boolean }
   milestones: { title: string; index: number; reached: boolean }[]
   /** Progress of a project, `null` when it has no actions at all. */
-  avancement: number | null
+  progressOf: number | null
   finished: boolean
 }
 
@@ -91,7 +91,7 @@ function place(
 
 export interface GanttOptions {
   /** Include finished and abandoned projects. */
-  tout?: boolean
+  whole?: boolean
 }
 
 /**
@@ -116,7 +116,7 @@ export function gantt(
   const actions = entities.filter(isAction)
   const projects = entities
     .filter(isProject)
-    .filter((p) => options.tout || (p.status !== 'termine' && p.status !== 'abandonne'))
+    .filter((p) => options.whole || (p.status !== 'termine' && p.status !== 'abandonne'))
     .sort((a, b) => (a.start ?? a.due ?? '').localeCompare(b.start ?? b.due ?? ''))
 
   const addAction = (a: Action) => {
@@ -127,7 +127,7 @@ export function gantt(
       level: 1,
       ...pos,
       milestones: [],
-      avancement: null,
+      progressOf: null,
       finished: !isActionOpen(a),
     })
   }
@@ -152,7 +152,7 @@ export function gantt(
             reached: j.reached,
           }))
           .filter((j) => j.index >= 0 && j.index < dayCount),
-        avancement: progress.get(project.id) ?? null,
+        progressOf: progress.get(project.id) ?? null,
         finished: project.status === 'termine' || project.status === 'abandonne',
       })
     }

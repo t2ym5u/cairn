@@ -28,11 +28,11 @@ export function replaceLinks(content: string, ancien: string, fresh: string): st
     if (!targetsEntity(target, ancien)) return integer
 
     const keepExtension = /\.md$/i.test(target.trim())
-    const remplacement = keepExtension ? fresh : withoutExtension(fresh)
+    const replacement = keepExtension ? fresh : withoutExtension(fresh)
     const tail = [
       anchor !== undefined ? `#${anchor}` : '',
       alias !== undefined ? `|${alias}` : '',
     ]
-    return `[[${remplacement}${tail.join('')}]]`
+    return `[[${replacement}${tail.join('')}]]`
   })
 }

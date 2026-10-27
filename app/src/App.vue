@@ -1060,16 +1060,16 @@ async function refreshCalendars() {
   const jusqu = new Date()
   jusqu.setMonth(jusqu.getMonth() + 2)
 
-  const tous: CalendarEvent[] = []
+  const all: CalendarEvent[] = []
   const errors: string[] = []
   for (const c of activeOnes) {
     try {
-      tous.push(...parseIcs(await p.calendrier.recuperer(c.url), c.name, depuis, jusqu))
+      all.push(...parseIcs(await p.calendrier.recuperer(c.url), c.name, depuis, jusqu))
     } catch (e) {
       errors.push(`${c.name} : ${messageOf(e, t)}`)
     }
   }
-  calendarEvents.value = tous
+  calendarEvents.value = all
   calendarErrors.value = errors
   calendarLoaded.value = Date.now()
 }

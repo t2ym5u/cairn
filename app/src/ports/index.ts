@@ -99,7 +99,7 @@ export interface Criterion {
   text?: string
   types?: EntityType[]
   project?: string
-  /** Contexte de travail. Absent : tous contextes. */
+  /** Contexte de travail. Absent : all contextes. */
   context?: string
   statuts?: string[]
   tags?: string[]
