@@ -64,7 +64,10 @@ const overlap = (a: Segment | SpeakerTurn, b: SpeakerTurn): number =>
  * A segment overlapping nothing keeps no speaker — saying « unknown » is more
  * honest than attributing it to the nearest neighbour.
  */
-export function attribute(segments: Segment[], tours: SpeakerTurn[]): AttributedSegment[] {
+export function attribute(
+  segments: Segment[],
+  tours: SpeakerTurn[],
+): AttributedSegment[] {
   return segments.map((s) => {
     let best: string | undefined
     let max = 0

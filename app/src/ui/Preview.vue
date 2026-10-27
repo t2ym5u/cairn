@@ -12,6 +12,7 @@ import type { IndexPort, RunnerPort } from '../ports'
 import BlocHub from '../features/hub/ui/HubBlock.vue'
 import BlocMermaid from '../features/diagrams/ui/MermaidBlock.vue'
 import CelluleCode from '../features/cells/ui/CodeCell.vue'
+import { intentionDuClic } from '../domain/preview-click'
 import { useT } from './i18n-context'
 import { useReglages } from './settings-context'
 
@@ -81,28 +82,55 @@ const libelle = (s: NoteSection) => headingOf(s)
 /** A disabled feature renders the block as it stands, rather than hiding it. */
 const raw = (text: string) => text
 
+/** Absolute line of a checkbox: its own, plus the offset of the section it sits in. */
+function ligneAbsolue(case_: HTMLElement): number {
+  const section = case_.closest<HTMLElement>('[data-ligne-section]')
+  return Number(section?.dataset.ligneSection ?? 0) + Number(case_.dataset.ligne)
+}
+
 /**
  * Wikilinks and checkboxes are rendered as HTML: clicks are caught by
  * delegation, which is also what lets a section carry its own line offset.
+ *
+ * A click anywhere on a task's line ticks it — the box alone is a very small
+ * target. `intentionDuClic` holds the ordering that keeps that from stealing
+ * clicks aimed at the box or at a link inside the task's text.
  */
 function surClic(e: MouseEvent) {
   const html = e.target as HTMLElement
 
-  const tache = html.closest<HTMLInputElement>('input.tache[data-ligne]')
-  if (tache) {
-    // The source is the truth: the box is redrawn from the saved note, never
-    // from the click. A rejected toggle must not leave a ticked box behind.
-    e.preventDefault()
-    const section = tache.closest<HTMLElement>('[data-ligne-section]')
-    const base = Number(section?.dataset.ligneSection ?? 0)
-    emit('tache', base + Number(tache.dataset.ligne))
-    return
-  }
+  const case_ = html.closest<HTMLInputElement>('input.tache[data-ligne]')
+  const lien = html.closest<HTMLElement>('[data-lien]')
+  const item = html.closest<HTMLElement>('li.tache-item')
+  // La case de cet élément, et pas celle d'une sous-tâche : `closest` a déjà
+  // rendu le `li` le plus intérieur.
+  const sienne = item?.querySelector<HTMLInputElement>('input.tache[data-ligne]')
 
-  const cible = html.closest<HTMLElement>('[data-lien]')
-  if (!cible) return
-  e.preventDefault()
-  emit('choose', cible.dataset.lien!)
+  switch (
+    intentionDuClic({
+      surCase: !!case_,
+      surLien: !!lien,
+      dansTache: !!sienne,
+      selection: !!window.getSelection()?.toString(),
+    })
+  ) {
+    case 'case':
+      // The source is the truth: the box is redrawn from the saved note, never
+      // from the click. A rejected toggle must not leave a ticked box behind.
+      e.preventDefault()
+      emit('tache', ligneAbsolue(case_!))
+      return
+    case 'lien':
+      e.preventDefault()
+      emit('choose', lien!.dataset.lien!)
+      return
+    case 'tache':
+      e.preventDefault()
+      emit('tache', ligneAbsolue(sienne!))
+      return
+    default:
+      return
+  }
 }
 </script>
 

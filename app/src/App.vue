@@ -22,12 +22,7 @@ import { applyTemplate, templates as survey, blockTemplates } from './domain/tem
 import { demoVault } from './domain/demo'
 import { ErreurAffichable } from './domain/errors'
 import { seedFiles, shapeOf } from './domain/onboarding'
-import {
-  actionFromNote,
-  existingFolders,
-  freeId,
-  newEntity,
-} from './domain/creation'
+import { actionFromNote, existingFolders, freeId, newEntity } from './domain/creation'
 import { replaceLinks } from './domain/rename'
 import type { Entity, Meeting, EntityType } from './domain/types'
 import { describeOperation, folderOf } from './features/journal/domain/journal'
@@ -319,11 +314,7 @@ async function save(entity: Entity) {
     (entity as { status?: string }).status === 'actif' &&
     (avant as { status?: string } | undefined)?.status !== 'actif'
   if (rouvre) {
-    const refus = canOpenProject(
-      entities.value,
-      settings.value.limiteProjets,
-      entity.id,
-    )
+    const refus = canOpenProject(entities.value, settings.value.limiteProjets, entity.id)
     if (refus) {
       refusProjet.value = { refus, reprendre: () => void ecrire(entity) }
       return
@@ -1073,9 +1064,7 @@ async function rafraichirCalendriers() {
   const erreurs: string[] = []
   for (const c of activeOnes) {
     try {
-      tous.push(
-        ...parseIcs(await p.calendrier.recuperer(c.url), c.name, depuis, jusqu),
-      )
+      tous.push(...parseIcs(await p.calendrier.recuperer(c.url), c.name, depuis, jusqu))
     } catch (e) {
       erreurs.push(`${c.name} : ${messageDe(e, t)}`)
     }

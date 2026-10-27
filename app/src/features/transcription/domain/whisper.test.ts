@@ -16,9 +16,7 @@ describe('parseLine', () => {
   })
 
   it('ignore les lignes de journal et les bannières', () => {
-    expect(
-      parseLine('whisper_init_from_file_with_params_no_state: loading'),
-    ).toBeNull()
+    expect(parseLine('whisper_init_from_file_with_params_no_state: loading')).toBeNull()
     expect(parseLine('')).toBeNull()
   })
 
@@ -58,9 +56,7 @@ describe('parseOutput', () => {
 
 describe('toMarkdown', () => {
   it('horodate chaque segment en minutes et seconds', () => {
-    expect(toMarkdown([{ start: 65, end: 70, text: 'Salut' }])).toBe(
-      '**[01:05]** Salut',
-    )
+    expect(toMarkdown([{ start: 65, end: 70, text: 'Salut' }])).toBe('**[01:05]** Salut')
   })
 })
 

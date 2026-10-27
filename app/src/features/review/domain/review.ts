@@ -131,11 +131,7 @@ export function daysSince(last: string, maintenant = Date.now()): number | null 
  * A vault that has never been reviewed is due: the first review is the one
  * that matters most, and waiting a week to suggest it wastes that week.
  */
-export function reviewDue(
-  last: string,
-  cadence = 7,
-  maintenant = Date.now(),
-): boolean {
+export function reviewDue(last: string, cadence = 7, maintenant = Date.now()): boolean {
   if (!last) return true
   const jours = daysSince(last, maintenant)
   return jours === null || jours >= cadence

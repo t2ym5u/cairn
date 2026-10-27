@@ -146,7 +146,8 @@ const LIBELLE_THEME: Record<(typeof THEMES)[number], string> = {
   custom: 'theme.custom',
 }
 /** Transcription languages, translated like any other displayed label. */
-const libelleLangue = (l: (typeof LANGUAGES)[number]): string => t(`settings.language.${l}`)
+const libelleLangue = (l: (typeof LANGUAGES)[number]): string =>
+  t(`settings.language.${l}`)
 const LIBELLE_MOTEUR: Record<(typeof ENGINES)[number], string> = {
   ollama: 'Ollama (local)',
   claude: 'Claude (API)',

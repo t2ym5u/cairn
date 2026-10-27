@@ -27,13 +27,7 @@ describe('listTasks', () => {
   })
 
   it('lit l’état, majuscule comprise', () => {
-    expect(listTasks(NOTE).map((t) => t.fait)).toEqual([
-      false,
-      true,
-      false,
-      false,
-      true,
-    ])
+    expect(listTasks(NOTE).map((t) => t.fait)).toEqual([false, true, false, false, true])
   })
 
   it('ignore ce qui est dans une clôture de code', () => {
@@ -42,8 +36,7 @@ describe('listTasks', () => {
 })
 
 describe('toggleTask', () => {
-  const ligneDe = (texte: string) =>
-    listTasks(NOTE).find((t) => t.texte === texte)!.ligne
+  const ligneDe = (texte: string) => listTasks(NOTE).find((t) => t.texte === texte)!.ligne
 
   it('coche et décoche, sans toucher au reste', () => {
     const coche = toggleTask(NOTE, ligneDe('écrire'))

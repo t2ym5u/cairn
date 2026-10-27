@@ -12,10 +12,7 @@ import {
 } from './external-editor'
 import { CHOIX, CUSTOM, stackOf, type FontRole } from './fonts'
 import { calloutCss, resolveCallouts, TYPE_VALIDE, type Callout } from './callouts'
-import {
-  DEFAULT_RULES,
-  type FormatRules,
-} from '../features/formatting/domain/format'
+import { DEFAULT_RULES, type FormatRules } from '../features/formatting/domain/format'
 import { UI_LANGUAGES, type UiLanguage } from './i18n'
 
 export { CHOIX as POLICES, CUSTOM, type FontRole } from './fonts'
@@ -294,9 +291,7 @@ export function normalise(raw: unknown): Settings {
     polices: roles(
       o.polices,
       (role, v) =>
-        v === CUSTOM || CHOIX[role].some((p) => p.key === v)
-          ? v
-          : DEFAULTS.polices[role],
+        v === CUSTOM || CHOIX[role].some((p) => p.key === v) ? v : DEFAULTS.polices[role],
       (role) => DEFAULTS.polices[role],
     ),
     policesPerso: roles(

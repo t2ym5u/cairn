@@ -37,8 +37,7 @@ const diagramme = computed(() =>
 
 const aujourdhui = computed(() => {
   const i = Math.round(
-    (new Date(isoDay(new Date())).getTime() -
-      new Date(diagramme.value.start).getTime()) /
+    (new Date(isoDay(new Date())).getTime() - new Date(diagramme.value.start).getTime()) /
       86_400_000,
   )
   return i >= 0 && i < diagramme.value.dayCount ? i : null
@@ -75,7 +74,9 @@ const lundis = computed(() => {
   return out
 })
 
-const largeurTotale = computed(() => `${diagramme.value.dayCount * props.echelle.width}px`)
+const largeurTotale = computed(
+  () => `${diagramme.value.dayCount * props.echelle.width}px`,
+)
 
 const dateOf = (i: number) => isoDay(decaler(window.value.start, i))
 

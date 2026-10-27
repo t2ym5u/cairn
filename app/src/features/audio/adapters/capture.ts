@@ -122,8 +122,7 @@ export class AudioCapture implements AudioPort {
     if (!recorder) throw new ErreurAffichable('erreur.aucunEnregistrementEnCours')
 
     const octets = await new Promise<Uint8Array>((resolve, rejeter) => {
-      recorder.onerror = () =>
-        rejeter(new ErreurAffichable('erreur.echecEnregistrement'))
+      recorder.onerror = () => rejeter(new ErreurAffichable('erreur.echecEnregistrement'))
       recorder.onstop = async () => {
         const blob = new Blob(this.#parts, { type: recorder.mimeType })
         resolve(new Uint8Array(await blob.arrayBuffer()))

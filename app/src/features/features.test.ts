@@ -85,10 +85,9 @@ describe('noteContributions', () => {
 
   it('n’affiche l’extraction qu’une fois la transcription écrite', () => {
     const sans = noteContributions(FEATURES, contexte()).map((a) => a.id)
-    const avec = noteContributions(
-      FEATURES,
-      contexte({ transcription: 'du texte' }),
-    ).map((a) => a.id)
+    const avec = noteContributions(FEATURES, contexte({ transcription: 'du texte' })).map(
+      (a) => a.id,
+    )
     expect(sans).not.toContain('extraction')
     expect(avec).toContain('extraction')
   })

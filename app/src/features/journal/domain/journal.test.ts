@@ -44,9 +44,9 @@ describe('describe', () => {
   })
 
   it('accorde le singulier', () => {
-    expect(describeOperation({ kind: 'tag-delete', from: 'veille', notes: ['n0.md'] })).toBe(
-      'Tag #veille retiré de 1 note',
-    )
+    expect(
+      describeOperation({ kind: 'tag-delete', from: 'veille', notes: ['n0.md'] }),
+    ).toBe('Tag #veille retiré de 1 note')
   })
 })
 

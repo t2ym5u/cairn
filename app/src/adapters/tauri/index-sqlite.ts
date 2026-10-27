@@ -19,11 +19,7 @@ import type {
 import { readField } from '../../domain/fields'
 import { aggregateQuery, searchQuery } from './sql'
 import { ErreurAffichable } from '../../domain/errors'
-import {
-  nearest,
-  toBytes,
-  toVector,
-} from '../../features/semantic/domain/embedding'
+import { nearest, toBytes, toVector } from '../../features/semantic/domain/embedding'
 
 const PREFIXE = 'sqlite:cairn-index'
 

@@ -293,7 +293,16 @@ body {
 }
 /* Tâches : la puce disparaît, la case la remplace. */
 .prose-note li.tache-item {
-  @apply list-none -ml-5 flex items-baseline gap-2;
+  @apply list-none -ml-5 flex items-baseline gap-2 rounded cursor-pointer;
+}
+/* Toute la ligne coche : le survol dit où porte le clic. */
+.prose-note li.tache-item:hover {
+  @apply bg-survol;
+}
+/* Sauf ce qui a sa propre cible : un lien dans le texte d'une tâche. */
+.prose-note li.tache-item a,
+.prose-note li.tache-item [data-lien] {
+  @apply cursor-pointer;
 }
 .prose-note input.tache {
   @apply mt-0.5 shrink-0 cursor-pointer;

@@ -49,9 +49,7 @@ describe('calloutCss', () => {
 
   /** Une valeur venue des réglages ne doit pas pouvoir sortir de sa déclaration. */
   it('neutralise ce qui s’échapperait de la règle', () => {
-    const css = calloutCss([
-      { type: 'x', couleur: 'red}body{display:none', icone: '"' },
-    ])
+    const css = calloutCss([{ type: 'x', couleur: 'red}body{display:none', icone: '"' }])
     expect(css).not.toContain('body{display:none')
     expect(css.match(/\{/g)!.length).toBe(css.match(/\}/g)!.length)
   })

@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
-import {
-  archivable,
-  archivePath,
-  restoredPath,
-  isArchived,
-  leftBehind,
-} from './archive'
+import { archivable, archivePath, restoredPath, isArchived, leftBehind } from './archive'
 
 const MAINTENANT = Date.parse('2026-10-27T12:00:00Z')
 const ilYA = (jours: number) =>

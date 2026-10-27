@@ -83,10 +83,7 @@ function outsideFence(lignes: string[]): boolean[] {
   return out
 }
 
-export function formater(
-  markdown: string,
-  regles: FormatRules = DEFAULT_RULES,
-): string {
+export function formater(markdown: string, regles: FormatRules = DEFAULT_RULES): string {
   const { header, corps } = separer(markdown)
   let lignes = corps.split('\n')
   const libre = outsideFence(lignes)

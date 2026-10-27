@@ -110,7 +110,12 @@ describe('thème personnalisé', () => {
   it('pose la base demandée puis écrase les tokens redéfinis', () => {
     const el = document.createElement('html')
     apply(
-      { ...DEFAULTS, theme: 'custom', baseCustom: 'sombre', palette: { fond: '#101010' } },
+      {
+        ...DEFAULTS,
+        theme: 'custom',
+        baseCustom: 'sombre',
+        palette: { fond: '#101010' },
+      },
       el,
     )
     expect(el.getAttribute('data-theme')).toBe('dark')

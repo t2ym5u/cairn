@@ -6,7 +6,12 @@
  * a typo must produce a readable message inside the note rather than a crash.
  */
 import { parse as parseYaml } from 'yaml'
-import { QUERY_FIELDS, type QueryField, type Criterion, type AggregateCriterion } from '../../../ports'
+import {
+  QUERY_FIELDS,
+  type QueryField,
+  type Criterion,
+  type AggregateCriterion,
+} from '../../../ports'
 import { TYPES, type EntityType } from '../../../domain/types'
 
 /**
@@ -105,7 +110,9 @@ const borne = (v: unknown, key: string): { field: QueryField; value: string } =>
  * Validates an already decoded criteria object. Shared by ` ```hub ` blocks and
  * by the queries declared at the head of a code cell (ADR-0006).
  */
-export function parseCriterion(o: Record<string, unknown>): Criterion | AggregateCriterion {
+export function parseCriterion(
+  o: Record<string, unknown>,
+): Criterion | AggregateCriterion {
   for (const key of Object.keys(o)) {
     if (!CRITERION_KEYS.has(key) && !AGGREGATE_KEYS.has(key)) {
       throw new BlockError(`Clé inconnue « ${key} ».`)

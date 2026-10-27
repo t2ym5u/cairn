@@ -64,9 +64,7 @@ describe('applyTemplate', () => {
 
   it('laisse une variable inconnue telle quelle', () => {
     // A typo should show up in the resulting note, not vanish.
-    expect(applyTemplate('{{inexistant}}', { maintenant: quand })).toBe(
-      '{{inexistant}}',
-    )
+    expect(applyTemplate('{{inexistant}}', { maintenant: quand })).toBe('{{inexistant}}')
   })
 
   it('tolère les espaces dans les accolades', () => {

@@ -292,8 +292,7 @@ export function render(content: string, base?: string): string {
       if (s.genre === 'markdown') return s.html
       if (s.genre === 'cellule')
         return `<pre><code>${escapeHtml(s.cell.code)}</code></pre>`
-      if (s.genre === 'mermaid')
-        return `<pre><code>${escapeHtml(s.source)}</code></pre>`
+      if (s.genre === 'mermaid') return `<pre><code>${escapeHtml(s.source)}</code></pre>`
       if (s.genre === 'hub') {
         return `<pre><code>${escapeHtml(JSON.stringify(s.block.criterion, null, 2))}</code></pre>`
       }

@@ -6,7 +6,13 @@
  * a closed lookup table, values through bound parameters.
  */
 import { MARQUE_DEBUT, MARQUE_FIN } from '../../domain/search'
-import type { Aggregate, QueryField, Criterion, AggregateCriterion, Sort } from '../../ports'
+import type {
+  Aggregate,
+  QueryField,
+  Criterion,
+  AggregateCriterion,
+  Sort,
+} from '../../ports'
 import { ErreurAffichable } from '../../domain/errors'
 
 /** Closed field → column mapping. Any unknown field is rejected. */

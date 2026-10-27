@@ -30,7 +30,9 @@ watch(
         groupes.value = await props.index.agreger(block.criterion)
         entities.value = []
       } else {
-        entities.value = (await props.index.chercher(block.criterion)).map((r) => r.entity)
+        entities.value = (await props.index.chercher(block.criterion)).map(
+          (r) => r.entity,
+        )
         groupes.value = []
       }
     } catch (e) {

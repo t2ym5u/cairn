@@ -43,7 +43,8 @@ export function templates(entities: Entity[]): Template[] {
 export const noteTemplates = (list: Template[], type: EntityType): Template[] =>
   list.filter((m) => !m.block && (m.pourType === undefined || m.pourType === type))
 
-export const blockTemplates = (list: Template[]): Template[] => list.filter((m) => m.block)
+export const blockTemplates = (list: Template[]): Template[] =>
+  list.filter((m) => m.block)
 
 export interface Variables {
   title?: string

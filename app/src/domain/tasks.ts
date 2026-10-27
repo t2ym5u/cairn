@@ -80,9 +80,7 @@ export function toggleTask(markdown: string, ligne: number): string {
 }
 
 /** Done over total, or `null` when the note holds no task at all. */
-export function taskProgress(
-  markdown: string,
-): { faites: number; total: number } | null {
+export function taskProgress(markdown: string): { faites: number; total: number } | null {
   const taches = listTasks(markdown)
   if (!taches.length) return null
   return { faites: taches.filter((t) => t.fait).length, total: taches.length }

@@ -19,9 +19,7 @@ const projects = computed(() =>
     .sort((a, b) => a.title.localeCompare(b.title, 'fr')),
 )
 
-const months = computed(() =>
-  decisionLog(props.entities, project.value || undefined),
-)
+const months = computed(() => decisionLog(props.entities, project.value || undefined))
 
 const libelleMois = (key: string) =>
   new Date(`${key}-01T12:00:00`).toLocaleDateString(bcp47Tag(locale.value), {

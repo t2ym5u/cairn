@@ -21,12 +21,8 @@ describe('calendarDate', () => {
   })
 
   it('prend la date d’une réunion ou d’une décision', () => {
-    expect(calendarDate(e('r.md', 'type: reunion\ndate: 2026-02-02'))).toBe(
-      '2026-02-02',
-    )
-    expect(calendarDate(e('d.md', 'type: decision\ndate: 2026-02-03'))).toBe(
-      '2026-02-03',
-    )
+    expect(calendarDate(e('r.md', 'type: reunion\ndate: 2026-02-02'))).toBe('2026-02-02')
+    expect(calendarDate(e('d.md', 'type: decision\ndate: 2026-02-03'))).toBe('2026-02-03')
   })
 
   it('rend undefined pour ce qui n’a pas sa place sur un calendrier', () => {
