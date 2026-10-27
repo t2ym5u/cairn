@@ -11,6 +11,7 @@
  * declare: a label, a toggle, their permissions and their own messages.
  */
 import { audio } from './audio/feature'
+import { banner } from './banner/feature'
 import { calendar } from './calendar/feature'
 import { cells } from './cells/feature'
 import { diagrams } from './diagrams/feature'
@@ -28,6 +29,7 @@ import type { Fonctionnalite } from './types'
 
 /** Order matters: it is the order sections appear in a note. */
 export const FONCTIONNALITES: Fonctionnalite[] = [
+  banner,
   audio,
   transcription,
   extraction,

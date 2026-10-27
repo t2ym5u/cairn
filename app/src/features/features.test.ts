@@ -93,11 +93,16 @@ describe('apportsNote', () => {
     expect(avec).toContain('extraction')
   })
 
+  /**
+   * L'ordre relatif, pas la liste exacte : figer la liste casse le test à
+   * chaque fonctionnalité ajoutée, sans rien dire de ce qui compte ici.
+   */
   it('respecte l’ordre du registre : transcrire avant d’extraire', () => {
     const ids = apportsNote(FONCTIONNALITES, contexte({ transcription: 'du texte' })).map(
       (a) => a.id,
     )
-    expect(ids).toEqual(['transcription', 'extraction'])
+    expect(ids.indexOf('transcription')).toBeLessThan(ids.indexOf('extraction'))
+    expect(ids.indexOf('transcription')).toBeGreaterThanOrEqual(0)
   })
 
   it('retire ce qui est désactivé dans les réglages', () => {
@@ -110,7 +115,11 @@ describe('apportsNote', () => {
 
   it('joint les gestionnaires du host aux props du composant', () => {
     const onTranscribed = () => {}
-    const [a] = apportsNote(FONCTIONNALITES, contexte({ evenements: { onTranscribed } }))
+    const apports = apportsNote(
+      FONCTIONNALITES,
+      contexte({ evenements: { onTranscribed } }),
+    )
+    const a = apports.find((x) => x.id === 'transcription')!
     expect(a.props.onTranscribed).toBe(onTranscribed)
     expect(a.props.meeting).toBeDefined()
   })

@@ -125,6 +125,8 @@ export interface Reglages {
   vaults: Coffre[]
   /** Identifier of the open vault. */
   coffreActif: string
+  /** One line per note saying what it waits on and what it lacks. */
+  bandeauNote: boolean
   blocsHub: boolean
   /** Whether ```mermaid fences are rendered. */
   diagrammes: boolean
@@ -221,6 +223,7 @@ export const DEFAUTS: Reglages = {
   calendrierMinutes: 15,
   vaults: [],
   coffreActif: '',
+  bandeauNote: true,
   blocsHub: true,
   diagrammes: true,
   rechercheSemantique: false,
@@ -321,6 +324,7 @@ export function normalise(raw: unknown): Reglages {
     calendrierMinutes: entier(o.calendrierMinutes, DEFAUTS.calendrierMinutes, 0, 1440),
     vaults: vaults(o.vaults),
     coffreActif: typeof o.coffreActif === 'string' ? o.coffreActif : '',
+    bandeauNote: booleen(o.bandeauNote, DEFAUTS.bandeauNote),
     blocsHub: booleen(o.blocsHub, DEFAUTS.blocsHub),
     diagrammes: booleen(o.diagrammes, DEFAUTS.diagrammes),
     rechercheSemantique: booleen(o.rechercheSemantique, DEFAUTS.rechercheSemantique),
