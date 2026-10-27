@@ -18,7 +18,7 @@ const t = useT()
 
 const mentions = computed(() => banner(props.entity, { entities: props.entities }))
 
-const COULEUR: Record<Tone, string> = {
+const COLOUR: Record<Tone, string> = {
   alerte: 'text-alerte',
   information: 'text-doux',
   calme: 'text-faible',
@@ -30,7 +30,7 @@ const COULEUR: Record<Tone, string> = {
     v-if="mentions.length"
     class="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs"
   >
-    <span v-for="(m, i) in mentions" :key="i" :class="COULEUR[m.ton]">
+    <span v-for="(m, i) in mentions" :key="i" :class="COLOUR[m.ton]">
       {{ t(m.cle, m.params) }}
     </span>
   </p>

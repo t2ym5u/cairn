@@ -5,7 +5,7 @@ import { mergeVariables, preamble, type Variables } from '../domain/preamble'
 import type { Cell } from '../../../domain/render'
 import type { IndexPort, RunnerPort, QueryOutput } from '../../../ports'
 import { useT } from '../../../ui/i18n-context'
-import { messageDe } from '../../../domain/errors'
+import { messageOf } from '../../../domain/errors'
 
 const t = useT()
 
@@ -59,7 +59,7 @@ async function run() {
       .trim()
     if (text) emit('output', props.cell.end, text)
   } catch (e) {
-    error.value = messageDe(e, t)
+    error.value = messageOf(e, t)
   } finally {
     busy.value = false
   }

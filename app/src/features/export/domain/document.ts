@@ -31,13 +31,13 @@ export interface ExportDocument {
 }
 
 /** Groups notes by type, in the order the product thinks about them. */
-const ORDRE: string[] = ['projet', 'action', 'reunion', 'decision', 'note', 'personne']
+const ORDER: string[] = ['projet', 'action', 'reunion', 'decision', 'note', 'personne']
 
 export interface ExportOptions {
   titre: string
   locale: Locale
   /** Group by entity type and insert a heading per group. */
-  grouper?: boolean
+  groupBy?: boolean
   maintenant?: Date
   /** Human description of what was selected. */
   selection?: string
@@ -50,7 +50,7 @@ export interface ExportOptions {
  * and re-sorting here would quietly override a deliberate choice — exporting
  * a Gantt's rows in Gantt order, say.
  */
-export function construire(notes: Entity[], o: ExportOptions): ExportDocument {
+export function build(notes: Entity[], o: ExportOptions): ExportDocument {
   const maintenant = o.maintenant ?? new Date()
   const jour = formatDate(maintenant.toISOString(), o.locale, {
     day: 'numeric',
@@ -60,11 +60,11 @@ export function construire(notes: Entity[], o: ExportOptions): ExportDocument {
 
   const sections: ExportSection[] = []
 
-  if (o.grouper) {
+  if (o.groupBy) {
     const par = new Map<string, Entity[]>()
     for (const n of notes) par.set(n.type, [...(par.get(n.type) ?? []), n])
     const types = [...par.keys()].sort(
-      (a, b) => ORDRE.indexOf(a) - ORDRE.indexOf(b) || a.localeCompare(b),
+      (a, b) => ORDER.indexOf(a) - ORDER.indexOf(b) || a.localeCompare(b),
     )
     for (const type of types) {
       sections.push({ niveau: 1, titre: type, corps: '' })

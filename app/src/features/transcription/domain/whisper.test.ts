@@ -28,7 +28,7 @@ describe('parseLine', () => {
 })
 
 describe('a real line from whisper-cli 1.9.5', () => {
-  it("parses the output captured on the jfk.wav sample", () => {
+  it('parses the output captured on the jfk.wav sample', () => {
     // Line captured verbatim on 2026-10-21, to pin down the expected format.
     const brute =
       '[00:00:00.000 --> 00:00:10.500]   And so, my fellow Americans, ask not ' +

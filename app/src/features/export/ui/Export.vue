@@ -8,13 +8,13 @@
  * adding Pandoc to install, and LibreOffice opens `.docx` perfectly.
  */
 import { computed, ref } from 'vue'
-import { messageDe } from '../../../domain/errors'
+import { messageOf } from '../../../domain/errors'
 import type { Entity } from '../../../domain/types'
 import type { IndexPort, VaultPort } from '../../../ports'
 import { useLocale, useT } from '../../../ui/i18n-context'
 import { toDocx } from '../adapters/docx'
 import { print } from '../adapters/pdf'
-import { construire, fileName } from '../domain/document'
+import { build, fileName } from '../domain/document'
 import { resolveBlocks } from '../domain/resolve'
 
 const props = defineProps<{
@@ -25,14 +25,14 @@ const props = defineProps<{
   vault: VaultPort
   base?: string
 }>()
-const emit = defineEmits<{ fermer: []; ecrit: [chemin: string] }>()
+const emit = defineEmits<{ close: []; ecrit: [chemin: string] }>()
 
 const t = useT()
 const locale = useLocale()
 
 const titre = ref(props.notes.length === 1 ? props.notes[0].title : props.selection)
-const grouper = ref(props.notes.length > 1)
-const resoudre = ref(true)
+const groupBy = ref(props.notes.length > 1)
+const withResults = ref(true)
 const busy = ref(false)
 const error = ref<string>()
 
@@ -40,7 +40,7 @@ const plusieurs = computed(() => props.notes.length > 1)
 
 /** Builds the document, resolving the query blocks when asked. */
 async function document() {
-  const notes = resoudre.value
+  const notes = withResults.value
     ? await Promise.all(
         props.notes.map(async (n) => ({
           ...n,
@@ -49,10 +49,10 @@ async function document() {
       )
     : props.notes
 
-  return construire(notes, {
+  return build(notes, {
     titre: titre.value.trim() || props.selection,
     locale: locale.value,
-    grouper: grouper.value,
+    groupBy: groupBy.value,
     selection: props.selection,
   })
 }
@@ -62,9 +62,9 @@ async function enPdf() {
   error.value = undefined
   try {
     await print(await document(), props.base)
-    emit('fermer')
+    emit('close')
   } catch (e) {
-    error.value = messageDe(e, t)
+    error.value = messageOf(e, t)
   } finally {
     busy.value = false
   }
@@ -78,9 +78,9 @@ async function enDocx() {
     const chemin = `_exports/${fileName(doc.titre, 'docx')}`
     await props.vault.ecrireBinaire(chemin, await toDocx(doc))
     emit('ecrit', chemin)
-    emit('fermer')
+    emit('close')
   } catch (e) {
-    error.value = messageDe(e, t)
+    error.value = messageOf(e, t)
   } finally {
     busy.value = false
   }
@@ -102,15 +102,15 @@ const champ =
       <input v-model="titre" type="text" :class="`${champ} mb-3 w-full`" />
 
       <label v-if="plusieurs" class="mb-2 flex cursor-pointer items-center gap-2 text-sm">
-        <input v-model="grouper" type="checkbox" />
-        {{ t('export.grouper') }}
+        <input v-model="groupBy" type="checkbox" />
+        {{ t('export.groupBy') }}
       </label>
 
       <label class="mb-4 flex cursor-pointer items-start gap-2 text-sm">
-        <input v-model="resoudre" type="checkbox" class="mt-1" />
+        <input v-model="withResults" type="checkbox" class="mt-1" />
         <span class="min-w-0">
-          <span class="block">{{ t('export.resoudre') }}</span>
-          <span class="block text-xs text-doux">{{ t('export.resoudreAide') }}</span>
+          <span class="block">{{ t('export.resolveBlocks') }}</span>
+          <span class="block text-xs text-doux">{{ t('export.resolveBlocksHelp') }}</span>
         </span>
       </label>
 
@@ -131,9 +131,9 @@ const champ =
         </button>
         <button
           class="ml-auto rounded-md px-2 py-1 text-sm text-doux hover:bg-survol"
-          @click="emit('fermer')"
+          @click="emit('close')"
         >
-          {{ t('export.annuler') }}
+          {{ t('export.cancel') }}
         </button>
       </div>
 

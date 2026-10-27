@@ -77,7 +77,7 @@ export function canOpenProject(
   }
 }
 
-export const LIBELLE: Record<EntityType, string> = {
+export const LABEL: Record<EntityType, string> = {
   projet: 'type.projet',
   action: 'type.action',
   reunion: 'type.reunion',

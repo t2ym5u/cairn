@@ -9,10 +9,10 @@ import {
 } from '../domain/outline'
 import { splitRender } from '../domain/render'
 import type { IndexPort, RunnerPort } from '../ports'
-import BlocHub from '../features/hub/ui/HubBlock.vue'
+import HubBlock from '../features/hub/ui/HubBlock.vue'
 import BlocMermaid from '../features/diagrams/ui/MermaidBlock.vue'
 import CelluleCode from '../features/cells/ui/CodeCell.vue'
-import { intentionDuClic } from '../domain/preview-click'
+import { clickIntent } from '../domain/preview-click'
 import { useT } from './i18n-context'
 import { useSettings } from './settings-context'
 
@@ -29,7 +29,7 @@ const emit = defineEmits<{
   choose: [cible: string]
   output: [end: number, text: string]
   /** A checkbox was clicked, at this **absolute** line in the note. */
-  tache: [ligne: number]
+  task: [line: number]
 }>()
 
 const settings = useSettings()
@@ -57,7 +57,7 @@ const rendus = computed(() =>
   })),
 )
 
-function basculer(id: string) {
+function toggle(id: string) {
   const s = new Set(plies.value)
   if (s.has(id)) s.delete(id)
   else s.add(id)
@@ -83,9 +83,9 @@ const libelle = (s: NoteSection) => headingOf(s)
 const raw = (text: string) => text
 
 /** Absolute line of a checkbox: its own, plus the offset of the section it sits in. */
-function absoluteLine(case_: HTMLElement): number {
-  const section = case_.closest<HTMLElement>('[data-section-line]')
-  return Number(section?.dataset.sectionLine ?? 0) + Number(case_.dataset.ligne)
+function absoluteLine(box: HTMLElement): number {
+  const section = box.closest<HTMLElement>('[data-section-line]')
+  return Number(section?.dataset.sectionLine ?? 0) + Number(box.dataset.ligne)
 }
 
 /**
@@ -93,40 +93,40 @@ function absoluteLine(case_: HTMLElement): number {
  * delegation, which is also what lets a section carry its own line offset.
  *
  * A click anywhere on a task's line ticks it — the box alone is a very small
- * target. `intentionDuClic` holds the ordering that keeps that from stealing
+ * target. `clickIntent` holds the ordering that keeps that from stealing
  * clicks aimed at the box or at a link inside the task's text.
  */
 function onClick(e: MouseEvent) {
   const html = e.target as HTMLElement
 
-  const case_ = html.closest<HTMLInputElement>('input.tache[data-ligne]')
+  const box = html.closest<HTMLInputElement>('input.tache[data-ligne]')
   const lien = html.closest<HTMLElement>('[data-lien]')
   const item = html.closest<HTMLElement>('li.tache-item')
-  // La case de cet élément, et pas celle d'une sous-tâche : `closest` a déjà
-  // rendu le `li` le plus intérieur.
-  const sienne = item?.querySelector<HTMLInputElement>('input.tache[data-ligne]')
+  // This item's own box, not a subtask's: `closest` has already returned
+  // the innermost `li`.
+  const ownBox = item?.querySelector<HTMLInputElement>('input.tache[data-ligne]')
 
   switch (
-    intentionDuClic({
-      surCase: !!case_,
-      surLien: !!lien,
-      dansTache: !!sienne,
-      selection: !!window.getSelection()?.toString(),
+    clickIntent({
+      onBox: !!box,
+      onLink: !!lien,
+      inTask: !!ownBox,
+      selecting: !!window.getSelection()?.toString(),
     })
   ) {
-    case 'case':
+    case 'box':
       // The source is the truth: the box is redrawn from the saved note, never
       // from the click. A rejected toggle must not leave a ticked box behind.
       e.preventDefault()
-      emit('tache', absoluteLine(case_!))
+      emit('task', absoluteLine(box!))
       return
-    case 'lien':
+    case 'link':
       e.preventDefault()
       emit('choose', lien!.dataset.lien!)
       return
-    case 'tache':
+    case 'task':
       e.preventDefault()
-      emit('tache', absoluteLine(sienne!))
+      emit('task', absoluteLine(ownBox!))
       return
     default:
       return
@@ -147,14 +147,14 @@ function onClick(e: MouseEvent) {
 
     <template v-for="(r, k) in rendus" :key="r.section.id">
       <div v-if="visibles[k]" :data-section-line="r.section.ligneDebut">
-        <!-- Le titre, cliquable sur toute sa largeur. -->
+        <!-- The heading, clickable across its full width. -->
         <div v-if="r.section.level" class="group flex items-baseline gap-1">
           <button
             class="shrink-0 rounded px-0.5 text-xs text-faible opacity-0 transition-opacity hover:bg-survol group-hover:opacity-100"
             :class="plies.has(r.section.id) ? 'opacity-100' : ''"
             :title="t(plies.has(r.section.id) ? 'preview.deplier' : 'preview.replier')"
             :aria-expanded="!plies.has(r.section.id)"
-            @click="basculer(r.section.id)"
+            @click="toggle(r.section.id)"
           >
             {{ plies.has(r.section.id) ? '▸' : '▾' }}
           </button>
@@ -162,20 +162,20 @@ function onClick(e: MouseEvent) {
           <div
             class="prose-note min-w-0 flex-1 cursor-pointer"
             :title="libelle(r.section)"
-            @click="basculer(r.section.id)"
+            @click="toggle(r.section.id)"
             v-html="r.titre[0]?.genre === 'markdown' ? r.titre[0].html : ''"
           />
         </div>
 
         <template v-if="!plies.has(r.section.id)">
           <template v-for="(s, i) in r.segments" :key="i">
-            <!-- v-html : markdown-it, html désactivé -->
+            <!-- v-html: markdown-it, html disabled -->
             <div v-if="s.genre === 'markdown'" class="prose-note" v-html="s.html" />
             <pre
               v-else-if="s.genre === 'hub' && !settings.blocsHub"
               class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
               >{{ raw(JSON.stringify(s.block.criterion, null, 2)) }}</pre>
-            <BlocHub
+            <HubBlock
               v-else-if="s.genre === 'hub'"
               :block="s.block"
               :index="index"

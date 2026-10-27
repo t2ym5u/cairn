@@ -61,7 +61,7 @@ export const INSERTIONS: Insertion[] = [
   },
   {
     key: 'hub',
-    label: 'Bloc de requête',
+    label: 'Block de requête',
     alias: ['hub', 'requete', 'tableau', 'dashboard'],
     block: { genre: 'code', langage: 'hub', meta: '' },
   },
@@ -85,18 +85,18 @@ export const INSERTIONS: Insertion[] = [
   },
   {
     key: 'bloc-code',
-    label: 'Bloc de code',
+    label: 'Block de code',
     alias: ['code', 'snippet'],
     block: { genre: 'code', langage: '', meta: '' },
   },
 
   /*
-   * Encadrés et tableau : du Markdown, pas des nœuds à nous.
+   * Callouts and table: Markdown, not nodes of our own.
    *
-   * Un encadré est une citation dont la première ligne porte `[!type]` — la
-   * convention d'Obsidian. Obsidian les rend donc nativement, et un coffre
-   * ouvert ailleurs y lit une citation ordinaire plutôt qu'un bloc cassé.
-   * C'est la contrainte d'ADR-0001 qui dicte la forme, pas l'inverse.
+   * A callout is a quote whose first line carries `[!type]` — Obsidian's
+   * convention. Obsidian therefore renders them natively, and a vault opened
+   * elsewhere reads an ordinary quote rather than a broken block. It is
+   * ADR-0001's constraint that dictates the shape, not the other way round.
    */
   {
     key: 'note',

@@ -4,7 +4,7 @@ import { createPlatform } from './adapters'
 import { apply, load } from './domain/settings'
 import type { Platform } from './ports'
 import CaptureRapide from './features/quick-capture/ui/CaptureRapide.vue'
-import { messageDe } from './domain/errors'
+import { messageOf } from './domain/errors'
 import { resolveLocale, translator } from './domain/i18n'
 import { catalogue } from './i18n'
 import fr from './i18n/fr'
@@ -43,7 +43,7 @@ onMounted(async () => {
     const { platform: p } = await createPlatform()
     platform.value = p
   } catch (e) {
-    error.value = messageDe(e, t)
+    error.value = messageOf(e, t)
   }
 })
 </script>

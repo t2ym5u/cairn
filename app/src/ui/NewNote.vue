@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
 import { computed } from 'vue'
-import { LIBELLE } from '../domain/creation'
+import { LABEL } from '../domain/creation'
 import { noteTemplates, type Template } from '../domain/templates'
 import { TYPES, type EntityType } from '../domain/types'
 import { useT } from './i18n-context'
@@ -31,7 +31,7 @@ async function open() {
   field.value?.focus()
 }
 
-function valider() {
+function commit() {
   const t = title.value.trim()
   if (!t) return
   emit(
@@ -69,7 +69,7 @@ function valider() {
           "
           @click="type = ty"
         >
-          {{ t(LIBELLE[ty]) }}
+          {{ t(LABEL[ty]) }}
         </button>
       </div>
 
@@ -79,7 +79,7 @@ function valider() {
         type="text"
         :placeholder="t('newNote.titre')"
         class="w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
-        @keydown.enter="valider"
+        @keydown.enter="commit"
         @keydown.esc="ouvert = false"
       />
 
@@ -89,7 +89,7 @@ function valider() {
         list="dossiers-coffre"
         :placeholder="`Dossier — vide : ${type}s/`"
         class="mt-2 w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
-        @keydown.enter="valider"
+        @keydown.enter="commit"
         @keydown.esc="ouvert = false"
       />
       <datalist id="dossiers-coffre">
@@ -112,7 +112,7 @@ function valider() {
       <button
         class="mt-2 w-full rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
         :disabled="!title.trim()"
-        @click="valider"
+        @click="commit"
       >
         {{ t('newNote.creer') }}
       </button>

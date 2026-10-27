@@ -75,7 +75,7 @@ describe('grammaire de recherche', () => {
     expect(toFts('projet "compte rendu"')).toBe('"projet"* AND "compte rendu"')
   })
 
-  it("subtracts terms prefixed with a dash", () => {
+  it('subtracts terms prefixed with a dash', () => {
     expect(toFts('projet -archive')).toBe('"projet"* NOT ("archive")')
   })
 
@@ -83,13 +83,13 @@ describe('grammaire de recherche', () => {
     expect(toFts('a -"vieux dossier"')).toBe('"a"* NOT ("vieux dossier")')
   })
 
-  it("returns an empty query when there are only exclusions", () => {
+  it('returns an empty query when there are only exclusions', () => {
     // FTS5 rejects a purely negative query, and there would be nothing to
     // subtract from anyway.
     expect(toFts('-archive')).toBe('')
   })
 
-  it("neutralises FTS5 operators typed by the user", () => {
+  it('neutralises FTS5 operators typed by the user', () => {
     expect(toFts('a OR b')).toBe('"a"* AND "OR"* AND "b"*')
     expect(toFts('x* NEAR y')).toBe('"x*"* AND "NEAR"* AND "y"*')
   })

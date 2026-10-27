@@ -8,7 +8,7 @@
 import type { Entity } from './types'
 
 /** Replaces the entity with the same identifier, or appends it if new. */
-export function fusionner(list: Entity[], entity: Entity): Entity[] {
+export function merge(list: Entity[], entity: Entity): Entity[] {
   const i = list.findIndex((e) => e.id === entity.id)
   if (i < 0) return [...list, entity]
   const output = [...list]
@@ -30,10 +30,10 @@ export function reconcileTabs(
   active: string | undefined,
   vivants: Iterable<string>,
 ): { openIds: string[]; active: string | undefined } {
-  const existe = new Set(vivants)
-  const restants = openIds.filter((id) => existe.has(id))
+  const exists = new Set(vivants)
+  const restants = openIds.filter((id) => exists.has(id))
   return {
     openIds: restants,
-    active: active && existe.has(active) ? active : restants.at(-1),
+    active: active && exists.has(active) ? active : restants.at(-1),
   }
 }

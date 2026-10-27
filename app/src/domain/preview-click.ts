@@ -8,13 +8,13 @@
  * whole rule. Pure, so the ordering can be tested without a document.
  */
 
-export interface Clic {
+export interface Click {
   /** The click landed on the checkbox itself. */
-  surCase: boolean
+  onBox: boolean
   /** It landed on a link or a wikilink. */
-  surLien: boolean
+  onLink: boolean
   /** It landed somewhere inside a task's list item. */
-  dansTache: boolean
+  inTask: boolean
   /**
    * Text is selected.
    *
@@ -22,10 +22,10 @@ export interface Clic {
    * task because someone selected its words would be infuriating, and the
    * selection is the only evidence available that this is what happened.
    */
-  selection: boolean
+  selecting: boolean
 }
 
-export type Intention = 'case' | 'lien' | 'tache' | null
+export type Intent = 'box' | 'link' | 'task' | null
 
 /**
  * Decides, in order of how specific the target is.
@@ -33,9 +33,9 @@ export type Intention = 'case' | 'lien' | 'tache' | null
  * The checkbox wins over everything, a link wins over the line, and the line
  * only catches what nothing else wanted.
  */
-export function intentionDuClic(c: Clic): Intention {
-  if (c.surCase) return 'case'
-  if (c.surLien) return 'lien'
-  if (c.dansTache && !c.selection) return 'tache'
+export function clickIntent(c: Click): Intent {
+  if (c.onBox) return 'box'
+  if (c.onLink) return 'link'
+  if (c.inTask && !c.selecting) return 'task'
   return null
 }

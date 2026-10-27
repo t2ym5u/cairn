@@ -47,7 +47,7 @@ const fr: Messages = {
   'review.aujourdhui': 'aujourd’hui',
   'review.cetteSemaine': 'dans 7 jours',
   'review.abandonner': 'abandonner',
-  'review.reprendre': 'je reprends',
+  'review.resume': 'je reprends',
   'review.regle': 'c’est réglé',
   'review.mettreEnPause': 'mettre en pause',
   'review.clore': 'clore',

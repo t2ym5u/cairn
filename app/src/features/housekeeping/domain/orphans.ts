@@ -20,7 +20,7 @@ const REFERENCES = [
 ]
 
 /** A reference as written in a note, reduced to a vault path. */
-function normaliser(brut: string): string | null {
+function vaultPath(brut: string): string | null {
   const propre = decodeURI(brut.trim())
     .replace(/^asset:\/\/[^/]*\//, '')
     .replace(/^\.?\//, '')
@@ -36,7 +36,7 @@ export function referenced(contenus: string[]): Set<string> {
   for (const contenu of contenus) {
     for (const motif of REFERENCES) {
       for (const m of contenu.matchAll(motif)) {
-        const chemin = normaliser(m[1])
+        const chemin = vaultPath(m[1])
         if (chemin) out.add(chemin)
       }
     }

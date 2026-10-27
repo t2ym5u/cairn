@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { CHOIX, quoteFamily, CUSTOM, stackOf } from './fonts'
+import { CHOICES, quoteFamily, CUSTOM, stackOf } from './fonts'
 
 describe('quoteFamily', () => {
-  it("leaves a one-word name unquoted", () => {
+  it('leaves a one-word name unquoted', () => {
     expect(quoteFamily('Menlo')).toBe('Menlo')
   })
 
@@ -34,7 +34,7 @@ describe('stackOf', () => {
   })
 
   it('falls back on the first choice when the key is unknown', () => {
-    expect(stackOf('interface', 'inexistante')).toBe(CHOIX.interface[0].pile)
+    expect(stackOf('interface', 'inexistante')).toBe(CHOICES.interface[0].pile)
   })
 
   it('composes a stack from the custom font and its fallback', () => {
@@ -44,11 +44,12 @@ describe('stackOf', () => {
   })
 
   it('falls back on the default when the custom name is unusable', () => {
-    expect(stackOf('notes', CUSTOM, '  ')).toBe(CHOIX.notes[0].pile)
+    expect(stackOf('notes', CUSTOM, '  ')).toBe(CHOICES.notes[0].pile)
   })
 
   it('offers a serif for notes only', () => {
-    const serif = (r: 'interface' | 'notes') => CHOIX[r].some((p) => p.key === 'charter')
+    const serif = (r: 'interface' | 'notes') =>
+      CHOICES[r].some((p) => p.key === 'charter')
     expect(serif('notes')).toBe(true)
     expect(serif('interface')).toBe(false)
   })

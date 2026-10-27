@@ -49,9 +49,9 @@ vi.mock('@tauri-apps/plugin-sql', () => ({
 const { SqliteIndex } = await import('./index-sqlite')
 
 /** A vault bigger than anybody's, to see where it bends. */
-const TAILLE = 5000
+const SIZE = 5000
 
-const MOTS = [
+const WORDS = [
   'réunion',
   'refonte',
   'passerelle',
@@ -68,10 +68,10 @@ function syntheticVault(n: number): Entity[] {
   const out: Entity[] = []
   for (let i = 0; i < n; i++) {
     const type = ['note', 'action', 'projet', 'reunion'][i % 4]
-    const mot = MOTS[i % MOTS.length]
+    const mot = WORDS[i % WORDS.length]
     const corps = Array.from(
       { length: 40 },
-      (_, k) => `${MOTS[(i + k) % MOTS.length]} ligne ${k} du contenu`,
+      (_, k) => `${WORDS[(i + k) % WORDS.length]} ligne ${k} du contenu`,
     ).join('\n')
     out.push(
       toEntity(
@@ -97,9 +97,9 @@ beforeEach(() => {
   brute = new DatabaseSync(':memory:')
 })
 
-describe(`un coffre de ${TAILLE} notes`, () => {
-  it('se reconstruit, se cherche et se filtre sans effondrement', async () => {
-    const coffre = syntheticVault(TAILLE)
+describe(`un coffre de ${SIZE} notes`, () => {
+  it('se reconstruit, se search et se filtre sans effondrement', async () => {
+    const coffre = syntheticVault(SIZE)
     const index = new SqliteIndex()
     await index.utiliser('echelle')
 
@@ -114,7 +114,7 @@ describe(`un coffre de ${TAILLE} notes`, () => {
     )
 
     console.log(
-      `\n  ${TAILLE} notes — construction ${construction | 0} ms · plein texte ` +
+      `\n  ${SIZE} notes — construction ${construction | 0} ms · plein texte ` +
         `${fullText | 0} ms · filtre ${filtre | 0} ms · rétroliens ${retro | 0} ms · ` +
         `agrégat ${agregat | 0} ms\n`,
     )
@@ -136,14 +136,14 @@ describe(`un coffre de ${TAILLE} notes`, () => {
 
   it('compares the vectors by brute force without collapsing', async () => {
     // 768 dimensions : la taille que rend `nomic-embed-text`.
-    const vectors = Array.from({ length: TAILLE }, (_, i) => ({
+    const vectors = Array.from({ length: SIZE }, (_, i) => ({
       id: `n${i}`,
       vecteur: Float32Array.from({ length: 768 }, (_, k) => Math.sin(i * 0.01 + k)),
     }))
     const requete = vectors[0].vecteur
 
     const ms = await chrono(async () => nearest(requete, vectors, 20))
-    console.log(`  cosine sur ${TAILLE} vectors de 768 — ${ms | 0} ms\n`)
+    console.log(`  cosine sur ${SIZE} vectors de 768 — ${ms | 0} ms\n`)
 
     // ADR-0005 bets brute force is enough at this scale. Here is the bound.
     expect(ms).toBeLessThan(2000)

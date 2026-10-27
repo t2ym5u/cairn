@@ -2,17 +2,17 @@
 import { describe, expect, it } from 'vitest'
 import { apply, DEFAULTS, normalise } from './settings'
 
-describe('normaliser', () => {
+describe('normalise', () => {
   it('fills in a partial configuration', () => {
     expect(normalise({ theme: 'sombre' })).toEqual({ ...DEFAULTS, theme: 'sombre' })
   })
 
   it('rejects an out-of-list value in favour of the default', () => {
-    expect(normalise({ theme: 'fluo' }).theme).toBe('systeme')
+    expect(normalise({ theme: 'fluo' }).theme).toBe('systemDark')
     expect(normalise({ moteurExtraction: 'gpt' }).moteurExtraction).toBe('ollama')
   })
 
-  it("rejects a colour that is not a six-digit hexadecimal", () => {
+  it('rejects a colour that is not a six-digit hexadecimal', () => {
     expect(normalise({ accent: 'red' }).accent).toBe(DEFAULTS.accent)
     expect(normalise({ accent: '#abc' }).accent).toBe(DEFAULTS.accent)
     expect(normalise({ accent: '#A1B2C3' }).accent).toBe('#A1B2C3')
@@ -29,7 +29,7 @@ describe('normaliser', () => {
     expect(normalise({ largeurTexte: 0 }).largeurTexte).toBe(0)
   })
 
-  it("survives any input whatsoever", () => {
+  it('survives any input whatsoever', () => {
     // A corrupted configuration must never keep the app from starting.
     expect(normalise(null)).toEqual(DEFAULTS)
     expect(normalise('nimporte quoi')).toEqual(DEFAULTS)
@@ -42,10 +42,10 @@ describe('normaliser', () => {
 })
 
 describe('appliquer', () => {
-  it("removes data-theme in system mode, to let the OS decide", () => {
+  it('removes data-theme in system mode, to let the OS decide', () => {
     const el = document.createElement('html')
     el.setAttribute('data-theme', 'dark')
-    apply({ ...DEFAULTS, theme: 'systeme' }, el)
+    apply({ ...DEFAULTS, theme: 'systemDark' }, el)
     expect(el.hasAttribute('data-theme')).toBe(false)
   })
 
@@ -95,13 +95,13 @@ describe('calendriers', () => {
     }).calendriers
     expect(c).toEqual({
       id: '1',
-      name: 'Calendrier',
+      name: 'Calendar',
       url: 'https://a/b.ics',
       active: true,
     })
   })
 
-  it("returns an empty list for a value that is not an array", () => {
+  it('returns an empty list for a value that is not an array', () => {
     expect(normalise({ calendriers: 'oups' }).calendriers).toEqual([])
   })
 })
@@ -124,7 +124,7 @@ describe('custom theme', () => {
     expect(el.style.getPropertyValue('--th-surface')).toBe('')
   })
 
-  it("cleans up the tokens of a previous theme", () => {
+  it('cleans up the tokens of a previous theme', () => {
     // Without this cleanup, removing a colour would leave it stuck on the document.
     const el = document.createElement('html')
     apply({ ...DEFAULTS, theme: 'custom', palette: { fond: '#101010' } }, el)
@@ -152,13 +152,13 @@ describe('coffres', () => {
     expect(r.vaults.map((c) => c.id)).toEqual(['pro'])
   })
 
-  it("cleans the id: it doubles as the index file name", () => {
+  it('cleans the id: it doubles as the index file name', () => {
     const [c] = normalise({ vaults: [{ id: '../pro!', path: '/x' }] }).vaults
     expect(c.id).toBe('pro')
   })
 
   it('names an anonymous vault rather than leaving it blank', () => {
-    expect(normalise({ vaults: [{ id: 'a', path: '/x' }] }).vaults[0].name).toBe('Coffre')
+    expect(normalise({ vaults: [{ id: 'a', path: '/x' }] }).vaults[0].name).toBe('Vault')
   })
 })
 

@@ -6,7 +6,7 @@
  * hold a calendar of *its own subject* rather than a global view the reader
  * has to filter again.
  */
-import { decaler, isoDay } from '../../../domain/agenda'
+import { shiftBy, isoDay } from '../../../domain/agenda'
 import { isAction, isMeeting, isProject, type Entity } from '../../../domain/types'
 
 /* ------------------------------------------------------------ calendrier */
@@ -43,10 +43,10 @@ export interface GridDay {
 export function grille(entities: Entity[], anchor: Date): GridDay[] {
   const premier = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
   // `getDay()` counts from Sunday; we count from Monday.
-  const depuis = decaler(premier, -((premier.getDay() + 6) % 7))
+  const depuis = shiftBy(premier, -((premier.getDay() + 6) % 7))
 
   const dernier = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0)
-  const jusqu = decaler(dernier, 6 - ((dernier.getDay() + 6) % 7))
+  const jusqu = shiftBy(dernier, 6 - ((dernier.getDay() + 6) % 7))
 
   const dayCount = Math.round((jusqu.getTime() - depuis.getTime()) / 86_400_000) + 1
 
@@ -57,7 +57,7 @@ export function grille(entities: Entity[], anchor: Date): GridDay[] {
   }
 
   return Array.from({ length: dayCount }, (_, i) => {
-    const jour = decaler(depuis, i)
+    const jour = shiftBy(depuis, i)
     const date = isoDay(jour)
     return {
       date,

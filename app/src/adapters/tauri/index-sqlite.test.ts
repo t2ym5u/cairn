@@ -111,7 +111,7 @@ describe('recherche plein texte', () => {
     ])
   })
 
-  it('cherche aussi dans les tags', async () => {
+  it('search aussi dans les tags', async () => {
     const i = await index([note('c.md', 'type: note\ntitre: X\ntags: [veille]')])
     expect((await i.chercher({ text: 'veille' })).map((r) => r.entity.id)).toEqual([
       'c.md',

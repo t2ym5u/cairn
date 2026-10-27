@@ -10,13 +10,13 @@ defineProps<{ entities: Entity[] }>()
 const emit = defineEmits<{ choose: [id: string] }>()
 
 /** Zoom: width of a day in pixels, and span of the window. */
-const ECHELLES = [
+const SCALES = [
   { key: 'serre', label: 'gantt.1Mois', weeks: 6, width: 20 },
   { key: 'moyen', label: 'gantt.3Mois', weeks: 14, width: 10 },
   { key: 'large', label: 'gantt.6Mois', weeks: 28, width: 5 },
 ] as const
 
-const echelle = ref<(typeof ECHELLES)[number]>(ECHELLES[1])
+const echelle = ref<(typeof SCALES)[number]>(SCALES[1])
 const anchor = ref(new Date())
 const tout = ref(false)
 
@@ -53,7 +53,7 @@ function move(sens: -1 | 1) {
 
         <div class="flex rounded-md border border-forte">
           <button
-            v-for="e in ECHELLES"
+            v-for="e in SCALES"
             :key="e.key"
             class="px-2.5 py-1 text-sm first:rounded-l-md last:rounded-r-md"
             :class="echelle.key === e.key ? 'bg-actif' : 'hover:bg-survol'"

@@ -19,7 +19,7 @@ import { TYPES, type EntityType } from '../../../domain/types'
  * query: a note can then hold the schedule of its own subject, rather than
  * sending the reader to a global view and asking them to filter it again.
  */
-export const VUES = [
+export const VIEWS = [
   'table',
   'liste',
   'compteur',
@@ -29,9 +29,9 @@ export const VUES = [
   'kanban',
   'chronologie',
 ] as const
-export type View = (typeof VUES)[number]
+export type View = (typeof VIEWS)[number]
 
-export interface BlocHub {
+export interface HubBlock {
   title?: string
   view: View
   criterion: Criterion | AggregateCriterion
@@ -70,7 +70,7 @@ const CRITERION_KEYS = new Set([
   'tags',
   'depuis',
   'jusqu',
-  'trier',
+  'sortBy',
   'limite',
 ])
 const AGGREGATE_KEYS = new Set(['grouperPar', 'agregat', 'sur'])
@@ -122,7 +122,7 @@ export function parseCriterion(
 }
 
 /** Parses a block's YAML body. Throws `BlockError` with a displayable message. */
-export function parseBlock(yaml: string): BlocHub {
+export function parseBlock(yaml: string): HubBlock {
   let raw: unknown
   try {
     raw = parseYaml(yaml) ?? {}
@@ -141,9 +141,9 @@ export function parseBlock(yaml: string): BlocHub {
   }
 
   const view = (o.vue ?? 'table') as View
-  if (!VUES.includes(view)) {
+  if (!VIEWS.includes(view)) {
     throw new BlockError(
-      `Vue inconnue « ${String(o.vue)} ». Attendues : ${VUES.join(', ')}.`,
+      `Vue inconnue « ${String(o.vue)} ». Attendues : ${VIEWS.join(', ')}.`,
     )
   }
 
@@ -193,15 +193,15 @@ function buildCriterion(o: Record<string, unknown>): Criterion | AggregateCriter
     criterion.types = types as EntityType[]
   }
 
-  if (o.trier !== undefined) {
-    const rawSorts = Array.isArray(o.trier) ? o.trier : [o.trier]
+  if (o.sortBy !== undefined) {
+    const rawSorts = Array.isArray(o.sortBy) ? o.sortBy : [o.sortBy]
     criterion.sort = rawSorts.map((t) => {
       const x = (typeof t === 'object' && t !== null ? t : {}) as Record<string, unknown>
       const sens = String(x.sens ?? 'asc')
       if (sens !== 'asc' && sens !== 'desc') {
         throw new BlockError(`« sens » attend asc ou desc, reçu « ${sens} ».`)
       }
-      return { field: field(x.champ, 'trier'), sens }
+      return { field: field(x.champ, 'sortBy'), sens }
     })
   }
 

@@ -12,23 +12,23 @@ describe('parseBlock', () => {
     expect(parse('types: action').criterion).toMatchObject({ types: ['action'] })
   })
 
-  it("rejects an unknown key rather than ignoring it", () => {
+  it('rejects an unknown key rather than ignoring it', () => {
     // A typo must be visible, not produce a silently wrong result.
     expect(() => parse('limites: 5')).toThrow(/Clé inconnue/)
   })
 
-  it("rejects an unknown entity type", () => {
+  it('rejects an unknown entity type', () => {
     expect(() => parse('types: [tache]')).toThrow(/Type inconnu/)
   })
 
   it('rejects a field outside the closed list', () => {
-    expect(() => parse('trier: [{champ: contenu, sens: asc}]')).toThrow(/champ inconnu/)
+    expect(() => parse('sortBy: [{champ: contenu, sens: asc}]')).toThrow(/champ inconnu/)
     expect(() => parse('grouperPar: donnees')).toThrow(/champ inconnu/)
     expect(() => parse('colonnes: [id]')).toThrow(/champ inconnu/)
   })
 
   it('rejette un sens de tri invalide', () => {
-    expect(() => parse('trier: [{champ: cree, sens: haut}]')).toThrow(/asc ou desc/)
+    expect(() => parse('sortBy: [{champ: cree, sens: haut}]')).toThrow(/asc ou desc/)
   })
 
   it('exige grouperPar pour la vue barres', () => {
@@ -77,7 +77,7 @@ describe('la vue gantt', () => {
     expect(b.view).toBe('gantt')
   })
 
-  it("is not an aggregate view: it works on entities", () => {
+  it('is not an aggregate view: it works on entities', () => {
     const b = parseBlock('vue: gantt\ntypes: [projet]')
     expect(isAggregate(b.criterion)).toBe(false)
   })

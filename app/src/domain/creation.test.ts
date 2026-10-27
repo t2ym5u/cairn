@@ -27,7 +27,7 @@ describe('freeId', () => {
     expect(freeId('decision', 'Cadrage', [])).toBe('decisions/cadrage.md')
   })
 
-  it("suffixes rather than overwriting an existing file", () => {
+  it('suffixes rather than overwriting an existing file', () => {
     const pris = ['notes/idee.md', 'notes/idee-2.md']
     expect(freeId('note', 'Idée', pris)).toBe('notes/idee-3.md')
   })

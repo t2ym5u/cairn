@@ -16,17 +16,17 @@ const saisie = ref('')
 const tags = computed(() => tagInventory(props.entities))
 
 /** Renaming onto an existing tag merges them: it is the same gesture. */
-const fusionne = computed(() => {
+const merged = computed(() => {
   const cible = normaliseTag(saisie.value)
   return !!cible && cible !== edite.value && tags.value.some((t) => t.tag === cible)
 })
 
-function commencer(tag: string) {
+function start(tag: string) {
   edite.value = tag
   saisie.value = tag
 }
 
-function valider() {
+function commit() {
   const cible = normaliseTag(saisie.value)
   if (!edite.value || cible === edite.value) {
     edite.value = undefined
@@ -74,11 +74,11 @@ function remove(tag: string) {
             v-model="saisie"
             type="text"
             class="min-w-0 flex-1 rounded border border-forte bg-transparent px-1.5 py-1 text-sm outline-none focus:border-focus"
-            @keydown.enter="valider"
+            @keydown.enter="commit"
             @keydown.esc="edite = undefined"
           />
-          <button class="rounded px-1.5 py-1 text-xs hover:bg-survol" @click="valider">
-            {{ fusionne ? 'Fusionner' : 'Renommer' }}
+          <button class="rounded px-1.5 py-1 text-xs hover:bg-survol" @click="commit">
+            {{ merged ? 'Fusionner' : 'Renommer' }}
           </button>
           <button
             class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
@@ -92,7 +92,7 @@ function remove(tag: string) {
         <button
           v-else
           class="flex w-full items-baseline gap-2 rounded px-1 py-1 text-left hover:bg-survol"
-          @click="commencer(e.tag)"
+          @click="start(e.tag)"
         >
           <span class="min-w-0 flex-1 truncate text-sm">{{ e.tag }}</span>
           <span class="shrink-0 text-xs tabular-nums text-faible">{{ e.nombre }}</span>

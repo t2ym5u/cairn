@@ -6,20 +6,20 @@
  * from any ordinary Markdown — preferred over control characters, which debug
  * badly and slip through tooling.
  */
-export const MARQUE_DEBUT = '⟦'
-export const MARQUE_FIN = '⟧'
+export const START_MARK = '⟦'
+export const END_MARK = '⟧'
 
-const SEPARATEUR = new RegExp(`[${MARQUE_DEBUT}${MARQUE_FIN}]`)
+const SEPARATOR = new RegExp(`[${START_MARK}${END_MARK}]`)
 
-export interface Morceau {
+export interface Chunk {
   text: string
   /** True for a passage matching the search. */
   trouve: boolean
 }
 
 /** Splits a marked-up excerpt into matched and unmatched parts. */
-export const decouperExtrait = (extracted: string): Morceau[] =>
+export const cutExcerpt = (extracted: string): Chunk[] =>
   extracted
-    .split(SEPARATEUR)
+    .split(SEPARATOR)
     .map((text, i) => ({ text, trouve: i % 2 === 1 }))
     .filter((m) => m.text)

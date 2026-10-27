@@ -14,13 +14,13 @@ const fr: Messages = {
   'export.titre': 'Exporter',
   'export.combien': '{n} note | {n} notes',
   'export.nom': 'Titre du document',
-  'export.grouper': 'Grouper par type',
-  'export.resoudre': 'Remplacer les blocs de requête par leur résultat',
-  'export.resoudreAide':
+  'export.groupBy': 'Grouper par type',
+  'export.resolveBlocks': 'Remplacer les blocs de requête par leur résultat',
+  'export.resolveBlocksHelp':
     'Sinon le document porte la requête, ce qui ne se lit pas. Les cellules de code, elles, sortent toujours en code : le papier n’exécute rien.',
   'export.pdf': 'PDF',
   'export.docx': 'Word (.docx)',
-  'export.annuler': 'Annuler',
+  'export.cancel': 'Annuler',
   'export.pdfAide':
     'Le PDF passe par le dialogue d’impression du système — « Enregistrer au format PDF ». Le .docx est écrit dans `_exports/` du coffre.',
   'export.exporter': 'Exporter…',

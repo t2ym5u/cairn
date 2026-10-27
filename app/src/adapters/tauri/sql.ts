@@ -5,7 +5,7 @@
  * the criteria may ever be concatenated into the SQL**. Field names go through
  * a closed lookup table, values through bound parameters.
  */
-import { MARQUE_DEBUT, MARQUE_FIN } from '../../domain/search'
+import { START_MARK, END_MARK } from '../../domain/search'
 import type {
   Aggregate,
   QueryField,
@@ -13,7 +13,7 @@ import type {
   AggregateCriterion,
   Sort,
 } from '../../ports'
-import { ErreurAffichable } from '../../domain/errors'
+import { DisplayableError } from '../../domain/errors'
 
 /** Closed field → column mapping. Any unknown field is rejected. */
 const COLUMN: Record<QueryField, string> = {
@@ -32,7 +32,7 @@ const COLUMN: Record<QueryField, string> = {
 
 const column = (c: QueryField): string => {
   const col = COLUMN[c]
-  if (!col) throw new ErreurAffichable('erreur.unknownField', { champ: String(c) })
+  if (!col) throw new DisplayableError('erreur.unknownField', { champ: String(c) })
   return col
 }
 
@@ -89,27 +89,27 @@ export interface Fragment {
 /** Builds the WHERE clause shared by searches and aggregations. */
 function filtres(c: Criterion, params: unknown[]): string[] {
   const clauses: string[] = []
-  const lier = (v: unknown): string => {
+  const bind = (v: unknown): string => {
     params.push(v)
     return `$${params.length}`
   }
 
   if (c.types?.length) {
-    clauses.push(`e.type IN (${c.types.map(lier).join(', ')})`)
+    clauses.push(`e.type IN (${c.types.map(bind).join(', ')})`)
   }
-  if (c.project) clauses.push(`e.projet = ${lier(c.project)}`)
-  if (c.context) clauses.push(`e.contexte = ${lier(c.context)}`)
+  if (c.project) clauses.push(`e.projet = ${bind(c.project)}`)
+  if (c.context) clauses.push(`e.contexte = ${bind(c.context)}`)
   if (c.statuts?.length) {
-    clauses.push(`e.statut IN (${c.statuts.map(lier).join(', ')})`)
+    clauses.push(`e.statut IN (${c.statuts.map(bind).join(', ')})`)
   }
   for (const tag of c.tags ?? []) {
     // `tags` is stored as JSON; EXISTS over json_each avoids an approximate LIKE.
     clauses.push(
-      `EXISTS (SELECT 1 FROM json_each(e.tags) WHERE json_each.value = ${lier(tag)})`,
+      `EXISTS (SELECT 1 FROM json_each(e.tags) WHERE json_each.value = ${bind(tag)})`,
     )
   }
-  if (c.depuis) clauses.push(`${column(c.depuis.field)} >= ${lier(c.depuis.value)}`)
-  if (c.jusqu) clauses.push(`${column(c.jusqu.field)} <= ${lier(c.jusqu.value)}`)
+  if (c.depuis) clauses.push(`${column(c.depuis.field)} >= ${bind(c.depuis.value)}`)
+  if (c.jusqu) clauses.push(`${column(c.jusqu.field)} <= ${bind(c.jusqu.value)}`)
   return clauses
 }
 
@@ -141,7 +141,7 @@ export function searchQuery(c: Criterion): Fragment {
     clauses.push(`entites_fts MATCH $${params.length}`)
     score = '-bm25(entites_fts)'
     // Column 2 = content (0 = id, 1 = title).
-    extracted = `snippet(entites_fts, 2, '${MARQUE_DEBUT}', '${MARQUE_FIN}', '…', 14)`
+    extracted = `snippet(entites_fts, 2, '${START_MARK}', '${END_MARK}', '…', 14)`
   }
 
   params.push(Math.min(c.limite ?? 100, 1000))
@@ -172,7 +172,7 @@ export function aggregateQuery(c: AggregateCriterion): Fragment {
   const agregat = c.agregat ?? 'compte'
 
   if (agregat !== 'compte' && !c.sur) {
-    throw new ErreurAffichable('erreur.agregatSansSur', { agregat })
+    throw new DisplayableError('erreur.agregatSansSur', { agregat })
   }
 
   let source = 'entites e'

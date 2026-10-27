@@ -18,7 +18,7 @@ const SOURCES = import.meta.glob('./**/*.{ts,vue}', {
   eager: true,
 }) as Record<string, string>
 
-const TOUS = Object.entries(SOURCES)
+const ALL = Object.entries(SOURCES)
   .filter(([rel]) => !rel.endsWith('.test.ts'))
   .map(([rel, texte]) => ({ rel: rel.replace(/^\.\//, ''), texte }))
 
@@ -27,7 +27,7 @@ const importe = (texte: string, motif: RegExp): boolean =>
 
 describe('les couches', () => {
   it('leaves the Tauri APIs in the adapters only', () => {
-    const fautifs = TOUS.filter(
+    const fautifs = ALL.filter(
       (f) =>
         importe(f.texte, /^@tauri-apps\//) &&
         !/^adapters\/tauri\//.test(f.rel) &&
@@ -37,7 +37,7 @@ describe('les couches', () => {
   })
 
   it('keeps the domain pure: it knows neither interface nor adapter', () => {
-    const fautifs = TOUS.filter(
+    const fautifs = ALL.filter(
       (f) =>
         /(^|\/)domain\//.test(f.rel) &&
         importe(f.texte, /(^|\/)(ui|adapters)(\/|$)|\.vue$|^@tauri-apps\//),
@@ -47,7 +47,7 @@ describe('les couches', () => {
 
   it('lets no feature import another one directly', () => {
     const fautifs: string[] = []
-    for (const f of TOUS) {
+    for (const f of ALL) {
       const m = f.rel.match(/^features\/([^/]+)\//)
       if (!m) continue
       for (const spec of f.texte.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
@@ -69,7 +69,7 @@ describe('les couches', () => {
   it('gives every feature in the registry a manifest', async () => {
     const { FEATURES } = await import('./features')
     const dossiers = new Set(
-      TOUS.map((f) => f.rel.match(/^features\/([^/]+)\//)?.[1]).filter(Boolean),
+      ALL.map((f) => f.rel.match(/^features\/([^/]+)\//)?.[1]).filter(Boolean),
     )
     // The converse is not true: diagrams, hub blocks and quick capture
     // contribute outside the registry and have no manifest.

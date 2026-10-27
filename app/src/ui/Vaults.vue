@@ -1,23 +1,23 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { Coffre } from '../domain/settings'
+import type { Vault } from '../domain/settings'
 import { useT } from './i18n-context'
 
 const t = useT()
 
-const props = defineProps<{ vaults: Coffre[]; active: string }>()
+const props = defineProps<{ vaults: Vault[]; active: string }>()
 const emit = defineEmits<{ open: [id: string]; add: [] }>()
 
 const deplie = ref(false)
 
-/* Le menu se referme en même temps qu'il agit : nommer les deux gestes évite
- * une expression à plusieurs instructions dans le gabarit. */
-function ouvrir(id: string) {
+/* The menu closes at the same time as it acts: naming both gestures avoids
+ * a multi-statement expression in the template. */
+function choose(id: string) {
   emit('open', id)
   deplie.value = false
 }
 
-function ajouter() {
+function add() {
   emit('add')
   deplie.value = false
 }
@@ -32,7 +32,7 @@ const current = computed(() => props.vaults.find((c) => c.id === props.active))
       :title="t('vaults.changerDeCoffre')"
       @click="deplie = !deplie"
     >
-      <span class="max-w-32 truncate">{{ current?.name ?? 'Coffre' }}</span>
+      <span class="max-w-32 truncate">{{ current?.name ?? 'Vault' }}</span>
       <span class="text-faible">⌄</span>
     </button>
 
@@ -45,7 +45,7 @@ const current = computed(() => props.vaults.find((c) => c.id === props.active))
         :key="c.id"
         class="block w-full rounded px-2 py-1.5 text-left hover:bg-survol"
         :class="c.id === active ? 'bg-survol' : ''"
-        @click="ouvrir(c.id)"
+        @click="choose(c.id)"
       >
         <span class="block truncate text-sm">{{ c.name }}</span>
         <span class="block truncate font-mono text-xs text-faible">{{ c.path }}</span>
@@ -60,7 +60,7 @@ const current = computed(() => props.vaults.find((c) => c.id === props.active))
 
       <button
         class="mt-2 w-full rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol"
-        @click="ajouter"
+        @click="add"
       >
         {{ t('vaults.ouvrirUnAutreCoffre') }}
       </button>

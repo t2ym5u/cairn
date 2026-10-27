@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
-  analyser,
+  parse,
   folderOf,
   describeOperation,
   prune,
   serialise,
   touchesSeveralNotes,
-  type Entree,
+  type Entry,
 } from './journal'
 
 describe('describe', () => {
@@ -16,7 +16,7 @@ describe('describe', () => {
     )
   })
 
-  it("says how many notes an operation rewrote, and stays quiet when none", () => {
+  it('says how many notes an operation rewrote, and stays quiet when none', () => {
     expect(
       describeOperation({
         kind: 'rename',
@@ -51,7 +51,7 @@ describe('describe', () => {
 })
 
 describe('touchesSeveralNotes', () => {
-  it("tells what overflowed its target — which is what one looks for in a log", () => {
+  it('tells what overflowed its target — which is what one looks for in a log', () => {
     expect(touchesSeveralNotes({ kind: 'delete', id: 'a.md' })).toBe(false)
     expect(
       touchesSeveralNotes({ kind: 'rename', id: 'a.md', to: 'b.md', links: [] }),
@@ -74,19 +74,19 @@ describe('touchesSeveralNotes', () => {
   })
 })
 
-describe('analyser', () => {
-  const e: Entree = { at: '2026-10-21T10:00:00.000Z', op: { kind: 'delete', id: 'a.md' } }
+describe('parse', () => {
+  const e: Entry = { at: '2026-10-21T10:00:00.000Z', op: { kind: 'delete', id: 'a.md' } }
 
   it('fait un aller-retour', () => {
-    expect(analyser(serialise(e))).toEqual([e])
+    expect(parse(serialise(e))).toEqual([e])
   })
 
   it('survives a last line truncated by an abrupt stop', () => {
-    expect(analyser(`${serialise(e)}{"at":"2026-`)).toEqual([e])
+    expect(parse(`${serialise(e)}{"at":"2026-`)).toEqual([e])
   })
 
   it('drops what is not the expected shape', () => {
-    expect(analyser('{"bidon":1}\n[]\n"texte"')).toEqual([])
+    expect(parse('{"bidon":1}\n[]\n"texte"')).toEqual([])
   })
 })
 

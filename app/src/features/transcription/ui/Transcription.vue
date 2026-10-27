@@ -11,7 +11,7 @@ import type { Meeting } from '../../../domain/types'
 import type { DiarizerPort, ShellPort, TranscriberPort } from '../../../ports'
 import { useSettings } from '../../../ui/settings-context'
 import { useT } from '../../../ui/i18n-context'
-import { messageDe } from '../../../domain/errors'
+import { messageOf } from '../../../domain/errors'
 
 const t = useT()
 
@@ -39,7 +39,7 @@ const langue = ref<string>(settings.value.langueTranscription)
  * than no checkbox.
  */
 const diarisable = ref(false)
-const separer = ref(settings.value.diarisation)
+const separateSpeakers = ref(settings.value.diarisation)
 /** Phase shown while running: the two tools run one after the other. */
 const phase = ref<'transcription' | 'diarisation'>('transcription')
 /** Speakers found by the last run, for the « who is who » mapping. */
@@ -65,7 +65,7 @@ async function transcribe() {
       return
     }
 
-    if (!(diarisable.value && separer.value)) {
+    if (!(diarisable.value && separateSpeakers.value)) {
       voix.value = []
       emit('transcribed', toMarkdown(segments))
       return
@@ -82,12 +82,12 @@ async function transcribe() {
     } catch (e) {
       voix.value = []
       error.value = t('transcription.diarisationEchouee', {
-        erreur: messageDe(e, t),
+        erreur: messageOf(e, t),
       })
       emit('transcribed', toMarkdown(segments))
     }
   } catch (e) {
-    error.value = messageDe(e, t)
+    error.value = messageOf(e, t)
   } finally {
     busy.value = false
   }
@@ -121,7 +121,7 @@ async function transcribe() {
         class="flex items-center gap-1.5 text-xs text-doux"
         :title="t('transcription.attribuerChaquePassageAUn')"
       >
-        <input v-model="separer" type="checkbox" :disabled="busy" />
+        <input v-model="separateSpeakers" type="checkbox" :disabled="busy" />
         {{ t('transcription.speakers') }}
       </label>
 
@@ -145,7 +145,7 @@ async function transcribe() {
     </p>
 
     <div v-if="busy" class="mt-3">
-      <!-- La diarisation ne rend pas compte de son avancement : barre animée. -->
+      <!-- Diarization reports no progress of its own: an animated bar. -->
       <div
         class="h-1.5 overflow-hidden rounded-full"
         :style="{ background: 'var(--viz-piste)' }"

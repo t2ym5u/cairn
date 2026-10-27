@@ -8,7 +8,7 @@
  * the only way they stay the same thing.
  */
 import { computed } from 'vue'
-import { decaler, isoDay } from '../domain/agenda'
+import { shiftBy, isoDay } from '../domain/agenda'
 import { windowFrom, gantt } from '../domain/gantt'
 import { bcp47Tag } from '../domain/i18n'
 import type { Entity } from '../domain/types'
@@ -47,7 +47,7 @@ const aujourdhui = computed(() => {
 const months = computed(() => {
   const blocks: { key: string; label: string; days: number }[] = []
   for (let i = 0; i < diagramme.value.dayCount; i++) {
-    const d = decaler(window.value.start, i)
+    const d = shiftBy(window.value.start, i)
     const key = `${d.getFullYear()}-${d.getMonth()}`
     const dernier = blocks.at(-1)
     if (dernier && blocks.at(-1)!.key === key) dernier.days++
@@ -69,16 +69,14 @@ const months = computed(() => {
 const lundis = computed(() => {
   const out: number[] = []
   for (let i = 0; i < diagramme.value.dayCount; i++) {
-    if (decaler(window.value.start, i).getDay() === 1) out.push(i)
+    if (shiftBy(window.value.start, i).getDay() === 1) out.push(i)
   }
   return out
 })
 
-const totalWidth = computed(
-  () => `${diagramme.value.dayCount * props.echelle.width}px`,
-)
+const totalWidth = computed(() => `${diagramme.value.dayCount * props.echelle.width}px`)
 
-const dateOf = (i: number) => isoDay(decaler(window.value.start, i))
+const dateOf = (i: number) => isoDay(shiftBy(window.value.start, i))
 
 const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
   const e = l.entity as { start?: string; due?: string }
@@ -96,7 +94,7 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
 
     <div v-else class="overflow-x-auto rounded-lg border border-bordure">
       <div class="min-w-max">
-        <!-- en-tête des mois -->
+        <!-- month header -->
         <div class="flex border-b border-bordure bg-surface">
           <div class="w-56 shrink-0 border-r border-bordure px-3 py-1.5">
             <span class="font-mono text-xs text-faible">
@@ -143,7 +141,7 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
 
           <!-- piste -->
           <div class="relative py-1" :style="{ width: totalWidth }">
-            <!-- repères de semaine -->
+            <!-- week markers -->
             <span
               v-for="i in lundis"
               :key="`s${i}`"
@@ -191,7 +189,7 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
               />
             </span>
 
-            <!-- jalon seul : pas de début connu -->
+            <!-- lone milestone: no known start -->
             <span
               v-else
               class="absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rotate-45 rounded-[1px]"

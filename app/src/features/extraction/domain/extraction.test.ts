@@ -19,7 +19,7 @@ const raw = {
   ],
 }
 
-describe('normaliser', () => {
+describe('normalise', () => {
   it('turns empty strings into absence', () => {
     // The model is forced to always emit the field; downstream, an empty due
     // date must become an absence again.

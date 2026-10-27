@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { attachmentPath, extension, attachmentMarkdown, nameOn } from './attachments'
 
-const QUAND = new Date('2026-10-21T09:05:30Z')
+const WHEN = new Date('2026-10-21T09:05:30Z')
 
 describe('extension', () => {
   it('infers from the MIME type', () => {
@@ -30,19 +30,19 @@ describe('nameOn', () => {
 })
 
 describe('attachmentPath', () => {
-  it("prefixes with the timestamp, for chronological order", () => {
-    expect(attachmentPath('image/png', 'Photo.PNG', [], QUAND)).toBe(
+  it('prefixes with the timestamp, for chronological order', () => {
+    expect(attachmentPath('image/png', 'Photo.PNG', [], WHEN)).toBe(
       '_fichiers/2026-10-21-09-05-30-photo.png',
     )
   })
 
-  it("names « colle » a content with no original name", () => {
-    expect(attachmentPath('image/png', undefined, [], QUAND)).toContain('-colle.png')
+  it('names « colle » a content with no original name', () => {
+    expect(attachmentPath('image/png', undefined, [], WHEN)).toContain('-colle.png')
   })
 
-  it("suffixes rather than overwriting", () => {
+  it('suffixes rather than overwriting', () => {
     const pris = ['_fichiers/2026-10-21-09-05-30-a.png']
-    expect(attachmentPath('image/png', 'a.png', pris, QUAND)).toBe(
+    expect(attachmentPath('image/png', 'a.png', pris, WHEN)).toBe(
       '_fichiers/2026-10-21-09-05-30-a-2.png',
     )
   })

@@ -16,25 +16,25 @@ describe('replaceLinks', () => {
   const ancien = 'notes/ancien.md'
   const nouveau = 'archive/nouveau.md'
 
-  it("rewrites a plain link without adding an extension", () => {
+  it('rewrites a plain link without adding an extension', () => {
     expect(replaceLinks('Voir [[notes/ancien]].', ancien, nouveau)).toBe(
       'Voir [[archive/nouveau]].',
     )
   })
 
-  it("keeps the extension when the link carried one", () => {
+  it('keeps the extension when the link carried one', () => {
     expect(replaceLinks('[[notes/ancien.md]]', ancien, nouveau)).toBe(
       '[[archive/nouveau.md]]',
     )
   })
 
-  it("keeps the alias, which belongs to whoever wrote the link", () => {
+  it('keeps the alias, which belongs to whoever wrote the link', () => {
     expect(replaceLinks('[[notes/ancien|mon texte]]', ancien, nouveau)).toBe(
       '[[archive/nouveau|mon texte]]',
     )
   })
 
-  it("keeps the anchor", () => {
+  it('keeps the anchor', () => {
     expect(replaceLinks('[[notes/ancien#section]]', ancien, nouveau)).toBe(
       '[[archive/nouveau#section]]',
     )

@@ -29,7 +29,7 @@ const emit = defineEmits<{ activate: [id: string]; close: [id: string] }>()
       <button
         class="mr-1.5 rounded px-1 text-xs text-faible opacity-0 hover:bg-actif hover:text-texte focus:opacity-100 group-hover:opacity-100"
         :class="o.id === active ? 'opacity-100' : ''"
-        :title="t('tabs.fermer')"
+        :title="t('tabs.close')"
         @click.stop="emit('close', o.id)"
       >
         ✕

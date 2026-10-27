@@ -43,7 +43,7 @@ const en: Messages = {
   'review.aujourdhui': 'today',
   'review.cetteSemaine': 'in 7 days',
   'review.abandonner': 'drop it',
-  'review.reprendre': 'I am taking it back',
+  'review.resume': 'I am taking it back',
   'review.regle': 'it is settled',
   'review.mettreEnPause': 'pause',
   'review.clore': 'close',

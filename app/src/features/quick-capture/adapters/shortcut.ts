@@ -8,7 +8,7 @@ import { Window } from '@tauri-apps/api/window'
 import { register, unregister } from '@tauri-apps/plugin-global-shortcut'
 import type { CapturePort } from '../../../ports'
 
-export class RaccourciCapture implements CapturePort {
+export class CaptureShortcut implements CapturePort {
   #actuel?: string
 
   async activate(combinaison: string) {

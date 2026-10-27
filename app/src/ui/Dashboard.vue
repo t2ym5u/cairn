@@ -44,9 +44,9 @@ const dormants = computed(() =>
     <h1 class="mb-5 text-xl font-semibold">{{ t('dashboard.title') }}</h1>
 
     <!--
-      L'absence de review est un indicateur (ADR-0014). En tête et non en
-      pastille : un rituel que rien ne rappelle est un rituel qu'on cesse de
-      faire, sans que personne ne le remarque.
+      A missing review is an indicator (ADR-0014). At the top and not in a
+      badge: a ritual nothing reminds you of is a ritual you stop performing,
+      with nobody noticing.
     -->
     <button
       v-if="reviewToDo"
@@ -68,9 +68,8 @@ const dormants = computed(() =>
 
     <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
       <!--
-        « Actionnables » vient en premier, délibérément : c'est la seule tuile
-        qui répond à une question — que puis-je faire maintenant — là où les
-        autres comptent.
+        « Actionnables » comes first, deliberately: it is the only tile that
+        answers a question — what can I do now — where the others count.
       -->
       <Tuile
         :label="t('dashboard.actionableActions')"
@@ -143,9 +142,9 @@ const dormants = computed(() =>
     </section>
 
     <!--
-      Qui bloque quoi. Groupé par personne et non par action : la question
-      qu'on se pose devant cette liste est « qui dois-je respawn », pas
-      « qu'est-ce qui traîne ».
+      Who blocks what. Grouped by person and not by action: the question one
+      asks in front of this list is « whom must I chase », not « what is
+      dragging on ».
     -->
     <section v-if="attentes.length" class="mb-6">
       <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-doux">

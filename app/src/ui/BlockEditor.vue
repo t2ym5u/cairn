@@ -62,7 +62,7 @@ const handleTracking = $prose(
     }),
 )
 
-async function monter(content: string) {
+async function mount(content: string) {
   pret.value = false
   error.value = undefined
   fournisseur?.destroy()
@@ -73,30 +73,29 @@ async function monter(content: string) {
     // A failed teardown must not prevent remounting.
   }
   etatSlash.value = null
-  // Posée avant la création : le schéma la lit au rendu de chaque image.
+  // Set before creation: the schema reads it when rendering every image.
   setImageBase(props.base ?? '')
   try {
     editeur.value = await create(content)
     editeur.value.action((ctx) => {
-      // `root` : sans lui le greffon déplace la poignée sous le parent de la
-      // vue. On la lui donne explicitement, et `hote` est positionné, donc
-      // les coordonnées calculées par floating-ui s'y appliquent.
+      // `root`: without it the plugin moves the handle under the view's parent.
+      // We hand it over explicitly, and `hote` is positioned, so the
+      // coordinates floating-ui computes apply to it.
       const p = new BlockProvider({ ctx, content: poignee.value!, root: hote.value })
       fournisseur = p
 
       /**
-       * **Ce qui manquait.**
+       * **What was missing.**
        *
-       * `BlockProvider` ne fait rien tant que `update()` n'a pas été appelé :
-       * c'est là qu'il s'enregistre auprès du service, et sans cet
-       * enregistrement il ne reçoit jamais l'ordre de se montrer. La poignée
-       * restait donc figée — ce qu'on a pris trois fois pour un problème de
-       * feuille de style.
+       * `BlockProvider` does nothing until `update()` has been called: that
+       * is where it registers with the service, and without that
+       * registration it never gets told to show itself. The handle therefore
+       * stayed frozen — which we took three times over for a stylesheet
+       * problem.
        *
-       * Appelé ici *et* à chaque mise à jour de la vue, par le greffon
-       * ProseMirror plus haut : la première tentative peut échouer si le
-       * service n'est pas encore prêt, et l'objet réessaie tant qu'il n'est
-       * pas initialisé.
+       * Called here *and* on every view update, by the ProseMirror plugin
+       * above: the first attempt can fail if the service is not ready yet,
+       * and the object retries until it is initialised.
        */
       p.update()
     })
@@ -117,7 +116,7 @@ function create(content: string) {
         attributes: { class: 'prose-note milkdown-contenu' },
       }))
       ctx.get(listenerCtx).markdownUpdated((_c, next, previous) => {
-        // Un correctif de chaîne, pas de greffon : voir `callout.ts`.
+        // A string fix, not a plugin: see `callout.ts`.
         if (next !== previous) emit('update', preserveCallouts(next))
       })
     })
@@ -228,13 +227,13 @@ function toggleTaskInEditor(li: HTMLElement) {
   })
 }
 
-onMounted(() => void monter(props.content))
+onMounted(() => void mount(props.content))
 
 // Remount only when the note changes: remounting on every keystroke would
 // destroy the caret and the undo history.
 watch(
   () => props.noteId,
-  () => void monter(props.content),
+  () => void mount(props.content),
 )
 
 onBeforeUnmount(() => {
@@ -259,8 +258,8 @@ onBeforeUnmount(() => {
     <div v-show="pret && !error" ref="hote" class="relative min-h-[50vh]" />
 
     <!--
-      Poignées de bloc. Toujours présentes dans le DOM : BlockProvider les
-      positionne et les masque lui-même, il lui faut un élément monté.
+      Block handles. Always present in the DOM: BlockProvider positions and
+      hides them itself, and it needs a mounted element to do so.
     -->
     <div
       ref="poignee"

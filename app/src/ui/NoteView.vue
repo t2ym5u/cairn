@@ -9,9 +9,9 @@ import Proprietes from './Properties.vue'
 import { useSettings } from './settings-context'
 import { noteContributions, FEATURES } from '../features'
 import { useT } from './i18n-context'
-import { messageDe } from '../domain/errors'
+import { messageOf } from '../domain/errors'
 import { toggleTask } from '../domain/tasks'
-import { analyser, identifiants } from '../features/formatting/domain/lint'
+import { parse, identifiants } from '../features/formatting/domain/lint'
 import Diagnostics from '../features/formatting/ui/Diagnostics.vue'
 
 const t = useT()
@@ -26,11 +26,11 @@ const echec = (quoi: string) => ({
       `${quoi} n'a pas pu être chargé. Basculer sur un autre mode.`,
     ),
 })
-const EditeurBloc = defineAsyncComponent({
+const BlockEditor = defineAsyncComponent({
   loader: () => import('./BlockEditor.vue'),
   errorComponent: echec("L'éditeur par blocs"),
 })
-const Editeur = defineAsyncComponent({
+const Editor = defineAsyncComponent({
   loader: () => import('./SourceEditor.vue'),
   errorComponent: echec("L'éditeur source"),
 })
@@ -160,7 +160,7 @@ watch(
       backlinkError.value = undefined
     } catch (e) {
       retroliens.value = []
-      backlinkError.value = messageDe(e, t)
+      backlinkError.value = messageOf(e, t)
     }
   },
   { immediate: true },
@@ -223,9 +223,9 @@ function toggleOneTask(ligne: number) {
 }
 
 /*
- * Gestes du menu : des fonctions nommées, pas des expressions dans le gabarit.
- * Une expression à plusieurs instructions n'y survit pas au formatage, et le
- * nom dit mieux ce que fait le bouton que sa mécanique.
+ * Menu gestures: named functions, not expressions in the template. A
+ * multi-statement expression does not survive formatting there, and the name
+ * says what the button does better than its mechanics do.
  */
 function askExport() {
   emit('exporter')
@@ -233,7 +233,7 @@ function askExport() {
 }
 
 function revealInFinder() {
-  void props.platform.shell.reveler(props.entity.id)
+  void props.platform.shell.reveal(props.entity.id)
   menu.value = false
 }
 
@@ -278,7 +278,7 @@ const projectWithRepo = computed(() =>
  */
 const diagnostics = computed(() =>
   settings.value.lintNotes
-    ? analyser(brouillon.value, {
+    ? parse(brouillon.value, {
         existants: identifiants(props.entities.map((e) => e.id)),
       })
     : [],
@@ -411,7 +411,7 @@ const apports = computed(() =>
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
           @click="renommage = false"
         >
-          {{ t('noteView.annuler') }}
+          {{ t('noteView.cancel') }}
         </button>
       </div>
     </div>
@@ -437,7 +437,7 @@ const apports = computed(() =>
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
           @click="confirmation = false"
         >
-          {{ t('noteView.annuler') }}
+          {{ t('noteView.cancel') }}
         </button>
       </div>
     </div>
@@ -457,7 +457,7 @@ const apports = computed(() =>
       </button>
       <button
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-        @click="platform.shell.reveler(projectWithRepo!.repo!)"
+        @click="platform.shell.reveal(projectWithRepo!.repo!)"
       >
         {{ t('noteView.finder') }}
       </button>
@@ -466,8 +466,8 @@ const apports = computed(() =>
     <Diagnostics v-if="mode === 'apercu'" :diagnostics="diagnostics" />
 
     <!--
-      Les sections apportées par les fonctionnalités. Cette vue ne connaît
-      aucune d'entre elles par son nom : elle rend le registre.
+      The sections contributed by the features. This view knows none of them
+      by name: it renders the registry.
     -->
     <component :is="a.component" v-for="a in apports" :key="a.id" v-bind="a.props" />
 
@@ -509,7 +509,7 @@ const apports = computed(() =>
       >
         {{ t('noteView.deposerPourJoindreAuCoffre') }}
       </p>
-      <EditeurBloc
+      <BlockEditor
         v-if="mode === 'edition'"
         :content="brouillon"
         :note-id="entity.id"
@@ -518,7 +518,7 @@ const apports = computed(() =>
         @update="onInput"
         @choose="emit('choose', $event)"
       />
-      <Editeur
+      <Editor
         v-else-if="mode === 'source'"
         :content="brouillon"
         :note-id="entity.id"
@@ -532,7 +532,7 @@ const apports = computed(() =>
         :vault-variables="settings.variables"
         :note-variables="entity.variables"
         :base="base"
-        @tache="toggleOneTask"
+        @task="toggleOneTask"
         @choose="emit('choose', $event)"
         @output="onOutput"
       />

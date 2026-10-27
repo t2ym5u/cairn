@@ -1,7 +1,7 @@
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { homeDir, join } from '@tauri-apps/api/path'
 import { openPath, openUrl, revealItemInDir } from '@tauri-apps/plugin-opener'
-import { urlEditeur, type CodeEditor } from '../../domain/external-editor'
+import { editorUrl, type CodeEditor } from '../../domain/external-editor'
 import type { ShellPort } from '../../ports'
 
 /** Opens a document in its native application — no web equivalent (ADR-0002). */
@@ -23,7 +23,7 @@ export class TauriShell implements ShellPort {
   async ouvrirUrl(url: string) {
     await openUrl(url)
   }
-  async reveler(path: string) {
+  async reveal(path: string) {
     await revealItemInDir(path)
   }
 
@@ -31,7 +31,7 @@ export class TauriShell implements ShellPort {
     const absolu = path.startsWith('~/')
       ? await join(await homeDir(), path.slice(2))
       : path
-    const url = urlEditeur(editeur, absolu)
+    const url = editorUrl(editeur, absolu)
     // No scheme: let the system pick the application.
     if (url) await openUrl(url)
     else await openPath(absolu)

@@ -24,7 +24,7 @@ import {
   WidthType,
 } from 'docx'
 import type { ExportDocument } from '../domain/document'
-import { toBlocks, toFragments, type Bloc, type Fragment } from '../domain/docx-model'
+import { toBlocks, toFragments, type Block, type Fragment } from '../domain/docx-model'
 
 const PALETTE = { encre: '111111', doux: '666666', trait: 'DDDDDD', fond: 'F7F7F7' }
 
@@ -49,7 +49,7 @@ const LEVELS = [
   HeadingLevel.HEADING_6,
 ]
 
-function toParagraphs(bloc: Bloc): (Paragraph | Table)[] {
+function toParagraphs(bloc: Block): (Paragraph | Table)[] {
   switch (bloc.genre) {
     case 'titre':
       return [

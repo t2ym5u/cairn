@@ -11,7 +11,7 @@ const actions = [
   n('b.md', 'type: action\ntitre: Relire\nstatut: en-cours'),
 ]
 
-const resolveur = {
+const resolver = {
   chercher: async () => actions.map((entity) => ({ entity })),
   agreger: async () => [
     { key: 'a-faire', value: 1 },
@@ -25,7 +25,7 @@ const BLOC = ['```hub', 'titre: Actions', 'vue: table', 'types: [action]', '```'
 
 describe('resolveBlocks', () => {
   it('replaces the query with its result, as a Markdown table', async () => {
-    const out = await resolveBlocks(`avant\n\n${BLOC}\n\naprès\n`, resolveur)
+    const out = await resolveBlocks(`avant\n\n${BLOC}\n\naprès\n`, resolver)
     expect(out).toContain('**Actions**')
     expect(out).toContain('| titre | statut | echeance |')
     expect(out).toContain('| Relancer | a-faire | 2026-03-01 |')
@@ -34,7 +34,7 @@ describe('resolveBlocks', () => {
   })
 
   it('keeps what surrounds the block', async () => {
-    const out = await resolveBlocks(`avant\n\n${BLOC}\n\naprès\n`, resolveur)
+    const out = await resolveBlocks(`avant\n\n${BLOC}\n\naprès\n`, resolver)
     expect(out.startsWith('avant')).toBe(true)
     expect(out.trimEnd().endsWith('après')).toBe(true)
   })
@@ -47,7 +47,7 @@ describe('resolveBlocks', () => {
       'grouperPar: statut',
       '```',
     ].join('\n')
-    const out = await resolveBlocks(agrege, resolveur)
+    const out = await resolveBlocks(agrege, resolver)
     expect(out).toContain('- a-faire : 1')
     expect(out).toContain('- en-cours : 1')
   })
@@ -58,22 +58,22 @@ describe('resolveBlocks', () => {
    */
   it('leaves an unreadable block as it stands, rather than spiriting it away', async () => {
     const casse = '```hub\nvue: inexistante\n```'
-    expect(await resolveBlocks(casse, resolveur)).toBe(casse)
+    expect(await resolveBlocks(casse, resolver)).toBe(casse)
   })
 
   it('does not touch a note with no block', async () => {
     const md = '# Titre\n\ndu texte\n'
-    expect(await resolveBlocks(md, resolveur)).toBe(md)
+    expect(await resolveBlocks(md, resolver)).toBe(md)
   })
 
   it('handles several blocks in the same note', async () => {
-    const out = await resolveBlocks(`${BLOC}\n\ntexte\n\n${BLOC}\n`, resolveur)
+    const out = await resolveBlocks(`${BLOC}\n\ntexte\n\n${BLOC}\n`, resolver)
     expect(out.match(/\*\*Actions\*\*/g)).toHaveLength(2)
   })
 
   it('escapes a pipe, which would break the table', async () => {
     const avecBarre = {
-      ...resolveur,
+      ...resolver,
       chercher: async () => [{ entity: n('x.md', 'type: action\ntitre: "a | b"') }],
     }
     expect(await resolveBlocks(BLOC, avecBarre)).toContain('a \\| b')

@@ -6,7 +6,7 @@
  * was created is not the day work began. Hence the `start` field, and the
  * explicit handling of its absence.
  */
-import { decaler, isoDay } from './agenda'
+import { shiftBy, isoDay } from './agenda'
 import { progressByProject } from './kpi'
 import {
   isActionOpen,
@@ -177,5 +177,5 @@ export function windowFrom(
   const d = new Date(anchor)
   d.setHours(0, 0, 0, 0)
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
-  return { start: decaler(d, -14), dayCount: weeks * 7 }
+  return { start: shiftBy(d, -14), dayCount: weeks * 7 }
 }

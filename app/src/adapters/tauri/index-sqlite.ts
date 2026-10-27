@@ -18,14 +18,14 @@ import type {
 } from '../../ports'
 import { readField } from '../../domain/fields'
 import { aggregateQuery, searchQuery } from './sql'
-import { ErreurAffichable } from '../../domain/errors'
+import { DisplayableError } from '../../domain/errors'
 import { nearest, toBytes, toVector } from '../../features/semantic/domain/embedding'
 
-const PREFIXE = 'sqlite:cairn-index'
+const PREFIX = 'sqlite:cairn-index'
 
 /** File name derived from the vault key, stripped of anything surprising. */
 const fileOf = (key: string): string =>
-  key ? `${PREFIXE}-${key.replace(/[^a-z0-9_-]/gi, '')}.db` : `${PREFIXE}.db`
+  key ? `${PREFIX}-${key.replace(/[^a-z0-9_-]/gi, '')}.db` : `${PREFIX}.db`
 const LOT = 100
 
 /**
@@ -297,7 +297,7 @@ export class SqliteIndex implements IndexPort {
     const rows = await db.select<{ id: string; vecteur: number[] }[]>(
       'SELECT id, vecteur FROM embeddings',
     )
-    if (!rows.length) throw new ErreurAffichable('erreur.aucunEmbedding')
+    if (!rows.length) throw new DisplayableError('erreur.aucunEmbedding')
 
     const voisins = nearest(
       vecteur,

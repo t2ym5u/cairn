@@ -9,28 +9,31 @@
  * `message` is still filled with the key, so an untranslated log line, a
  * stack trace or a `console.error` stays readable and traceable.
  */
-export class ErreurAffichable extends Error {
+export class DisplayableError extends Error {
   readonly cle: string
   readonly params: Record<string, string | number>
 
   constructor(cle: string, params: Record<string, string | number> = {}) {
     super(cle)
-    this.name = 'ErreurAffichable'
+    this.name = 'DisplayableError'
     this.cle = cle
     this.params = params
   }
 }
 
-export type Traduction = (cle: string, params?: Record<string, string | number>) => string
+export type Translation = (
+  cle: string,
+  params?: Record<string, string | number>,
+) => string
 
 /**
  * Turns anything thrown into a sentence.
  *
- * An `ErreurAffichable` is translated; anything else — a platform error, a
+ * An `DisplayableError` is translated; anything else — a platform error, a
  * plugin's own message — is shown as it comes. Inventing a translation for a
  * message one did not write would be worse than showing it untranslated.
  */
-export function messageDe(e: unknown, t: Traduction): string {
-  if (e instanceof ErreurAffichable) return t(e.cle, e.params)
+export function messageOf(e: unknown, t: Translation): string {
+  if (e instanceof DisplayableError) return t(e.cle, e.params)
   return e instanceof Error ? e.message : String(e)
 }

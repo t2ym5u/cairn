@@ -7,20 +7,20 @@
  * permission.
  */
 
-export const EDITEURS = ['vscode', 'cursor', 'systeme'] as const
-export type CodeEditor = (typeof EDITEURS)[number]
+export const EDITORS = ['vscode', 'cursor', 'systemDark'] as const
+export type CodeEditor = (typeof EDITORS)[number]
 
-export const LIBELLE_EDITEUR: Record<CodeEditor, string> = {
+export const EDITOR_LABEL: Record<CodeEditor, string> = {
   vscode: 'editeur.vscode',
   cursor: 'editeur.cursor',
-  systeme: 'editeur.systeme',
+  systemDark: 'editeur.systemDark',
 }
 
 /** The editor's URL scheme, or `null` to let the system decide. */
 const SCHEMA: Record<CodeEditor, string | null> = {
   vscode: 'vscode',
   cursor: 'cursor',
-  systeme: null,
+  systemDark: null,
 }
 
 /**
@@ -30,7 +30,7 @@ const SCHEMA: Record<CodeEditor, string | null> = {
  * path directly. Each segment is encoded separately: encoding the whole path
  * would escape the separators.
  */
-export function urlEditeur(editeur: CodeEditor, cheminAbsolu: string): string | null {
+export function editorUrl(editeur: CodeEditor, cheminAbsolu: string): string | null {
   const schema = SCHEMA[editeur]
   if (!schema) return null
   const segments = cheminAbsolu.split('/').filter(Boolean).map(encodeURIComponent)

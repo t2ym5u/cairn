@@ -7,7 +7,7 @@
  * a hostage situation.
  */
 import { computed, onMounted, ref } from 'vue'
-import { messageDe } from '../../../domain/errors'
+import { messageOf } from '../../../domain/errors'
 import type { Entity } from '../../../domain/types'
 import type { EmbedderPort, IndexPort } from '../../../ports'
 import { useT } from '../../../ui/i18n-context'
@@ -40,14 +40,14 @@ async function survey() {
   try {
     stocke.value = await props.index.etatEmbeddings()
   } catch {
-    // Un index pas encore ouvert n'est pas une erreur à afficher ici.
+    // An index not yet open is not an error to show here.
     stocke.value = {}
   }
 }
 
 onMounted(survey)
 
-async function indexer() {
+async function startIndexing() {
   busy.value = true
   stop.value = false
   error.value = undefined
@@ -61,8 +61,8 @@ async function indexer() {
       const vectors = await props.embedder.plonger(lot.map(textToIndex))
       for (const [i, note] of lot.entries()) {
         await props.index.majEmbedding(note.id, vectors[i], modele.value, note.modified)
-        // Le relevé est mis à jour au fur et à mesure : une indexation
-        // interrompue garde ce qu'elle a déjà fait.
+        // The reading is updated as it goes: an interrupted indexing keeps
+        // what it has already done.
         stocke.value = {
           ...stocke.value,
           [note.id]: { modele: modele.value, maj: note.modified },
@@ -71,7 +71,7 @@ async function indexer() {
       faits.value += lot.length
     }
   } catch (e) {
-    error.value = messageDe(e, t)
+    error.value = messageOf(e, t)
   } finally {
     busy.value = false
   }
@@ -112,16 +112,16 @@ async function indexer() {
       <button
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol disabled:opacity-50"
         :disabled="busy || !disponible || !compte.restant"
-        @click="indexer"
+        @click="startIndexing"
       >
-        {{ t('semantic.indexer', { n: compte.restant }) }}
+        {{ t('semantic.startIndexing', { n: compte.restant }) }}
       </button>
       <button
         v-if="busy"
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
         @click="stop = true"
       >
-        {{ t('semantic.arreter') }}
+        {{ t('semantic.stop') }}
       </button>
     </div>
 

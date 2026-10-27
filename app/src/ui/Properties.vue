@@ -90,11 +90,11 @@ function enterMilestone(i: number, patch: Partial<Milestone>) {
 }
 
 /*
- * Chaque geste du gabarit a son nom.
+ * Every gesture in the template has its name.
  *
- * Deux instructions dans un `@change` ne survivent pas au formatage — Prettier
- * les répartit sur deux lignes et Vue n'accepte plus l'expression. Les nommer
- * règle le problème et dit mieux ce que fait le contrôle.
+ * Two statements in a `@change` do not survive formatting — the formatter
+ * splits them over two lines and Vue no longer accepts the expression. Naming
+ * them settles that, and says what the control does better.
  */
 function toggleMilestone(i: number, e: Event) {
   enterMilestone(i, { reached: (e.target as HTMLInputElement).checked })
@@ -111,7 +111,7 @@ function deleteMilestone(i: number) {
   writeMilestones(removeMilestone(jalons.value, i))
 }
 
-/** Le `<select>` d'ajout se remet à vide : il choisit, il n'affiche pas. */
+/** The add `<select>` resets to empty: it chooses, it does not display. */
 function addThenClear(field: EditableField, e: Event) {
   const select = e.target as HTMLSelectElement
   addReference(field, select.value)
@@ -133,7 +133,7 @@ const readOnly = computed(() =>
 )
 
 /** The only remaining read-only field; its code name must not reach the UI. */
-const LIBELLE_LECTURE: Record<string, string> = { summary: 'Compte rendu' }
+const READING_LABEL: Record<string, string> = { summary: 'Compte rendu' }
 
 const fieldClass =
   'w-full rounded border border-transparent bg-transparent px-1 py-0.5 text-sm outline-none ' +
@@ -209,7 +209,7 @@ const fieldClass =
             value=""
             @change="addThenClear(c, $event)"
           >
-            <option value="">{{ t('properties.ajouter') }}</option>
+            <option value="">{{ t('properties.add') }}</option>
             <option
               v-for="e in candidats(c.cible!).filter((x) => !list(c.key).includes(x.id))"
               :key="e.id"
@@ -276,7 +276,7 @@ const fieldClass =
     </template>
 
     <template v-for="c in readOnly" :key="c.key">
-      <dt class="py-0.5 text-sm text-doux">{{ LIBELLE_LECTURE[c.key] ?? c.key }}</dt>
+      <dt class="py-0.5 text-sm text-doux">{{ READING_LABEL[c.key] ?? c.key }}</dt>
       <dd class="min-w-0">
         <ul class="space-y-0.5">
           <li

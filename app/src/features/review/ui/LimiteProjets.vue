@@ -16,7 +16,7 @@ defineProps<{ refus: Refusal }>()
 const emit = defineEmits<{
   /** Pause this project, then carry on with what was refused. */
   liberer: [id: string]
-  annuler: []
+  cancel: []
 }>()
 
 const t = useT()
@@ -56,7 +56,7 @@ const t = useT()
 
       <button
         class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
-        @click="emit('annuler')"
+        @click="emit('cancel')"
       >
         {{ t('review.limite.renoncer') }}
       </button>

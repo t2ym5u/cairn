@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import {
   DEFAULTS,
-  EDITEURS,
+  EDITORS,
   TOKENS,
   LANGUAGES,
-  LIBELLE_EDITEUR,
+  EDITOR_LABEL,
   TOKEN_LABEL,
   NOTE_MODES,
   ENGINES,
   THEMES,
   CUSTOM,
   POLICES,
-  type Calendrier,
+  type Calendar,
   type Token,
   type Settings,
   type FontRole,
@@ -40,14 +40,14 @@ const deplie = ref(new Set<string>())
 
 /* ------------------------------------------------------------- formatage */
 
-const REGLES_FORMAT = Object.keys(DEFAULTS.formatRules) as (keyof FormatRules)[]
+const FORMAT_RULES = Object.keys(DEFAULTS.formatRules) as (keyof FormatRules)[]
 
 const updateFormatRule = (regle: keyof FormatRules, actif: boolean) =>
   emit('update', {
     formatRules: { ...props.settings.formatRules, [regle]: actif },
   })
 
-/* -------------------------------------------------------------- encadrés */
+/* -------------------------------------------------------------- callouts */
 
 /** `<input type="color">` only understands `#rrggbb`; a token is not one. */
 const readableColour = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888')
@@ -55,15 +55,10 @@ const readableColour = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888'
 const writeCallouts = (v: Callout[]) => emit('update', { callouts: v })
 
 const addCallout = () =>
-  writeCallouts([
-    ...props.settings.callouts,
-    { type: '', couleur: '#888888', icone: '' },
-  ])
+  writeCallouts([...props.settings.callouts, { type: '', couleur: '#888888', icone: '' }])
 
 const updateCallout = (i: number, patch: Partial<Callout>) =>
-  writeCallouts(
-    props.settings.callouts.map((e, k) => (k === i ? { ...e, ...patch } : e)),
-  )
+  writeCallouts(props.settings.callouts.map((e, k) => (k === i ? { ...e, ...patch } : e)))
 
 const removeCallout = (i: number) =>
   writeCallouts(props.settings.callouts.filter((_, k) => k !== i))
@@ -76,7 +71,7 @@ const removeCallout = (i: number) =>
  * A name that is not a valid identifier is dropped on load, so it is also
  * refused here: a variable one cannot name in the code is a trap.
  */
-const NOM_VALIDE = /^[A-Za-z_$][\w$]*$/
+const VALID_NAME = /^[A-Za-z_$][\w$]*$/
 
 function writeVariables(v: Record<string, string>) {
   emit('update', { variables: v })
@@ -94,9 +89,9 @@ const updateVariable = (nom: string, value: string) =>
 
 function renameVariable(depuis: string, vers: string) {
   const propre = vers.trim()
-  if (!NOM_VALIDE.test(propre) || propre === depuis) return
+  if (!VALID_NAME.test(propre) || propre === depuis) return
   const v: Record<string, string> = {}
-  // On reconstruit dans l'ordre : renommer ne doit pas déplacer la ligne.
+  // Rebuilt in order: renaming must not move the row.
   for (const [k, val] of Object.entries(props.settings.variables)) {
     v[k === depuis ? propre : k] = val
   }
@@ -108,7 +103,7 @@ function removeVariable(nom: string) {
   writeVariables(reste)
 }
 
-function basculer(id: string) {
+function toggle(id: string) {
   const s = new Set(deplie.value)
   if (s.has(id)) s.delete(id)
   else s.add(id)
@@ -119,8 +114,8 @@ function basculer(id: string) {
  * Language names are written in their own language, never translated: someone
  * who has landed in the wrong language must still recognise their own.
  */
-const LIBELLE_LANGUE_UI: Record<UiLanguage, string> = {
-  systeme: 'Système / System',
+const UI_LANGUAGE_LABEL: Record<UiLanguage, string> = {
+  systemDark: 'Système / System',
   fr: 'Français',
   en: 'English',
 }
@@ -128,7 +123,7 @@ const LIBELLE_LANGUE_UI: Record<UiLanguage, string> = {
 const props = defineProps<{
   settings: Settings
   journal: JournalPort
-  /** Pour l'indexation sémantique, qui se pilote depuis ici. */
+  /** For the semantic indexing, which is driven from here. */
   entities: Entity[]
   index: IndexPort
   embedder: EmbedderPort
@@ -136,11 +131,11 @@ const props = defineProps<{
 const emit = defineEmits<{
   update: [patch: Partial<Settings>]
   reset: []
-  annuler: [resolve: (raison: string | null) => void]
+  cancel: [resolve: (raison: string | null) => void]
 }>()
 
-const LIBELLE_THEME: Record<(typeof THEMES)[number], string> = {
-  systeme: 'theme.systeme',
+const THEME_LABEL: Record<(typeof THEMES)[number], string> = {
+  systemDark: 'theme.systemDark',
   clair: 'theme.clair',
   sombre: 'theme.sombre',
   custom: 'theme.custom',
@@ -148,7 +143,7 @@ const LIBELLE_THEME: Record<(typeof THEMES)[number], string> = {
 /** Transcription languages, translated like any other displayed label. */
 const languageLabel = (l: (typeof LANGUAGES)[number]): string =>
   t(`settings.language.${l}`)
-const LIBELLE_MOTEUR: Record<(typeof ENGINES)[number], string> = {
+const ENGINE_LABEL: Record<(typeof ENGINES)[number], string> = {
   ollama: 'Ollama (local)',
   claude: 'Claude (API)',
 }
@@ -175,10 +170,10 @@ const setCustomFont = (role: FontRole, name: string) =>
 function tokenColour(token: Token): string {
   const chosen = props.settings.palette[token]
   if (chosen) return chosen
-  const calculee = getComputedStyle(document.documentElement)
+  const computed = getComputedStyle(document.documentElement)
     .getPropertyValue(`--th-${token}`)
     .trim()
-  return /^#[0-9a-f]{6}$/i.test(calculee) ? calculee : '#808080'
+  return /^#[0-9a-f]{6}$/i.test(computed) ? computed : '#808080'
 }
 
 const setToken = (token: Token, value: string) =>
@@ -192,7 +187,7 @@ const removeToken = (token: Token) => {
 /* ----------------------------------------------------------- calendriers */
 
 /** An ICS subscription is republished every few minutes at best. */
-const INTERVALLES = [
+const INTERVALS = [
   { minutes: 0, label: 'settings.jamais' },
   { minutes: 5, label: 'settings.toutesLes5Min' },
   { minutes: 15, label: 'settings.tousLesQuartsDHeure' },
@@ -211,7 +206,7 @@ const addCalendar = () =>
     ],
   })
 
-const updateCalendar = (id: string, patch: Partial<Calendrier>) =>
+const updateCalendar = (id: string, patch: Partial<Calendar>) =>
   emit('update', {
     calendriers: props.settings.calendriers.map((c) =>
       c.id === id ? { ...c, ...patch } : c,
@@ -227,9 +222,9 @@ const field =
 
 <template>
   <!--
-    Une page, pas une popin : les réglages se lisent et se parcourent comme
-    une note. Une fenêtre modale impose de tout refermer pour vérifier l'effet
-    d'un réglage, et interdit de garder le panneau ouvert à côté.
+    A page, not a popover: the settings read and scroll like a note. A modal
+    window forces everything to be closed to check what a setting did, and
+    makes it impossible to keep the panel open alongside.
   -->
   <div class="mx-auto max-w-3xl px-8 py-6">
     <div>
@@ -253,7 +248,7 @@ const field =
               :class="settings.theme === th ? 'bg-actif' : 'hover:bg-survol'"
               @click="set('theme', th)"
             >
-              {{ t(LIBELLE_THEME[th]) }}
+              {{ t(THEME_LABEL[th]) }}
             </button>
           </div>
         </div>
@@ -465,12 +460,12 @@ const field =
         </div>
       </section>
 
-      <!-- =================================================== fonctionnalités -->
+      <!-- ======================================================== features -->
       <!--
-        Une fonctionnalité par bloc, pliée par défaut : l'en-tête et la bascule
-        viennent du registre, seuls les réglages propres restent écrits ici.
-        Le manifeste ne porte pas encore de schéma de réglages — le jour où il
-        le portera, ce `v-if` par freeId disparaîtra.
+        One feature per block, folded by default: the header and the toggle
+        come from the registry, and only the feature's own settings stay
+        written here. The manifest carries no settings schema yet — the day it
+        does, this `v-if` by id disappears.
       -->
       <section class="mb-5 rounded-lg border border-bordure p-4">
         <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-doux">
@@ -487,12 +482,12 @@ const field =
               class="mt-0.5 shrink-0 rounded px-1 text-xs text-faible hover:bg-survol"
               :title="t(deplie.has(f.id) ? 'settings.replier' : 'settings.deplier')"
               :aria-expanded="deplie.has(f.id)"
-              @click="basculer(f.id)"
+              @click="toggle(f.id)"
             >
               {{ deplie.has(f.id) ? '▾' : '▸' }}
             </button>
 
-            <button class="min-w-0 flex-1 text-left" @click="basculer(f.id)">
+            <button class="min-w-0 flex-1 text-left" @click="toggle(f.id)">
               <span class="block text-sm font-medium">{{ t(f.label) }}</span>
               <span class="block text-xs text-doux">{{ t(f.description) }}</span>
             </button>
@@ -525,7 +520,7 @@ const field =
                 </p>
 
                 <label
-                  v-for="r in REGLES_FORMAT"
+                  v-for="r in FORMAT_RULES"
                   :key="r"
                   class="mb-1 flex cursor-pointer items-center justify-between gap-4 text-sm"
                 >
@@ -758,7 +753,7 @@ const field =
                     "
                   >
                     <option v-for="m in ENGINES" :key="m" :value="m">
-                      {{ LIBELLE_MOTEUR[m] }}
+                      {{ ENGINE_LABEL[m] }}
                     </option>
                   </select>
                 </div>
@@ -870,7 +865,7 @@ const field =
                     )
                   "
                 >
-                  <option v-for="o in INTERVALLES" :key="o.minutes" :value="o.minutes">
+                  <option v-for="o in INTERVALS" :key="o.minutes" :value="o.minutes">
                     {{ t(o.label) }}
                   </option>
                 </select>
@@ -882,7 +877,7 @@ const field =
           </div>
         </div>
 
-        <!-- Recherche sémantique -->
+        <!-- Semantic search -->
         <div class="mb-2 rounded-lg border border-bordure p-3">
           <label class="flex cursor-pointer items-start justify-between gap-4">
             <span class="min-w-0">
@@ -938,7 +933,7 @@ const field =
         </div>
       </section>
 
-      <!-- ======================================================== général -->
+      <!-- ========================================================= general -->
       <section class="mb-5 rounded-lg border border-bordure p-4">
         <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-doux">
           {{ t('settings.general') }}
@@ -957,7 +952,7 @@ const field =
             @change="set('langueUI', ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="l in UI_LANGUAGES" :key="l" :value="l">
-              {{ LIBELLE_LANGUE_UI[l] }}
+              {{ UI_LANGUAGE_LABEL[l] }}
             </option>
           </select>
         </div>
@@ -985,8 +980,8 @@ const field =
             :value="settings.editeurCode"
             @change="set('editeurCode', ($event.target as HTMLSelectElement).value)"
           >
-            <option v-for="e in EDITEURS" :key="e" :value="e">
-              {{ t(LIBELLE_EDITEUR[e]) }}
+            <option v-for="e in EDITORS" :key="e" :value="e">
+              {{ t(EDITOR_LABEL[e]) }}
             </option>
           </select>
         </div>
@@ -1013,7 +1008,7 @@ const field =
         <div class="mt-4">
           <Journal
             :journal="journal"
-            @annuler="(r: (x: string | null) => void) => emit('annuler', r)"
+            @cancel="(r: (x: string | null) => void) => emit('cancel', r)"
           />
         </div>
       </section>

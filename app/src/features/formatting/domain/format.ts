@@ -58,7 +58,7 @@ const hardBreak = (lignes: string[], i: number): boolean =>
   TRAILING_SPACE.test(lignes[i]) && !!lignes[i + 1]?.trim()
 
 /** Splits the frontmatter off, so no rule can reach it. */
-function separer(markdown: string): { header: string; corps: string } {
+function splitFrontmatter(markdown: string): { header: string; corps: string } {
   const m = markdown.match(YAML_DELIMITER)
   return m
     ? { header: m[0], corps: markdown.slice(m[0].length) }
@@ -83,8 +83,8 @@ function outsideFence(lignes: string[]): boolean[] {
   return out
 }
 
-export function formater(markdown: string, regles: FormatRules = DEFAULT_RULES): string {
-  const { header, corps } = separer(markdown)
+export function formatMarkdown(markdown: string, regles: FormatRules = DEFAULT_RULES): string {
+  const { header, corps } = splitFrontmatter(markdown)
   let lignes = corps.split('\n')
   const libre = outsideFence(lignes)
 

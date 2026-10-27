@@ -12,7 +12,7 @@ import {
   parseBlock,
   parseCriterion,
   BlockError,
-  type BlocHub,
+  type HubBlock,
 } from '../features/hub/domain/hub'
 
 export type Language = 'typescript' | 'javascript'
@@ -28,7 +28,7 @@ export interface Cell {
 
 export type Segment =
   | { genre: 'markdown'; html: string }
-  | { genre: 'hub'; block: BlocHub }
+  | { genre: 'hub'; block: HubBlock }
   | { genre: 'cellule'; cell: Cell }
   | { genre: 'mermaid'; source: string }
   | { genre: 'erreur'; message: string; source: string }

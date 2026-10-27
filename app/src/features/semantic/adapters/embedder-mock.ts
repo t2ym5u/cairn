@@ -7,14 +7,14 @@
  */
 import type { EmbedderPort } from '../../../ports'
 
-const TAILLE = 64
+const SIZE = 64
 
 const fingerprint = (texte: string): Float32Array => {
-  const v = new Float32Array(TAILLE)
+  const v = new Float32Array(SIZE)
   for (const mot of texte.toLowerCase().split(/\W+/).filter(Boolean)) {
     let h = 0
     for (let i = 0; i < mot.length; i++) h = (h * 31 + mot.charCodeAt(i)) | 0
-    v[Math.abs(h) % TAILLE] += 1
+    v[Math.abs(h) % SIZE] += 1
   }
   return v
 }

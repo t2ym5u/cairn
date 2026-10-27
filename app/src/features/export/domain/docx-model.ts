@@ -11,7 +11,7 @@
  * over is read, not executed.
  */
 
-export type Bloc =
+export type Block =
   | { genre: 'titre'; niveau: number; texte: string }
   | { genre: 'paragraphe'; texte: string }
   | { genre: 'puce'; texte: string; niveau: number }
@@ -43,9 +43,9 @@ const cellules = (ligne: string): string[] =>
     .map((c) => c.replace(/\\\|/g, '|').trim())
 
 /** Splits a note into blocks a word processor can hold. */
-export function toBlocks(markdown: string): Bloc[] {
+export function toBlocks(markdown: string): Block[] {
   const lignes = markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '').split('\n')
-  const out: Bloc[] = []
+  const out: Block[] = []
   let cloture: string | null = null
   let code: string[] = []
   let paragraphe: string[] = []

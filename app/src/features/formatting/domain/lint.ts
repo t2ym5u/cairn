@@ -45,7 +45,7 @@ export interface LintContext {
  * example, not a link, and reporting it would train the author to ignore the
  * list — which is how a linter dies.
  */
-export function analyser(markdown: string, ctx: LintContext): Diagnostic[] {
+export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
   const out: Diagnostic[] = []
   const corps = markdown.replace(YAML_DELIMITER, (m) =>
     '\n'.repeat(m.split('\n').length - 1),

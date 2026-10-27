@@ -8,7 +8,7 @@
  */
 import { fetch as fetchTauri } from '@tauri-apps/plugin-http'
 import type { CalendarPort } from '../../../ports'
-import { ErreurAffichable } from '../../../domain/errors'
+import { DisplayableError } from '../../../domain/errors'
 
 /** Hosts that publish calendars, mirroring the Tauri capabilities. */
 export const ALLOWED_HOSTS = [
@@ -24,10 +24,10 @@ export class IcsCalendar implements CalendarPort {
     try {
       hote = new URL(url).hostname
     } catch {
-      throw new ErreurAffichable('erreur.urlCalendrierInvalide', { url })
+      throw new DisplayableError('erreur.urlCalendrierInvalide', { url })
     }
     if (!ALLOWED_HOSTS.includes(hote)) {
-      throw new ErreurAffichable('erreur.hoteNonAutorise', {
+      throw new DisplayableError('erreur.hoteNonAutorise', {
         hote,
         autorises: ALLOWED_HOSTS.join(', '),
       })
@@ -35,7 +35,7 @@ export class IcsCalendar implements CalendarPort {
 
     const r = await fetchTauri(url, { method: 'GET' })
     if (!r.ok) {
-      throw new ErreurAffichable('erreur.calendrierStatut', { statut: r.status })
+      throw new DisplayableError('erreur.calendrierStatut', { statut: r.status })
     }
     return r.text()
   }

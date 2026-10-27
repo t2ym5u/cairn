@@ -69,7 +69,7 @@ export function splitSections(markdown: string): NoteSection[] {
   let bodyStart = 0
   let bodyLine = 0
 
-  const fermer = () => {
+  const close = () => {
     courante.corps = corps.join('\n')
     courante.offsetBy = bodyStart
     courante.ligneDebut = bodyLine
@@ -103,7 +103,7 @@ export function splitSections(markdown: string): NoteSection[] {
       corps.push(ligne)
       return
     }
-    fermer()
+    close()
     courante = {
       id: `l${i}`,
       level: m[1].length,
@@ -115,7 +115,7 @@ export function splitSections(markdown: string): NoteSection[] {
     bodyStart = courante.offsetBy
     bodyLine = i + 1
   })
-  fermer()
+  close()
 
   return sections
 }

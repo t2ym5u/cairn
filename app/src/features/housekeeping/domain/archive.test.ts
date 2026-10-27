@@ -3,9 +3,9 @@ import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
 import { archivable, archivePath, restoredPath, isArchived, leftBehind } from './archive'
 
-const MAINTENANT = Date.parse('2026-10-27T12:00:00Z')
+const NOW = Date.parse('2026-10-27T12:00:00Z')
 const ilYA = (jours: number) =>
-  new Date(MAINTENANT - jours * 86_400_000).toISOString().slice(0, 10)
+  new Date(NOW - jours * 86_400_000).toISOString().slice(0, 10)
 
 const n = (id: string, front: string): Entity =>
   toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
@@ -43,15 +43,12 @@ describe('archivable', () => {
   ]
 
   it('offers only what is settled **and** forgotten', () => {
-    expect(archivable(coffre, 180, MAINTENANT).map((e) => e.id)).toEqual([
-      'p1.md',
-      'a1.md',
-    ])
+    expect(archivable(coffre, 180, NOW).map((e) => e.id)).toEqual(['p1.md', 'a1.md'])
   })
 
   /** A project closed yesterday is still in the conversations. */
   it('leaves alone what has just been settled', () => {
-    expect(archivable(coffre, 180, MAINTENANT).map((e) => e.id)).not.toContain('p2.md')
+    expect(archivable(coffre, 180, NOW).map((e) => e.id)).not.toContain('p2.md')
   })
 
   /**
@@ -59,19 +56,17 @@ describe('archivable', () => {
    * very reason for having written it down.
    */
   it('never offers a decision, a meeting or a note', () => {
-    const ids = archivable(coffre, 180, MAINTENANT).map((e) => e.id)
+    const ids = archivable(coffre, 180, NOW).map((e) => e.id)
     expect(ids).not.toContain('d1.md')
     expect(ids).not.toContain('r1.md')
   })
 
   it('does not offer again what is already archived', () => {
-    expect(archivable(coffre, 180, MAINTENANT).map((e) => e.id)).not.toContain(
-      'archive/p0.md',
-    )
+    expect(archivable(coffre, 180, NOW).map((e) => e.id)).not.toContain('archive/p0.md')
   })
 
   it('honours a different delay', () => {
-    expect(archivable(coffre, 5, MAINTENANT).map((e) => e.id)).toContain('p2.md')
+    expect(archivable(coffre, 5, NOW).map((e) => e.id)).toContain('p2.md')
   })
 })
 

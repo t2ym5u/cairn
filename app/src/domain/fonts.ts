@@ -24,7 +24,7 @@ const FALLBACK: Record<FontRole, string> = {
 }
 
 const SANS: Font[] = [
-  { key: 'systeme', name: 'Système', pile: `ui-sans-serif, ${FALLBACK.interface}` },
+  { key: 'systemDark', name: 'Système', pile: `ui-sans-serif, ${FALLBACK.interface}` },
   {
     key: 'helvetica',
     name: 'Helvetica Neue',
@@ -52,7 +52,11 @@ const SERIF: Font[] = [
 ]
 
 const MONO: Font[] = [
-  { key: 'systeme', name: 'Système', pile: `ui-monospace, "SF Mono", ${FALLBACK.code}` },
+  {
+    key: 'systemDark',
+    name: 'Système',
+    pile: `ui-monospace, "SF Mono", ${FALLBACK.code}`,
+  },
   { key: 'menlo', name: 'Menlo', pile: `Menlo, ${FALLBACK.code}` },
   { key: 'monaco', name: 'Monaco', pile: `Monaco, ${FALLBACK.code}` },
   { key: 'courier', name: 'Courier', pile: `"Courier New", Courier, ${FALLBACK.code}` },
@@ -65,7 +69,7 @@ const MONO: Font[] = [
  * Notes accept a serif: it is the one place where one reads at length, and the
  * one place where it makes a difference.
  */
-export const CHOIX: Record<FontRole, Font[]> = {
+export const CHOICES: Record<FontRole, Font[]> = {
   interface: SANS,
   notes: [...SANS, ...SERIF],
   code: MONO,
@@ -99,7 +103,7 @@ export function quoteFamily(raw: string): string | null {
 export function stackOf(role: FontRole, key: string, personnalise = ''): string {
   if (key === CUSTOM) {
     const famille = quoteFamily(personnalise)
-    return famille ? `${famille}, ${FALLBACK[role]}` : CHOIX[role][0].pile
+    return famille ? `${famille}, ${FALLBACK[role]}` : CHOICES[role][0].pile
   }
-  return (CHOIX[role].find((p) => p.key === key) ?? CHOIX[role][0]).pile
+  return (CHOICES[role].find((p) => p.key === key) ?? CHOICES[role][0]).pile
 }

@@ -2,10 +2,10 @@
 import { computed, ref, watch } from 'vue'
 import { tagInventory } from '../domain/fields'
 import { TYPES, type Entity, type EntityType } from '../domain/types'
-import { decouperExtrait } from '../domain/search'
+import { cutExcerpt } from '../domain/search'
 import type { Criterion, EmbedderPort, IndexPort, SearchHit } from '../ports'
 import { useT } from './i18n-context'
-import { messageDe } from '../domain/errors'
+import { messageOf } from '../domain/errors'
 
 const t = useT()
 
@@ -13,7 +13,7 @@ const props = defineProps<{
   index: IndexPort
   entities: Entity[]
   context?: string
-  /** Absent quand la recherche sémantique est désactivée. */
+  /** Absent when semantic search is switched off. */
   embedder?: EmbedderPort
 }>()
 const emit = defineEmits<{ choose: [id: string] }>()
@@ -26,15 +26,15 @@ const depuis = ref('')
 const jusqu = ref('')
 const results = ref<SearchHit[]>([])
 const error = ref<string>()
-const cherche = ref(false)
+const search = ref(false)
 
 /**
- * Deux modes, un seul champ.
+ * Two modes, one field.
  *
- * « Mots » interroge FTS5, « Sens » les vectors. Les filtres — type, tag,
- * projet, dates — ne s'appliquent qu'au premier : un filtre sur une recherche
- * vectorielle réduirait un classement déjà approximatif et donnerait
- * l'illusion d'une précision qu'il n'a pas.
+ * « Mots » queries FTS5, « Sens » the vectors. The filters — type, tag,
+ * project, dates — apply to the first only: a filter on a vector search would
+ * narrow an already approximate ranking and give the illusion of a precision
+ * it does not have.
  */
 const byDirection = ref(false)
 
@@ -64,8 +64,8 @@ const active = computed(() => {
 
 let token = 0
 
-// Le mode et le critère déclenchent la même recherche : changer de mode ne
-// change pas ce qu'on cherche, seulement comment.
+// The mode and the criterion trigger the same search: switching mode does
+// not change what is being looked for, only how.
 watch(
   [criterion, byDirection],
   async ([c]) => {
@@ -75,7 +75,7 @@ watch(
       return
     }
     const mien = ++token
-    cherche.value = true
+    search.value = true
     try {
       const r =
         byDirection.value && props.embedder
@@ -91,10 +91,10 @@ watch(
     } catch (e) {
       if (mien === token) {
         results.value = []
-        error.value = messageDe(e, t)
+        error.value = messageOf(e, t)
       }
     } finally {
-      if (mien === token) cherche.value = false
+      if (mien === token) search.value = false
     }
   },
   { deep: true },
@@ -128,7 +128,7 @@ const field =
         :placeholder="t('search.chercherDansToutesLesNotes')"
         class="min-w-0 flex-1 rounded-lg border border-forte bg-transparent px-3 py-2 outline-none placeholder:text-faible focus:border-focus"
       />
-      <!-- La bascule n'apparaît que si la recherche par le sens est utilisable. -->
+      <!-- The toggle only appears when search by meaning is usable. -->
       <div v-if="embedder" class="flex shrink-0 rounded-md border border-forte">
         <button
           class="rounded-l-md px-2.5 py-1 text-sm"
@@ -219,14 +219,14 @@ const field =
     <template v-else>
       <p class="mt-4 text-xs text-doux">
         {{
-          cherche
+          search
             ? 'Recherche…'
             : `${results.length} résultat${results.length > 1 ? 's' : ''}`
         }}
       </p>
 
       <ul class="mt-2 divide-y divide-douce rounded-lg border border-bordure">
-        <li v-if="!results.length && !cherche" class="px-4 py-3 text-sm text-doux">
+        <li v-if="!results.length && !search" class="px-4 py-3 text-sm text-doux">
           {{ t('search.aucuneNoteNeCorrespond') }}
         </li>
         <li v-for="r in results" :key="r.entity.id">
@@ -244,7 +244,7 @@ const field =
               r.entity.id
             }}</span>
             <span v-if="r.extracted" class="mt-1 block text-xs leading-relaxed text-doux">
-              <template v-for="(m, i) in decouperExtrait(r.extracted)" :key="i"
+              <template v-for="(m, i) in cutExcerpt(r.extracted)" :key="i"
                 ><mark v-if="m.trouve" class="rounded bg-lien-fond px-0.5 text-lien">{{
                   m.text
                 }}</mark

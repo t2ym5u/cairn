@@ -10,7 +10,7 @@
  * The cost is honest: there is no history of past occurrences. Anyone wanting
  * one writes a meeting note, which is what meeting notes are for.
  */
-import { decaler } from '../../../domain/agenda'
+import { shiftBy } from '../../../domain/agenda'
 
 export const CADENCES = [
   'quotidien',
@@ -39,11 +39,11 @@ export function next(iso: string, cadence: Cadence): string {
 
   switch (cadence) {
     case 'quotidien':
-      return jour(decaler(d, 1))
+      return jour(shiftBy(d, 1))
     case 'hebdomadaire':
-      return jour(decaler(d, 7))
+      return jour(shiftBy(d, 7))
     case 'bimensuel':
-      return jour(decaler(d, 14))
+      return jour(shiftBy(d, 14))
     case 'mensuel':
       return jour(mois(d, 1))
     case 'trimestriel':

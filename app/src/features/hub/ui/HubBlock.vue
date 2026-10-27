@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { isAggregate, COLUMN_ORDER, type BlocHub } from '../domain/hub'
+import { isAggregate, COLUMN_ORDER, type HubBlock } from '../domain/hub'
 import { timeline, colonnes, grille } from '../domain/views'
 import { FIELD_TO_CODE, readField } from '../../../domain/fields'
 import { bcp47Tag } from '../../../domain/i18n'
@@ -12,7 +12,7 @@ import { useLocale, useT } from '../../../ui/i18n-context'
 const t = useT()
 const locale = useLocale()
 
-const props = defineProps<{ block: BlocHub; index: IndexPort }>()
+const props = defineProps<{ block: HubBlock; index: IndexPort }>()
 const emit = defineEmits<{ choose: [id: string] }>()
 
 const entities = ref<Entity[]>([])
@@ -51,7 +51,7 @@ watch(
  * toolbar: a chart dropped into a note is read, not driven — one switches to
  * the Gantt view to explore.
  */
-const ECHELLE_BLOC = { weeks: 14, width: 10 }
+const BLOCK_SCALE = { weeks: 14, width: 10 }
 const maintenant = new Date()
 
 /* ------------------------------------------------------- dispositions */
@@ -110,7 +110,7 @@ const part = (v: number): number => {
 
     <p v-else-if="error" class="px-4 py-3 text-sm text-alerte">{{ error }}</p>
 
-    <!-- compteur : un seul nombre, pas de graphique -->
+    <!-- counter: a single number, no chart -->
     <p
       v-else-if="block.view === 'compteur'"
       class="px-4 py-4 text-3xl font-semibold tabular-nums"
@@ -122,7 +122,7 @@ const part = (v: number): number => {
       }}
     </p>
 
-    <!-- barres : une seule série, donc pas de légende — le title la nomme -->
+    <!-- bars: a single series, so no legend — the title names it -->
     <div v-else-if="block.view === 'barres'" class="space-y-[2px] p-4">
       <p v-if="!groupes.length" class="text-sm text-doux">{{ t('hub.aucunResultat') }}</p>
       <div
@@ -247,7 +247,7 @@ const part = (v: number): number => {
       <GanttChart
         v-else
         :entities="entities"
-        :echelle="ECHELLE_BLOC"
+        :echelle="BLOCK_SCALE"
         :anchor="maintenant"
         @choose="emit('choose', $event)"
       />

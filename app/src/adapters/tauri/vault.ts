@@ -11,10 +11,10 @@ import {
   writeTextFile,
 } from '@tauri-apps/plugin-fs'
 import { toEntity, toFile } from '../../domain/frontmatter'
-import { completer } from '../../domain/gitignore'
+import { complete } from '../../domain/gitignore'
 import type { Entity } from '../../domain/types'
 import type { VaultEvent, VaultPort } from '../../ports'
-import { ErreurAffichable } from '../../domain/errors'
+import { DisplayableError } from '../../domain/errors'
 
 const ROOT_KEY = 'personal-hub.racine'
 const IGNORED = new Set(['.git', '.obsidian', '.trash', 'node_modules'])
@@ -47,7 +47,7 @@ export class TauriVault implements VaultPort {
       (await open({ directory: true, multiple: false, title: 'Choisir le coffre' }))
     if (typeof chosen !== 'string') return null
     if (!(await exists(chosen)))
-      throw new ErreurAffichable('erreur.coffreIntrouvable', { chemin: chosen })
+      throw new DisplayableError('erreur.coffreIntrouvable', { chemin: chosen })
     this.#root = chosen
     localStorage.setItem(ROOT_KEY, chosen)
     await this.#ensureGitignore()
@@ -62,8 +62,8 @@ export class TauriVault implements VaultPort {
     const path = `${this.#requireRoot()}/.gitignore`
     try {
       const actuel = (await exists(path)) ? await readTextFile(path) : ''
-      const complete = completer(actuel)
-      if (complete !== null) await writeTextFile(path, complete)
+      const completed = complete(actuel)
+      if (completed !== null) await writeTextFile(path, completed)
     } catch {
       // A read-only vault must not stop us from opening it.
     }
@@ -219,7 +219,7 @@ export class TauriVault implements VaultPort {
   }
 
   #requireRoot(): string {
-    if (!this.#root) throw new ErreurAffichable('erreur.aucunCoffreOuvert')
+    if (!this.#root) throw new DisplayableError('erreur.aucunCoffreOuvert')
     return this.#root
   }
 }

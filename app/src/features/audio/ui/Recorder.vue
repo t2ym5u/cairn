@@ -22,28 +22,28 @@ async function open() {
     devices.value = await props.audio.devices()
     // By default: the microphone and, if present, the device carrying system
     // audio — that is the combination which catches a call whole.
-    const systeme = devices.value.find((p) => p.sonSysteme)
+    const systemDark = devices.value.find((p) => p.sonSysteme)
     const micro = devices.value.find((p) => !p.sonSysteme)
-    chosen.value = [micro?.id, systeme?.id].filter((x): x is string => !!x)
+    chosen.value = [micro?.id, systemDark?.id].filter((x): x is string => !!x)
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
   }
 }
 
-async function demarrer() {
+async function start() {
   error.value = undefined
   try {
-    await props.audio.demarrer(chosen.value)
+    await props.audio.start(chosen.value)
     pouls = setInterval(() => (etat.value = props.audio.etat()), 100)
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
   }
 }
 
-async function arreter() {
+async function stop() {
   clearInterval(pouls)
   try {
-    const path = await props.audio.arreter()
+    const path = await props.audio.stop()
     etat.value = { enCours: false, duration: 0, level: 0 }
     ouvert.value = false
     emit('finished', path)
@@ -70,7 +70,7 @@ onBeforeUnmount(() => clearInterval(pouls))
     <button
       class="flex items-center gap-1.5 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
       :class="etat.enCours ? 'border-erreur-bordure text-erreur' : ''"
-      @click="etat.enCours ? arreter() : ouvert ? (ouvert = false) : open()"
+      @click="etat.enCours ? stop() : ouvert ? (ouvert = false) : open()"
     >
       <span
         class="inline-block h-2 w-2 rounded-full"
@@ -109,7 +109,7 @@ onBeforeUnmount(() => clearInterval(pouls))
       <button
         class="mt-3 w-full rounded-md bg-erreur-plein px-3 py-1.5 text-sm font-medium text-sur-plein hover:opacity-90 disabled:opacity-50"
         :disabled="!chosen.length"
-        @click="demarrer"
+        @click="start"
       >
         {{ t('audio.demarrerLEnregistrement') }}
       </button>

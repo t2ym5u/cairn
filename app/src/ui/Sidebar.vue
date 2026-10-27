@@ -3,7 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import type { Entity, EntityType } from '../domain/types'
 import type { IndexPort } from '../ports'
 import { useT } from './i18n-context'
-import { messageDe } from '../domain/errors'
+import { messageOf } from '../domain/errors'
 
 const t = useT()
 
@@ -25,7 +25,7 @@ type View =
   | 'reglages'
   | 'entretien'
 
-const VUES: { key: View; label: string }[] = [
+const VIEWS: { key: View; label: string }[] = [
   { key: 'tableau', label: 'sidebar.dashboard' },
   { key: 'review', label: 'sidebar.review' },
   { key: 'agenda', label: 'sidebar.agenda' },
@@ -46,7 +46,7 @@ const SECTIONS: { type: EntityType; label: string }[] = [
 
 type Sort = 'titre' | 'cree' | 'modifie' | 'echeance'
 
-const TRIS: { key: Sort; label: string }[] = [
+const SORTS: { key: Sort; label: string }[] = [
   { key: 'modifie', label: 'sidebar.modifie' },
   { key: 'cree', label: 'sidebar.cree' },
   { key: 'echeance', label: 'sidebar.echeance' },
@@ -77,7 +77,7 @@ watch(search, async (q) => {
     error.value = undefined
   } catch (e) {
     results.value = []
-    error.value = messageDe(e, t)
+    error.value = messageOf(e, t)
   }
 })
 
@@ -85,7 +85,7 @@ watch(search, async (q) => {
  * Entities with no value for the sort key — a note with no due date — go to the
  * end of the list whichever way it is sorted, rather than crowding the top.
  */
-function comparer(a: Entity, b: Entity): number {
+function compare(a: Entity, b: Entity): number {
   if (tri.value === 'titre') return a.title.localeCompare(b.title, 'fr')
   const va = (a as unknown as Record<string, unknown>)[tri.value]
   const vb = (b as unknown as Record<string, unknown>)[tri.value]
@@ -96,7 +96,7 @@ function comparer(a: Entity, b: Entity): number {
 }
 
 const sort = (list: Entity[]): Entity[] => {
-  const sorties = [...list].sort(comparer)
+  const sorties = [...list].sort(compare)
   // Sorting by title stays ascending alphabetical: reversing it makes no sense.
   return descendant.value && tri.value !== 'titre' ? sorties.reverse() : sorties
 }
@@ -107,8 +107,8 @@ interface Group {
   entities: Entity[]
 }
 
-// `label` porte un texte prêt à afficher : les sections sont traduites ici, les
-// dossiers portent leur chemin, qui ne se traduit pas.
+// `label` carries text ready to show: sections are translated here, folders
+// carry their path, which does not translate.
 const byType = (): Group[] =>
   SECTIONS.map((s) => ({
     key: s.type,
@@ -134,7 +134,7 @@ const groupes = computed(() => (view.value === 'type' ? byType() : byFolder()))
  * Reveals a note in the tree: clears the filter, unfolds the section holding
  * it, then scrolls it into view.
  */
-async function reveler(id: string) {
+async function reveal(id: string) {
   search.value = ''
   const entity = props.entities.find((e) => e.id === id)
   if (!entity) return
@@ -150,7 +150,7 @@ async function reveler(id: string) {
     ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
 }
 
-defineExpose({ reveler })
+defineExpose({ reveal })
 
 const toggle = (key: string) => {
   const s = new Set(replies.value)
@@ -164,7 +164,7 @@ const toggle = (key: string) => {
   <aside class="flex h-full w-72 shrink-0 flex-col border-r border-bordure bg-surface">
     <div class="border-b border-bordure p-3">
       <button
-        v-for="v in VUES"
+        v-for="v in VIEWS"
         :key="v.key"
         class="mb-0.5 w-full rounded-md px-2 py-1 text-left text-sm hover:bg-survol"
         :class="!selected && vueActive === v.key ? 'bg-survol font-medium' : ''"
@@ -198,7 +198,7 @@ const toggle = (key: string) => {
           class="min-w-0 flex-1 rounded-md border border-forte bg-transparent px-1.5 py-1 text-xs outline-none"
           :title="t('sidebar.trierPar')"
         >
-          <option v-for="o in TRIS" :key="o.key" :value="o.key">{{ t(o.label) }}</option>
+          <option v-for="o in SORTS" :key="o.key" :value="o.key">{{ t(o.label) }}</option>
         </select>
         <button
           class="rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol disabled:opacity-40"

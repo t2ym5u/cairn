@@ -25,9 +25,9 @@ const gabarit = (brut: string): string => {
 }
 
 /** Bindings injected into every component, which a loop must never eclipse. */
-const INJECTES = ['t', 'locale']
+const INJECTED = ['t', 'locale']
 
-const BOUCLE = /v-for="\(?\s*([\w$]+)/g
+const LOOP = /v-for="\(?\s*([\w$]+)/g
 
 describe('les gabarits', () => {
   /**
@@ -42,8 +42,8 @@ describe('les gabarits', () => {
   it('let no loop shadow an injected binding', () => {
     const fautifs: string[] = []
     for (const [chemin, brut] of Object.entries(SOURCES)) {
-      for (const m of gabarit(brut).matchAll(BOUCLE)) {
-        if (INJECTES.includes(m[1])) fautifs.push(`${chemin} : v-for="${m[1]} in …"`)
+      for (const m of gabarit(brut).matchAll(LOOP)) {
+        if (INJECTED.includes(m[1])) fautifs.push(`${chemin} : v-for="${m[1]} in …"`)
       }
     }
     expect(fautifs).toEqual([])
@@ -55,7 +55,7 @@ describe('les gabarits', () => {
    * Two overlay panels had slipped **into the middle** of a chain of views.
    * The chain stayed syntactically valid — Vue said nothing, nor did the type
    * checker — but it had changed its head: the following branches now hung off
-   * `v-if="refusProjet"`, and the final `v-else`, the dashboard, showed up
+   * `v-if="projectRefusal"`, and the final `v-else`, the dashboard, showed up
    * whenever no refusal was in progress.
    *
    * The broken chain is therefore not detectable as such. What is, is the
@@ -73,7 +73,7 @@ describe('les gabarits', () => {
       }
     }
 
-    const estSurimpression = (nom: string) =>
+    const isOverlay = (nom: string) =>
       [...surimpressions].some((n) => nom === n || nom.endsWith(n))
 
     const fautifs: string[] = []
@@ -95,7 +95,7 @@ describe('les gabarits', () => {
         // chain onto it.
         if (
           /\sv-else(-if)?[=\s>]/.test(balise) &&
-          estSurimpression(precedent.get(indent) ?? '')
+          isOverlay(precedent.get(indent) ?? '')
         ) {
           fautifs.push(`${chemin}:${i + 1} <${m[2]}> après <${precedent.get(indent)}>`)
         }

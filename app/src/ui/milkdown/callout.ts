@@ -42,9 +42,9 @@ function repairEscapedQuotes(markdown: string): string {
       i++
       continue
     }
-    // Le bloc integer d'abord, puis la décision : le marqueur doit être sur sa
-    // **première** ligne. Un marqueur apparu plus bas est du texte ordinaire
-    // dans une citation littérale, et le réveiller changerait la note.
+    // The whole block first, then the decision: the marker must be on its
+    // **first** line. A marker appearing further down is ordinary text inside
+    // a literal quote, and waking it would change the note.
     let fin = i
     while (fin < lignes.length && ESCAPED_QUOTE.test(lignes[fin])) fin++
     if (MARKER_ON_LINE.test(lignes[i])) {

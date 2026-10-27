@@ -10,7 +10,7 @@ import {
 } from 'vue'
 import { createPlatform } from './adapters'
 import { tagInventory, renameTag } from './domain/fields'
-import { fusionner, reconcileTabs, without } from './domain/vault'
+import { merge, reconcileTabs, without } from './domain/vault'
 import {
   parseIcs,
   needsRefresh,
@@ -20,7 +20,7 @@ import { actionBody, type Draft } from './features/extraction/domain/entities'
 import { attachmentPath, attachmentMarkdown } from './domain/attachments'
 import { applyTemplate, templates as survey, blockTemplates } from './domain/templates'
 import { demoVault } from './domain/demo'
-import { ErreurAffichable } from './domain/errors'
+import { DisplayableError } from './domain/errors'
 import { seedFiles, shapeOf } from './domain/onboarding'
 import { actionFromNote, existingFolders, freeId, newEntity } from './domain/creation'
 import { replaceLinks } from './domain/rename'
@@ -56,9 +56,9 @@ import { useT } from './ui/i18n-context'
 import { bcp47Tag, resolveLocale, translator } from './domain/i18n'
 import { catalogue } from './i18n'
 import { toEntity, toFile } from './domain/frontmatter'
-import { formater } from './features/formatting/domain/format'
+import { formatMarkdown } from './features/formatting/domain/format'
 import fr from './i18n/fr'
-import { messageDe } from './domain/errors'
+import { messageOf } from './domain/errors'
 import { isRefusal, repair } from './features/journal/domain/undo'
 import { respawn, type Recurring } from './features/recurrence/domain/recurrence'
 import { archivePath, isArchived } from './features/housekeeping/domain/archive'
@@ -79,7 +79,7 @@ provideSettings(settings)
 /**
  * The interface's language.
  *
- * `systeme` follows the operating system through the webview. The vault's own
+ * `systemDark` follows the operating system through the webview. The vault's own
  * vocabulary — frontmatter keys, field values, the `hub` grammar — never
  * follows it: it is the file format (ADR-0012).
  */
@@ -134,7 +134,7 @@ const visibleEntities = computed(() => {
   return entities.value.filter((e) => e.area === activeArea.value)
 })
 
-type VuePrincipale =
+type MainView =
   | 'tableau'
   | 'review'
   | 'agenda'
@@ -143,13 +143,13 @@ type VuePrincipale =
   | 'recherche'
   | 'reglages'
   | 'entretien'
-const mainView = ref<VuePrincipale>('tableau')
+const mainView = ref<MainView>('tableau')
 
-function navigate(v: VuePrincipale) {
+function navigate(v: MainView) {
   mainView.value = v
   active.value = undefined
-  // Le relevé des orphans parcourt tout le coffre : on ne le fait qu'en
-  // arrivant sur la vue qui l'affiche.
+  // Surveying the orphans walks the whole vault: we only do it on arriving
+  // at the view that shows them.
   if (v === 'entretien') void surveyOrphans()
 }
 const sidebar = ref<InstanceType<typeof Sidebar>>()
@@ -164,11 +164,11 @@ async function revealCurrent() {
     updateSettings({ sidebarPliee: false })
     await nextTick()
   }
-  sidebar.value?.reveler(active.value)
+  sidebar.value?.reveal(active.value)
 }
 
-const signaler = (e: unknown) => {
-  error.value = messageDe(e, t)
+const report = (e: unknown) => {
+  error.value = messageOf(e, t)
 }
 
 /** Full re-read of the vault. Reserved for opening one: it is expensive. */
@@ -182,7 +182,7 @@ async function reload() {
     cleanTabs()
     error.value = undefined
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -206,12 +206,12 @@ async function applyEvents(evenements: VaultEvent[]) {
       // A file gone between the notification and the read: nothing to do.
       if (!entity) continue
       await platform.value.index.majEntite(entity)
-      entities.value = fusionner(entities.value, entity)
+      entities.value = merge(entities.value, entity)
     }
     cleanTabs()
     error.value = undefined
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -242,7 +242,7 @@ async function openVault(id: string) {
     activeArea.value = ''
     await reload()
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -254,7 +254,7 @@ async function addVault() {
     const connu = settings.value.vaults.find((c) => c.path === path)
     const vault = connu ?? {
       id: `c${Date.now().toString(36)}`,
-      name: path.split('/').pop() || 'Coffre',
+      name: path.split('/').pop() || 'Vault',
       path,
     }
     if (!connu) updateSettings({ vaults: [...settings.value.vaults, vault] })
@@ -265,7 +265,7 @@ async function addVault() {
     activeArea.value = ''
     await reload()
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -285,7 +285,7 @@ function resolve(cible: string): string | undefined {
 function choose(cible: string) {
   const id = resolve(cible)
   if (!id) {
-    signaler(`Aucune note ne correspond à « ${cible} ».`)
+    report(`Aucune note ne correspond à « ${cible} ».`)
     return
   }
   if (!openIds.value.includes(id)) openIds.value = [...openIds.value, id]
@@ -304,9 +304,9 @@ function close(id: string) {
 
 async function save(entity: Entity) {
   /*
-   * Rouvrir un projet est ouvrir un projet : la limite s'applique au
-   * changement de statut comme à la création, sans quoi elle se contournerait
-   * en créant en pause puis en réactivant.
+   * Reopening a project is opening a project: the limit applies to a status
+   * change as it does to a creation, otherwise it would be sidestepped by
+   * creating paused and then reactivating.
    */
   const avant = entities.value.find((e) => e.id === entity.id)
   const rouvre =
@@ -316,28 +316,28 @@ async function save(entity: Entity) {
   if (rouvre) {
     const refus = canOpenProject(entities.value, settings.value.projectLimit, entity.id)
     if (refus) {
-      refusProjet.value = { refus, reprendre: () => void ecrire(entity) }
+      projectRefusal.value = { refus, proceed: () => void write(entity) }
       return
     }
   }
-  await ecrire(entity)
+  await write(entity)
 }
 
-async function ecrire(entity: Entity) {
+async function write(entity: Entity) {
   try {
     /*
-     * La normalisation se fait **ici**, sur le chemin unique de l'écriture :
-     * une note enregistrée depuis l'éditeur, depuis les propriétés ou depuis
-     * une case à cocher passe toute par là, et reçoit donc le même traitement.
+     * Normalisation happens **here**, on the single write path: a note saved
+     * from the editor, from the properties or from a checkbox all go through
+     * it, and so all get the same treatment.
      */
     const propre = settings.value.formatageAuto
-      ? { ...entity, content: formater(entity.content, settings.value.formatRules) }
+      ? { ...entity, content: formatMarkdown(entity.content, settings.value.formatRules) }
       : entity
     /*
-     * Une note récurrente réglée **repart** à sa date next au lieu de
-     * disparaître. Fait ici, sur le chemin unique de l'écriture : cocher
-     * depuis l'aperçu ou changer le statut dans les propriétés doivent avoir
-     * le même effet.
+     * A settled recurring note **starts again** at its next date instead of
+     * disappearing. Done here, on the single write path: ticking from the
+     * preview or changing the status in the properties must have the same
+     * effect.
      */
     const suite = respawn(propre as unknown as Recurring)
     const ecrite = await platform.value!.vault.write(
@@ -346,15 +346,15 @@ async function ecrire(entity: Entity) {
     await platform.value!.index.majEntite(ecrite)
     // Local update rather than a full re-read: the vault watcher is about to
     // fire, so there is no point reloading twice.
-    entities.value = fusionner(entities.value, ecrite)
+    entities.value = merge(entities.value, ecrite)
     error.value = undefined
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
 function create(type: EntityType, title: string, folder?: string, templateId?: string) {
-  // Un projet de plus se heurte à la limite ; le reste passe directement.
+  // One more project runs into the limit; everything else goes straight through.
   if (type === 'projet') {
     underLimit(() => void reallyCreate(type, title, folder, templateId))
     return
@@ -383,11 +383,11 @@ async function reallyCreate(
       : base
     const ecrite = await platform.value!.vault.write(entity)
     await platform.value!.index.majEntite(ecrite)
-    entities.value = fusionner(entities.value, ecrite)
+    entities.value = merge(entities.value, ecrite)
     void platform.value!.journal.consigner({ kind: 'create', id: ecrite.id })
     choose(ecrite.id)
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -397,8 +397,8 @@ async function reallyCreate(
  */
 async function onRecorded(path: string) {
   try {
-    // Un titre par défaut est de la prose, pas du format : il suit la langue
-    // de l'interface. Le `type: reunion` du frontmatter, lui, ne bouge jamais.
+    // A default title is prose, not format: it follows the interface language.
+    // The frontmatter's `type: reunion`, on the other hand, never moves.
     const title = i18n.value.t('app.reunionDu', {
       date: new Date().toLocaleDateString(bcp47Tag(i18n.value.locale)),
     })
@@ -410,11 +410,11 @@ async function onRecorded(path: string) {
     const entity: Entity = { ...base, type: 'reunion', audio: path } as Entity
     const ecrite = await platform.value!.vault.write(entity)
     await platform.value!.index.majEntite(ecrite)
-    entities.value = fusionner(entities.value, ecrite)
+    entities.value = merge(entities.value, ecrite)
     void platform.value!.journal.consigner({ kind: 'create', id: ecrite.id })
     choose(ecrite.id)
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -433,7 +433,7 @@ onMounted(async () => {
   natif.value = n
   const vault = settings.value.vaults.find((c) => c.id === settings.value.coffreActif)
   if (vault) {
-    await p.vault.open(vault.path).catch(signaler)
+    await p.vault.open(vault.path).catch(report)
     await p.index.utiliser(vault.id)
   }
   await reload()
@@ -454,7 +454,7 @@ async function updateCaptureShortcut() {
   } catch (e) {
     // A combination already taken by the system is a user mistake, not a
     // crash: we say so and the application carries on.
-    signaler(e)
+    report(e)
   }
 }
 
@@ -486,7 +486,7 @@ async function createActionFrom(source: Entity, passage: string) {
     } as Entity
     const ecrite = await platform.value!.vault.write(entity)
     await platform.value!.index.majEntite(ecrite)
-    entities.value = fusionner(entities.value, ecrite)
+    entities.value = merge(entities.value, ecrite)
     void platform.value!.journal.consigner({
       kind: 'create',
       id: ecrite.id,
@@ -494,7 +494,7 @@ async function createActionFrom(source: Entity, passage: string) {
     })
     choose(ecrite.id)
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -530,7 +530,7 @@ async function openExisting() {
     reading.value = true
     candidateNotes.value = await platform.value!.vault.inspecterNotes(path)
   } catch (e) {
-    signaler(e)
+    report(e)
   } finally {
     reading.value = false
   }
@@ -549,19 +549,19 @@ async function finishOnboarding(
     for (const p of propositions) {
       const note = entities.value.find((e) => e.id === p.id)
       if (!note) continue
-      // Un projet importé démarre **en pause** : l'adopter actif ferait
-      // franchir la limite dès la première seconde, et la discipline
+      // An imported project starts **paused**: adopting it active would cross
+      // the limit in the first second, and the discipline
       // commencerait par un refus.
       const champs =
         p.type === 'projet'
           ? { type: 'projet', status: 'en-pause', milestones: [] }
           : { type: 'reunion', date: note.created, participants: [], projects: [] }
-      await ecrire({ ...note, ...champs } as Entity)
+      await write({ ...note, ...champs } as Entity)
     }
     candidateVault.value = ''
     candidateNotes.value = []
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -590,7 +590,7 @@ async function createVault() {
     }
     await adoptVault(path)
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -607,7 +607,7 @@ async function createDemoVault() {
     if (!path) return
     const entries = await plat.vault.inspect(path)
     if (shapeOf(entries) !== 'empty') {
-      signaler(new ErreurAffichable('erreur.demoDossierOccupe'))
+      report(new DisplayableError('erreur.demoDossierOccupe'))
       return
     }
     for (const f of demoVault(new Date(), i18n.value.locale)) {
@@ -615,7 +615,7 @@ async function createDemoVault() {
     }
     await adoptVault(path)
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -627,7 +627,7 @@ async function adoptVault(path: string) {
   const known = settings.value.vaults.find((c) => c.path === path)
   const vault = known ?? {
     id: `c${Date.now().toString(36)}`,
-    name: path.split('/').pop() || 'Coffre',
+    name: path.split('/').pop() || 'Vault',
     path,
   }
   if (!known) {
@@ -656,7 +656,7 @@ async function createFromExtraction(meeting: Meeting, drafts: Draft[]) {
     // Taken identifiers are tracked locally: entities created inside this loop
     // are not in `entites` yet.
     const pris = new Set(entities.value.map((e) => e.id))
-    // Les identifiants créés, pour que le journal puisse défaire le lot.
+    // The ids created, so the journal can undo the batch.
     const creees: string[] = []
 
     for (const draft of drafts) {
@@ -690,7 +690,7 @@ async function createFromExtraction(meeting: Meeting, drafts: Draft[]) {
 
       const ecrite = await plat.vault.write(entity)
       await plat.index.majEntite(ecrite)
-      entities.value = fusionner(entities.value, ecrite)
+      entities.value = merge(entities.value, ecrite)
       creees.push(ecrite.id)
     }
     if (creees.length) {
@@ -702,7 +702,7 @@ async function createFromExtraction(meeting: Meeting, drafts: Draft[]) {
     }
     error.value = undefined
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -724,7 +724,7 @@ async function attachFiles(files: File[], insert: (markdown: string) => void) {
     if (rows.length) insert(rows.join('\n\n'))
     error.value = undefined
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -737,9 +737,9 @@ async function attachFiles(files: File[], insert: (markdown: string) => void) {
  */
 async function undoLast(): Promise<string | null> {
   const plat = platform.value!
-  const entrees = await plat.journal.lire()
-  const existe = (id: string) => entities.value.some((e) => e.id === id)
-  const r = repair(entrees, existe)
+  const entrees = await plat.journal.readEntries()
+  const exists = (id: string) => entities.value.some((e) => e.id === id)
+  const r = repair(entrees, exists)
 
   if (isRefusal(r)) return r.raison
 
@@ -755,7 +755,7 @@ async function undoLast(): Promise<string | null> {
         const entity = toEntity(r.id, r.contenu, new Date().toISOString())
         const ecrite = await plat.vault.write(entity)
         await plat.index.majEntite(ecrite)
-        entities.value = fusionner(entities.value, ecrite)
+        entities.value = merge(entities.value, ecrite)
         break
       }
       case 'retablirTag': {
@@ -765,7 +765,7 @@ async function undoLast(): Promise<string | null> {
           const tags = [...new Set([...note.tags.filter((x) => x !== r.retirer), r.tag])]
           const ecrite = await plat.vault.write({ ...note, tags })
           await plat.index.majEntite(ecrite)
-          entities.value = fusionner(entities.value, ecrite)
+          entities.value = merge(entities.value, ecrite)
         }
         break
       }
@@ -786,7 +786,7 @@ async function undoLast(): Promise<string | null> {
     error.value = undefined
     return null
   } catch (e) {
-    signaler(e)
+    report(e)
     return 'perime'
   }
 }
@@ -805,8 +805,8 @@ const exportSelection = computed(() =>
 )
 
 function onExport(chemin: string) {
-  // Le fichier est dans le coffre : le surveillant ne le verra pas, il n'est
-  // pas en `.md`. On le dit donc explicitement.
+  // The file is in the vault: the watcher will not see it, it is not a
+  // `.md`. So we say so explicitly.
   error.value = undefined
   message.value = i18n.value.t('export.ecrit', { chemin })
 }
@@ -817,7 +817,7 @@ function onExport(chemin: string) {
  * The refusal in flight: what was being attempted, and what has to be freed
  * first. `null` when nothing is blocked.
  */
-const refusProjet = ref<{ refus: Refusal; reprendre: () => void } | null>(null)
+const projectRefusal = ref<{ refus: Refusal; proceed: () => void } | null>(null)
 
 /**
  * Runs `action` unless the project limit says no.
@@ -832,16 +832,16 @@ function underLimit(action: () => void, sauf?: string) {
     action()
     return
   }
-  refusProjet.value = { refus, reprendre: action }
+  projectRefusal.value = { refus, proceed: action }
 }
 
 /** Pauses a project, then resumes what the limit had interrupted. */
 async function freeProject(id: string) {
   const projet = entities.value.find((e) => e.id === id)
-  const reprendre = refusProjet.value?.reprendre
-  refusProjet.value = null
+  const proceed = projectRefusal.value?.proceed
+  projectRefusal.value = null
   if (projet) await save({ ...projet, status: 'en-pause' } as Entity)
-  reprendre?.()
+  proceed?.()
 }
 
 /* ----------------------------------------------------------------- review */
@@ -856,8 +856,8 @@ async function freeProject(id: string) {
 function settleFromReview(id: string, patch: Record<string, unknown>) {
   const note = entities.value.find((e) => e.id === id)
   if (!note) return
-  // Un `select` remis à vide ne veut rien dire : on ne détache pas par
-  // inadvertance une note qu'on vient de rattacher.
+  // A `select` reset to empty means nothing: we do not inadvertently detach
+  // a note we have just attached.
   if ('project' in patch && !patch.project) return
   void save({ ...note, ...patch } as Entity)
 }
@@ -895,7 +895,7 @@ async function surveyOrphans() {
         .filter((a): a is string => !!a),
     )
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -904,7 +904,7 @@ async function surveyOrphans() {
  * for any other move. That reuse is the reason archiving is a folder and not
  * a flag.
  */
-async function archiver(ids: string[]) {
+async function archive(ids: string[]) {
   for (const id of ids) {
     const note = entities.value.find((e) => e.id === id)
     if (!note || isArchived(id)) continue
@@ -919,14 +919,14 @@ async function deleteFiles(chemins: string[]) {
     orphans.value = orphans.value.filter((f) => !chemins.includes(f))
     error.value = undefined
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
 async function deleteNote(id: string) {
   try {
-    // Le contenu est relevé **avant** la suppression : c'est lui qui rend
-    // l'opération annulable depuis l'application.
+    // The content is read **before** the deletion: it is what makes the
+    // operation undoable from inside the application.
     const avant = entities.value.find((e) => e.id === id)
     await platform.value!.vault.remove(id)
     await platform.value!.index.without(id)
@@ -939,7 +939,7 @@ async function deleteNote(id: string) {
     })
     error.value = undefined
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -958,7 +958,7 @@ async function renameNote(entity: Entity, title: string, folder?: string) {
     if (!deplace) {
       const ecrite = await plat.vault.write({ ...entity, title })
       await plat.index.majEntite(ecrite)
-      entities.value = fusionner(entities.value, ecrite)
+      entities.value = merge(entities.value, ecrite)
       void plat.journal.consigner({ kind: 'rename', id: entity.id, to: newId, links: [] })
       error.value = undefined
       return
@@ -972,7 +972,7 @@ async function renameNote(entity: Entity, title: string, folder?: string) {
     await plat.vault.remove(entity.id)
     await plat.index.without(entity.id)
     await plat.index.majEntite(ecrite)
-    entities.value = fusionner(without(entities.value, entity.id), ecrite)
+    entities.value = merge(without(entities.value, entity.id), ecrite)
 
     const rewritten: string[] = []
     for (const referent of referents) {
@@ -980,7 +980,7 @@ async function renameNote(entity: Entity, title: string, folder?: string) {
       if (content === referent.content) continue
       const update = await plat.vault.write({ ...referent, content })
       await plat.index.majEntite(update)
-      entities.value = fusionner(entities.value, update)
+      entities.value = merge(entities.value, update)
       rewritten.push(update.id)
     }
 
@@ -995,7 +995,7 @@ async function renameNote(entity: Entity, title: string, folder?: string) {
     if (active.value === entity.id) active.value = newId
     error.value = undefined
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -1012,7 +1012,7 @@ async function renameTagEverywhere(depuis: string, vers: string) {
         tags: renameTag(e.tags, depuis, vers),
       })
       await platform.value!.index.majEntite(ecrite)
-      entities.value = fusionner(entities.value, ecrite)
+      entities.value = merge(entities.value, ecrite)
     }
     if (touched.length) {
       void platform.value!.journal.consigner(
@@ -1028,7 +1028,7 @@ async function renameTagEverywhere(depuis: string, vers: string) {
     }
     error.value = undefined
   } catch (e) {
-    signaler(e)
+    report(e)
   }
 }
 
@@ -1066,7 +1066,7 @@ async function refreshCalendars() {
     try {
       tous.push(...parseIcs(await p.calendrier.recuperer(c.url), c.name, depuis, jusqu))
     } catch (e) {
-      erreurs.push(`${c.name} : ${messageDe(e, t)}`)
+      erreurs.push(`${c.name} : ${messageOf(e, t)}`)
     }
   }
   calendarEvents.value = tous
@@ -1082,9 +1082,7 @@ async function refreshCalendars() {
  * meeting was moved, and the agenda should already know.
  */
 function mayNeedRefresh() {
-  if (
-    needsRefresh(calendarLoaded.value, Date.now(), settings.value.calendrierMinutes)
-  ) {
+  if (needsRefresh(calendarLoaded.value, Date.now(), settings.value.calendrierMinutes)) {
     void refreshCalendars()
   }
 }
@@ -1139,7 +1137,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
     @create-new="createVault"
     @create-demo="createDemoVault"
     @terminer="finishOnboarding"
-    @annuler="cancelOnboarding"
+    @cancel="cancelOnboarding"
   />
 
   <div v-else-if="platform" class="flex h-full">
@@ -1171,7 +1169,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         >
           ◎
         </button>
-        <!-- v-html : le logo, un SVG à nous, inclus à la compilation -->
+        <!-- v-html: the logo, an SVG of ours, inlined at build time -->
         <span class="shrink-0 text-doux" :title="t('app.cairn')" v-html="logo" />
         <Coffres
           v-if="natif && settings.vaults.length"
@@ -1290,7 +1288,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :entities="entities"
           :orphans="orphans"
           :seuil="settings.seuilArchive"
-          @archiver="archiver"
+          @archive="archive"
           @delete-files="deleteFiles"
           @choose="choose"
         />
@@ -1304,7 +1302,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :settings="settings"
           @update="updateSettings"
           @reset="settings = { ...DEFAULTS }"
-          @annuler="async (r) => r(await undoLast())"
+          @cancel="async (r) => r(await undoLast())"
         />
 
         <TableauDeBord
@@ -1319,9 +1317,9 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
     </div>
 
     <!--
-      Surimpressions, hors de la chaîne de vues : insérées entre deux
-      `v-else-if`, elles la coupaient en deux — et le `v-else` final, le
-      tableau de bord, se rattachait alors à leur condition.
+      Overlays, outside the chain of views: inserted between two `v-else-if`,
+      they cut it in two — and the final `v-else`, the dashboard, then hung
+      off their condition.
     -->
     <ExportPanneau
       v-if="aExporter"
@@ -1330,15 +1328,15 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
       :index="platform!.index"
       :vault="platform!.vault"
       :base="vaultBase"
-      @fermer="aExporter = null"
+      @close="aExporter = null"
       @ecrit="onExport"
     />
 
     <LimiteProjets
-      v-if="refusProjet"
-      :refus="refusProjet.refus"
+      v-if="projectRefusal"
+      :refus="projectRefusal.refus"
       @liberer="freeProject"
-      @annuler="refusProjet = null"
+      @cancel="projectRefusal = null"
     />
   </div>
 </template>

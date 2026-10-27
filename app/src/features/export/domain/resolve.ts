@@ -12,7 +12,7 @@
 import { readField } from '../../../domain/fields'
 import type { QueryField, Group } from '../../../ports'
 import type { Entity } from '../../../domain/types'
-import { parseBlock, isAggregate, type BlocHub } from '../../hub/domain/hub'
+import { parseBlock, isAggregate, type HubBlock } from '../../hub/domain/hub'
 
 const HUB_FENCE = /^[ \t]*```hub[ \t]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/gm
 
@@ -20,7 +20,7 @@ const cellule = (v: unknown): string =>
   v === undefined || v === null || v === '' ? '—' : String(v).replace(/\|/g, '\\|')
 
 /** A Markdown table: the one shape every exporter already knows how to draw. */
-export function toTable(bloc: BlocHub, entities: Entity[]): string {
+export function toTable(bloc: HubBlock, entities: Entity[]): string {
   const rows = entities.map((e) =>
     bloc.columns.map((c) => cellule(readField(e, c as QueryField))).join(' | '),
   )
@@ -32,15 +32,15 @@ export function toTable(bloc: BlocHub, entities: Entity[]): string {
 }
 
 /** An agregat: one line per group, which reads better than a table of two. */
-export function toList(bloc: BlocHub, groupes: Group[]): string {
+export function toList(bloc: HubBlock, groupes: Group[]): string {
   const titre = bloc.title ? `**${bloc.title}**\n\n` : ''
   if (!groupes.length) return `${titre}_—_\n`
   return titre + groupes.map((g) => `- ${g.key ?? '—'} : ${g.value}`).join('\n') + '\n'
 }
 
 export interface Resolver {
-  chercher(criterion: BlocHub['criterion']): Promise<{ entity: Entity }[]>
-  agreger(criterion: BlocHub['criterion']): Promise<Group[]>
+  chercher(criterion: HubBlock['criterion']): Promise<{ entity: Entity }[]>
+  agreger(criterion: HubBlock['criterion']): Promise<Group[]>
 }
 
 /**
@@ -52,7 +52,7 @@ export interface Resolver {
  */
 export async function resolveBlocks(
   markdown: string,
-  resolveur: Resolver,
+  resolver: Resolver,
 ): Promise<string> {
   const clotures = [...markdown.matchAll(HUB_FENCE)]
   if (!clotures.length) return markdown
@@ -65,10 +65,10 @@ export async function resolveBlocks(
     try {
       const bloc = parseBlock(m[1])
       out += isAggregate(bloc.criterion)
-        ? toList(bloc, await resolveur.agreger(bloc.criterion))
+        ? toList(bloc, await resolver.agreger(bloc.criterion))
         : toTable(
             bloc,
-            (await resolveur.chercher(bloc.criterion)).map((r) => r.entity),
+            (await resolver.chercher(bloc.criterion)).map((r) => r.entity),
           )
     } catch {
       out += m[0]

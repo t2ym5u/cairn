@@ -14,7 +14,7 @@ import { z } from 'zod'
 import { INSTRUCTION, normalise, ExtractionSchema } from '../domain/extraction'
 import { load } from '../../../domain/settings'
 import type { Extraction, ExtractorPort, ExtractionEngine } from '../../../ports'
-import { ErreurAffichable } from '../../../domain/errors'
+import { DisplayableError } from '../../../domain/errors'
 
 const OLLAMA = 'http://localhost:11434'
 const KEYCHAIN_SERVICE = 'personal-hub'
@@ -79,7 +79,7 @@ async function viaOllama(transcription: string): Promise<Extraction> {
     }),
   })
   if (!r.ok) {
-    throw new ErreurAffichable('erreur.ollamaStatut', { statut: r.status })
+    throw new DisplayableError('erreur.ollamaStatut', { statut: r.status })
   }
   const corps = (await r.json()) as { message?: { content?: string } }
   const text = corps.message?.content ?? ''
@@ -87,7 +87,7 @@ async function viaOllama(transcription: string): Promise<Extraction> {
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new ErreurAffichable('erreur.jsonInexploitable', { modele: template })
+    throw new DisplayableError('erreur.jsonInexploitable', { modele: template })
   }
   return normalise(raw)
 }
@@ -95,7 +95,7 @@ async function viaOllama(transcription: string): Promise<Extraction> {
 async function viaClaude(transcription: string): Promise<Extraction> {
   const apiKey = await keychainKey()
   if (!apiKey) {
-    throw new ErreurAffichable('erreur.cleApiAbsente', {
+    throw new DisplayableError('erreur.cleApiAbsente', {
       service: KEYCHAIN_SERVICE,
       compte: KEYCHAIN_ACCOUNT,
     })
@@ -122,10 +122,10 @@ async function viaClaude(transcription: string): Promise<Extraction> {
   })
 
   if (reponse.stop_reason === 'refusal') {
-    throw new ErreurAffichable('erreur.requeteDeclinee')
+    throw new DisplayableError('erreur.requeteDeclinee')
   }
   if (!reponse.parsed_output) {
-    throw new ErreurAffichable('erreur.reponseNonConforme')
+    throw new DisplayableError('erreur.reponseNonConforme')
   }
   return normalise(reponse.parsed_output)
 }
@@ -139,9 +139,9 @@ export class Extractor implements ExtractorPort {
     return moteurs
   }
 
-  async extraire(transcription: string, moteur: ExtractionEngine): Promise<Extraction> {
+  async extract(transcription: string, moteur: ExtractionEngine): Promise<Extraction> {
     const text = transcription.trim()
-    if (!text) throw new ErreurAffichable('erreur.transcriptionVide')
+    if (!text) throw new DisplayableError('erreur.transcriptionVide')
     return moteur === 'claude' ? viaClaude(text) : viaOllama(text)
   }
 }

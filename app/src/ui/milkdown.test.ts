@@ -39,7 +39,7 @@ const SOURCE = [
   '',
 ].join('\n')
 
-async function allerRetour(source: string): Promise<string> {
+async function roundTrip(source: string): Promise<string> {
   const root = document.createElement('div')
   document.body.appendChild(root)
   const editeur = await Editor.make()
@@ -63,7 +63,7 @@ async function allerRetour(source: string): Promise<string> {
 let output = ''
 
 beforeAll(async () => {
-  output = await allerRetour(SOURCE)
+  output = await roundTrip(SOURCE)
 }, 30_000)
 
 describe('aller-retour Milkdown', () => {
@@ -71,7 +71,7 @@ describe('aller-retour Milkdown', () => {
     expect(output).toContain('```hub')
   })
 
-  it("preserves a fence’s « meta » — `ts run`, not `ts`", () => {
+  it('preserves a fence’s « meta » — `ts run`, not `ts`', () => {
     // This is the expected breaking point: mdast puts `run` into `meta`, which
     // the default ProseMirror schema does not carry.
     expect(output).toContain('```ts run')
@@ -98,7 +98,7 @@ describe('aller-retour Milkdown', () => {
    * escaped as `\>` and would no longer be a callout at all.
    */
   it('turns the Markdown inserted for a callout into a real quote', async () => {
-    const out = await allerRetour('> [!note]\n> \n')
+    const out = await roundTrip('> [!note]\n> \n')
     expect(out.trimStart().startsWith('>')).toBe(true)
     expect(out).not.toContain('\\>')
   })
@@ -107,7 +107,7 @@ describe('aller-retour Milkdown', () => {
     // The property that really matters. Opening and saving a note without
     // editing it must produce no drift, otherwise every read would dirty the
     // vault's Git history.
-    const second = await allerRetour(output)
+    const second = await roundTrip(output)
     expect(second).toBe(output)
   }, 30_000)
 

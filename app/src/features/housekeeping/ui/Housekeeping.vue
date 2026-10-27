@@ -18,7 +18,7 @@ const props = defineProps<{
   seuil: number
 }>()
 const emit = defineEmits<{
-  archiver: [ids: string[]]
+  archive: [ids: string[]]
   deleteFiles: [chemins: string[]]
   choose: [id: string]
 }>()
@@ -33,8 +33,8 @@ const keptOrphans = ref(new Set<string>())
 /** Live work attached to what is about to be put away. */
 const enPlan = computed(() => leftBehind(props.entities, [...retenus.value]))
 
-/** Rend un nouvel ensemble ; l'appelant réaffecte. Le gabarit déréférence. */
-function basculer(courant: Set<string>, id: string): Set<string> {
+/** Returns a new set; the caller reassigns. The template dereferences. */
+function toggle(courant: Set<string>, id: string): Set<string> {
   const s = new Set(courant)
   if (s.has(id)) s.delete(id)
   else s.add(id)
@@ -78,7 +78,7 @@ const keepAll = () => (retenus.value = new Set(candidats.value.map((e) => e.id))
               type="checkbox"
               class="shrink-0"
               :checked="retenus.has(e.id)"
-              @change="retenus = basculer(retenus, e.id)"
+              @change="retenus = toggle(retenus, e.id)"
             />
             <span class="min-w-0 flex-1 truncate text-sm">{{ e.title }}</span>
             <span class="shrink-0 font-mono text-xs text-faible">
@@ -89,8 +89,8 @@ const keepAll = () => (retenus.value = new Set(candidats.value.map((e) => e.id))
       </ul>
 
       <!--
-        Le travail vivant rattaché à ce qui part. Montré, jamais emporté en
-        silence : c'est ainsi qu'un système perd du travail.
+        The live work attached to what is leaving. Shown, never carried off in
+        silence: that is how a system loses work.
       -->
       <div
         v-if="enPlan.length"
@@ -113,13 +113,13 @@ const keepAll = () => (retenus.value = new Set(candidats.value.map((e) => e.id))
         v-if="candidats.length"
         class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
         :disabled="!retenus.size"
-        @click="emit('archiver', [...retenus])"
+        @click="emit('archive', [...retenus])"
       >
-        {{ t('housekeeping.archiver', { n: retenus.size }) }}
+        {{ t('housekeeping.archive', { n: retenus.size }) }}
       </button>
     </section>
 
-    <!-- ------------------------------------------- pièces jointes orphans -->
+    <!-- ------------------------------------------------ orphan attachments -->
     <section class="rounded-lg border border-bordure p-4">
       <h2 class="mb-2 text-sm font-medium">{{ t('housekeeping.orphans') }}</h2>
       <p class="mb-3 text-xs text-doux">{{ t('housekeeping.orphansHelp') }}</p>
@@ -138,7 +138,7 @@ const keepAll = () => (retenus.value = new Set(candidats.value.map((e) => e.id))
                 type="checkbox"
                 class="shrink-0"
                 :checked="keptOrphans.has(f)"
-                @change="keptOrphans = basculer(keptOrphans, f)"
+                @change="keptOrphans = toggle(keptOrphans, f)"
               />
               <span class="min-w-0 flex-1 truncate font-mono text-xs">{{ f }}</span>
             </label>

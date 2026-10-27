@@ -12,14 +12,14 @@ import {
   reviewDue,
 } from './review'
 
-const MAINTENANT = Date.parse('2026-10-27T12:00:00')
+const NOW = Date.parse('2026-10-27T12:00:00')
 const ilYA = (jours: number) =>
-  new Date(MAINTENANT - jours * 86_400_000).toISOString().slice(0, 10)
+  new Date(NOW - jours * 86_400_000).toISOString().slice(0, 10)
 
 const n = (id: string, front: string): Entity =>
   toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
 
-const CTX = { dormantThreshold: 30, projectLimit: 5, maintenant: MAINTENANT }
+const CTX = { dormantThreshold: 30, projectLimit: 5, maintenant: NOW }
 
 describe('isCapture', () => {
   it('recognises an untriaged capture', () => {
@@ -109,8 +109,8 @@ describe('projectsBeyond', () => {
 
 describe('la cadence', () => {
   it('compte les jours en calendrier', () => {
-    expect(daysSince(ilYA(7), MAINTENANT)).toBe(7)
-    expect(daysSince(ilYA(0), MAINTENANT)).toBe(0)
+    expect(daysSince(ilYA(7), NOW)).toBe(7)
+    expect(daysSince(ilYA(0), NOW)).toBe(0)
   })
 
   it('crosses a daylight-saving change without drifting', () => {
@@ -121,16 +121,16 @@ describe('la cadence', () => {
   /** The first review is the one that matters most: waiting a week to offer
    * it wastes that week. */
   it('is due when there has never been one', () => {
-    expect(reviewDue('', 7, MAINTENANT)).toBe(true)
+    expect(reviewDue('', 7, NOW)).toBe(true)
   })
 
   it('is due once the cadence has passed, not before', () => {
-    expect(reviewDue(ilYA(6), 7, MAINTENANT)).toBe(false)
-    expect(reviewDue(ilYA(7), 7, MAINTENANT)).toBe(true)
+    expect(reviewDue(ilYA(6), 7, NOW)).toBe(false)
+    expect(reviewDue(ilYA(7), 7, NOW)).toBe(true)
   })
 
   it('is due on an unreadable date, rather than staying silent', () => {
-    expect(reviewDue('pas une date', 7, MAINTENANT)).toBe(true)
+    expect(reviewDue('pas une date', 7, NOW)).toBe(true)
   })
 })
 
@@ -142,7 +142,7 @@ describe('stalledActions', () => {
       n('fraiche.md', `type: action\nstatut: a-faire\ncree: ${ilYA(10)}`),
       n('faite.md', `type: action\nstatut: fait\ncree: ${ilYA(300)}`),
     ]
-    expect(stalledActions(coffre, 90, MAINTENANT).map((a) => a.id)).toEqual([
+    expect(stalledActions(coffre, 90, NOW).map((a) => a.id)).toEqual([
       'vieille.md',
       'ancienne.md',
     ])
@@ -157,7 +157,7 @@ describe('languishingCaptures', () => {
   ]
 
   it('keeps only what is sitting, oldest first', () => {
-    expect(languishingCaptures(coffre, 3, MAINTENANT).map((e) => e.id)).toEqual([
+    expect(languishingCaptures(coffre, 3, NOW).map((e) => e.id)).toEqual([
       'inbox/vieille.md',
     ])
   })
@@ -168,13 +168,13 @@ describe('languishingCaptures', () => {
    * something down is how the idea gets lost.
    */
   it('lets through what has just been captured', () => {
-    expect(languishingCaptures(coffre, 3, MAINTENANT).map((e) => e.id)).not.toContain(
+    expect(languishingCaptures(coffre, 3, NOW).map((e) => e.id)).not.toContain(
       'inbox/hier.md',
     )
   })
 
   it('does not count a note already triaged', () => {
-    expect(languishingCaptures(coffre, 3, MAINTENANT).map((e) => e.id)).not.toContain(
+    expect(languishingCaptures(coffre, 3, NOW).map((e) => e.id)).not.toContain(
       'notes/triee.md',
     )
   })

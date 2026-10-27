@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { Entree, Operation } from './journal'
+import type { Entry, Operation } from './journal'
 import { isRefusal, repair } from './undo'
 
-const e = (op: Operation): Entree[] => [{ at: '2026-10-27T10:00:00.000Z', op }]
+const e = (op: Operation): Entry[] => [{ at: '2026-10-27T10:00:00.000Z', op }]
 const rien = () => false
 const tout = () => true
 const sauf =
@@ -122,7 +122,7 @@ describe('what we do not undo', () => {
   })
 })
 
-describe('annuler une annulation', () => {
+describe('cancel une cancellation', () => {
   /**
    * Chaining an undo onto an undo is a redo — and a button that alternates
    * between two directions is a button nobody trusts. The history stays

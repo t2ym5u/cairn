@@ -24,7 +24,7 @@ describe('editableFields', () => {
     expect(keys).toContain('tags')
   })
 
-  it("makes « modifie » uneditable: it is stamped on write", () => {
+  it('makes « modifie » uneditable: it is stamped on write', () => {
     const modified = editableFields('note').find((c) => c.key === 'modified')
     expect(modified?.controle).toBe('lecture')
   })
@@ -99,7 +99,7 @@ describe('the keys of the editable fields', () => {
    * for ever.
    */
   it('name code fields, not frontmatter keys', () => {
-    const TEMOIN: Record<string, unknown> = {
+    const WITNESS: Record<string, unknown> = {
       tags: ['t'],
       participants: ['p.md'],
       projects: ['x.md'],
@@ -110,7 +110,7 @@ describe('the keys of the editable fields', () => {
       const base = toEntity(`${type}.md`, `---\ntype: ${type}\n---\n`, '2026-01-01')
       for (const c of editableFields(type)) {
         if (c.controle === 'lecture') continue
-        const value = TEMOIN[c.key] ?? '2026-02-03'
+        const value = WITNESS[c.key] ?? '2026-02-03'
         const relu = toEntity(
           `${type}.md`,
           toFile({ ...base, [c.key]: value } as Entity),

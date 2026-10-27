@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { intentionDuClic, type Clic } from './preview-click'
+import { clickIntent, type Click } from './preview-click'
 
-const clic = (p: Partial<Clic> = {}): Clic => ({
-  surCase: false,
-  surLien: false,
-  dansTache: false,
-  selection: false,
+const clic = (p: Partial<Click> = {}): Click => ({
+  onBox: false,
+  onLink: false,
+  inTask: false,
+  selecting: false,
   ...p,
 })
 
-describe('intentionDuClic', () => {
+describe('clickIntent', () => {
   it('claims nothing when the click aims at nothing in particular', () => {
-    expect(intentionDuClic(clic())).toBeNull()
+    expect(clickIntent(clic())).toBeNull()
   })
 
   it('ticks by clicking anywhere on the task’s line', () => {
-    expect(intentionDuClic(clic({ dansTache: true }))).toBe('tache')
+    expect(clickIntent(clic({ inTask: true }))).toBe('task')
   })
 
   /*
@@ -23,17 +23,15 @@ describe('intentionDuClic', () => {
    * somewhere, not tick the task.
    */
   it('lets the link win over the line', () => {
-    expect(intentionDuClic(clic({ dansTache: true, surLien: true }))).toBe('lien')
+    expect(clickIntent(clic({ inTask: true, onLink: true }))).toBe('link')
   })
 
   it('lets the box win over everything else', () => {
-    expect(intentionDuClic(clic({ surCase: true, surLien: true, dansTache: true }))).toBe(
-      'case',
-    )
+    expect(clickIntent(clic({ onBox: true, onLink: true, inTask: true }))).toBe('box')
   })
 
   it('does not tick when a text selection is released', () => {
-    expect(intentionDuClic(clic({ dansTache: true, selection: true }))).toBeNull()
+    expect(clickIntent(clic({ inTask: true, selecting: true }))).toBeNull()
   })
 
   /*
@@ -41,7 +39,7 @@ describe('intentionDuClic', () => {
    * a link, is still a deliberate aim.
    */
   it('does not let a selection disarm the box or the link', () => {
-    expect(intentionDuClic(clic({ surCase: true, selection: true }))).toBe('case')
-    expect(intentionDuClic(clic({ surLien: true, selection: true }))).toBe('lien')
+    expect(clickIntent(clic({ onBox: true, selecting: true }))).toBe('box')
+    expect(clickIntent(clic({ onLink: true, selecting: true }))).toBe('link')
   })
 })

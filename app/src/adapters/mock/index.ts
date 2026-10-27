@@ -23,12 +23,12 @@ import { AudioCapture } from '../../features/audio/adapters/capture'
 import { MockVault } from './vault'
 import { MockJournal } from '../../features/journal/adapters/journal-mock'
 import { mockDiarizer } from '../../features/transcription/adapters/diarizer-mock'
-import { ErreurAffichable } from '../../domain/errors'
+import { DisplayableError } from '../../domain/errors'
 import { nearest } from '../../features/semantic/domain/embedding'
 import { mockEmbedder } from '../../features/semantic/adapters/embedder-mock'
 
 const absent = (quoi: string) => (): never => {
-  throw new ErreurAffichable('erreur.indisponibleEnFactice', { quoi })
+  throw new DisplayableError('erreur.indisponibleEnFactice', { quoi })
 }
 
 /** In-memory index: substring matching instead of FTS5, enough to get going. */
@@ -82,7 +82,7 @@ class MockIndex implements IndexPort {
         : 1
       buckets.set(k, [...(buckets.get(k) ?? []), Number.isFinite(raw) ? raw : 0])
     }
-    const reduire = (v: number[]): number => {
+    const reduce = (v: number[]): number => {
       switch (criterion.agregat ?? 'compte') {
         case 'somme':
           return v.reduce((a, b) => a + b, 0)
@@ -97,7 +97,7 @@ class MockIndex implements IndexPort {
       }
     }
     return [...buckets]
-      .map(([key, v]) => ({ key, value: reduire(v) }))
+      .map(([key, v]) => ({ key, value: reduce(v) }))
       .sort((a, b) => b.value - a.value)
       .slice(0, criterion.limite ?? 100)
   }
@@ -141,13 +141,13 @@ const mockTranscriber: TranscriberPort = { transcribe: absent('Transcription') }
 
 const mockExtractor: ExtractorPort = {
   moteursDisponibles: async () => [],
-  extraire: absent('Extraction'),
+  extract: absent('Extraction'),
 }
 
 const mockShell: ShellPort = {
   ouvrirChemin: absent('Ouverture native'),
   ouvrirUrl: async (url) => void window.open(url, '_blank', 'noopener'),
-  reveler: absent('Révélation dans le Finder'),
+  reveal: absent('Révélation dans le Finder'),
   urlCoffre: async () => '',
   ouvrirProjet: absent('Ouverture dans un éditeur de code'),
 }
@@ -161,7 +161,7 @@ const mockCapture: CapturePort = {
   desactiver: async () => {},
 }
 
-const mockCalendar: CalendarPort = { recuperer: absent('Calendrier') }
+const mockCalendar: CalendarPort = { recuperer: absent('Calendar') }
 
 export function createMockPlatform(): Platform {
   const vault = new MockVault()

@@ -5,17 +5,17 @@ import { resume } from './agenda'
 import { STEPS, review } from '../features/review/domain/review'
 import type { Action, Entity, Project } from './types'
 
-const QUAND = new Date('2026-06-15T10:00:00Z')
+const WHEN = new Date('2026-06-15T10:00:00Z')
 const horodatage = '2026-06-15'
 
 /** Reads the demo back the way the vault does, so a broken file fails here. */
-const lire = (locale: 'fr' | 'en' = 'fr'): Entity[] =>
-  demoVault(QUAND, locale).map((f) => toEntity(f.path, f.content, horodatage))
+const readEntries = (locale: 'fr' | 'en' = 'fr'): Entity[] =>
+  demoVault(WHEN, locale).map((f) => toEntity(f.path, f.content, horodatage))
 
 describe('demonstration vault', () => {
   it('reads back: every file yields an entity of the type its folder announces', () => {
     for (const locale of ['fr', 'en'] as const) {
-      for (const e of lire(locale)) {
+      for (const e of readEntries(locale)) {
         const dossier = e.id.split('/')[0]
         const attendu: Record<string, string> = {
           projets: 'projet',
@@ -34,7 +34,7 @@ describe('demonstration vault', () => {
 
   it('points only at files that exist', () => {
     for (const locale of ['fr', 'en'] as const) {
-      const entites = lire(locale)
+      const entites = readEntries(locale)
       const ids = new Set(entites.map((e) => e.id))
       for (const e of entites) {
         const r = e as { project?: string; meeting?: string }
@@ -56,7 +56,7 @@ describe('demonstration vault', () => {
   it('raises every signal on the dashboard', () => {
     // `resume` only returns non-zero signals, so the list it gives back is
     // exactly the set of indicators this vault brings to life.
-    const cles = resume(lire(), QUAND.getTime()).map((s) => s.key)
+    const cles = resume(readEntries(), WHEN.getTime()).map((s) => s.key)
     expect([...cles].sort()).toEqual([
       'attente',
       'aujourdhui',
@@ -69,17 +69,17 @@ describe('demonstration vault', () => {
   })
 
   it('fills every step of the review', () => {
-    const groupes = review(lire(), {
+    const groupes = review(readEntries(), {
       dormantThreshold: 30,
       projectLimit: 5,
-      maintenant: QUAND.getTime(),
+      maintenant: WHEN.getTime(),
     })
     // Same reason: the review drops its empty steps.
     expect(groupes.map((g) => g.etape)).toEqual([...STEPS])
   })
 
   it('has something to draw a Gantt with: dated projects, and milestones', () => {
-    const projets = lire().filter((e): e is Project => e.type === 'projet')
+    const projets = readEntries().filter((e): e is Project => e.type === 'projet')
     const dates = projets.filter((p) => p.start && p.due)
     expect(dates.length).toBeGreaterThanOrEqual(3)
     expect(projets.some((p) => p.milestones.length >= 3)).toBe(true)
@@ -87,7 +87,7 @@ describe('demonstration vault', () => {
   })
 
   it('covers every action status, recurrence and waiting included', () => {
-    const actions = lire().filter((e): e is Action => e.type === 'action')
+    const actions = readEntries().filter((e): e is Action => e.type === 'action')
     const statuts = new Set(actions.map((a) => a.status))
     expect([...statuts].sort()).toEqual(['a-faire', 'en-attente', 'en-cours', 'fait'])
     expect(actions.some((a) => a.recurrence)).toBe(true)
@@ -97,7 +97,7 @@ describe('demonstration vault', () => {
 
   it('calls itself a demonstration vault in its very first file', () => {
     for (const locale of ['fr', 'en'] as const) {
-      const fichiers = demoVault(QUAND, locale)
+      const fichiers = demoVault(WHEN, locale)
       expect(fichiers[0].path).toBe('LISEZ-MOI.md')
       expect(fichiers[0].content.toLowerCase()).toMatch(/démonstration|demonstration/)
     }
@@ -122,7 +122,7 @@ describe('demonstration vault', () => {
   })
 
   it('writes only Markdown files, with no absolute path and no climbing out', () => {
-    for (const f of demoVault(QUAND)) {
+    for (const f of demoVault(WHEN)) {
       expect(f.path).toMatch(/^[a-z0-9_\-/]+\.md$/i)
       expect(f.path).not.toContain('..')
     }

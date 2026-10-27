@@ -42,11 +42,11 @@ interface Texts {
 }
 
 const FR: Texts = {
-  avertissement: 'Coffre de démonstration',
+  avertissement: 'Vault de démonstration',
   corpsAvertissement: `**Tout ce que contient ce coffre est inventé.** Projets, actions,
 réunions, décisions, personnes : rien de tout cela n'a eu lieu.
 
-Il existe pour que chaque vue ait quelque chose à montrer — le tableau de bord,
+Il exists pour que chaque vue ait quelque chose à montrer — le tableau de bord,
 l'agenda, le Gantt, la revue, le kanban, l'entretien. Ouvre-les dans le panneau
 latéral.
 
@@ -208,14 +208,14 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
   const j = (n: number) => jour(now, n)
   const out: DemoFile[] = []
 
-  const ajouter = (
+  const add = (
     chemin: string,
     champs: Record<string, string | undefined>,
     corps: string,
   ) => out.push({ path: chemin, content: front(champs, corps) })
 
   /* ------------------------------------------------------------ avertissement */
-  ajouter(
+  add(
     'LISEZ-MOI.md',
     {
       type: 'note',
@@ -229,7 +229,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
 
   /* ----------------------------------------------------------------- personnes */
   for (const nom of t.personnes) {
-    ajouter(
+    add(
       `personnes/${slug(nom)}.md`,
       { type: 'personne', titre: nom, cree: j(-200), modifie: j(-30) },
       '',
@@ -248,7 +248,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
       )
       .join('\n')
 
-  ajouter(
+  add(
     projectId(refonte),
     {
       type: 'projet',
@@ -264,7 +264,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     },
     refonte[1],
   )
-  ajouter(
+  add(
     projectId(passerelle),
     {
       type: 'projet',
@@ -279,7 +279,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     },
     passerelle[1],
   )
-  ajouter(
+  add(
     projectId(audit),
     {
       type: 'projet',
@@ -294,7 +294,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     audit[1],
   )
   // This one is asleep: active on paper, no activity for months.
-  ajouter(
+  add(
     projectId(migration),
     {
       type: 'projet',
@@ -309,7 +309,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     migration[1],
   )
   // Finished and old: a candidate for archiving.
-  ajouter(
+  add(
     projectId(doc),
     {
       type: 'projet',
@@ -323,7 +323,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     },
     doc[1],
   )
-  ajouter(
+  add(
     projectId(veille),
     {
       type: 'projet',
@@ -337,7 +337,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     veille[1],
   )
   // The sixth active one: deliberately one more than the recommended limit.
-  ajouter(
+  add(
     projectId(historique),
     {
       type: 'projet',
@@ -355,7 +355,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
   /* ------------------------------------------------------------------ actions */
   const a = t.actions
   const action = (i: number, champs: Record<string, string | undefined>, corps = '') =>
-    ajouter(
+    add(
       `actions/${slug(a[i][0])}.md`,
       { type: 'action', titre: a[i][0], origine: 'manuel', ...champs },
       corps,
@@ -445,7 +445,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
   const [hebdo, cadrage, review] = t.reunions
   const meetingId = (r: [string, string]) => `reunions/${slug(r[0])}.md`
 
-  ajouter(
+  add(
     meetingId(hebdo),
     {
       type: 'reunion',
@@ -460,7 +460,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     },
     hebdo[1],
   )
-  ajouter(
+  add(
     meetingId(cadrage),
     {
       type: 'reunion',
@@ -474,7 +474,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     cadrage[1],
   )
   // No action came out of it: the banner will say so.
-  ajouter(
+  add(
     meetingId(review),
     {
       type: 'reunion',
@@ -489,7 +489,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
 
   /* ----------------------------------------------------------------- decisions */
   const [d1, d2] = t.decisions
-  ajouter(
+  add(
     `decisions/${slug(d1[0])}.md`,
     {
       type: 'decision',
@@ -504,7 +504,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     `## Contexte\n\n${d1[1]}\n`,
   )
   // No consequences written down: the banner will flag it.
-  ajouter(
+  add(
     `decisions/${slug(d2[0])}.md`,
     {
       type: 'decision',
@@ -520,7 +520,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
   )
 
   /* -------------------------------------------------------------------- notes */
-  ajouter(
+  add(
     `notes/${slug(t.notes[0][0])}.md`,
     {
       type: 'note',
@@ -533,7 +533,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     `${t.notes[0][1]}\n\n- [ ] ${a[2][0]}\n- [x] ${a[8][0]}\n`,
   )
   // Orpheline, volontairement.
-  ajouter(
+  add(
     `notes/${slug(t.notes[1][0])}.md`,
     {
       type: 'note',
@@ -545,7 +545,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     t.notes[1][1],
   )
   // A capture left sitting: the inbox signal gets worse by the day.
-  ajouter(
+  add(
     'inbox/capture.md',
     {
       type: 'note',

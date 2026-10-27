@@ -84,7 +84,7 @@ const libelle = (e: Step) => t(`review.etape.${e}`)
       <p class="mt-1 max-w-prose text-sm text-doux">{{ t('review.intro') }}</p>
     </header>
 
-    <!-- ------------------------------------------------------ rien à faire -->
+    <!-- --------------------------------------------------- nothing to do -->
     <section v-if="fini" class="rounded-lg border border-bordure p-6 text-center">
       <p class="text-sm font-medium">{{ t('review.rienARegler') }}</p>
       <p class="mt-1 text-xs text-doux">{{ t('review.rienARglerAide') }}</p>
@@ -97,7 +97,7 @@ const libelle = (e: Step) => t(`review.etape.${e}`)
     </section>
 
     <template v-else>
-      <!-- Le compteur : c'est lui qui rend la chose finissable. -->
+      <!-- The counter: it is what makes the thing finishable. -->
       <div class="mb-3 flex items-baseline gap-3">
         <span class="text-xs font-semibold uppercase tracking-wide text-doux">
           {{ t('review.avancement', { n: etape + 1, total: groupes.length }) }}
@@ -121,7 +121,7 @@ const libelle = (e: Step) => t(`review.etape.${e}`)
               {{ e.title }}
             </button>
 
-            <!-- Les réponses possibles, propres à la question posée. -->
+            <!-- The possible answers, specific to the question asked. -->
             <div class="flex flex-wrap items-center gap-1.5">
               <template v-if="courant.etape === 'inbox'">
                 <button
@@ -197,7 +197,7 @@ const libelle = (e: Step) => t(`review.etape.${e}`)
                   :class="bouton"
                   @click="emit('regler', e.id, { status: 'a-faire' })"
                 >
-                  {{ t('review.reprendre') }}
+                  {{ t('review.resume') }}
                 </button>
                 <button :class="bouton" @click="emit('regler', e.id, { status: 'fait' })">
                   {{ t('review.regle') }}

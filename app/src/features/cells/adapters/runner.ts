@@ -13,7 +13,7 @@ import { appLocalDataDir, join } from '@tauri-apps/api/path'
 import { mkdir, writeTextFile } from '@tauri-apps/plugin-fs'
 import { Command } from '@tauri-apps/plugin-shell'
 import type { RunnerPort, QueryOutput } from '../../../ports'
-import { ErreurAffichable } from '../../../domain/errors'
+import { DisplayableError } from '../../../domain/errors'
 
 const SUBFOLDER = 'cellules'
 const FILE_NAME = 'cellule.ts'
@@ -28,7 +28,7 @@ export class DenoRunner implements RunnerPort {
     permissions: string[] = [],
   ): Promise<QueryOutput> {
     if (permissions.length) {
-      throw new ErreurAffichable('erreur.permissionsNonSupportees', {
+      throw new DisplayableError('erreur.permissionsNonSupportees', {
         permissions: permissions.join(', '),
       })
     }
@@ -57,7 +57,7 @@ export class DenoRunner implements RunnerPort {
     try {
       result = await commande.execute()
     } catch (e) {
-      throw new ErreurAffichable('erreur.denoIntrouvable', {
+      throw new DisplayableError('erreur.denoIntrouvable', {
         detail: e instanceof Error ? e.message : String(e),
       })
     }

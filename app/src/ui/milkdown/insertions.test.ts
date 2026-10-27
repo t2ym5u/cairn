@@ -12,7 +12,7 @@ describe('filtrer', () => {
     expect(filter('TITRE').length).toBeGreaterThan(0)
   })
 
-  it('cherche aussi dans les alias', () => {
+  it('search aussi dans les alias', () => {
     expect(filter('todo').map((i) => i.key)).toEqual(['taches'])
   })
 

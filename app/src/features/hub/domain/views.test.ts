@@ -58,10 +58,10 @@ describe('grille', () => {
 })
 
 describe('colonnes', () => {
-  const ORDRE = ['a-faire', 'en-cours', 'fait', 'annule']
+  const ORDER = ['a-faire', 'en-cours', 'fait', 'annule']
 
   it('honours the given order, not the alphabet', () => {
-    const c = colonnes(ACTIONS, 'status', ORDRE)
+    const c = colonnes(ACTIONS, 'status', ORDER)
     expect(c.map((x) => x.valeur)).toEqual(['a-faire', 'fait'])
   })
 
@@ -73,7 +73,7 @@ describe('colonnes', () => {
 
   it('places the values it does not know after the known order', () => {
     const avec = [...ACTIONS, e('a4.md', 'type: action\ntitre: Delta\nstatut: inconnu')]
-    expect(colonnes(avec, 'status', ORDRE).map((x) => x.valeur)).toEqual([
+    expect(colonnes(avec, 'status', ORDER).map((x) => x.valeur)).toEqual([
       'a-faire',
       'fait',
       'inconnu',

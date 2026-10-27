@@ -14,7 +14,7 @@ import { encodeWav } from '../../audio/domain/wav'
 import { parseLine } from '../domain/whisper'
 import type { Segment, TranscriberPort } from '../../../ports'
 import { toMono16k } from '../../audio/adapters/conversion'
-import { ErreurAffichable } from '../../../domain/errors'
+import { DisplayableError } from '../../../domain/errors'
 
 const SUBFOLDER = 'transcription'
 const WAV_NAME = 'entree.wav'
@@ -57,11 +57,11 @@ export class WhisperTranscriber implements TranscriberPort {
     // The language code reaches the arguments, so it is validated here too,
     // not solely relying on the capabilities' own validation.
     if (!/^[a-z]{2}$/.test(langue))
-      throw new ErreurAffichable('erreur.codeLangueInvalide', { langue })
+      throw new DisplayableError('erreur.codeLangueInvalide', { langue })
 
     const template = await modelPath()
     if (!(await exists(template))) {
-      throw new ErreurAffichable('erreur.modeleWhisperIntrouvable', { chemin: template })
+      throw new DisplayableError('erreur.modeleWhisperIntrouvable', { chemin: template })
     }
 
     const octets = await this.#read(cheminAudio)
@@ -96,7 +96,7 @@ export class WhisperTranscriber implements TranscriberPort {
     const code = await new Promise<number>((resolve, rejeter) => {
       commande.on('close', (d: { code: number | null }) => resolve(d.code ?? -1))
       commande.on('error', (e: string) =>
-        rejeter(new ErreurAffichable('erreur.whisperIntrouvable', { detail: String(e) })),
+        rejeter(new DisplayableError('erreur.whisperIntrouvable', { detail: String(e) })),
       )
       commande.spawn().catch(rejeter)
     })
@@ -105,7 +105,7 @@ export class WhisperTranscriber implements TranscriberPort {
     if (last) segments.push(last)
 
     if (code !== 0 && !segments.length) {
-      throw new ErreurAffichable('erreur.whisperEchec', {
+      throw new DisplayableError('erreur.whisperEchec', {
         code,
         detail: erreurs.split('\n').slice(-5).join('\n'),
       })

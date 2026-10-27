@@ -55,7 +55,7 @@ describe('insertOutput', () => {
     expect(r.indexOf('```sortie')).toBeGreaterThan(r.indexOf('console.log'))
   })
 
-  it("replaces a previous output instead of stacking them", () => {
+  it('replaces a previous output instead of stacking them', () => {
     const avec = insertOutput(cell, cell.length, 'ancien')
     const after = insertOutput(avec, cell.length, 'nouveau')
     expect(after).toContain('nouveau')
@@ -109,11 +109,11 @@ describe('mermaid fences', () => {
     expect(s[0].genre === 'mermaid' && s[0].source).toContain('flowchart LR')
   })
 
-  it("recognises the case of the fence info", () => {
+  it('recognises the case of the fence info', () => {
     expect(splitRender(cloture('Mermaid', 'graph TD'))[0].genre).toBe('mermaid')
   })
 
-  it("does not swallow a neighbouring fence", () => {
+  it('does not swallow a neighbouring fence', () => {
     const content = [cloture('mermaid', 'graph TD'), 'Texte.', cloture('js', 'x')].join(
       '\n\n',
     )
@@ -137,7 +137,7 @@ describe('resolveAsset', () => {
     }
   })
 
-  it("without a base, touches nothing — the mock adapter has none", () => {
+  it('without a base, touches nothing — the mock adapter has none', () => {
     expect(resolveAsset('_fichiers/a.png')).toBe('_fichiers/a.png')
   })
 })

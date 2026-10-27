@@ -2,7 +2,7 @@
  * The operation log, as a JSONL file in the application's data directory.
  *
  * Append-only, so a crash mid-write costs at most the last line — which
- * `analyser` already tolerates. The file is pruned only when it is read, which
+ * `parse` already tolerates. The file is pruned only when it is read, which
  * keeps the write path a single `append` with nothing to coordinate.
  */
 import { revealItemInDir } from '@tauri-apps/plugin-opener'
@@ -15,16 +15,16 @@ import {
   writeTextFile,
 } from '@tauri-apps/plugin-fs'
 import {
-  analyser,
+  parse,
   prune,
   MAX_ENTRIES,
   serialise,
-  type Entree,
+  type Entry,
   type Operation,
 } from '../domain/journal'
 import type { JournalPort } from '../../../ports'
 
-const FICHIER = 'journal.jsonl'
+const FILE = 'journal.jsonl'
 const DANS = { baseDir: BaseDirectory.AppData } as const
 
 export class FileJournal implements JournalPort {
@@ -32,7 +32,7 @@ export class FileJournal implements JournalPort {
     try {
       // The directory does not exist before the first write.
       await mkdir('', { ...DANS, recursive: true })
-      await writeTextFile(FICHIER, serialise({ at: new Date().toISOString(), op }), {
+      await writeTextFile(FILE, serialise({ at: new Date().toISOString(), op }), {
         ...DANS,
         append: true,
       })
@@ -41,14 +41,14 @@ export class FileJournal implements JournalPort {
     }
   }
 
-  async lire(): Promise<Entree[]> {
+  async readEntries(): Promise<Entry[]> {
     try {
-      if (!(await exists(FICHIER, DANS))) return []
-      const entrees = analyser(await readTextFile(FICHIER, DANS))
+      if (!(await exists(FILE, DANS))) return []
+      const entrees = parse(await readTextFile(FILE, DANS))
       const gardees = prune(entrees)
       // Rewriting only once the cap is exceeded keeps reads cheap.
       if (gardees.length < entrees.length) {
-        await writeTextFile(FICHIER, gardees.map(serialise).join(''), DANS)
+        await writeTextFile(FILE, gardees.map(serialise).join(''), DANS)
       }
       return gardees
     } catch {
@@ -56,8 +56,8 @@ export class FileJournal implements JournalPort {
     }
   }
 
-  async reveler(): Promise<void> {
-    await revealItemInDir(`${await appDataDir()}/${FICHIER}`)
+  async reveal(): Promise<void> {
+    await revealItemInDir(`${await appDataDir()}/${FILE}`)
   }
 
   /** Exposed for the settings panel, which says how much the log may hold. */

@@ -17,7 +17,7 @@ describe('formatField', () => {
     expect(JSON.stringify(rows)).not.toContain('object Object')
   })
 
-  it("exposes a milestone’s side fields", () => {
+  it('exposes a milestone’s side fields', () => {
     const jalon = [{ title: 'Recette', due: '2026-12-01', reached: false }]
 
     // With no translator the key passes through as it stands: the domain knows

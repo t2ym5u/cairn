@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
-import { construire, fileName, summary } from './document'
+import { build, fileName, summary } from './document'
 
 const n = (id: string, front: string, corps = ''): Entity =>
   toEntity(id, `---\n${front}\n---\n${corps}`, '2026-01-01')
@@ -9,7 +9,7 @@ const n = (id: string, front: string, corps = ''): Entity =>
 const LE_27 = new Date('2026-10-27T12:00:00Z')
 const BASE = { titre: 'Export', locale: 'fr' as const, maintenant: LE_27 }
 
-describe('construire', () => {
+describe('build', () => {
   const notes = [
     n('a.md', 'type: action\ntitre: Relancer', 'du corps'),
     n('p.md', 'type: projet\ntitre: Refonte'),
@@ -21,7 +21,7 @@ describe('construire', () => {
    * Re-ordering here would silently override a deliberate choice.
    */
   it('honours the given order', () => {
-    expect(construire(notes, BASE).sections.map((s) => s.titre)).toEqual([
+    expect(build(notes, BASE).sections.map((s) => s.titre)).toEqual([
       'Relancer',
       'Refonte',
       'Markdown',
@@ -29,7 +29,7 @@ describe('construire', () => {
   })
 
   it('groups by type in the product’s order when asked to', () => {
-    const s = construire(notes, { ...BASE, grouper: true }).sections
+    const s = build(notes, { ...BASE, groupBy: true }).sections
     expect(s.map((x) => x.titre)).toEqual([
       'projet',
       'Refonte',
@@ -48,28 +48,28 @@ describe('construire', () => {
    * it still is.
    */
   it('carries the date, and what it is drawn from', () => {
-    const doc = construire(notes, { ...BASE, selection: 'projet Refonte' })
+    const doc = build(notes, { ...BASE, selection: 'projet Refonte' })
     expect(doc.provenance).toContain('27 octobre 2026')
     expect(doc.provenance).toContain('projet Refonte')
   })
 
   it('follows the language for the date', () => {
-    expect(construire(notes, { ...BASE, locale: 'en' }).provenance).toContain('October')
+    expect(build(notes, { ...BASE, locale: 'en' }).provenance).toContain('October')
   })
 
   it('emporte le corps des notes', () => {
-    expect(construire(notes, BASE).sections[0].corps).toBe('du corps')
+    expect(build(notes, BASE).sections[0].corps).toBe('du corps')
   })
 })
 
 describe('summary', () => {
   it('does not exist under two notes: it would be noise', () => {
-    const une = construire([n('a.md', 'type: note\ntitre: Seule')], BASE)
+    const une = build([n('a.md', 'type: note\ntitre: Seule')], BASE)
     expect(summary(une)).toEqual([])
   })
 
   it('appears from two notes on', () => {
-    const deux = construire(
+    const deux = build(
       [n('a.md', 'type: note\ntitre: Une'), n('b.md', 'type: note\ntitre: Deux')],
       BASE,
     )

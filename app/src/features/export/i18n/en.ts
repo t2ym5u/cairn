@@ -10,13 +10,13 @@ const en: Messages = {
   'export.titre': 'Export',
   'export.combien': '{n} note | {n} notes',
   'export.nom': 'Document title',
-  'export.grouper': 'Group by type',
-  'export.resoudre': 'Replace query blocks by their result',
-  'export.resoudreAide':
+  'export.groupBy': 'Group by type',
+  'export.resolveBlocks': 'Replace query blocks by their result',
+  'export.resolveBlocksHelp':
     'Otherwise the document carries the query, which nobody reads. Code cells always come out as code: paper executes nothing.',
   'export.pdf': 'PDF',
   'export.docx': 'Word (.docx)',
-  'export.annuler': 'Cancel',
+  'export.cancel': 'Cancel',
   'export.pdfAide':
     'The PDF goes through the system print dialog — « Save as PDF ». The .docx is written into the vault’s `_exports/`.',
   'export.exporter': 'Export…',

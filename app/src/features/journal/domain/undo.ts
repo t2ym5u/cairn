@@ -10,7 +10,7 @@
  * application performs it. Keeping the decision pure is what lets every case
  * below be tested, including the ones that refuse.
  */
-import type { Entree, Operation } from './journal'
+import type { Entry, Operation } from './journal'
 
 export type Repair =
   /** Rename the note back, and rewrite the links that followed it. */
@@ -33,14 +33,14 @@ export type Refusal =
 /**
  * What undoing the last entry would do, or why it will not.
  *
- * `existe` is the current state of the vault. It is what makes the difference
+ * `exists` is the current state of the vault. It is what makes the difference
  * between « this can be put back » and « putting this back would overwrite
  * something that has arrived since » — a check worth more than the feature
  * itself, because an undo that destroys is worse than no undo.
  */
 export function repair(
-  entrees: Entree[],
-  existe: (id: string) => boolean,
+  entrees: Entry[],
+  exists: (id: string) => boolean,
 ): Repair | Refusal {
   const last = entrees.at(-1)
   if (!last) return { raison: 'rien' }
@@ -51,13 +51,13 @@ export function repair(
     case 'move':
       // The note must still be where the operation left it, and its old name
       // must still be free.
-      if (!existe(op.to)) return { raison: 'perime', op }
-      if (existe(op.id)) return { raison: 'perime', op }
+      if (!exists(op.to)) return { raison: 'perime', op }
+      if (exists(op.id)) return { raison: 'perime', op }
       return { kind: 'renommer', de: op.to, vers: op.id, liens: op.links }
 
     case 'delete':
       if (op.contenu === undefined) return { raison: 'irreversible', op }
-      if (existe(op.id)) return { raison: 'perime', op }
+      if (exists(op.id)) return { raison: 'perime', op }
       return { kind: 'recreer', id: op.id, contenu: op.contenu }
 
     case 'tag-rename':
@@ -69,7 +69,7 @@ export function repair(
     case 'extract': {
       // Only what still exists is removed: a note the user has since edited
       // and kept is theirs now.
-      const present = op.created.filter(existe)
+      const present = op.created.filter(exists)
       if (!present.length) return { raison: 'perime', op }
       return { kind: 'supprimer', ids: present }
     }

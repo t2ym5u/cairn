@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { bcp47Tag } from '../../../domain/i18n'
 import { computed, onMounted, ref } from 'vue'
-import { describeOperation, touchesSeveralNotes, type Entree } from '../domain/journal'
+import { describeOperation, touchesSeveralNotes, type Entry } from '../domain/journal'
 import type { JournalPort } from '../../../ports'
 import { useT, useLocale } from '../../../ui/i18n-context'
 
@@ -10,8 +10,8 @@ const locale = useLocale()
 
 const props = defineProps<{ journal: JournalPort }>()
 const emit = defineEmits<{
-  /** Rend `null` si l'annulation a réussi, sinon la raison du refus. */
-  annuler: [resolve: (raison: string | null) => void]
+  /** Returns `null` when the undo succeeded, otherwise the reason for the refusal. */
+  cancel: [resolve: (raison: string | null) => void]
 }>()
 
 /**
@@ -21,9 +21,9 @@ const emit = defineEmits<{
  * question after the fact — « which commit do I revert? » — not to watch
  * operations go by.
  */
-const entrees = ref<Entree[]>([])
+const entrees = ref<Entry[]>([])
 const refus = ref<string>()
-const annulation = ref(false)
+const cancellation = ref(false)
 
 /**
  * Undoing the last operation, without leaving the application.
@@ -32,21 +32,21 @@ const annulation = ref(false)
  * stopping what one is doing, and nobody does that — so the mistake one just
  * made has to be reversible here.
  */
-async function annuler() {
-  annulation.value = true
+async function cancel() {
+  cancellation.value = true
   refus.value = undefined
   try {
-    const raison = await new Promise<string | null>((resolve) => emit('annuler', resolve))
+    const raison = await new Promise<string | null>((resolve) => emit('cancel', resolve))
     if (raison) refus.value = raison
     await reload()
   } finally {
-    annulation.value = false
+    cancellation.value = false
   }
 }
 const charge = ref(false)
 
 async function reload() {
-  entrees.value = (await props.journal.lire()).reverse()
+  entrees.value = (await props.journal.readEntries()).reverse()
   charge.value = true
 }
 
@@ -54,7 +54,7 @@ onMounted(reload)
 
 /** Groups by day: a chronology is read by day, not by timestamp. */
 const jours = computed(() => {
-  const buckets = new Map<string, Entree[]>()
+  const buckets = new Map<string, Entry[]>()
   for (const e of entrees.value) {
     const jour = e.at.slice(0, 10)
     buckets.set(jour, [...(buckets.get(jour) ?? []), e])
@@ -83,8 +83,8 @@ const heure = (at: string) =>
       <p class="text-sm font-medium">{{ t('journal.journalDesOperations') }}</p>
       <button
         class="ml-auto rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol disabled:opacity-50"
-        :disabled="annulation || !entrees.length"
-        @click="annuler"
+        :disabled="cancellation || !entrees.length"
+        @click="cancel"
       >
         {{ t('journal.undoLast') }}
       </button>
@@ -97,7 +97,7 @@ const heure = (at: string) =>
       <button
         class="rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
         :title="t('journal.ouvrirLeFichierDansLe')"
-        @click="journal.reveler()"
+        @click="journal.reveal()"
       >
         {{ t('journal.revelerLeFichier') }}
       </button>

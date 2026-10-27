@@ -61,9 +61,9 @@ describe('seedFiles', () => {
       // counting it would make a permanent false positive.
       const prose = f.content.replace(/```[\s\S]*?```/g, '').replace(/`[^`]*`/g, '')
       for (const m of prose.matchAll(/\[\[([^\]|#]+)/g)) {
-        expect({ lien: m[1].trim(), existe: semes.has(m[1].trim()) }).toEqual({
+        expect({ lien: m[1].trim(), exists: semes.has(m[1].trim()) }).toEqual({
           lien: m[1].trim(),
-          existe: true,
+          exists: true,
         })
       }
     }

@@ -59,7 +59,7 @@ export function survey(notes: RawNote[]): Survey {
     for (const t of vus) tags.set(t, (tags.get(t) ?? 0) + 1)
   }
 
-  const trier = <T>(m: Map<string, number>, cle: (k: string, v: number) => T): T[] =>
+  const sortBy = <T>(m: Map<string, number>, cle: (k: string, v: number) => T): T[] =>
     [...m]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr'))
       .map(([k, v]) => cle(k, v))
@@ -68,8 +68,8 @@ export function survey(notes: RawNote[]): Survey {
     total: notes.length,
     deja,
     withTasks,
-    dossiers: trier(dossiers, (nom, notes_) => ({ nom, notes: notes_ })),
-    tags: trier(tags, (tag, nombre) => ({ tag, nombre })),
+    dossiers: sortBy(dossiers, (nom, notes_) => ({ nom, notes: notes_ })),
+    tags: sortBy(tags, (tag, nombre) => ({ tag, nombre })),
   }
 }
 

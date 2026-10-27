@@ -9,7 +9,7 @@
  */
 import type { CodeEditor } from '../domain/external-editor'
 import type { SpeakerTurn } from '../features/transcription/domain/diarization'
-import type { Entree, Operation } from '../features/journal/domain/journal'
+import type { Entry, Operation } from '../features/journal/domain/journal'
 import type { Entity, EntityType } from '../domain/types'
 
 export interface VaultEvent {
@@ -192,9 +192,9 @@ export interface CaptureState {
 export interface AudioPort {
   devices(): Promise<Device[]>
   /** Starts capturing. Several `ids` are mixed — that is how a call is caught whole. */
-  demarrer(ids: string[]): Promise<void>
+  start(ids: string[]): Promise<void>
   /** Stops and returns the path of the recording written into the vault. */
-  arreter(): Promise<string>
+  stop(): Promise<string>
   etat(): CaptureState
 }
 
@@ -229,7 +229,7 @@ export type ExtractionEngine = 'ollama' | 'claude'
  */
 export interface ExtractorPort {
   moteursDisponibles(): Promise<ExtractionEngine[]>
-  extraire(transcription: string, moteur: ExtractionEngine): Promise<Extraction>
+  extract(transcription: string, moteur: ExtractionEngine): Promise<Extraction>
 }
 
 /** Opens a document in its native application. No web equivalent (ADR-0002). */
@@ -237,7 +237,7 @@ export interface ShellPort {
   ouvrirChemin(path: string): Promise<void>
   ouvrirUrl(url: string): Promise<void>
   /** Reveals the file in the Finder. */
-  reveler(path: string): Promise<void>
+  reveal(path: string): Promise<void>
   /**
    * Opens a folder in a code editor.
    *
@@ -339,9 +339,9 @@ export interface JournalPort {
   /** Appends one entry. Never throws: losing a log line must not lose the operation. */
   consigner(op: Operation): Promise<void>
   /** The whole log, oldest first. */
-  lire(): Promise<Entree[]>
+  readEntries(): Promise<Entry[]>
   /** Opens the log file in the system's file browser. */
-  reveler(): Promise<void>
+  reveal(): Promise<void>
 }
 
 export interface Platform {

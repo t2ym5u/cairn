@@ -13,11 +13,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 /* --------------------------------------------- an in-memory file system */
 
-interface Faux {
+interface Fake {
   fichiers: Map<string, string | Uint8Array>
   dossiers: Set<string>
 }
-const fs: Faux = { fichiers: new Map(), dossiers: new Set() }
+const fs: Fake = { fichiers: new Map(), dossiers: new Set() }
 
 const parent = (p: string) => p.split('/').slice(0, -1).join('/')
 
@@ -70,7 +70,7 @@ let ecouteur: ((e: { type: unknown; paths: string[] }) => void) | null = null
 
 const { TauriVault } = await import('./vault')
 
-const RACINE = '/coffre'
+const ROOT = '/coffre'
 
 const writeFile = (chemin: string, contenu: string) => {
   const parts = chemin.split('/')
@@ -80,8 +80,8 @@ const writeFile = (chemin: string, contenu: string) => {
 
 async function coffre() {
   const v = new TauriVault()
-  fs.dossiers.add(RACINE)
-  await v.open(RACINE)
+  fs.dossiers.add(ROOT)
+  await v.open(ROOT)
   return v
 }
 
@@ -113,15 +113,15 @@ describe('ouverture', () => {
     await coffre()
     const premier = fs.fichiers.get('/coffre/.gitignore') as string
     const v = new TauriVault()
-    await v.open(RACINE)
+    await v.open(ROOT)
     expect(fs.fichiers.get('/coffre/.gitignore')).toBe(premier)
   })
 
   it('stays openable even when the `.gitignore` cannot be written', async () => {
     const v = new TauriVault()
-    fs.dossiers.add(RACINE)
+    fs.dossiers.add(ROOT)
     fs.fichiers.set('/coffre/.gitignore', new Uint8Array([1]) as never)
-    await expect(v.open(RACINE)).resolves.toBe(RACINE)
+    await expect(v.open(ROOT)).resolves.toBe(ROOT)
   })
 })
 
@@ -205,12 +205,12 @@ describe('inspect', () => {
     writeFile('/coffre/b.md', 'x')
     // `inspect` serves the welcome screen: it returns what is there, as it is —
     // it is `lister` that decides what counts as a note.
-    expect((await v.inspect(RACINE)).sort()).toEqual(['.gitignore', 'b.md', 'notes/'])
+    expect((await v.inspect(ROOT)).sort()).toEqual(['.gitignore', 'b.md', 'notes/'])
   })
 })
 
 describe('le surveillant', () => {
-  const emettre = (paths: string[], suppression = false) =>
+  const emitEvents = (paths: string[], suppression = false) =>
     ecouteur!({ type: suppression ? { remove: {} } : 'any', paths })
 
   /**
@@ -232,7 +232,7 @@ describe('le surveillant', () => {
       links: [],
       tags: [],
     })
-    emettre(['/coffre/a.md'])
+    emitEvents(['/coffre/a.md'])
     expect(vus).toEqual([])
   })
 
@@ -240,7 +240,7 @@ describe('le surveillant', () => {
     const v = await coffre()
     const vus: unknown[] = []
     await v.watch((e) => vus.push(...e))
-    emettre(['/coffre/externe.md'])
+    emitEvents(['/coffre/externe.md'])
     expect(vus).toEqual([{ id: 'externe.md', genre: 'maj' }])
   })
 
@@ -248,7 +248,7 @@ describe('le surveillant', () => {
     const v = await coffre()
     const vus: unknown[] = []
     await v.watch((e) => vus.push(...e))
-    emettre(['/coffre/partie.md'], true)
+    emitEvents(['/coffre/partie.md'], true)
     expect(vus).toEqual([{ id: 'partie.md', genre: 'suppression' }])
   })
 
@@ -256,7 +256,7 @@ describe('le surveillant', () => {
     const v = await coffre()
     const vus: unknown[] = []
     await v.watch((e) => vus.push(...e))
-    emettre([
+    emitEvents([
       '/coffre/image.png',
       '/coffre/.obsidian/workspace.md',
       '/ailleurs/note.md',
@@ -282,7 +282,7 @@ describe('le surveillant', () => {
         tags: [],
       })
       vi.advanceTimersByTime(3000)
-      emettre(['/coffre/a.md'])
+      emitEvents(['/coffre/a.md'])
       expect(vus).toEqual([{ id: 'a.md', genre: 'maj' }])
     } finally {
       vi.useRealTimers()

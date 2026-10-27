@@ -7,17 +7,17 @@
  */
 
 import {
-  EDITEURS as EDITEURS_INTERNE,
+  EDITORS as EDITEURS_INTERNE,
   type CodeEditor as EditeurCodeInterne,
 } from './external-editor'
-import { CHOIX, CUSTOM, stackOf, type FontRole } from './fonts'
+import { CHOICES, CUSTOM, stackOf, type FontRole } from './fonts'
 import { calloutCss, resolveCallouts, TYPE_VALIDE, type Callout } from './callouts'
 import { DEFAULT_RULES, type FormatRules } from '../features/formatting/domain/format'
 import { UI_LANGUAGES, type UiLanguage } from './i18n'
 
-export { CHOIX as POLICES, CUSTOM, type FontRole } from './fonts'
+export { CHOICES as POLICES, CUSTOM, type FontRole } from './fonts'
 
-export const THEMES = ['systeme', 'clair', 'sombre', 'custom'] as const
+export const THEMES = ['systemDark', 'clair', 'sombre', 'custom'] as const
 export type Theme = (typeof THEMES)[number]
 
 /**
@@ -55,16 +55,16 @@ export type Language = (typeof LANGUAGES)[number]
 export const ENGINES = ['ollama', 'claude'] as const
 export type Engine = (typeof ENGINES)[number]
 
-export { EDITEURS, LIBELLE_EDITEUR, type CodeEditor } from './external-editor'
+export { EDITORS, EDITOR_LABEL, type CodeEditor } from './external-editor'
 
-export interface Coffre {
+export interface Vault {
   /** Local identifier: doubles as the index file name. */
   id: string
   name: string
   path: string
 }
 
-export interface Calendrier {
+export interface Calendar {
   /** Local identifier, unrelated to anything the remote calendar knows. */
   id: string
   name: string
@@ -114,12 +114,12 @@ export interface Settings {
   editeurCode: EditeurCodeInterne
 
   /** iCal calendars merged into the agenda. */
-  calendriers: Calendrier[]
+  calendriers: Calendar[]
   /** Minutes between two automatic calendar fetches. Zero disables them. */
   calendrierMinutes: number
 
   /** Known vaults. A vault means a real boundary, not a tidying preference. */
-  vaults: Coffre[]
+  vaults: Vault[]
   /** Identifier of the open vault. */
   coffreActif: string
   /** One line per note saying what it waits on and what it lacks. */
@@ -199,13 +199,13 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
-  theme: 'systeme',
+  theme: 'systemDark',
   baseCustom: 'clair',
   palette: {},
   accent: '#2a78d6',
   tailleTexte: 16,
   largeurTexte: 720,
-  polices: { interface: 'systeme', notes: 'systeme', code: 'systeme' },
+  polices: { interface: 'systemDark', notes: 'systemDark', code: 'systemDark' },
   policesPerso: { interface: '', notes: '', code: '' },
 
   sidebarPliee: false,
@@ -228,7 +228,7 @@ export const DEFAULTS: Settings = {
   rechercheSemantique: false,
   modeleEmbedding: 'nomic-embed-text',
 
-  langueUI: 'systeme',
+  langueUI: 'systemDark',
   formatageAuto: true,
   formatRules: { ...DEFAULT_RULES },
   lintNotes: true,
@@ -291,7 +291,9 @@ export function normalise(raw: unknown): Settings {
     polices: roles(
       o.polices,
       (role, v) =>
-        v === CUSTOM || CHOIX[role].some((p) => p.key === v) ? v : DEFAULTS.polices[role],
+        v === CUSTOM || CHOICES[role].some((p) => p.key === v)
+          ? v
+          : DEFAULTS.polices[role],
       (role) => DEFAULTS.polices[role],
     ),
     policesPerso: roles(
@@ -364,13 +366,13 @@ export function normalise(raw: unknown): Settings {
 }
 
 /** A vault with no id or no path cannot be opened, so it is dropped. */
-function vaults(raw: unknown): Coffre[] {
+function vaults(raw: unknown): Vault[] {
   if (!Array.isArray(raw)) return []
   return raw
     .filter((c): c is Record<string, unknown> => typeof c === 'object' && c !== null)
     .map((c) => ({
       id: String(c.id ?? '').replace(/[^a-z0-9_-]/gi, ''),
-      name: String(c.name ?? '').trim() || 'Coffre',
+      name: String(c.name ?? '').trim() || 'Vault',
       path: String(c.path ?? '').trim(),
     }))
     .filter((c) => c.id && c.path)
@@ -381,7 +383,7 @@ const ROLES: FontRole[] = ['interface', 'notes', 'code']
 /** Validates all three roles at once, each falling back to its default. */
 function roles(
   raw: unknown,
-  valider: (role: FontRole, value: string) => string,
+  commit: (role: FontRole, value: string) => string,
   defaut: (role: FontRole) => string,
 ): Record<FontRole, string> {
   const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<
@@ -391,7 +393,7 @@ function roles(
   return Object.fromEntries(
     ROLES.map((role) => [
       role,
-      typeof o[role] === 'string' ? valider(role, o[role] as string) : defaut(role),
+      typeof o[role] === 'string' ? commit(role, o[role] as string) : defaut(role),
     ]),
   ) as Record<FontRole, string>
 }
@@ -435,13 +437,13 @@ function variables(raw: unknown): Record<string, string> {
 }
 
 /** A calendar with no usable URL is dropped rather than kept around inert. */
-function calendriers(raw: unknown): Calendrier[] {
+function calendriers(raw: unknown): Calendar[] {
   if (!Array.isArray(raw)) return []
   return raw
     .filter((c): c is Record<string, unknown> => typeof c === 'object' && c !== null)
     .map((c) => ({
       id: String(c.id ?? ''),
-      name: String(c.name ?? '').trim() || 'Calendrier',
+      name: String(c.name ?? '').trim() || 'Calendar',
       url: String(c.url ?? '').trim(),
       active: typeof c.active === 'boolean' ? c.active : true,
     }))
@@ -471,7 +473,7 @@ export function apply(r: Settings, root: HTMLElement): void {
   // would stay stuck on the document until the next reload.
   for (const j of TOKENS) root.style.removeProperty(`--th-${j}`)
 
-  if (r.theme === 'systeme') {
+  if (r.theme === 'systemDark') {
     root.removeAttribute('data-theme')
   } else {
     const base = r.theme === 'custom' ? r.baseCustom : r.theme

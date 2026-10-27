@@ -8,7 +8,7 @@ import type { Translator } from './i18n'
  */
 
 /** A structured field rendered as rows: one per item, with its state if any. */
-export interface Ligne {
+export interface Row {
   text: string
   /** `true`/`false` for a tickable item, `undefined` otherwise. */
   reached?: boolean
@@ -63,7 +63,7 @@ function formatScalar(v: unknown, t: Translator): string {
  * A plain value gives one row; an array of objects gives one per item, with the
  * `reached` state pulled out so it can be drawn as a checkbox.
  */
-export function formatField(value: unknown, t: Translator = (c) => c): Ligne[] {
+export function formatField(value: unknown, t: Translator = (c) => c): Row[] {
   if (Array.isArray(value)) {
     if (!value.length) return []
     if (value.every((v) => !isObject(v))) {

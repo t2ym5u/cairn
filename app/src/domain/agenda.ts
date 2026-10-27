@@ -135,7 +135,7 @@ export function mondayOf(d: Date): Date {
 }
 
 /** Shifts by a number of calendar days — never by milliseconds. */
-export function decaler(d: Date, n: number): Date {
+export function shiftBy(d: Date, n: number): Date {
   const x = new Date(d)
   x.setDate(x.getDate() + n)
   return x
@@ -162,7 +162,7 @@ export function byDay(
 ): AgendaDay[] {
   const vides = (): AgendaDay[] =>
     Array.from({ length: dayCount }, (_, i) => ({
-      date: isoDay(decaler(start, i)),
+      date: isoDay(shiftBy(start, i)),
       rows: [],
       evenements: [],
     }))

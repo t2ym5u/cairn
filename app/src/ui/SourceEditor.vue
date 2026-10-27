@@ -18,7 +18,7 @@ let view: EditorView | undefined
  * dark mode follows `prefers-color-scheme` with no JavaScript toggle.
  */
 const theme = EditorView.theme({
-  // Même réglage que l'aperçu : les trois modes rendent le même texte.
+  // Same setting as the preview: the three modes render the same text.
   '&': {
     backgroundColor: 'transparent',
     color: 'inherit',

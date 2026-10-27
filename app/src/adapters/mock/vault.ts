@@ -12,7 +12,7 @@ import modeleReunion from '../../seed/template-meeting.md?raw'
 import { toEntity } from '../../domain/frontmatter'
 import type { Entity } from '../../domain/types'
 import type { VaultEvent, VaultPort } from '../../ports'
-import { ErreurAffichable } from '../../domain/errors'
+import { DisplayableError } from '../../domain/errors'
 
 const days = (n: number): string =>
   new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
@@ -88,7 +88,7 @@ modified: ${days(2)}
 ---
 Sans échéance : remonte dans l'indicateur d'éparpillement.
 `,
-  'actions/trier-notes-vrac.md': `---
+  'actions/sortBy-notes-vrac.md': `---
 type: action
 title: Trier les notes en vrac
 status: a-faire
@@ -117,7 +117,7 @@ date: ${days(10)}
 project: projects/personal-hub.md
 context: Les indicateurs exigent des données structurées, mais une base propriétaire verrouillerait les notes.
 choice: Markdown + frontmatter comme vérité, SQLite en index reconstructible.
-consequences: Obsidian continue d'ouvrir le coffre. Aucune migration.
+consequences: Obsidian continue d'open2 le coffre. Aucune migration.
 cree: ${days(10)}
 modifie: ${days(10)}
 ---
@@ -227,7 +227,7 @@ export class MockVault implements VaultPort {
 
   async ecrireBinaire(path: string, octets: Uint8Array): Promise<string> {
     void octets
-    throw new ErreurAffichable('erreur.ecritureBinaireFactice', { chemin: path })
+    throw new DisplayableError('erreur.ecritureBinaireFactice', { chemin: path })
   }
 
   async listerFichiers(): Promise<string[]> {
@@ -239,7 +239,7 @@ export class MockVault implements VaultPort {
   }
 
   async lireBinaire(path: string): Promise<Uint8Array> {
-    throw new ErreurAffichable('erreur.lectureBinaireFactice', { chemin: path })
+    throw new DisplayableError('erreur.lectureBinaireFactice', { chemin: path })
   }
 
   async watch(rappel: (e: VaultEvent[]) => void) {

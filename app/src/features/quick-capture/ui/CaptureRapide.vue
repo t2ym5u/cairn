@@ -3,7 +3,7 @@ import { nextTick, onMounted, ref } from 'vue'
 import { newEntity } from '../../../domain/creation'
 import type { Platform } from '../../../ports'
 import { useT } from '../../../ui/i18n-context'
-import { messageDe } from '../../../domain/errors'
+import { messageOf } from '../../../domain/errors'
 
 const t = useT()
 
@@ -23,7 +23,7 @@ onMounted(async () => {
 })
 
 /** The title is the first line; the rest becomes the body. */
-async function capturer() {
+async function capture() {
   const raw = text.value.trim()
   if (!raw || busy.value) return
   busy.value = true
@@ -42,7 +42,7 @@ async function capturer() {
     text.value = ''
     props.close()
   } catch (e) {
-    error.value = messageDe(e, t)
+    error.value = messageOf(e, t)
   } finally {
     busy.value = false
   }
@@ -56,7 +56,7 @@ function onKey(e: KeyboardEvent) {
     // Enter captures, Shift+Enter breaks the line: capturing must be faster
     // than formatting.
     e.preventDefault()
-    void capturer()
+    void capture()
   }
 }
 </script>
@@ -82,9 +82,9 @@ function onKey(e: KeyboardEvent) {
       <button
         class="ml-auto rounded-md bg-inverse px-3 py-1 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
         :disabled="!text.trim() || busy"
-        @click="capturer"
+        @click="capture"
       >
-        {{ t('quickCapture.capturer') }}
+        {{ t('quickCapture.capture') }}
       </button>
     </div>
   </div>

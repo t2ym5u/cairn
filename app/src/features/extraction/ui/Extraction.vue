@@ -6,7 +6,7 @@ import type { Entity, Meeting } from '../../../domain/types'
 import type { Extraction, ExtractorPort, ExtractionEngine } from '../../../ports'
 import { useSettings } from '../../../ui/settings-context'
 import { useT } from '../../../ui/i18n-context'
-import { messageDe } from '../../../domain/errors'
+import { messageOf } from '../../../domain/errors'
 
 const t = useT()
 
@@ -21,7 +21,7 @@ const emit = defineEmits<{
   create: [drafts: Draft[]]
 }>()
 
-const LIBELLE: Record<ExtractionEngine, string> = {
+const LABEL: Record<ExtractionEngine, string> = {
   ollama: 'Ollama (local)',
   claude: 'Claude (API)',
 }
@@ -44,11 +44,11 @@ onMounted(async () => {
   if (!moteurs.value.includes(moteur.value)) moteur.value = moteurs.value[0]
 })
 
-async function extraire() {
+async function extract() {
   busy.value = true
   error.value = undefined
   try {
-    const r = await props.extractor.extraire(props.transcription, moteur.value)
+    const r = await props.extractor.extract(props.transcription, moteur.value)
     emit('extracted', toMarkdown(r), r)
 
     const propositions = propose(r, props.meeting, props.entities)
@@ -58,7 +58,7 @@ async function extraire() {
       propositions.map((e, i) => (e.deja ? -1 : i)).filter((i) => i >= 0),
     )
   } catch (e) {
-    error.value = messageDe(e, t)
+    error.value = messageOf(e, t)
   } finally {
     busy.value = false
   }
@@ -91,20 +91,20 @@ function create() {
         class="ml-auto rounded-md border border-forte bg-transparent px-1.5 py-1 text-xs outline-none"
         :disabled="busy || !moteurs.length"
       >
-        <option v-for="m in moteurs" :key="m" :value="m">{{ LIBELLE[m] }}</option>
+        <option v-for="m in moteurs" :key="m" :value="m">{{ LABEL[m] }}</option>
       </select>
 
       <button
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol disabled:opacity-50"
         :disabled="busy || !moteurs.length"
-        @click="extraire"
+        @click="extract"
       >
         {{ busy ? 'Extraction…' : 'Extraire' }}
       </button>
     </div>
 
     <p v-if="!moteurs.length" class="mt-2 text-xs text-doux">
-      <!-- Le balisage fait partie du message : une phrase ne se traduit pas en morceaux. -->
+      <!-- The markup is part of the message: a sentence does not translate in pieces. -->
       <!-- v-html : message du catalogue : notre texte -->
       <span v-html="t('extraction.aucunMoteurDisponible')" />
     </p>

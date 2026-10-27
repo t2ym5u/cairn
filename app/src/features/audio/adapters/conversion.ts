@@ -6,7 +6,7 @@
  * as it reads the Opus produced elsewhere, which covers every recording format.
  */
 import { WHISPER_RATE } from '../domain/wav'
-import { ErreurAffichable } from '../../../domain/errors'
+import { DisplayableError } from '../../../domain/errors'
 
 export interface AudioDecode {
   echantillons: Float32Array
@@ -29,14 +29,14 @@ export async function toMono16k(octets: Uint8Array): Promise<AudioDecode> {
     decode = await context.decodeAudioData(octets.slice().buffer as ArrayBuffer)
   } catch (e) {
     await context.close()
-    throw new ErreurAffichable('erreur.audioNonDecodable', {
+    throw new DisplayableError('erreur.audioNonDecodable', {
       detail: e instanceof Error ? e.message : String(e),
     })
   }
   await context.close()
 
   const longueur = Math.ceil(decode.duration * WHISPER_RATE)
-  if (!longueur) throw new ErreurAffichable('erreur.enregistrementVide')
+  if (!longueur) throw new DisplayableError('erreur.enregistrementVide')
 
   const hors = new OfflineAudioContext(1, longueur, WHISPER_RATE)
   const source = hors.createBufferSource()

@@ -11,9 +11,9 @@ import {
 } from './kpi'
 import type { Action, Entity, Note, Project } from './types'
 
-const MAINTENANT = Date.parse('2026-10-21T12:00:00Z')
+const NOW = Date.parse('2026-10-21T12:00:00Z')
 const days = (n: number): string =>
-  new Date(MAINTENANT - n * 86_400_000).toISOString().slice(0, 10)
+  new Date(NOW - n * 86_400_000).toISOString().slice(0, 10)
 
 const base = (id: string, modified = days(0)) => ({
   id,
@@ -46,7 +46,7 @@ const note = (id: string, p: Partial<Note> = {}): Note => ({
 })
 
 describe('progressByProject', () => {
-  it("returns no ratio rather than zero when the project has no action", () => {
+  it('returns no ratio rather than zero when the project has no action', () => {
     const [a] = progressByProject([project('p')])
     // Telling « not started » from « not measurable »: zero would be a lie.
     expect(a.ratio).toBeNull()
@@ -85,28 +85,28 @@ describe('overdueActions', () => {
       action('faite', { due: days(3), status: 'fait' }),
       action('sans-date'),
     ]
-    expect(overdueActions(entities, MAINTENANT).map((a) => a.id)).toEqual(['retard'])
+    expect(overdueActions(entities, NOW).map((a) => a.id)).toEqual(['retard'])
   })
 })
 
 describe('dormantProjects', () => {
-  it("counts the activity of attached entities, not the project’s alone", () => {
+  it('counts the activity of attached entities, not the project’s alone', () => {
     const entities: Entity[] = [
       project('p', { modified: days(90) }),
       action('a', { project: 'p', modified: days(2) }),
     ]
     // The project has not moved in 90 days, but one of its actions has.
-    expect(dormantProjects(entities, 30, MAINTENANT)).toEqual([])
+    expect(dormantProjects(entities, 30, NOW)).toEqual([])
   })
 
   it('flags an active project with no activity at all', () => {
     const entities: Entity[] = [project('p', { modified: days(90) })]
-    expect(dormantProjects(entities, 30, MAINTENANT)[0]).toMatchObject({ days: 90 })
+    expect(dormantProjects(entities, 30, NOW)[0]).toMatchObject({ days: 90 })
   })
 
   it('ignores projects that are not active', () => {
     const entities: Entity[] = [project('p', { status: 'en-pause', modified: days(90) })]
-    expect(dormantProjects(entities, 30, MAINTENANT)).toEqual([])
+    expect(dormantProjects(entities, 30, NOW)).toEqual([])
   })
 })
 
@@ -122,8 +122,8 @@ describe('orphanNotes', () => {
 })
 
 describe('tableau', () => {
-  it("returns no mean age when no action is open", () => {
-    expect(tableau([project('p')], MAINTENANT).meanAgeOfOpenActions).toBeNull()
+  it('returns no mean age when no action is open', () => {
+    expect(tableau([project('p')], NOW).meanAgeOfOpenActions).toBeNull()
   })
 })
 

@@ -39,7 +39,7 @@ const emit = defineEmits<{
   createDemo: []
   /** Applies the accepted proposals, then the chosen limits. */
   terminer: [propositions: Proposal[], limite: number, cadence: number]
-  annuler: []
+  cancel: []
 }>()
 
 const t = useT()
@@ -52,17 +52,17 @@ const propositions = computed(() => propose(props.notes))
 const retenues = ref<Set<string> | null>(null)
 
 /** Everything is accepted by default; unticking is the deliberate act. */
-const estRetenue = (p: Proposal) =>
+const isKept = (p: Proposal) =>
   retenues.value === null ? true : retenues.value.has(p.id)
 
-function basculer(p: Proposal) {
+function toggle(p: Proposal) {
   const s = new Set(retenues.value ?? propositions.value.map((x) => x.id))
   if (s.has(p.id)) s.delete(p.id)
   else s.add(p.id)
   retenues.value = s
 }
 
-const acceptees = computed(() => propositions.value.filter(estRetenue))
+const acceptees = computed(() => propositions.value.filter(isKept))
 
 const projets = computed(() => acceptees.value.filter((p) => p.type === 'projet').length)
 
@@ -89,7 +89,7 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
 
 <template>
   <div class="mx-auto flex min-h-full max-w-2xl flex-col justify-center px-8 py-12">
-    <!-- v-html : le logo, un SVG à nous, inclus à la compilation -->
+    <!-- v-html: the logo, an SVG of ours, inlined at build time -->
     <span class="mb-5 block h-10 w-10 text-texte" v-html="logo" />
 
     <!-- =============================================== choix du coffre -->
@@ -106,7 +106,7 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
           class="rounded-lg border border-bordure bg-surface p-5 text-left hover:bg-survol"
           @click="emit('openExisting')"
         >
-          <span class="block text-sm font-medium">{{ t('onboarding.ouvrir') }}</span>
+          <span class="block text-sm font-medium">{{ t('onboarding.open2') }}</span>
           <span class="mt-1 block text-xs text-doux">{{ t('onboarding.ouvrirAide') }}</span>
         </button>
         <button
@@ -119,9 +119,9 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
       </div>
 
       <!--
-        En retrait des deux vrais chemins : un coffre de démonstration n'est
-        pas un départ, c'est une visite. Le propose à égalité inviterait à y
-        ranger de vraies notes, qu'il faudrait ensuite démêler des fausses.
+        Set back from the two real paths: a demonstration vault is not a
+        start, it is a visit. Offering it as an equal would invite real notes
+        into it, which would then have to be untangled from the fake ones.
       -->
       <button
         class="mt-4 self-start text-left text-xs text-doux hover:text-texte"
@@ -152,7 +152,7 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
       </div>
     </template>
 
-    <!-- ================================================= ce qu'on a trouvé -->
+    <!-- ==================================================== what we found -->
     <template v-else-if="etape === 1">
       <h1 class="text-2xl font-semibold">{{ t('onboarding.trouve') }}</h1>
       <p class="mt-1 font-mono text-xs text-faible">{{ chemin }}</p>
@@ -193,7 +193,7 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
 
         <div class="mt-6 flex items-center gap-2">
           <button :class="bouton" @click="next">{{ t('onboarding.suivant') }}</button>
-          <button :class="secondaire" @click="emit('annuler')">
+          <button :class="secondaire" @click="emit('cancel')">
             {{ t('onboarding.changerDeCoffre') }}
           </button>
         </div>
@@ -211,8 +211,8 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
             <input
               type="checkbox"
               class="mt-1 shrink-0"
-              :checked="estRetenue(p)"
-              @change="basculer(p)"
+              :checked="isKept(p)"
+              @change="toggle(p)"
             />
             <span class="min-w-0 flex-1">
               <span class="block truncate text-sm">{{ nom(p.id) }}</span>
@@ -275,7 +275,7 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
         :class="`${bouton} mt-6 self-start`"
         @click="emit('terminer', acceptees, limite, cadence)"
       >
-        {{ t('onboarding.commencer') }}
+        {{ t('onboarding.start') }}
       </button>
     </template>
   </div>

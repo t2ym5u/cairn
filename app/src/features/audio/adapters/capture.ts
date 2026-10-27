@@ -9,7 +9,7 @@
  * input device — no native code required.
  */
 import type { AudioPort, CaptureState, Device } from '../../../ports'
-import { ErreurAffichable } from '../../../domain/errors'
+import { DisplayableError } from '../../../domain/errors'
 import { AUDIO_FOLDER } from '../../../domain/attachments'
 
 /** Recordings folder, at the vault root. */
@@ -28,10 +28,10 @@ const FORMATS: { mime: string; ext: string }[] = [
 
 const pickFormat = (): { mime: string; ext: string } => {
   if (typeof MediaRecorder === 'undefined') {
-    throw new ErreurAffichable('erreur.mediaRecorderIndisponible')
+    throw new DisplayableError('erreur.mediaRecorderIndisponible')
   }
   const ok = FORMATS.find((f) => MediaRecorder.isTypeSupported(f.mime))
-  if (!ok) throw new ErreurAffichable('erreur.aucunFormatAudio')
+  if (!ok) throw new DisplayableError('erreur.aucunFormatAudio')
   return ok
 }
 
@@ -46,7 +46,7 @@ export class AudioCapture implements AudioPort {
   #flux: MediaStream[] = []
   #recorder?: MediaRecorder
   #parts: Blob[] = []
-  #analyseur?: AnalyserNode
+  #analyser?: AnalyserNode
   #start = 0
   #ext = 'webm'
 
@@ -80,9 +80,9 @@ export class AudioCapture implements AudioPort {
    * Starts capturing. Several devices are mixed into a single stream — that is
    * how one's own voice and the call's are caught at the same time.
    */
-  async demarrer(ids: string[]): Promise<void> {
-    if (this.#recorder) throw new ErreurAffichable('erreur.enregistrementDejaEnCours')
-    if (!ids.length) throw new ErreurAffichable('erreur.aucunPeripherique')
+  async start(ids: string[]): Promise<void> {
+    if (this.#recorder) throw new DisplayableError('erreur.enregistrementDejaEnCours')
+    if (!ids.length) throw new DisplayableError('erreur.aucunPeripherique')
 
     const format = pickFormat()
     this.#ext = format.ext
@@ -96,15 +96,15 @@ export class AudioCapture implements AudioPort {
 
     const context = new AudioContext()
     const destination = context.createMediaStreamDestination()
-    const analyseur = context.createAnalyser()
-    analyseur.fftSize = 512
+    const analyser = context.createAnalyser()
+    analyser.fftSize = 512
     for (const flux of this.#flux) {
       const source = context.createMediaStreamSource(flux)
       source.connect(destination)
-      source.connect(analyseur)
+      source.connect(analyser)
     }
     this.#context = context
-    this.#analyseur = analyseur
+    this.#analyser = analyser
 
     this.#parts = []
     const recorder = new MediaRecorder(destination.stream, { mimeType: format.mime })
@@ -117,12 +117,12 @@ export class AudioCapture implements AudioPort {
     this.#start = performance.now()
   }
 
-  async arreter(): Promise<string> {
+  async stop(): Promise<string> {
     const recorder = this.#recorder
-    if (!recorder) throw new ErreurAffichable('erreur.aucunEnregistrementEnCours')
+    if (!recorder) throw new DisplayableError('erreur.aucunEnregistrementEnCours')
 
     const octets = await new Promise<Uint8Array>((resolve, rejeter) => {
-      recorder.onerror = () => rejeter(new ErreurAffichable('erreur.echecEnregistrement'))
+      recorder.onerror = () => rejeter(new DisplayableError('erreur.echecEnregistrement'))
       recorder.onstop = async () => {
         const blob = new Blob(this.#parts, { type: recorder.mimeType })
         resolve(new Uint8Array(await blob.arrayBuffer()))
@@ -131,7 +131,7 @@ export class AudioCapture implements AudioPort {
     })
 
     this.#cleanup()
-    if (!octets.length) throw new ErreurAffichable('erreur.enregistrementVideSansSon')
+    if (!octets.length) throw new DisplayableError('erreur.enregistrementVideSansSon')
     return this.#write(`${AUDIO_FOLDER}/${horodatage()}.${this.#ext}`, octets)
   }
 
@@ -146,9 +146,9 @@ export class AudioCapture implements AudioPort {
 
   /** RMS amplitude of the mixed stream, normalised, for the level meter. */
   #level(): number {
-    if (!this.#analyseur) return 0
-    const tampon = new Uint8Array(this.#analyseur.fftSize)
-    this.#analyseur.getByteTimeDomainData(tampon)
+    if (!this.#analyser) return 0
+    const tampon = new Uint8Array(this.#analyser.fftSize)
+    this.#analyser.getByteTimeDomainData(tampon)
     let somme = 0
     for (const v of tampon) {
       const span = (v - 128) / 128
@@ -164,7 +164,7 @@ export class AudioCapture implements AudioPort {
     this.#flux = []
     void this.#context?.close()
     this.#context = undefined
-    this.#analyseur = undefined
+    this.#analyser = undefined
     this.#recorder = undefined
     this.#parts = []
   }

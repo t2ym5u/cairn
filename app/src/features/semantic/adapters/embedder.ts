@@ -10,7 +10,7 @@
  * to a third party, which no setting can take back.
  */
 import { fetch as fetchTauri } from '@tauri-apps/plugin-http'
-import { ErreurAffichable } from '../../../domain/errors'
+import { DisplayableError } from '../../../domain/errors'
 import { load } from '../../../domain/settings'
 import type { EmbedderPort } from '../../../ports'
 
@@ -54,12 +54,12 @@ export class OllamaEmbedder implements EmbedderPort {
         body: JSON.stringify({ model: this.modele, input: textes }),
       })
     } catch (e) {
-      throw new ErreurAffichable('erreur.ollamaInjoignable', {
+      throw new DisplayableError('erreur.ollamaInjoignable', {
         detail: e instanceof Error ? e.message : String(e),
       })
     }
     if (!r.ok) {
-      throw new ErreurAffichable('erreur.ollamaStatut', { statut: r.status })
+      throw new DisplayableError('erreur.ollamaStatut', { statut: r.status })
     }
 
     const corps = (await r.json()) as { embeddings?: number[][] }
@@ -67,7 +67,7 @@ export class OllamaEmbedder implements EmbedderPort {
     // A batch coming back incomplete would misalign the vectors with their
     // notes: better to fail than to attribute a vector to the wrong note.
     if (vectors.length !== textes.length) {
-      throw new ErreurAffichable('erreur.lotIncomplet', {
+      throw new DisplayableError('erreur.lotIncomplet', {
         attendu: textes.length,
         recu: vectors.length,
       })

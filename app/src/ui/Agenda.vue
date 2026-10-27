@@ -3,7 +3,7 @@ import { bcp47Tag } from '../domain/i18n'
 import { computed, ref } from 'vue'
 import {
   agenda,
-  decaler,
+  shiftBy,
   monthGrid,
   isoDay,
   mondayOf,
@@ -29,7 +29,7 @@ const props = defineProps<{
 const emit = defineEmits<{ choose: [id: string]; refresh: [] }>()
 
 type View = 'liste' | 'semaine' | 'mois'
-const VUES: { key: View; label: string }[] = [
+const VIEWS: { key: View; label: string }[] = [
   { key: 'liste', label: 'Liste' },
   { key: 'semaine', label: 'Semaine' },
   { key: 'mois', label: 'Mois' },
@@ -44,7 +44,7 @@ const aujourdhui = isoDay(new Date())
 /* ------------------------------------------------------------ navigation */
 
 function move(sens: -1 | 1) {
-  if (view.value === 'semaine') anchor.value = decaler(anchor.value, sens * 7)
+  if (view.value === 'semaine') anchor.value = shiftBy(anchor.value, sens * 7)
   else {
     const d = new Date(anchor.value)
     d.setMonth(d.getMonth() + sens)
@@ -55,7 +55,7 @@ function move(sens: -1 | 1) {
 const periode = computed(() => {
   if (view.value === 'semaine') {
     const lundi = mondayOf(anchor.value)
-    const dimanche = decaler(lundi, 6)
+    const dimanche = shiftBy(lundi, 6)
     const meme = lundi.getMonth() === dimanche.getMonth()
     const fmt = (d: Date, months: boolean) =>
       d.toLocaleDateString(bcp47Tag(locale.value), {
@@ -86,9 +86,7 @@ const byCalendarBucket = computed(() => {
 })
 
 const eventsOf = (key: DueBucket) =>
-  (byCalendarBucket.value.get(key) ?? []).sort((a, b) =>
-    a.start.localeCompare(b.start),
-  )
+  (byCalendarBucket.value.get(key) ?? []).sort((a, b) => a.start.localeCompare(b.start))
 
 const visibleBuckets = computed(() =>
   BUCKETS.filter(
@@ -114,8 +112,8 @@ const anchorMonth = computed(() => anchor.value.getMonth())
 const horsMois = (date: string) =>
   new Date(`${date}T12:00:00`).getMonth() !== anchorMonth.value
 
-/** Les jours viennent du catalogue : l'agenda et les blocs les nomment pareil. */
-const JOURS_SEMAINE = [0, 1, 2, 3, 4, 5, 6]
+/** The days come from the catalogue: the agenda and the blocks name them alike. */
+const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6]
 const dayName = (i: number) => t(`jour.${i}`)
 
 const dayNumber = (date: string) => Number(date.slice(8, 10))
@@ -172,7 +170,7 @@ const heure = (e: CalendarEvent) =>
 
       <div class="flex rounded-md border border-forte" :class="majLe ? '' : 'ml-auto'">
         <button
-          v-for="v in VUES"
+          v-for="v in VIEWS"
           :key="v.key"
           class="px-2.5 py-1 text-sm first:rounded-l-md last:rounded-r-md"
           :class="view === v.key ? 'bg-actif' : 'hover:bg-survol'"
@@ -330,7 +328,7 @@ const heure = (e: CalendarEvent) =>
     <div v-else>
       <div class="mb-1 grid grid-cols-7 gap-1">
         <span
-          v-for="n in JOURS_SEMAINE"
+          v-for="n in WEEKDAYS"
           :key="n"
           class="px-1 text-xs font-medium uppercase text-doux"
           >{{ dayName(n) }}</span

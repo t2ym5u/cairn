@@ -19,13 +19,13 @@ import { encodeWav } from '../../audio/domain/wav'
 import type { DiarizerPort } from '../../../ports'
 import { toMono16k } from '../../audio/adapters/conversion'
 import type { AudioReader } from './transcriber'
-import { ErreurAffichable } from '../../../domain/errors'
+import { DisplayableError } from '../../../domain/errors'
 
 const SUBFOLDER = 'diarisation'
 const WAV_NAME = 'entree.wav'
 
 /** Resolves a configured path, expanding a leading `~/`. */
-async function resoudre(chemin: string): Promise<string> {
+async function modelPath(chemin: string): Promise<string> {
   const propre = chemin.trim()
   if (!propre) return ''
   return propre.startsWith('~/') ? join(await homeDir(), propre.slice(2)) : propre
@@ -42,8 +42,8 @@ export class SherpaDiarizer implements DiarizerPort {
 
   async #modeles(): Promise<{ segmentation: string; fingerprint: string } | null> {
     const r = load()
-    const segmentation = await resoudre(r.modeleSegmentation)
-    const fingerprint = await resoudre(r.modeleEmpreinte)
+    const segmentation = await modelPath(r.modeleSegmentation)
+    const fingerprint = await modelPath(r.modeleEmpreinte)
     if (!segmentation || !fingerprint) return null
     return { segmentation, fingerprint }
   }
@@ -67,14 +67,14 @@ export class SherpaDiarizer implements DiarizerPort {
   async #lancer(cheminAudio: string): Promise<SpeakerTurn[]> {
     const m = await this.#modeles()
     if (!m) {
-      throw new ErreurAffichable('erreur.diarisationNonConfiguree')
+      throw new DisplayableError('erreur.diarisationNonConfiguree')
     }
     for (const [label, chemin] of [
       ['segmentation', m.segmentation],
       ['fingerprint vocale', m.fingerprint],
     ] as const) {
       if (!(await exists(chemin))) {
-        throw new ErreurAffichable('erreur.modeleDiarisationIntrouvable', {
+        throw new DisplayableError('erreur.modeleDiarisationIntrouvable', {
           modele: label,
           chemin,
         })
@@ -107,7 +107,7 @@ export class SherpaDiarizer implements DiarizerPort {
     const code = await new Promise<number>((resolve, rejeter) => {
       commande.on('close', (d: { code: number | null }) => resolve(d.code ?? -1))
       commande.on('error', (e: string) =>
-        rejeter(new ErreurAffichable('erreur.sherpaIntrouvable', { detail: String(e) })),
+        rejeter(new DisplayableError('erreur.sherpaIntrouvable', { detail: String(e) })),
       )
       commande.spawn().catch(rejeter)
     })
@@ -115,7 +115,7 @@ export class SherpaDiarizer implements DiarizerPort {
     // The tool prints its turns on stdout and its progress on stderr; a
     // non-zero code with usable output is still a failure worth reporting.
     if (code !== 0) {
-      throw new ErreurAffichable('erreur.diarisationEchec', {
+      throw new DisplayableError('erreur.diarisationEchec', {
         code,
         detail: erreurs.trim(),
       })

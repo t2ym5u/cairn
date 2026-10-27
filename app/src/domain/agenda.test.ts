@@ -11,10 +11,10 @@ import {
 } from './agenda'
 import type { Action, Decision, Entity, Project, Meeting } from './types'
 
-const MAINTENANT = Date.parse('2026-10-21T14:00:00')
+const NOW = Date.parse('2026-10-21T14:00:00')
 /** Calendar day shifted by `n`, in local time — not an addition of milliseconds. */
 const day = (n: number): string => {
-  const d = new Date(MAINTENANT)
+  const d = new Date(NOW)
   d.setDate(d.getDate() + n)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
     d.getDate(),
@@ -63,21 +63,21 @@ const decision = (id: string, p: Partial<Decision> = {}): Decision => ({
 })
 
 describe('bucket', () => {
-  it("buckets by the day, not by the hour", () => {
+  it('buckets by the day, not by the hour', () => {
     // A due date of « today » does not turn overdue just because it is 2 p.m.
-    expect(bucket(day(0), MAINTENANT)).toBe('aujourdhui')
-    expect(bucket(day(-1), MAINTENANT)).toBe('retard')
-    expect(bucket(day(3), MAINTENANT)).toBe('semaine')
-    expect(bucket(day(7), MAINTENANT)).toBe('semaine')
-    expect(bucket(day(8), MAINTENANT)).toBe('plus-tard')
-    expect(bucket(undefined, MAINTENANT)).toBe('sans-date')
+    expect(bucket(day(0), NOW)).toBe('aujourdhui')
+    expect(bucket(day(-1), NOW)).toBe('retard')
+    expect(bucket(day(3), NOW)).toBe('semaine')
+    expect(bucket(day(7), NOW)).toBe('semaine')
+    expect(bucket(day(8), NOW)).toBe('plus-tard')
+    expect(bucket(undefined, NOW)).toBe('sans-date')
   })
 
   it('treats an unreadable date as no date at all', () => {
-    expect(bucket('pas une date', MAINTENANT)).toBe('sans-date')
+    expect(bucket('pas une date', NOW)).toBe('sans-date')
   })
 
-  it("stays right across a daylight-saving change", () => {
+  it('stays right across a daylight-saving change', () => {
     // 25 October 2026 is the European daylight-saving change. With an addition
     // of milliseconds, « in 7 days » landed a day too early.
     const veille = Date.parse('2026-10-21T14:00:00')
@@ -89,13 +89,13 @@ describe('bucket', () => {
 describe('agenda', () => {
   it('drops closed actions', () => {
     const e: Entity[] = [action('faite', { status: 'fait', due: day(0) })]
-    expect(agenda(e, MAINTENANT)).toEqual([])
+    expect(agenda(e, NOW)).toEqual([])
   })
 
-  it("does not show a past meeting as overdue", () => {
+  it('does not show a past meeting as overdue', () => {
     // A meeting happened or it did not; it is never « overdue ».
     const e: Entity[] = [meeting('hier', { date: day(-2) })]
-    expect(agenda(e, MAINTENANT)).toEqual([])
+    expect(agenda(e, NOW)).toEqual([])
   })
 
   it('groupe et ordonne par date dans chaque bucket', () => {
@@ -104,14 +104,14 @@ describe('agenda', () => {
       action('tot', { due: day(2) }),
       action('retard', { due: day(-3) }),
     ]
-    const g = agenda(e, MAINTENANT)
+    const g = agenda(e, NOW)
     expect(g.map((x) => x.key)).toEqual(['retard', 'semaine'])
     expect(g[1].rows.map((l) => l.entity.id)).toEqual(['tot', 'tard'])
   })
 
   it('puts actions with no due date last', () => {
     const e: Entity[] = [action('sans'), action('avec', { due: day(1) })]
-    expect(agenda(e, MAINTENANT).map((g) => g.key)).toEqual(['semaine', 'sans-date'])
+    expect(agenda(e, NOW).map((g) => g.key)).toEqual(['semaine', 'sans-date'])
   })
 })
 
@@ -140,20 +140,20 @@ describe('resume', () => {
   it('returns only the non-zero signals', () => {
     // An empty digest beats a list of zeroes.
     const e: Entity[] = [project('p'), action('a', { due: day(-1) })]
-    const s = resume(e, MAINTENANT)
+    const s = resume(e, NOW)
     expect(s.map((x) => x.key)).toEqual(['retard'])
     expect(s[0].nombre).toBe(1)
   })
 
   it('says nothing about a vault with no project', () => {
     // Nothing to say while nothing is structured: the noise would put one off.
-    expect(resume([action('a', { due: day(-1) })], MAINTENANT)).toEqual([])
+    expect(resume([action('a', { due: day(-1) })], NOW)).toEqual([])
   })
 
   it('flags dormant projects against the given threshold', () => {
     const e: Entity[] = [project('p', { modified: day(-90) })]
-    expect(resume(e, MAINTENANT, 30).map((s) => s.key)).toContain('dormants')
-    expect(resume(e, MAINTENANT, 365).map((s) => s.key)).not.toContain('dormants')
+    expect(resume(e, NOW, 30).map((s) => s.key)).toContain('dormants')
+    expect(resume(e, NOW, 365).map((s) => s.key)).not.toContain('dormants')
   })
 })
 
@@ -168,7 +168,7 @@ describe('byDay', () => {
 
   it('places every item on its day', () => {
     const e: Entity[] = [action('a', { due: day(1) }), meeting('r', { date: day(2) })]
-    const j = byDay(e, [evenement(`${day(1)}T09:00:00`)], new Date(MAINTENANT), 3)
+    const j = byDay(e, [evenement(`${day(1)}T09:00:00`)], new Date(NOW), 3)
     expect(j[0].rows).toHaveLength(0)
     expect(j[1].rows.map((l) => l.entity.id)).toEqual(['a'])
     expect(j[1].evenements).toHaveLength(1)
@@ -176,28 +176,28 @@ describe('byDay', () => {
   })
 
   it('drops actions with no due date: a grid has nowhere to put them', () => {
-    const j = byDay([action('sans')], [], new Date(MAINTENANT), 3)
+    const j = byDay([action('sans')], [], new Date(NOW), 3)
     expect(j.every((x) => x.rows.length === 0)).toBe(true)
   })
 
   it('drops closed actions', () => {
     const e: Entity[] = [action('faite', { status: 'fait', due: day(0) })]
-    expect(byDay(e, [], new Date(MAINTENANT), 1)[0].rows).toEqual([])
+    expect(byDay(e, [], new Date(NOW), 1)[0].rows).toEqual([])
   })
 
   it('always returns the number of days asked for', () => {
-    expect(byDay([], [], new Date(MAINTENANT), 7)).toHaveLength(7)
+    expect(byDay([], [], new Date(NOW), 7)).toHaveLength(7)
   })
 
   it('ignores what falls outside the window', () => {
     const e: Entity[] = [action('loin', { due: day(30) })]
-    const j = byDay(e, [], new Date(MAINTENANT), 7)
+    const j = byDay(e, [], new Date(NOW), 7)
     expect(j.every((x) => x.rows.length === 0)).toBe(true)
   })
 })
 
 describe('mondayOf', () => {
-  it("walks back to Monday, and does not move on a Monday", () => {
+  it('walks back to Monday, and does not move on a Monday', () => {
     // 2026-10-21 is a Wednesday.
     expect(isoDay(mondayOf(new Date('2026-10-21T14:00:00')))).toBe('2026-10-19')
     expect(isoDay(mondayOf(new Date('2026-10-19T00:00:00')))).toBe('2026-10-19')
@@ -229,7 +229,7 @@ describe('the day’s summary, and waiting', () => {
       action('a1', { status: 'en-attente', attendDe: 'Marie' }),
       action('a2', { status: 'en-attente' }),
     ]
-    const signal = resume(vault, MAINTENANT).find((s) => s.key === 'attente')
+    const signal = resume(vault, NOW).find((s) => s.key === 'attente')
     expect(signal).toMatchObject({ nombre: 2, gravite: 'information' })
   })
 })

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { formater, DEFAULT_RULES } from './format'
+import { formatMarkdown, DEFAULT_RULES } from './format'
 
-const f = (md: string) => formater(md, DEFAULT_RULES)
+const f = (md: string) => formatMarkdown(md, DEFAULT_RULES)
 
 describe('the boundaries', () => {
   /**
@@ -118,7 +118,7 @@ describe('idempotence', () => {
 describe('the rules switch off one by one', () => {
   it('honours a disabled format', () => {
     const md = '* un\n'
-    expect(formater(md, { ...DEFAULT_RULES, puces: false })).toBe(md)
+    expect(formatMarkdown(md, { ...DEFAULT_RULES, puces: false })).toBe(md)
   })
 
   it('does nothing when everything is switched off', () => {
@@ -130,6 +130,6 @@ describe('the rules switch off one by one', () => {
       titres: false,
       finDeFichier: false,
     }
-    expect(formater(md, aucune)).toBe(md)
+    expect(formatMarkdown(md, aucune)).toBe(md)
   })
 })

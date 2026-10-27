@@ -10,9 +10,9 @@ const fr: Messages = {
     'Modèle « {modele} » absent. Installe-le : ollama pull {modele}',
   'semantic.etat':
     '{aJour} note sur {total} indexée. | {aJour} notes sur {total} indexées.',
-  'semantic.indexer': 'Indexer {n} note | Indexer {n} notes',
+  'semantic.startIndexing': 'Indexer {n} note | Indexer {n} notes',
   'semantic.enCours': '{faits} sur {total}…',
-  'semantic.arreter': 'Arrêter',
+  'semantic.stop': 'Arrêter',
   'semantic.mode': 'Sens',
   'semantic.modeAide':
     'Cherche par le sens. Exige que le coffre soit indexé, dans les réglages.',

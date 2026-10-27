@@ -91,7 +91,7 @@ describe('propose', () => {
     expect(p[1].deja).toBe(false)
   })
 
-  it("does not confuse an action from another meeting", () => {
+  it('does not confuse an action from another meeting', () => {
     const vault = [action('Installer BlackHole', { meeting: 'reunions/autre.md' })]
     expect(propose(extraction, meeting, vault)[0].deja).toBe(false)
   })
@@ -118,7 +118,7 @@ describe('actionBody', () => {
     expect(actionBody(a as never, meeting)).toContain('Assigné à : Alice')
   })
 
-  it("omits the line when nobody is assigned", () => {
+  it('omits the line when nobody is assigned', () => {
     const [, b] = propose(extraction, meeting, [])
     expect(actionBody(b as never, meeting)).not.toContain('Assigné à')
   })

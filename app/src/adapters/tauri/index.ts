@@ -8,7 +8,7 @@
 import type { Platform } from '../../ports'
 import { AudioCapture } from '../../features/audio/adapters/capture'
 import { IcsCalendar } from '../../features/calendar/adapters/calendar'
-import { RaccourciCapture } from '../../features/quick-capture/adapters/shortcut'
+import { CaptureShortcut } from '../../features/quick-capture/adapters/shortcut'
 import { SherpaDiarizer } from '../../features/transcription/adapters/diarizer'
 import { Extractor } from '../../features/extraction/adapters/extractor'
 import { SqliteIndex } from './index-sqlite'
@@ -29,7 +29,7 @@ export function createTauriPlatform(): Platform {
     runner: new DenoRunner(),
     transcriber: new WhisperTranscriber((path) => vault.lireBinaire(path)),
     extractor: new Extractor(),
-    capture: new RaccourciCapture(),
+    capture: new CaptureShortcut(),
     calendrier: new IcsCalendar(),
     journal: new FileJournal(),
     embedder: new OllamaEmbedder(),

@@ -15,9 +15,9 @@ const busy = ref(true)
 let next = 0
 
 /** Reads the theme tokens off the document. The only impure part of the colour path. */
-const couleurs = () => {
-  const calculee = getComputedStyle(document.documentElement)
-  return themeVariables((token) => calculee.getPropertyValue(token))
+const colours = () => {
+  const computed = getComputedStyle(document.documentElement)
+  return themeVariables((token) => computed.getPropertyValue(token))
 }
 
 /**
@@ -27,15 +27,15 @@ const couleurs = () => {
  * slider included — so the observer fires far more often than the palette
  * changes. Comparing the resolved colours turns a drag into no work at all.
  */
-let dernieres = ''
+let lastColours = ''
 
 async function render(source: string) {
   busy.value = true
   error.value = undefined
   try {
     const { default: mermaid } = await import('mermaid')
-    const variables = couleurs()
-    dernieres = JSON.stringify(variables)
+    const variables = colours()
+    lastColours = JSON.stringify(variables)
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: 'strict',
@@ -61,16 +61,16 @@ watch(() => props.source, render, { immediate: true })
  * light/dark choice onto its `data-theme`. Watching both is what keeps a
  * diagram in step with a theme it can no longer follow on its own.
  */
-let observateur: MutationObserver | undefined
-let systeme: MediaQueryList | undefined
+let observer: MutationObserver | undefined
+let systemDark: MediaQueryList | undefined
 
 function ifColoursChanged() {
-  if (JSON.stringify(couleurs()) !== dernieres) void render(props.source)
+  if (JSON.stringify(colours()) !== lastColours) void render(props.source)
 }
 
 onMounted(() => {
-  observateur = new MutationObserver(ifColoursChanged)
-  observateur.observe(document.documentElement, {
+  observer = new MutationObserver(ifColoursChanged)
+  observer.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['style', 'data-theme', 'class'],
   })
@@ -79,13 +79,13 @@ onMounted(() => {
    * switches to dark: only the media query does. Without this, a diagram would
    * stay in the old palette until something else redrew it.
    */
-  systeme = window.matchMedia('(prefers-color-scheme: dark)')
-  systeme.addEventListener('change', ifColoursChanged)
+  systemDark = window.matchMedia('(prefers-color-scheme: dark)')
+  systemDark.addEventListener('change', ifColoursChanged)
 })
 
 onBeforeUnmount(() => {
-  observateur?.disconnect()
-  systeme?.removeEventListener('change', ifColoursChanged)
+  observer?.disconnect()
+  systemDark?.removeEventListener('change', ifColoursChanged)
 })
 </script>
 

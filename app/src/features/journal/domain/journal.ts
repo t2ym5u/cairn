@@ -44,7 +44,7 @@ export type Operation =
    */
   | { kind: 'undo'; quoi: string }
 
-export interface Entree {
+export interface Entry {
   /** ISO instant. Precise to the second is enough to order a day's work. */
   at: string
   op: Operation
@@ -86,7 +86,7 @@ export function describeOperation(op: Operation): string {
       )} »`
     }
     case 'vault':
-      return `Coffre ouvert : ${op.path}`
+      return `Vault ouvert : ${op.path}`
     case 'undo':
       return `Annulé : ${op.quoi}`
   }
@@ -106,21 +106,21 @@ export const touchesSeveralNotes = (op: Operation): boolean =>
  * A log is append-only and may be truncated by a crash mid-write: one broken
  * last line must not cost the whole history.
  */
-export function analyser(raw: string): Entree[] {
-  const output: Entree[] = []
+export function parse(raw: string): Entry[] {
+  const output: Entry[] = []
   for (const ligne of raw.split('\n')) {
     if (!ligne.trim()) continue
     try {
-      const e = JSON.parse(ligne) as Entree
+      const e = JSON.parse(ligne) as Entry
       if (typeof e?.at === 'string' && typeof e?.op?.kind === 'string') output.push(e)
     } catch {
-      // Ligne illisible : on garde le reste.
+      // Row illisible : on garde le reste.
     }
   }
   return output
 }
 
-export const serialise = (e: Entree): string => `${JSON.stringify(e)}\n`
+export const serialise = (e: Entry): string => `${JSON.stringify(e)}\n`
 
 /**
  * Caps the log's length.
@@ -131,5 +131,5 @@ export const serialise = (e: Entree): string => `${JSON.stringify(e)}\n`
  */
 export const MAX_ENTRIES = 2000
 
-export const prune = (entrees: Entree[], max = MAX_ENTRIES): Entree[] =>
+export const prune = (entrees: Entry[], max = MAX_ENTRIES): Entry[] =>
   entrees.length <= max ? entrees : entrees.slice(entrees.length - max)

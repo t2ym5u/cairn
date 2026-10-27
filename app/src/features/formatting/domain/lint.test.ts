@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { analyser, identifiants, deadLinks } from './lint'
+import { parse, identifiants, deadLinks } from './lint'
 
 const ctx = { existants: identifiants(['projets/refonte.md', 'notes/x.md']) }
-const cles = (md: string) => analyser(md, ctx).map((d) => d.cle)
+const cles = (md: string) => parse(md, ctx).map((d) => d.cle)
 
 describe('identifiants', () => {
   it('accepts both spellings, with and without `.md`', () => {
@@ -14,7 +14,7 @@ describe('identifiants', () => {
 
 describe('liens', () => {
   it('flags a target that does not exist', () => {
-    const d = analyser('Voir [[notes/absente]].', ctx)
+    const d = parse('Voir [[notes/absente]].', ctx)
     expect(d).toHaveLength(1)
     expect(d[0]).toMatchObject({
       cle: 'formatting.lint.lienMort',
@@ -51,7 +51,7 @@ describe('liens', () => {
 
 describe('titres', () => {
   it('flags a skipped level', () => {
-    const d = analyser('# Un\n\n### Trois\n', ctx)
+    const d = parse('# Un\n\n### Trois\n', ctx)
     expect(d.map((x) => x.cle)).toEqual(['formatting.lint.niveauSaute'])
     expect(d[0].params).toEqual({ de: 1, a: 3 })
   })
@@ -61,7 +61,7 @@ describe('titres', () => {
   })
 
   it('flags two identical headings, and says where the first one was', () => {
-    const d = analyser('## Notes\n\ndu texte\n\n## notes\n', ctx)
+    const d = parse('## Notes\n\ndu texte\n\n## notes\n', ctx)
     expect(d.map((x) => x.cle)).toEqual(['formatting.lint.titreEnDouble'])
     expect(d[0].params.ligne).toBe(1)
   })
@@ -77,7 +77,7 @@ describe('the line numbers', () => {
   /** A diagnostic pointing at the wrong line is worse than no diagnostic. */
   it('restent ceux de la note, frontmatter compris', () => {
     const md = '---\ntitre: Un\n---\ndu texte\n\n[[notes/absente]]\n'
-    expect(analyser(md, ctx)[0].ligne).toBe(5)
+    expect(parse(md, ctx)[0].ligne).toBe(5)
     expect(md.split('\n')[5]).toBe('[[notes/absente]]')
   })
 })
