@@ -229,16 +229,28 @@ d'entrer dans le produit.**
 
 ## Langue : code anglais, coffre français
 
-Identifiants, types, noms de fichiers **et commentaires** sont en anglais.
+**Tout le code est en anglais** — identifiants, types, noms de fichiers,
+commentaires, titres de tests et clés d'interface (ADR-0015).
 
-Les identifiants, types et propriétés sont en **anglais** ; les clés du
-frontmatter, la syntaxe des blocs `hub`, les variables de modèle et les textes
-d'interface restent en **français** — ce sont les données et l'interface de
-l'utilisateur (ADR-0012).
+Deux choses ne le sont pas, et ce sont les deux choses que l'utilisateur lit ou
+écrit :
 
-La traduction tient dans `domain/frontmatter.ts` (`VERS_DISQUE` / `VERS_CODE`).
-**Tout champ nouveau doit y avoir son entrée**, sans quoi il serait écrit en
-anglais dans le coffre.
+- **les valeurs des catalogues `i18n/`**, en français et en anglais : c'est la
+  prose affichée. Aucun renommage automatique ne doit les traverser — une passe
+  qui l'a fait y a écrit « Board de bord » ;
+- **le format du coffre** : clés du frontmatter, grammaire des blocs `hub`,
+  variables de modèle, noms des dossiers. L'utilisateur les tape à la main dans
+  ses fichiers ; les traduire créerait deux dialectes de coffre selon la langue
+  de l'interface.
+
+La règle qui tranche les cas limites : **un mot qui traverse le disque ou
+l'écran est une donnée, et une donnée ne se renomme pas.** C'est pourquoi
+`valeur`, `heure`, `texte`, `lien`, `agregat` et `dormants` sont restés
+français jusque dans le code qui les lit.
+
+La traduction des champs tient dans `domain/frontmatter.ts` (`TO_DISK` /
+`TO_CODE`). **Tout champ nouveau doit y avoir son entrée**, sans quoi il serait
+écrit en anglais dans le coffre.
 
 ## Règles
 
