@@ -47,6 +47,14 @@ export interface VaultPort {
    * not an entity, and conflating them would put images in the index.
    */
   listerFichiers(): Promise<string[]>
+  /**
+   * Reads a folder's notes **without adopting it**.
+   *
+   * The first-run screen shows what is in a vault and asks what to make of it;
+   * adopting first would make « choose another vault » a lie, and would have
+   * written the `.gitignore` into a folder the user walks away from.
+   */
+  inspecterNotes(path: string): Promise<{ id: string; contenu: string }[]>
   lireBinaire(path: string): Promise<Uint8Array>
   /**
    * Reports on-disk changes. Returns the unsubscribe function.

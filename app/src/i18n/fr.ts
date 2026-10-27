@@ -421,6 +421,56 @@ const fr: Messages = {
   'sidebar.entretien': 'Entretien',
   'sidebar.revue': 'Revue',
   'signal.inbox': '{n} capture à trier | {n} captures à trier',
+  'onboarding.titre': 'Choisis un coffre pour commencer',
+  'onboarding.intro':
+    'Un coffre est un simple dossier de fichiers Markdown. Cairn y ajoute de la structure et des indicateurs ; tes notes restent des fichiers que n’importe quel éditeur ouvre.',
+  'onboarding.navigateur':
+    'Cette version tourne dans un navigateur, sur un jeu de notes d’exemple. Lance `pnpm tauri dev` pour ouvrir un vrai coffre.',
+  'onboarding.ouvrir': 'Ouvrir un coffre existant',
+  'onboarding.ouvrirAide':
+    'Un coffre Obsidian, ou n’importe quel dossier de notes. Rien n’y est modifié tant que tu n’as pas validé.',
+  'onboarding.creer': 'Créer un coffre',
+  'onboarding.creerAide':
+    'Dans un dossier vide. Cairn y dépose deux modèles et deux notes d’exemple — aucun projet ni action inventés.',
+  'onboarding.masquer': 'Masquer',
+  'onboarding.queVaEcrire': 'Que va écrire Cairn dans mon coffre ?',
+  'onboarding.ecrituresIntro':
+    'Cairn écrit dans ton coffre. C’est volontaire — c’est ce qui évite d’avoir deux copies qui divergent — mais tu dois savoir quoi :',
+  'onboarding.ecriture1': '— le frontmatter des notes que tu édites ;',
+  'onboarding.ecriture2': '— les liens entrants d’une note que tu renommes ou déplaces ;',
+  'onboarding.ecriture3':
+    '— toutes les notes portant un tag que tu renommes ou fusionnes ;',
+  'onboarding.ecriture4': '— `.gitignore`, `_fichiers/`, `_audio/` et `_exports/`.',
+  'onboarding.git':
+    '<strong>Garde ton coffre sous Git.</strong> C’est ce qui rend ces opérations réversibles — et le bouton « annuler » du journal couvre la dernière, sans quitter l’application.',
+  'onboarding.trouve': 'Ce que j’ai trouvé',
+  'onboarding.lecture': 'Lecture du coffre…',
+  'onboarding.notesTrouvees': '{n} note Markdown. | {n} notes Markdown.',
+  'onboarding.dejaTypees': 'déjà typées',
+  'onboarding.avecTaches': 'avec des tâches à faire',
+  'onboarding.dossiers': 'Dossiers',
+  'onboarding.tags': 'Tags',
+  'onboarding.suivant': 'Suivant',
+  'onboarding.changerDeCoffre': 'Changer de coffre',
+  'onboarding.typer': 'Ce que je propose de typer',
+  'onboarding.typerAide':
+    'Tes notes arrivent sans type, et sans type elles n’entrent dans aucun indicateur. Voici ce que la forme du coffre suggère — chaque proposition dit pourquoi, pour que tu puisses la juger. Rien n’est appliqué avant que tu valides, et tu peux tout décocher.',
+  'onboarding.typerRetenues':
+    'Typer {n} note et continuer | Typer {n} notes et continuer',
+  'onboarding.toutDecocher': 'Tout décocher',
+  'onboarding.limites': 'Tes limites',
+  'onboarding.limitesAide':
+    'C’est ce qui distingue Cairn d’un éditeur Markdown de plus : au-delà de la limite, ouvrir un projet exige d’en mettre un en pause. Les deux nombres se règlent à tout moment.',
+  'onboarding.limiteProjets': 'Projets actifs au maximum',
+  'onboarding.limiteContexte':
+    'Ton coffre en compte {n} d’un coup. La revue est ce qui fera descendre ce nombre — la limite est une discipline à prendre, pas une punition pour le passé.',
+  'onboarding.limiteVide': 'Cinq est un bon départ. Au-delà, on ne suit plus vraiment.',
+  'onboarding.cadence': 'Revue tous les',
+  'onboarding.jours': 'jours',
+  'onboarding.commencer': 'Commencer',
+  'import.motif.dossier': 'dans un dossier de projets',
+  'import.motif.reunion': 'dossier de comptes rendus, ou nom daté',
+  'import.motif.taches': '{n} tâches dans la note',
 }
 
 export default fr

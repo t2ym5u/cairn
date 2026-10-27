@@ -79,6 +79,21 @@ export class TauriVault implements VaultPort {
     }
   }
 
+  async inspecterNotes(path: string): Promise<{ id: string; contenu: string }[]> {
+    try {
+      const chemins = await this.#walk(path, '')
+      return await Promise.all(
+        chemins.map(async (id) => ({
+          id,
+          contenu: await readTextFile(`${path}/${id}`),
+        })),
+      )
+    } catch {
+      // Un dossier illisible est rapporté vide : l'accueil doit rester utilisable.
+      return []
+    }
+  }
+
   async lister(): Promise<Entity[]> {
     const root = this.#requireRoot()
     const chemins = await this.#walk(root, '')

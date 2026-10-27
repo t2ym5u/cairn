@@ -234,6 +234,10 @@ export class MockVault implements VaultPort {
     return []
   }
 
+  async inspecterNotes(): Promise<{ id: string; contenu: string }[]> {
+    return []
+  }
+
   async lireBinaire(path: string): Promise<Uint8Array> {
     throw new ErreurAffichable('erreur.lectureBinaireFactice', { chemin: path })
   }

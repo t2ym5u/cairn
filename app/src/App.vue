@@ -71,6 +71,8 @@ import Revue from './features/review/ui/Review.vue'
 import { peutOuvrirProjet, type Refus } from './domain/creation'
 import LimiteProjets from './features/review/ui/LimiteProjets.vue'
 import ExportPanneau from './features/export/ui/Export.vue'
+import type { NoteBrute, Proposition } from './domain/import'
+import Accueil from './ui/Onboarding.vue'
 
 const t = useT()
 
@@ -512,14 +514,67 @@ const baseCoffre = ref('')
  */
 const sansCoffre = computed(() => natif.value && !root.value)
 
-/** Opens an existing vault. Nothing is written beyond the `.gitignore` rules. */
+/* ---------------------------------------------------------- l'accueil */
+
+/** The vault being examined, before anything is written to it. */
+const coffrePressenti = ref('')
+const notesPressenties = ref<NoteBrute[]>([])
+const lectureEnCours = ref(false)
+
+/**
+ * Opens an existing vault — but **reads it before adopting it**.
+ *
+ * Nothing is written at this point, not even the `.gitignore`: the user is
+ * about to be shown what is in there and asked what to make of it, and they
+ * can still walk away. Writing first would make « choose another vault » a
+ * lie.
+ */
 async function ouvrirExistant() {
   try {
     const path = await platform.value!.vault.open()
-    if (path) await adopterCoffre(path)
+    if (!path) return
+    coffrePressenti.value = path
+    lectureEnCours.value = true
+    notesPressenties.value = await platform.value!.vault.inspecterNotes(path)
+  } catch (e) {
+    signaler(e)
+  } finally {
+    lectureEnCours.value = false
+  }
+}
+
+/** Applies the accepted proposals, then the chosen limits, then opens. */
+async function terminerAccueil(
+  propositions: Proposition[],
+  limiteProjets: number,
+  cadenceRevue: number,
+) {
+  try {
+    majReglages({ limiteProjets, cadenceRevue })
+    await adopterCoffre(coffrePressenti.value)
+
+    for (const p of propositions) {
+      const note = entities.value.find((e) => e.id === p.id)
+      if (!note) continue
+      // Un projet importé démarre **en pause** : l'adopter actif ferait
+      // franchir la limite dès la première seconde, et la discipline
+      // commencerait par un refus.
+      const champs =
+        p.type === 'projet'
+          ? { type: 'projet', status: 'en-pause', milestones: [] }
+          : { type: 'reunion', date: note.created, participants: [], projects: [] }
+      await ecrire({ ...note, ...champs } as Entity)
+    }
+    coffrePressenti.value = ''
+    notesPressenties.value = []
   } catch (e) {
     signaler(e)
   }
+}
+
+function annulerAccueil() {
+  coffrePressenti.value = ''
+  notesPressenties.value = []
 }
 
 /**
@@ -1058,11 +1113,16 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
 </script>
 
 <template>
-  <Welcome
+  <Accueil
     v-if="platform && sansCoffre"
     :native="natif"
-    @open-existing="ouvrirExistant"
-    @create-new="creerCoffre"
+    :notes="notesPressenties"
+    :chemin="coffrePressenti"
+    :chargement="lectureEnCours"
+    @ouvrir-existant="ouvrirExistant"
+    @creer-nouveau="creerCoffre"
+    @terminer="terminerAccueil"
+    @annuler="annulerAccueil"
   />
 
   <div v-else-if="platform" class="flex h-full">
