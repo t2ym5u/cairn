@@ -357,7 +357,7 @@ export function normalise(raw: unknown): Settings {
         : DEFAULTS.ollamaModel,
     dormantThreshold: integer(o.dormantThreshold, DEFAULTS.dormantThreshold, 1, 365),
     seuilArchive: integer(o.seuilArchive, DEFAULTS.seuilArchive, 7, 3650),
-    projectLimit: integer(o.projectLimit, DEFAULTS.projectLimit, 1, 50),
+    projectLimit: integer(o.projectLimit, DEFAULTS.projectLimit, 1, 100),
     cadenceRevue: integer(o.cadenceRevue, DEFAULTS.cadenceRevue, 1, 90),
     seuilInbox: integer(o.seuilInbox, DEFAULTS.seuilInbox, 1, 90),
     derniereRevue: typeof o.derniereRevue === 'string' ? o.derniereRevue : '',
