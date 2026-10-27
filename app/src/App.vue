@@ -67,6 +67,7 @@ import { relancer, type Recurrente } from './features/recurrence/domain/recurren
 import { cheminArchive, estArchivee } from './features/housekeeping/domain/archive'
 import { orphelins as chercherOrphelins } from './features/housekeeping/domain/orphans'
 import Entretien from './features/housekeeping/ui/Housekeeping.vue'
+import Revue from './features/review/ui/Review.vue'
 
 const t = useT()
 
@@ -130,7 +131,14 @@ const entitesVisibles = computed(() => {
 })
 
 type VuePrincipale =
-  'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche' | 'reglages' | 'entretien'
+  | 'tableau'
+  | 'revue'
+  | 'agenda'
+  | 'gantt'
+  | 'decisions'
+  | 'recherche'
+  | 'reglages'
+  | 'entretien'
 const vuePrincipale = ref<VuePrincipale>('tableau')
 
 function navigate(v: VuePrincipale) {
@@ -673,6 +681,36 @@ async function annulerDerniere(): Promise<string | null> {
 
 const nomDeFichier = (id: string) => id.split('/').pop()!.replace(/\.md$/i, '')
 
+/* ----------------------------------------------------------------- revue */
+
+/**
+ * Settles one item of the review.
+ *
+ * Goes through `save()` like any other edit — so formatting, recurrence and
+ * the index all apply. A review that wrote by a side door would drift from
+ * what the rest of the application does.
+ */
+function reglerDepuisRevue(id: string, patch: Record<string, unknown>) {
+  const note = entities.value.find((e) => e.id === id)
+  if (!note) return
+  // Un `select` remis à vide ne veut rien dire : on ne détache pas par
+  // inadvertance une note qu'on vient de rattacher.
+  if ('project' in patch && !patch.project) return
+  void save({ ...note, ...patch } as Entity)
+}
+
+/**
+ * Records that the review happened.
+ *
+ * Its **absence** is an indicator (ADR-0014), so the date has to be written
+ * even when nothing was settled: a review that found nothing is still a
+ * review, and the most reassuring kind.
+ */
+function terminerRevue() {
+  majReglages({ derniereRevue: new Date().toISOString().slice(0, 10) })
+  navigate('tableau')
+}
+
 /* ------------------------------------------------------------- entretien */
 
 const orphelins = ref<string[]>([])
@@ -1060,6 +1098,17 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :entities="entitesVisibles"
           @choose="choose"
         />
+        <Revue
+          v-else-if="vuePrincipale === 'revue'"
+          :entities="entities"
+          :seuil-dormant="settings.seuilDormant"
+          :limite-projets="settings.limiteProjets"
+          :derniere="settings.derniereRevue"
+          @regler="reglerDepuisRevue"
+          @terminer="terminerRevue"
+          @choose="choose"
+        />
+
         <Entretien
           v-else-if="vuePrincipale === 'entretien'"
           :entities="entities"
@@ -1082,7 +1131,12 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           @annuler="async (r) => r(await annulerDerniere())"
         />
 
-        <TableauDeBord v-else :entities="entitesVisibles" @choose="choose">
+        <TableauDeBord
+          v-else
+          :entities="entitesVisibles"
+          @choose="choose"
+          @revue="navigate('revue')"
+        >
           <Resume :entities="entitesVisibles" @agenda="navigate('agenda')" />
         </TableauDeBord>
       </main>

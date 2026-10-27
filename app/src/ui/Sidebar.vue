@@ -16,10 +16,18 @@ const props = defineProps<{
 const emit = defineEmits<{ choose: [id: string]; navigate: [view: View] }>()
 
 type View =
-  'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche' | 'reglages' | 'entretien'
+  | 'tableau'
+  | 'revue'
+  | 'agenda'
+  | 'gantt'
+  | 'decisions'
+  | 'recherche'
+  | 'reglages'
+  | 'entretien'
 
 const VUES: { key: View; label: string }[] = [
   { key: 'tableau', label: 'sidebar.tableauDeBord' },
+  { key: 'revue', label: 'sidebar.revue' },
   { key: 'agenda', label: 'sidebar.agenda' },
   { key: 'gantt', label: 'sidebar.gantt' },
   { key: 'decisions', label: 'sidebar.decisions' },

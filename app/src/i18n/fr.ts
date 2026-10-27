@@ -419,6 +419,7 @@ const fr: Messages = {
   'origine.reunion': 'réunion',
   'origine.note': 'note',
   'sidebar.entretien': 'Entretien',
+  'sidebar.revue': 'Revue',
 }
 
 export default fr

@@ -175,6 +175,19 @@ export interface Reglages {
   seuilDormant: number
   /** Days after which a settled note is proposed for archiving. */
   seuilArchive: number
+
+  /**
+   * How many projects may be active at once.
+   *
+   * **A refusal, not a warning** (ADR-0014). The number is adjustable because
+   * a limit nobody chose is a limit everybody works around; what is not
+   * adjustable is that there is one.
+   */
+  limiteProjets: number
+  /** Days between two reviews. */
+  cadenceRevue: number
+  /** ISO day of the last review. Empty while there has never been one. */
+  derniereRevue: string
   /**
    * Values handed to every code cell of the vault, as `vars`.
    *
@@ -228,6 +241,9 @@ export const DEFAUTS: Reglages = {
   modeleOllama: 'llama3.1',
   seuilDormant: 30,
   seuilArchive: 180,
+  limiteProjets: 5,
+  cadenceRevue: 7,
+  derniereRevue: '',
   variables: {},
 }
 
@@ -337,6 +353,9 @@ export function normalise(raw: unknown): Reglages {
         : DEFAUTS.modeleOllama,
     seuilDormant: entier(o.seuilDormant, DEFAUTS.seuilDormant, 1, 365),
     seuilArchive: entier(o.seuilArchive, DEFAUTS.seuilArchive, 7, 3650),
+    limiteProjets: entier(o.limiteProjets, DEFAUTS.limiteProjets, 1, 50),
+    cadenceRevue: entier(o.cadenceRevue, DEFAUTS.cadenceRevue, 1, 90),
+    derniereRevue: typeof o.derniereRevue === 'string' ? o.derniereRevue : '',
     variables: variables(o.variables),
   }
 }

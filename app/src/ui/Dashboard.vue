@@ -13,6 +13,7 @@ import type { Entity } from '../domain/types'
 import Liste from './List.vue'
 import { useReglages } from './settings-context'
 import Tuile from './Tile.vue'
+import { joursDepuis, revueDue } from '../features/review/domain/review'
 import { useT } from './i18n-context'
 
 const t = useT()
@@ -20,7 +21,11 @@ const t = useT()
 const props = defineProps<{ entities: Entity[] }>()
 
 const attentes = computed(() => enAttente(props.entities))
-const emit = defineEmits<{ choose: [id: string] }>()
+
+const revueAFaire = computed(() =>
+  revueDue(settings.value.derniereRevue, settings.value.cadenceRevue),
+)
+const emit = defineEmits<{ choose: [id: string]; revue: [] }>()
 
 const settings = useReglages()
 const kpi = computed(() =>
@@ -37,6 +42,27 @@ const dormants = computed(() =>
 <template>
   <div class="mx-auto max-w-4xl px-8 py-8">
     <h1 class="mb-5 text-xl font-semibold">{{ t('dashboard.tableauDeBord') }}</h1>
+
+    <!--
+      L'absence de revue est un indicateur (ADR-0014). En tête et non en
+      pastille : un rituel que rien ne rappelle est un rituel qu'on cesse de
+      faire, sans que personne ne le remarque.
+    -->
+    <button
+      v-if="revueAFaire"
+      class="mb-4 flex w-full items-baseline gap-3 rounded-lg border border-lien bg-lien-fond px-4 py-2.5 text-left hover:opacity-90"
+      @click="emit('revue')"
+    >
+      <span class="text-sm font-medium text-lien">{{ t('review.due') }}</span>
+      <span class="text-xs text-doux">
+        {{
+          settings.derniereRevue
+            ? t('review.dueDepuis', { n: joursDepuis(settings.derniereRevue) ?? 0 })
+            : t('review.jamais')
+        }}
+      </span>
+      <span class="ml-auto text-xs text-lien">→</span>
+    </button>
 
     <slot />
 

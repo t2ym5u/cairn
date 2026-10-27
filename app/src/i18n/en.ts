@@ -414,6 +414,7 @@ const en: Messages = {
   'origine.reunion': 'meeting',
   'origine.note': 'note',
   'sidebar.entretien': 'Housekeeping',
+  'sidebar.revue': 'Review',
 }
 
 export default en
