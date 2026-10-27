@@ -173,6 +173,8 @@ export interface Reglages {
   modeleOllama: string
   /** Days of inactivity after which a project counts as dormant. */
   seuilDormant: number
+  /** Days after which a settled note is proposed for archiving. */
+  seuilArchive: number
   /**
    * Values handed to every code cell of the vault, as `vars`.
    *
@@ -225,6 +227,7 @@ export const DEFAUTS: Reglages = {
   modeleEmpreinte: '',
   modeleOllama: 'llama3.1',
   seuilDormant: 30,
+  seuilArchive: 180,
   variables: {},
 }
 
@@ -333,6 +336,7 @@ export function normalise(raw: unknown): Reglages {
         ? o.modeleOllama
         : DEFAUTS.modeleOllama,
     seuilDormant: entier(o.seuilDormant, DEFAUTS.seuilDormant, 1, 365),
+    seuilArchive: entier(o.seuilArchive, DEFAUTS.seuilArchive, 7, 3650),
     variables: variables(o.variables),
   }
 }

@@ -16,6 +16,7 @@ import { cells } from './cells/feature'
 import { diagrams } from './diagrams/feature'
 import { extraction } from './extraction/feature'
 import { formatting } from './formatting/feature'
+import { housekeeping } from './housekeeping/feature'
 import { hub } from './hub/feature'
 import { journal } from './journal/feature'
 import { semantic } from './semantic/feature'
@@ -34,6 +35,7 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
   journal,
   diagrams,
   formatting,
+  housekeeping,
   hub,
   quickCapture,
   recurrence,

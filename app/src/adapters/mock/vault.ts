@@ -230,6 +230,10 @@ export class MockVault implements VaultPort {
     throw new ErreurAffichable('erreur.ecritureBinaireFactice', { chemin: path })
   }
 
+  async listerFichiers(): Promise<string[]> {
+    return []
+  }
+
   async lireBinaire(path: string): Promise<Uint8Array> {
     throw new ErreurAffichable('erreur.lectureBinaireFactice', { chemin: path })
   }

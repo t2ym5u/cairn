@@ -10,9 +10,9 @@
  */
 import type { AudioPort, EtatCapture, Peripherique } from '../../../ports'
 import { ErreurAffichable } from '../../../domain/errors'
+import { DOSSIER_AUDIO } from '../../../domain/attachments'
 
 /** Recordings folder, at the vault root. */
-export const DOSSIER_AUDIO = '_audio'
 
 /** Known drivers that expose system audio as an input. */
 const MOTIFS_SON_SYSTEME =

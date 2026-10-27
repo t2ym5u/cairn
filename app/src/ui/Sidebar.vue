@@ -15,7 +15,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ choose: [id: string]; navigate: [view: View] }>()
 
-type View = 'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche' | 'reglages'
+type View =
+  'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche' | 'reglages' | 'entretien'
 
 const VUES: { key: View; label: string }[] = [
   { key: 'tableau', label: 'sidebar.tableauDeBord' },
@@ -23,6 +24,7 @@ const VUES: { key: View; label: string }[] = [
   { key: 'gantt', label: 'sidebar.gantt' },
   { key: 'decisions', label: 'sidebar.decisions' },
   { key: 'recherche', label: 'sidebar.recherche' },
+  { key: 'entretien', label: 'sidebar.entretien' },
 ]
 
 const SECTIONS: { type: EntityType; label: string }[] = [

@@ -8,6 +8,15 @@
 
 export const DOSSIER_FICHIERS = '_fichiers'
 
+/**
+ * Where recordings go.
+ *
+ * Here rather than in the audio adapter: the vault's `.gitignore` and the
+ * orphan report both need it, and neither has any business importing from a
+ * feature.
+ */
+export const DOSSIER_AUDIO = '_audio'
+
 const EXTENSIONS: Record<string, string> = {
   'image/png': 'png',
   'image/jpeg': 'jpg',

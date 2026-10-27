@@ -64,6 +64,9 @@ import fr from './i18n/fr'
 import { messageDe } from './domain/errors'
 import { estRefus, reparation } from './features/journal/domain/undo'
 import { relancer, type Recurrente } from './features/recurrence/domain/recurrence'
+import { cheminArchive, estArchivee } from './features/housekeeping/domain/archive'
+import { orphelins as chercherOrphelins } from './features/housekeeping/domain/orphans'
+import Entretien from './features/housekeeping/ui/Housekeeping.vue'
 
 const t = useT()
 
@@ -127,12 +130,15 @@ const entitesVisibles = computed(() => {
 })
 
 type VuePrincipale =
-  'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche' | 'reglages'
+  'tableau' | 'agenda' | 'gantt' | 'decisions' | 'recherche' | 'reglages' | 'entretien'
 const vuePrincipale = ref<VuePrincipale>('tableau')
 
 function navigate(v: VuePrincipale) {
   vuePrincipale.value = v
   active.value = undefined
+  // Le relevé des orphelins parcourt tout le coffre : on ne le fait qu'en
+  // arrivant sur la vue qui l'affiche.
+  if (v === 'entretien') void relerverOrphelins()
 }
 const sidebar = ref<InstanceType<typeof Sidebar>>()
 
@@ -667,6 +673,55 @@ async function annulerDerniere(): Promise<string | null> {
 
 const nomDeFichier = (id: string) => id.split('/').pop()!.replace(/\.md$/i, '')
 
+/* ------------------------------------------------------------- entretien */
+
+const orphelins = ref<string[]>([])
+
+/**
+ * Lists attachments nothing points at.
+ *
+ * Computed on demand rather than kept current: it walks the whole vault, and
+ * nothing depends on it being fresh between two visits to the view.
+ */
+async function relerverOrphelins() {
+  try {
+    const fichiers = await platform.value!.vault.listerFichiers()
+    orphelins.value = chercherOrphelins(
+      fichiers,
+      entities.value.map((e) => e.content),
+      entities.value
+        .map((e) => (e as { audio?: string }).audio)
+        .filter((a): a is string => !!a),
+    )
+  } catch (e) {
+    signaler(e)
+  }
+}
+
+/**
+ * Archives notes: a **move**, so their inbound links are rewritten, exactly as
+ * for any other move. That reuse is the reason archiving is a folder and not
+ * a flag.
+ */
+async function archiver(ids: string[]) {
+  for (const id of ids) {
+    const note = entities.value.find((e) => e.id === id)
+    if (!note || estArchivee(id)) continue
+    const cible = cheminArchive(id)
+    await renommerNote(note, note.title, dossierDe(cible) || undefined)
+  }
+}
+
+async function supprimerFichiers(chemins: string[]) {
+  try {
+    for (const chemin of chemins) await platform.value!.vault.remove(chemin)
+    orphelins.value = orphelins.value.filter((f) => !chemins.includes(f))
+    error.value = undefined
+  } catch (e) {
+    signaler(e)
+  }
+}
+
 async function supprimerNote(id: string) {
   try {
     // Le contenu est relevé **avant** la suppression : c'est lui qui rend
@@ -1005,6 +1060,16 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :entities="entitesVisibles"
           @choose="choose"
         />
+        <Entretien
+          v-else-if="vuePrincipale === 'entretien'"
+          :entities="entities"
+          :orphelins="orphelins"
+          :seuil="settings.seuilArchive"
+          @archiver="archiver"
+          @supprimer-fichiers="supprimerFichiers"
+          @choose="choose"
+        />
+
         <ReglagesPanneau
           v-else-if="vuePrincipale === 'reglages'"
           :journal="platform!.journal"

@@ -120,6 +120,32 @@ export class TauriVault implements VaultPort {
     return path
   }
 
+  /**
+   * Attachment paths, relative to the root.
+   *
+   * Walks the whole vault rather than only `_fichiers/`: an attachment added
+   * from Obsidian may sit anywhere, and a report that missed those would be
+   * worse than none.
+   */
+  async listerFichiers(): Promise<string[]> {
+    return this.#walkFichiers(this.#requireRoot(), '')
+  }
+
+  async #walkFichiers(absolu: string, prefixe: string): Promise<string[]> {
+    const entrees = await readDir(absolu)
+    const sorties: string[] = []
+    for (const e of entrees) {
+      if (e.name.startsWith('.') || IGNORES.has(e.name)) continue
+      const relative = prefixe ? `${prefixe}/${e.name}` : e.name
+      if (e.isDirectory) {
+        sorties.push(...(await this.#walkFichiers(`${absolu}/${e.name}`, relative)))
+      } else if (!e.name.toLowerCase().endsWith('.md')) {
+        sorties.push(relative)
+      }
+    }
+    return sorties
+  }
+
   async lireBinaire(path: string) {
     return readFile(`${this.#requireRoot()}/${path}`)
   }

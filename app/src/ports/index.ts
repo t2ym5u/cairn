@@ -40,6 +40,13 @@ export interface VaultPort {
   remove(id: string): Promise<void>
   /** Writes a binary file (audio recording, attachment) and returns its relative path. */
   ecrireBinaire(path: string, octets: Uint8Array): Promise<string>
+  /**
+   * Attachment paths present in the vault, relative to its root.
+   *
+   * Separate from `lister()`, which returns notes: an attachment is a file,
+   * not an entity, and conflating them would put images in the index.
+   */
+  listerFichiers(): Promise<string[]>
   lireBinaire(path: string): Promise<Uint8Array>
   /**
    * Reports on-disk changes. Returns the unsubscribe function.
