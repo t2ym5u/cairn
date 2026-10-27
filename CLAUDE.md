@@ -286,7 +286,15 @@ Fait :
   clés mortes était aveugle au catalogue du noyau, et rien ne vérifiait
   l'inverse — une clé appelée mais jamais traduite s'affichait telle quelle à
   l'écran (ADR-0015, section « Suite ») ;
-- 664 tests.
+- **une note rendue au disque garde les champs qu'on ne lui connaît pas** :
+  `toFile()` n'écrivait que l'entité typée, donc toute clé de frontmatter
+  étrangère au modèle disparaissait à la première sauvegarde — contre la
+  promesse de l'ADR-0001, et sur n'importe quel coffre ;
+- le résumé du jour se taisait dès qu'aucune note n'était un projet ; il ne se
+  tait plus que si **rien** n'est typé ;
+- l'interface dit « sujet » là où elle disait « projet », et la limite de
+  sujets ouverts monte à 100 — un coffre client en suit cinquante ;
+- 670 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.
