@@ -267,7 +267,22 @@ Fait :
 - pliage des sections d'une note dans l'aperçu ;
 - `vue: gantt` dans un bloc `hub` — le diagramme entre dans une note ;
 - variables de cellule, deux portées (coffre et note) ;
-- 344 tests.
+- lint et format : ESLint 10 à plat + Prettier, règles produit laissées aux
+  tests (`architecture.test.ts`, `i18n.test.ts`) ;
+- formatage des notes à l'enregistrement, et relecture qui signale sans
+  corriger (liens morts, titres en double, niveaux sautés) ;
+- statut **« en attente de quelqu'un »** et indicateur « à faire maintenant » ;
+- recherche sémantique câblée : vecteurs Ollama en local, seuil de pertinence ;
+- annulation de la dernière opération depuis le journal, qui porte désormais
+  les identifiants touchés et non des compteurs ;
+- **tests des adaptateurs Tauri** — `SqliteIndex` sur du vrai SQLite via
+  `node:sqlite`, `TauriVault` sur un système de fichiers en mémoire ; quatre
+  bugs trouvés à la première exécution, tous hérités du passage en anglais ;
+- mesure d'échelle : 5 000 notes, index reconstruit en ~220 ms ;
+- récurrence (une note réglée repart à sa date suivante) ;
+- entretien du coffre : archivage par déplacement sous `archive/`, et pièces
+  jointes orphelines listées sans être supprimées ;
+- 545 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.
