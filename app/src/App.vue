@@ -23,7 +23,7 @@ import { demoVault } from './domain/demo'
 import { DisplayableError } from './domain/errors'
 import { seedFiles, shapeOf } from './domain/onboarding'
 import { actionFromNote, existingFolders, freeId, newEntity } from './domain/creation'
-import { replaceLinks } from './domain/rename'
+import { replaceLinks, retarget } from './domain/rename'
 import type { Entity, Meeting, EntityType } from './domain/types'
 import { describeOperation, folderOf } from './features/journal/domain/journal'
 import {
@@ -974,14 +974,32 @@ async function renameNote(entity: Entity, title: string, folder?: string) {
     await plat.index.majEntite(written)
     entities.value = merge(without(entities.value, entity.id), written)
 
-    const rewritten: string[] = []
+    /*
+     * Both halves of a reference, gathered before anything is written.
+     *
+     * The body comes from the index, which only knows about wikilinks; the
+     * fields come from the in-memory list, because `projet:` is a path and
+     * never was a link. A note can refer through both, so it is collected
+     * once and written once: two writes would see the second overwrite the
+     * first with a copy made before it.
+     */
+    const pending = new Map<string, Entity>()
     for (const referent of referents) {
       const content = replaceLinks(referent.content, entity.id, newId)
-      if (content === referent.content) continue
-      const update = await plat.vault.write({ ...referent, content })
-      await plat.index.majEntite(update)
-      entities.value = merge(entities.value, update)
-      rewritten.push(update.id)
+      if (content !== referent.content) pending.set(referent.id, { ...referent, content })
+    }
+    for (const other of entities.value) {
+      if (other.id === newId) continue
+      const moved = retarget(pending.get(other.id) ?? other, entity.id, newId)
+      if (moved) pending.set(moved.id, moved)
+    }
+
+    const rewritten: string[] = []
+    for (const update of pending.values()) {
+      const saved = await plat.vault.write(update)
+      await plat.index.majEntite(saved)
+      entities.value = merge(entities.value, saved)
+      rewritten.push(saved.id)
     }
 
     void plat.journal.consigner({
