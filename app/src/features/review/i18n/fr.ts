@@ -51,6 +51,18 @@ const fr: Messages = {
   'review.due': 'Revue à faire',
   'review.dueDepuis': 'Dernière revue il y a {n} jour | Dernière revue il y a {n} jours',
   'review.jamais': 'Aucune revue encore faite',
+  'review.limite.titre': 'Un projet de trop',
+  'review.limite.explication':
+    'Tu as déjà {actifs} projets actifs, et tu t’es donné une limite de {limite}.',
+  'review.limite.pourquoi':
+    'Choisir maintenant lequel s’arrête coûte quelques secondes. Découvrir dans un an que douze sont à moitié faits coûte l’année.',
+  'review.limite.quelLiberer': 'Lequel mettre en pause ?',
+  'review.limite.renoncer': 'Finalement, non',
+  'review.limite.reglage': 'Projets actifs au maximum',
+  'review.limite.reglageAide':
+    'Au-delà, ouvrir un projet exige d’en mettre un en pause. Le nombre se règle ; son existence, non.',
+  'review.limite.cadence': 'Revue tous les',
+  'review.limite.jours': 'jours',
 }
 
 export default fr

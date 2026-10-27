@@ -51,6 +51,18 @@ const en: Messages = {
   'review.due': 'Review due',
   'review.dueDepuis': 'Last review {n} day ago | Last review {n} days ago',
   'review.jamais': 'No review done yet',
+  'review.limite.titre': 'One project too many',
+  'review.limite.explication':
+    'You already have {actifs} active projects, and you set yourself a limit of {limite}.',
+  'review.limite.pourquoi':
+    'Choosing now which one stops costs a few seconds. Finding out in a year that twelve are half-done costs the year.',
+  'review.limite.quelLiberer': 'Which one to pause?',
+  'review.limite.renoncer': 'Actually, no',
+  'review.limite.reglage': 'Active projects at most',
+  'review.limite.reglageAide':
+    'Beyond that, opening a project requires pausing one. The number is adjustable; its existence is not.',
+  'review.limite.cadence': 'Review every',
+  'review.limite.jours': 'days',
 }
 
 export default en

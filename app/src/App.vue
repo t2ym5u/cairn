@@ -68,6 +68,8 @@ import { cheminArchive, estArchivee } from './features/housekeeping/domain/archi
 import { orphelins as chercherOrphelins } from './features/housekeeping/domain/orphans'
 import Entretien from './features/housekeeping/ui/Housekeeping.vue'
 import Revue from './features/review/ui/Review.vue'
+import { peutOuvrirProjet, type Refus } from './domain/creation'
+import LimiteProjets from './features/review/ui/LimiteProjets.vue'
 
 const t = useT()
 
@@ -299,6 +301,31 @@ function close(id: string) {
 }
 
 async function save(entity: Entity) {
+  /*
+   * Rouvrir un projet est ouvrir un projet : la limite s'applique au
+   * changement de statut comme à la création, sans quoi elle se contournerait
+   * en créant en pause puis en réactivant.
+   */
+  const avant = entities.value.find((e) => e.id === entity.id)
+  const rouvre =
+    entity.type === 'projet' &&
+    (entity as { status?: string }).status === 'actif' &&
+    (avant as { status?: string } | undefined)?.status !== 'actif'
+  if (rouvre) {
+    const refus = peutOuvrirProjet(
+      entities.value,
+      settings.value.limiteProjets,
+      entity.id,
+    )
+    if (refus) {
+      refusProjet.value = { refus, reprendre: () => void ecrire(entity) }
+      return
+    }
+  }
+  await ecrire(entity)
+}
+
+async function ecrire(entity: Entity) {
   try {
     /*
      * La normalisation se fait **ici**, sur le chemin unique de l'écriture :
@@ -328,7 +355,16 @@ async function save(entity: Entity) {
   }
 }
 
-async function create(
+function create(type: EntityType, title: string, folder?: string, templateId?: string) {
+  // Un projet de plus se heurte à la limite ; le reste passe directement.
+  if (type === 'projet') {
+    sousLimite(() => void creerVraiment(type, title, folder, templateId))
+    return
+  }
+  void creerVraiment(type, title, folder, templateId)
+}
+
+async function creerVraiment(
   type: EntityType,
   title: string,
   folder?: string,
@@ -680,6 +716,39 @@ async function annulerDerniere(): Promise<string | null> {
 }
 
 const nomDeFichier = (id: string) => id.split('/').pop()!.replace(/\.md$/i, '')
+
+/* --------------------------------------------------- la limite de projets */
+
+/**
+ * The refusal in flight: what was being attempted, and what has to be freed
+ * first. `null` when nothing is blocked.
+ */
+const refusProjet = ref<{ refus: Refus; reprendre: () => void } | null>(null)
+
+/**
+ * Runs `action` unless the project limit says no.
+ *
+ * The check lives in `domain/creation.ts`, so no path into the application
+ * can route around it — creating from the button, from a template or from an
+ * extraction all come through here.
+ */
+function sousLimite(action: () => void, sauf?: string) {
+  const refus = peutOuvrirProjet(entities.value, settings.value.limiteProjets, sauf)
+  if (!refus) {
+    action()
+    return
+  }
+  refusProjet.value = { refus, reprendre: action }
+}
+
+/** Pauses a project, then resumes what the limit had interrupted. */
+async function libererProjet(id: string) {
+  const projet = entities.value.find((e) => e.id === id)
+  const reprendre = refusProjet.value?.reprendre
+  refusProjet.value = null
+  if (projet) await save({ ...projet, status: 'en-pause' } as Entity)
+  reprendre?.()
+}
 
 /* ----------------------------------------------------------------- revue */
 
@@ -1098,6 +1167,13 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :entities="entitesVisibles"
           @choose="choose"
         />
+        <LimiteProjets
+          v-if="refusProjet"
+          :refus="refusProjet.refus"
+          @liberer="libererProjet"
+          @annuler="refusProjet = null"
+        />
+
         <Revue
           v-else-if="vuePrincipale === 'revue'"
           :entities="entities"

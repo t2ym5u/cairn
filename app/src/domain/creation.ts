@@ -3,7 +3,7 @@
  * is what makes the structure the tool's responsibility rather than the
  * user's discipline.
  */
-import type { Entity, EntityType } from './types'
+import { isProject, type Entity, type EntityType, type Project } from './types'
 
 const DOSSIER: Record<EntityType, string> = {
   projet: 'projets',
@@ -25,6 +25,58 @@ export const dossiersExistants = (ids: Iterable<string>): string[] => {
 }
 
 /** Translation key per entity type. The `type:` value on disk never moves. */
+/* ------------------------------------------------------- les contraintes */
+
+/**
+ * The first refusal this module has ever contained — and it is the point.
+ *
+ * ADR-0014 recorded the failure: the product's bet is that « structure is
+ * carried by the data model, not by the user's discipline », and yet nothing
+ * here ever said no. A model that only types and measures leaves the structure
+ * resting on discipline, which is exactly what failed in Obsidian.
+ *
+ * A limit on open projects is the most effective anti-scatter mechanism there
+ * is, for one reason: it forces a choice at the moment one is cheap to make.
+ * Asking « which of these five do I stop? » when opening a sixth costs a few
+ * seconds; discovering a year later that twelve are half-done costs the year.
+ */
+export interface Refus {
+  raison: 'trop-de-projets'
+  /** How many are already active, and the limit that was set. */
+  actifs: number
+  limite: number
+  /** Least recently touched first: the recommendation, not just the list. */
+  aLiberer: Project[]
+}
+
+/**
+ * Whether a project may be opened — or made active again.
+ *
+ * Returns `null` when it may. The caller shows the refusal; refusing here
+ * rather than in the interface is what makes it impossible to route around by
+ * creating a project from somewhere else.
+ */
+export function peutOuvrirProjet(
+  entities: Entity[],
+  limite: number,
+  /** The project being reopened, which does not count against itself. */
+  sauf?: string,
+): Refus | null {
+  const actifs = entities
+    .filter(isProject)
+    .filter((p) => p.status === 'actif')
+    .filter((p) => p.id !== sauf)
+
+  if (actifs.length < limite) return null
+
+  return {
+    raison: 'trop-de-projets',
+    actifs: actifs.length,
+    limite,
+    aLiberer: [...actifs].sort((a, b) => a.modified.localeCompare(b.modified)),
+  }
+}
+
 export const LIBELLE: Record<EntityType, string> = {
   projet: 'type.projet',
   action: 'type.action',

@@ -1,3 +1,4 @@
+import { versEntite } from './frontmatter'
 import { describe, expect, it } from 'vitest'
 import {
   actionDepuisNote,
@@ -5,6 +6,7 @@ import {
   identifiant,
   normaliserDossier,
   nouvelleEntite,
+  peutOuvrirProjet,
   slug,
 } from './creation'
 
@@ -114,5 +116,55 @@ describe('actionDepuisNote', () => {
 
   it('renvoie vers la source par un wikilink', () => {
     expect(actionDepuisNote('x', note).content).toContain('[[notes/a]]')
+  })
+})
+
+describe('peutOuvrirProjet', () => {
+  const actif = (id: string, modifie: string) =>
+    versEntite(
+      id,
+      `---\ntype: projet\nstatut: actif\nmodifie: ${modifie}\n---\n`,
+      '2026-01-01',
+    )
+
+  const cinq = [
+    actif('p1.md', '2026-01-01'),
+    actif('p2.md', '2026-02-01'),
+    actif('p3.md', '2026-03-01'),
+    actif('p4.md', '2026-04-01'),
+    actif('p5.md', '2026-05-01'),
+  ]
+
+  it('laisse ouvrir tant que la limite n’est pas atteinte', () => {
+    expect(peutOuvrirProjet(cinq.slice(0, 4), 5)).toBeNull()
+  })
+
+  /** Le refus, pas l'avertissement : un avertissement qu'on peut ignorer sera ignoré. */
+  it('refuse à la limite', () => {
+    const r = peutOuvrirProjet(cinq, 5)
+    expect(r).toMatchObject({ raison: 'trop-de-projets', actifs: 5, limite: 5 })
+  })
+
+  it('propose d’abord de libérer ce qu’on n’a pas touché depuis le plus longtemps', () => {
+    expect(peutOuvrirProjet(cinq, 5)!.aLiberer.map((p) => p.id)).toEqual([
+      'p1.md',
+      'p2.md',
+      'p3.md',
+      'p4.md',
+      'p5.md',
+    ])
+  })
+
+  it('ne compte pas contre lui-même le projet qu’on rouvre', () => {
+    expect(peutOuvrirProjet(cinq, 5, 'p3.md')).toBeNull()
+  })
+
+  it('ne compte que les projets actifs', () => {
+    const avecPauses = [
+      ...cinq.slice(0, 2),
+      versEntite('x.md', '---\ntype: projet\nstatut: en-pause\n---\n', '2026-01-01'),
+      versEntite('y.md', '---\ntype: action\nstatut: a-faire\n---\n', '2026-01-01'),
+    ]
+    expect(peutOuvrirProjet(avecPauses, 3)).toBeNull()
   })
 })

@@ -560,6 +560,50 @@ const field =
               </div>
             </template>
 
+            <template v-if="f.id === 'review'">
+              <div class="mt-3 space-y-3 border-t border-bordure pt-3">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <label class="text-sm">{{ t('review.limite.reglage') }}</label>
+                    <p class="text-xs text-doux">{{ t('review.limite.reglageAide') }}</p>
+                  </div>
+                  <input
+                    type="number"
+                    min="1"
+                    max="50"
+                    :class="`${field} w-20 shrink-0`"
+                    :value="settings.limiteProjets"
+                    @change="
+                      set(
+                        'limiteProjets',
+                        Number(($event.target as HTMLInputElement).value),
+                      )
+                    "
+                  />
+                </div>
+
+                <div class="flex items-center justify-between gap-4">
+                  <label class="text-sm">{{ t('review.limite.cadence') }}</label>
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min="1"
+                      max="90"
+                      :class="`${field} w-20`"
+                      :value="settings.cadenceRevue"
+                      @change="
+                        set(
+                          'cadenceRevue',
+                          Number(($event.target as HTMLInputElement).value),
+                        )
+                      "
+                    />
+                    <span class="text-sm text-doux">{{ t('review.limite.jours') }}</span>
+                  </div>
+                </div>
+              </div>
+            </template>
+
             <template v-if="f.id === 'cells'">
               <div class="mt-3 border-t border-bordure pt-3">
                 <label class="block text-sm">{{ t('settings.variables') }}</label>
