@@ -24,22 +24,22 @@ const BLOC = ['```hub', 'titre: Actions', 'vue: table', 'types: [action]', '```'
 )
 
 describe('resolveBlocks', () => {
-  it('remplace la requête par son résultat, en tableau Markdown', async () => {
+  it('replaces the query with its result, as a Markdown table', async () => {
     const out = await resolveBlocks(`avant\n\n${BLOC}\n\naprès\n`, resolveur)
     expect(out).toContain('**Actions**')
     expect(out).toContain('| titre | statut | echeance |')
     expect(out).toContain('| Relancer | a-faire | 2026-03-01 |')
-    // Une valeur absente se voit, plutôt que de laisser une cellule béante.
+    // A missing value shows, rather than leaving a gaping cell.
     expect(out).toContain('| Relire | en-cours | — |')
   })
 
-  it('garde ce qui entoure le bloc', async () => {
+  it('keeps what surrounds the block', async () => {
     const out = await resolveBlocks(`avant\n\n${BLOC}\n\naprès\n`, resolveur)
     expect(out.startsWith('avant')).toBe(true)
     expect(out.trimEnd().endsWith('après')).toBe(true)
   })
 
-  it('rend une liste pour un agrégat : deux colonnes se lisent mieux ainsi', async () => {
+  it('returns a list for an aggregate: two columns read better that way', async () => {
     const agrege = [
       '```hub',
       'vue: barres',
@@ -53,25 +53,25 @@ describe('resolveBlocks', () => {
   })
 
   /**
-   * Un document qui perd silencieusement un tableau que son auteur attendait
-   * est pire qu'un document où l'erreur se voit.
+   * A document that silently loses a table its author expected is worse than
+   * a document where the error is visible.
    */
-  it('laisse en l’état un bloc illisible, plutôt que de l’escamoter', async () => {
+  it('leaves an unreadable block as it stands, rather than spiriting it away', async () => {
     const casse = '```hub\nvue: inexistante\n```'
     expect(await resolveBlocks(casse, resolveur)).toBe(casse)
   })
 
-  it('ne touche pas à une note sans bloc', async () => {
+  it('does not touch a note with no block', async () => {
     const md = '# Titre\n\ndu texte\n'
     expect(await resolveBlocks(md, resolveur)).toBe(md)
   })
 
-  it('traite plusieurs blocs dans la même note', async () => {
+  it('handles several blocks in the same note', async () => {
     const out = await resolveBlocks(`${BLOC}\n\ntexte\n\n${BLOC}\n`, resolveur)
     expect(out.match(/\*\*Actions\*\*/g)).toHaveLength(2)
   })
 
-  it('échappe une barre verticale, qui casserait le tableau', async () => {
+  it('escapes a pipe, which would break the table', async () => {
     const avecBarre = {
       ...resolveur,
       chercher: async () => [{ entity: n('x.md', 'type: action\ntitre: "a | b"') }],

@@ -13,46 +13,46 @@ const ACTIONS = [
 ]
 
 describe('calendarDate', () => {
-  it('prend l’échéance d’une action ou d’un projet', () => {
+  it('takes the due date of an action or a project', () => {
     expect(calendarDate(ACTIONS[0])).toBe('2026-03-10')
     expect(calendarDate(e('p.md', 'type: projet\necheance: 2026-05-01'))).toBe(
       '2026-05-01',
     )
   })
 
-  it('prend la date d’une réunion ou d’une décision', () => {
+  it('takes the date of a meeting or a decision', () => {
     expect(calendarDate(e('r.md', 'type: reunion\ndate: 2026-02-02'))).toBe('2026-02-02')
     expect(calendarDate(e('d.md', 'type: decision\ndate: 2026-02-03'))).toBe('2026-02-03')
   })
 
-  it('rend undefined pour ce qui n’a pas sa place sur un calendrier', () => {
+  it('returns undefined for what has no place on a calendar', () => {
     expect(calendarDate(ACTIONS[2])).toBeUndefined()
     expect(calendarDate(e('n.md', 'type: note'))).toBeUndefined()
   })
 })
 
 describe('grille', () => {
-  // Mars 2026 commence un dimanche et finit un mardi.
+  // March 2026 starts on a Sunday and ends on a Tuesday.
   const g = grille(ACTIONS, new Date('2026-03-15T12:00:00'))
 
-  it('rend des semaines entières, pour que la grille reste rectangulaire', () => {
+  it('returns whole weeks, so the grid stays rectangular', () => {
     expect(g.length % 7).toBe(0)
     expect(new Date(`${g[0].date}T12:00:00`).getDay()).toBe(1)
   })
 
-  it('couvre tout le mois et marque le débordement', () => {
+  it('covers the whole month and marks the overflow', () => {
     expect(g.some((j) => j.date === '2026-03-01')).toBe(true)
     expect(g.some((j) => j.date === '2026-03-31')).toBe(true)
     expect(g.find((j) => j.date === '2026-02-23')?.horsMois).toBe(true)
     expect(g.find((j) => j.date === '2026-03-15')?.horsMois).toBe(false)
   })
 
-  it('pose chaque entité sur son jour, par ordre alphabétique', () => {
+  it('puts every entity on its day, in alphabetical order', () => {
     const jour = g.find((j) => j.date === '2026-03-10')!
     expect(jour.entities.map((x) => x.title)).toEqual(['Alpha', 'Bêta'])
   })
 
-  it('laisse de côté ce qui n’a pas de date', () => {
+  it('leaves aside what has no date', () => {
     expect(g.flatMap((j) => j.entities).map((x) => x.title)).not.toContain('Gamma')
   })
 })
@@ -60,18 +60,18 @@ describe('grille', () => {
 describe('colonnes', () => {
   const ORDRE = ['a-faire', 'en-cours', 'fait', 'annule']
 
-  it('respecte l’ordre donné, pas l’alphabet', () => {
+  it('honours the given order, not the alphabet', () => {
     const c = colonnes(ACTIONS, 'status', ORDRE)
     expect(c.map((x) => x.valeur)).toEqual(['a-faire', 'fait'])
   })
 
-  it('range en dernier ce qui n’a pas de valeur, sans rien perdre', () => {
+  it('puts last what has no value, losing nothing', () => {
     const c = colonnes(ACTIONS, 'due', [])
     expect(c.at(-1)!.valeur).toBe('')
     expect(c.flatMap((x) => x.entities)).toHaveLength(3)
   })
 
-  it('place après l’ordre connu les valeurs qu’il ignore', () => {
+  it('places the values it does not know after the known order', () => {
     const avec = [...ACTIONS, e('a4.md', 'type: action\ntitre: Delta\nstatut: inconnu')]
     expect(colonnes(avec, 'status', ORDRE).map((x) => x.valeur)).toEqual([
       'a-faire',
@@ -89,18 +89,18 @@ describe('timeline', () => {
     e('n.md', 'type: note\ntitre: Sans date'),
   ]
 
-  it('groupe par mois, du plus récent au plus ancien', () => {
+  it('groups by month, newest to oldest', () => {
     expect(timeline(entites).map((m) => m.mois)).toEqual(['2026-03', '2026-01'])
   })
 
-  it('ordonne chaque mois du plus récent au plus ancien', () => {
+  it('orders each month newest to oldest', () => {
     expect(timeline(entites)[0].entities.map((x) => x.title)).toEqual([
       'Mars bis',
       'Mars',
     ])
   })
 
-  it('écarte ce qui n’a pas de date : une entrée sans date n’a pas de place', () => {
+  it('drops what has no date: an undated entry has no place', () => {
     expect(
       timeline(entites)
         .flatMap((m) => m.entities)

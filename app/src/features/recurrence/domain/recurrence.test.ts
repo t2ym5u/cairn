@@ -2,52 +2,51 @@ import { describe, expect, it } from 'vitest'
 import { isCadence, next, respawn } from './recurrence'
 
 describe('next', () => {
-  it('décale du bon nombre de jours', () => {
+  it('shifts by the right number of days', () => {
     expect(next('2026-03-10', 'quotidien')).toBe('2026-03-11')
     expect(next('2026-03-10', 'hebdomadaire')).toBe('2026-03-17')
     expect(next('2026-03-10', 'bimensuel')).toBe('2026-03-24')
   })
 
-  it('décale des mois, pas trente jours', () => {
+  it('shifts by months, not by thirty days', () => {
     expect(next('2026-01-15', 'mensuel')).toBe('2026-02-15')
     expect(next('2026-01-15', 'trimestriel')).toBe('2026-04-15')
     expect(next('2026-01-15', 'annuel')).toBe('2027-01-15')
   })
 
   /**
-   * Le 31 suivi d'un mois de 30 jours déborderait sur le mois d'après : une
-   * action mensuelle du 31 sauterait février et reviendrait le 3 mars.
+   * The 31st followed by a 30-day month would spill into the month after: a
+   * monthly action on the 31st would skip February and come back on 3 March.
    */
-  it('reste dans le mois quand le jour n’y existe pas', () => {
+  it('stays within the month when the day does not exist in it', () => {
     expect(next('2026-01-31', 'mensuel')).toBe('2026-02-28')
     expect(next('2026-03-31', 'mensuel')).toBe('2026-04-30')
   })
 
-  it('retrouve son jour après un mois plus court', () => {
-    // Février puis mars : on repart du 28, pas du 31 — la série se stabilise.
+  it('finds its day again after a shorter month', () => {
+    // February then March: we start again from the 28th, not the 31st — the series settles.
     expect(next(next('2026-01-31', 'mensuel'), 'mensuel')).toBe('2026-03-28')
   })
 
   /**
-   * Arithmétique de calendrier, jamais de millisecondes : une semaine ne fait
-   * pas toujours 7 × 86 400 000 ms. Le 25 octobre 2026 est un changement
-   * d'heure européen.
+   * Calendar arithmetic, never milliseconds: a week is not always
+   * 7 × 86,400,000 ms. 25 October 2026 is a European daylight-saving change.
    */
-  it('traverse un changement d’heure sans décaler', () => {
+  it('crosses a daylight-saving change without drifting', () => {
     expect(next('2026-10-24', 'hebdomadaire')).toBe('2026-10-31')
   })
 
-  it('traverse une année bissextile', () => {
+  it('crosses a leap year', () => {
     expect(next('2028-02-29', 'annuel')).toBe('2029-02-28')
   })
 
-  it('laisse une date illisible intacte plutôt que d’inventer', () => {
+  it('leaves an unreadable date alone rather than inventing one', () => {
     expect(next('pas une date', 'mensuel')).toBe('pas une date')
   })
 })
 
 describe('isCadence', () => {
-  it('reconnaît les cadences livrées et rien d’autre', () => {
+  it('recognises the shipped cadences and nothing else', () => {
     expect(isCadence('hebdomadaire')).toBe(true)
     expect(isCadence('all les lunes')).toBe(false)
     expect(isCadence(undefined)).toBe(false)
@@ -55,37 +54,37 @@ describe('isCadence', () => {
 })
 
 describe('respawn', () => {
-  it('repose une action faite à sa next échéance, et la remet à faire', () => {
+  it('puts a done action back at its next due date, and back to do', () => {
     expect(
       respawn({ status: 'fait', due: '2026-03-10', recurrence: 'hebdomadaire' }),
     ).toEqual({ due: '2026-03-17', status: 'a-faire' })
   })
 
-  it('décale une réunion sur sa date, sans toucher à son statut', () => {
+  it('shifts a meeting on its date, without touching its status', () => {
     expect(
       respawn({ status: 'fait', date: '2026-03-10', recurrence: 'mensuel' }),
     ).toEqual({ date: '2026-04-10', status: 'fait' })
   })
 
-  it('ne relance pas ce qui n’est pas réglé', () => {
+  it('does not respawn what is not settled', () => {
     expect(
       respawn({ status: 'a-faire', due: '2026-03-10', recurrence: 'hebdomadaire' }),
     ).toBeNull()
   })
 
-  it('ne relance pas ce qui n’est pas récurrent', () => {
+  it('does not respawn what is not recurring', () => {
     expect(respawn({ status: 'fait', due: '2026-03-10' })).toBeNull()
     expect(
       respawn({ status: 'fait', due: '2026-03-10', recurrence: 'parfois' }),
     ).toBeNull()
   })
 
-  /** Sans date d'ancrage, « la next fois » ne veut rien dire. */
-  it('ne relance pas sans date', () => {
+  /** With no anchor date, « next time » means nothing. */
+  it('does not respawn with no date', () => {
     expect(respawn({ status: 'fait', recurrence: 'hebdomadaire' })).toBeNull()
   })
 
-  it('accepte une autre liste de statuts réglés', () => {
+  it('accepts a different list of settled statuses', () => {
     expect(
       respawn({ status: 'clos', due: '2026-03-10', recurrence: 'quotidien' }, ['clos']),
     ).toEqual({ due: '2026-03-11', status: 'a-faire' })

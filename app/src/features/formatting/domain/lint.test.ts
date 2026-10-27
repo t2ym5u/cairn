@@ -5,7 +5,7 @@ const ctx = { existants: identifiants(['projets/refonte.md', 'notes/x.md']) }
 const cles = (md: string) => analyser(md, ctx).map((d) => d.cle)
 
 describe('identifiants', () => {
-  it('accepte les deux écritures, avec et sans `.md`', () => {
+  it('accepts both spellings, with and without `.md`', () => {
     const s = identifiants(['notes/x.md'])
     expect(s.has('notes/x')).toBe(true)
     expect(s.has('notes/x.md')).toBe(true)
@@ -13,7 +13,7 @@ describe('identifiants', () => {
 })
 
 describe('liens', () => {
-  it('signale une cible qui n’existe pas', () => {
+  it('flags a target that does not exist', () => {
     const d = analyser('Voir [[notes/absente]].', ctx)
     expect(d).toHaveLength(1)
     expect(d[0]).toMatchObject({
@@ -24,11 +24,11 @@ describe('liens', () => {
     expect(d[0].params.cible).toBe('notes/absente')
   })
 
-  it('se tait sur une cible qui existe, dans les deux écritures', () => {
+  it('stays quiet about a target that exists, in both spellings', () => {
     expect(cles('[[projets/refonte]] et [[notes/x.md]]')).toEqual([])
   })
 
-  it('suit l’alias et l’anchor jusqu’à la vraie cible', () => {
+  it('follows the alias and the anchor through to the real target', () => {
     expect(cles('[[projets/refonte|autre nom]] et [[notes/x#section]]')).toEqual([])
   })
 
@@ -37,31 +37,30 @@ describe('liens', () => {
   })
 
   /**
-   * Un `[[…]]` dans un exemple de code est un exemple, pas un lien. Le
-   * signaler apprendrait à l'auteur à ignorer la liste — c'est ainsi qu'un
-   * linteur meurt.
+   * A `[[…]]` in a code example is an example, not a link. Flagging it would
+   * teach the author to ignore the list — which is how a linter dies.
    */
-  it('ignore ce qui est dans une clôture', () => {
+  it('ignores what is inside a fence', () => {
     expect(cles('```md\n[[notes/absente]]\n```\n')).toEqual([])
   })
 
-  it('ne lit pas le frontmatter', () => {
+  it('does not read the frontmatter', () => {
     expect(cles('---\nprojet: "[[notes/absente]]"\n---\ndu texte\n')).toEqual([])
   })
 })
 
 describe('titres', () => {
-  it('signale un niveau sauté', () => {
+  it('flags a skipped level', () => {
     const d = analyser('# Un\n\n### Trois\n', ctx)
     expect(d.map((x) => x.cle)).toEqual(['formatting.lint.niveauSaute'])
     expect(d[0].params).toEqual({ de: 1, a: 3 })
   })
 
-  it('accepte une descente d’un niveau, et toute remontée', () => {
+  it('accepts a one-level descent, and any ascent', () => {
     expect(cles('# Un\n## Deux\n### Trois\n# Autre\n')).toEqual([])
   })
 
-  it('signale deux titres identiques, et dit où était le premier', () => {
+  it('flags two identical headings, and says where the first one was', () => {
     const d = analyser('## Notes\n\ndu texte\n\n## notes\n', ctx)
     expect(d.map((x) => x.cle)).toEqual(['formatting.lint.titreEnDouble'])
     expect(d[0].params.ligne).toBe(1)
@@ -69,13 +68,13 @@ describe('titres', () => {
 })
 
 describe('tâches', () => {
-  it('signale une case à cocher sans texte', () => {
+  it('flags a checkbox with no text', () => {
     expect(cles('- [ ] \n- [x] faite\n')).toEqual(['formatting.lint.tacheVide'])
   })
 })
 
-describe('les numéros de ligne', () => {
-  /** Un diagnostic qui pointe la mauvaise ligne est pire que pas de diagnostic. */
+describe('the line numbers', () => {
+  /** A diagnostic pointing at the wrong line is worse than no diagnostic. */
   it('restent ceux de la note, frontmatter compris', () => {
     const md = '---\ntitre: Un\n---\ndu texte\n\n[[notes/absente]]\n'
     expect(analyser(md, ctx)[0].ligne).toBe(5)

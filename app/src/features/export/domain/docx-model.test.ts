@@ -4,7 +4,7 @@ import { toBlocks, toFragments } from './docx-model'
 const genres = (md: string) => toBlocks(md).map((b) => b.genre)
 
 describe('toBlocks', () => {
-  it('reconnaît les titres, paragraphes et traits', () => {
+  it('recognises headings, paragraphs and rules', () => {
     expect(genres('# Un\n\ndu texte\n\n---\n')).toEqual([
       'titre',
       'paragraphe',
@@ -12,12 +12,12 @@ describe('toBlocks', () => {
     ])
   })
 
-  it('recolle un paragraphe réparti sur plusieurs lignes', () => {
+  it('glues back a paragraph spread over several lines', () => {
     const b = toBlocks('une phrase\ncoupée en deux\n')
     expect(b).toEqual([{ genre: 'paragraphe', texte: 'une phrase coupée en deux' }])
   })
 
-  it('distingue une tâche d’une puce ordinaire', () => {
+  it('tells a task from an ordinary bullet', () => {
     expect(toBlocks('- [ ] à faire\n- [x] faite\n- une puce\n')).toEqual([
       { genre: 'tache', texte: 'à faire', fait: false },
       { genre: 'tache', texte: 'faite', fait: true },
@@ -25,25 +25,25 @@ describe('toBlocks', () => {
     ])
   })
 
-  it('garde le niveau d’imbrication des puces, plafonné', () => {
+  it('keeps the nesting level of bullets, capped', () => {
     const b = toBlocks('- a\n  - b\n        - trop profond\n')
     expect(b.map((x) => (x.genre === 'puce' ? x.niveau : -1))).toEqual([0, 1, 3])
   })
 
-  it('garde le contenu d’une clôture tel quel', () => {
+  it('keeps a fence’s content as it stands', () => {
     const b = toBlocks('```ts\nconst x = 1\n  indenté\n```\n')
     expect(b).toEqual([{ genre: 'code', texte: 'const x = 1\n  indenté' }])
   })
 
-  it('ne confond pas un titre dans une clôture', () => {
+  it('does not mistake a heading inside a fence', () => {
     expect(genres('```\n# pas un titre\n```\n')).toEqual(['code'])
   })
 
-  it('garde le contenu d’une clôture jamais refermée', () => {
+  it('keeps the content of a fence that was never closed', () => {
     expect(genres('```\ndu code')).toEqual(['code'])
   })
 
-  it('lit un tableau, en-tête compris', () => {
+  it('reads a table, header included', () => {
     const b = toBlocks('| a | b |\n| --- | --- |\n| 1 | 2 |\n')
     expect(b).toEqual([
       {
@@ -56,17 +56,17 @@ describe('toBlocks', () => {
     ])
   })
 
-  it('ne prend pas pour un tableau une ligne isolée qui commence par une barre', () => {
+  it('does not take a lone line starting with a pipe for a table', () => {
     expect(genres('| pas un tableau\n')).toEqual(['paragraphe'])
   })
 
-  it('déséchappe une barre à l’intérieur d’une cellule', () => {
+  it('unescapes a pipe inside a cell', () => {
     const b = toBlocks('| a | b |\n| --- | --- |\n| x \\| y | 2 |\n')
     expect(b[0].genre === 'tableau' && b[0].lignes[1][0]).toBe('x | y')
   })
 
-  /** Un encadré devient une citation dont le type ouvre le texte. */
-  it('transforme un encadré en citation étiquetée', () => {
+  /** A callout becomes a quote whose type opens the text. */
+  it('turns a callout into a labelled quote', () => {
     expect(toBlocks('> [!attention]\n> du texte\n')).toEqual([
       { genre: 'citation', texte: 'ATTENTION — ' },
       { genre: 'citation', texte: 'du texte' },
@@ -79,7 +79,7 @@ describe('toBlocks', () => {
 })
 
 describe('toFragments', () => {
-  it('sépare gras, italique et monospace', () => {
+  it('tells bold, italic and monospace apart', () => {
     expect(toFragments('du **gras** et de l’*italique* et du `code`')).toEqual([
       { texte: 'du ' },
       { texte: 'gras', gras: true },
@@ -90,7 +90,7 @@ describe('toFragments', () => {
     ])
   })
 
-  it('accepte les deux notations du gras et de l’italique', () => {
+  it('accepts both notations for bold and italic', () => {
     expect(toFragments('__a__ et _b_')).toEqual([
       { texte: 'a', gras: true },
       { texte: ' et ' },
@@ -98,8 +98,8 @@ describe('toFragments', () => {
     ])
   })
 
-  /** Hors du coffre, un wikilink ne mène nulle part : il reste lisible. */
-  it('réduit un wikilink à son libellé', () => {
+  /** Outside the vault a wikilink leads nowhere: it stays readable. */
+  it('reduces a wikilink to its label', () => {
     expect(toFragments('voir [[projets/refonte|la refonte]]')).toEqual([
       { texte: 'voir ' },
       { texte: 'la refonte', italique: true },

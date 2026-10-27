@@ -3,12 +3,12 @@ import { formater, DEFAULT_RULES } from './format'
 
 const f = (md: string) => formater(md, DEFAULT_RULES)
 
-describe('les frontières', () => {
+describe('the boundaries', () => {
   /**
-   * La garantie qui porte tout le reste : une clôture est du code, et une
-   * espace en fin de ligne y est parfois voulue.
+   * The guarantee everything else rests on: a fence is code, and a trailing
+   * space inside it is sometimes meant.
    */
-  it('ne touche jamais au contenu d’une clôture', () => {
+  it('never touches the content of a fence', () => {
     const md = [
       '```ts run',
       'const x = 1   ',
@@ -28,22 +28,22 @@ describe('les frontières', () => {
     expect(f(md)).toContain('  - a')
   })
 
-  it('reprend son travail après la clôture', () => {
+  it('picks its work back up after the fence', () => {
     expect(f('```\ntel quel   \n```\n* après\n')).toBe('```\ntel quel   \n```\n- après\n')
   })
 
-  it('tolère une clôture jamais refermée sans tout réécrire', () => {
+  it('tolerates a fence never closed, without rewriting everything', () => {
     const md = '# Titre\n\n```ts\ndu code   \n'
     expect(f(md)).toContain('du code   ')
   })
 })
 
-describe('les règles', () => {
+describe('the rules', () => {
   it('unifie les puces sur `-`', () => {
     expect(f('* un\n+ deux\n- trois\n')).toBe('- un\n- deux\n- trois\n')
   })
 
-  it('laisse une liste numérotée tranquille', () => {
+  it('leaves a numbered list alone', () => {
     expect(f('1. un\n2. deux\n')).toBe('1. un\n2. deux\n')
   })
 
@@ -52,23 +52,23 @@ describe('les règles', () => {
   })
 
   /**
-   * Deux espaces en fin de ligne sont un retour à la ligne dur — la
-   * construction la plus ancienne et la moins visible de Markdown. La
-   * supprimer joindrait deux lignes que l'auteur a voulues séparées.
+   * Two trailing spaces are a hard line break — Markdown's oldest and least
+   * visible construct. Removing it would join two lines the author meant to
+   * keep apart.
    */
-  it('préserve un retour à la ligne dur, en le normalisant à deux espaces', () => {
+  it('preserves a hard line break, normalising it to two spaces', () => {
     expect(f('une ligne    \nla next\n')).toBe('une ligne  \nla next\n')
   })
 
-  it('réduit les lignes vides à une seule', () => {
+  it('reduces blank lines to a single one', () => {
     expect(f('un\n\n\n\n\ndeux\n')).toBe('un\n\ndeux\n')
   })
 
-  it('aère les titres des deux côtés', () => {
+  it('gives headings air on both sides', () => {
     expect(f('du texte\n## Titre\nla suite\n')).toBe('du texte\n\n## Titre\n\nla suite\n')
   })
 
-  it('n’ajoute rien devant un titre en tête de note', () => {
+  it('adds nothing before a heading at the top of a note', () => {
     expect(f('# Titre\n\ndu texte\n')).toBe('# Titre\n\ndu texte\n')
   })
 
@@ -77,15 +77,15 @@ describe('les règles', () => {
     expect(f('du texte\n\n\n')).toBe('du texte\n')
   })
 
-  it('laisse une note vide vide, plutôt que d’y mettre un saut de ligne', () => {
+  it('leaves an empty note empty, rather than putting a line break in it', () => {
     expect(f('')).toBe('')
     expect(f('\n\n')).toBe('')
   })
 })
 
 describe('les constructions du produit', () => {
-  /** Ce qu'un formateur générique détruirait. */
-  it('n’échappe ni wikilink, ni encadré, ni tâche, ni bloc de requête', () => {
+  /** What a generic formatter would destroy. */
+  it('escapes neither wikilink, callout, task, nor query block', () => {
     const md = [
       '> [!attention]',
       '> Voir [[projets/refonte]] et [[notes/x|un alias]].',
@@ -105,23 +105,23 @@ describe('les constructions du produit', () => {
 
 describe('idempotence', () => {
   /**
-   * Un formatage qui ne converge pas réécrit la note à chaque enregistrement
-   * et pollue l'historique Git sans rien changer.
+   * Formatting that does not converge rewrites the note on every save and
+   * pollutes the Git history while changing nothing.
    */
-  it('converge : un second passage ne modifie plus rien', () => {
+  it('converges: a second pass changes nothing more', () => {
     const md = '# A\ndu texte   \n\n\n\n* un\n+ deux\n## B\nfin'
     const une = f(md)
     expect(f(une)).toBe(une)
   })
 })
 
-describe('les règles se désactivent une à une', () => {
-  it('respecte un format désactivé', () => {
+describe('the rules switch off one by one', () => {
+  it('honours a disabled format', () => {
     const md = '* un\n'
     expect(formater(md, { ...DEFAULT_RULES, puces: false })).toBe(md)
   })
 
-  it('ne fait rien quand tout est désactivé', () => {
+  it('does nothing when everything is switched off', () => {
     const md = '# A\ndu texte   \n\n\n\n* un'
     const aucune = {
       puces: false,

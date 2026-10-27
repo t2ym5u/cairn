@@ -69,11 +69,11 @@ describe('normaliseTitle', () => {
 })
 
 describe('propose', () => {
-  it('écarte les entrées sans titre', () => {
+  it('drops entries with no title', () => {
     expect(propose(extraction, meeting, [])).toHaveLength(3)
   })
 
-  it('rend actions puis décisions', () => {
+  it('returns actions, then decisions', () => {
     expect(propose(extraction, meeting, []).map((e) => e.genre)).toEqual([
       'action',
       'action',
@@ -81,7 +81,7 @@ describe('propose', () => {
     ])
   })
 
-  it('marque ce qui existe déjà sans le masquer', () => {
+  it('marks what already exists without hiding it', () => {
     // Replaying an extraction must neither duplicate silently nor hide what the
     // model found.
     const vault = [action('Installer blackhole', { meeting: meeting.id })]
@@ -91,24 +91,24 @@ describe('propose', () => {
     expect(p[1].deja).toBe(false)
   })
 
-  it("ne confond pas une action d'une autre réunion", () => {
+  it("does not confuse an action from another meeting", () => {
     const vault = [action('Installer BlackHole', { meeting: 'reunions/autre.md' })]
     expect(propose(extraction, meeting, vault)[0].deja).toBe(false)
   })
 
-  it('détecte aussi une décision déjà créée', () => {
+  it('spots an already created decision too', () => {
     const vault = [decision('pas de react', { meeting: meeting.id })]
     expect(propose(extraction, meeting, vault)[2].deja).toBe(true)
   })
 
-  it('transporte échéance et responsable', () => {
+  it('carries the due date and the owner over', () => {
     const [a] = propose(extraction, meeting, [])
     expect(a).toMatchObject({ due: '2026-11-01', assigneA: 'Alice' })
   })
 })
 
 describe('actionBody', () => {
-  it('renvoie vers la réunion par un wikilink', () => {
+  it('points back at the meeting with a wikilink', () => {
     const [a] = propose(extraction, meeting, [])
     expect(actionBody(a as never, meeting)).toContain('[[reunions/cadrage]]')
   })
@@ -118,7 +118,7 @@ describe('actionBody', () => {
     expect(actionBody(a as never, meeting)).toContain('Assigné à : Alice')
   })
 
-  it("omet la ligne quand personne n'est assigné", () => {
+  it("omits the line when nobody is assigned", () => {
     const [, b] = propose(extraction, meeting, [])
     expect(actionBody(b as never, meeting)).not.toContain('Assigné à')
   })

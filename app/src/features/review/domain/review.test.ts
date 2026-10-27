@@ -22,11 +22,11 @@ const n = (id: string, front: string): Entity =>
 const CTX = { dormantThreshold: 30, projectLimit: 5, maintenant: MAINTENANT }
 
 describe('isCapture', () => {
-  it('reconnaît une capture non triée', () => {
+  it('recognises an untriaged capture', () => {
     expect(isCapture(n('inbox/a.md', 'type: note\ntags: [capture]'))).toBe(true)
   })
 
-  it('ne confond pas une note ordinaire ni une note typée', () => {
+  it('does not confuse an ordinary note or a typed one', () => {
     expect(isCapture(n('a.md', 'type: note'))).toBe(false)
     expect(isCapture(n('a.md', 'type: action\ntags: [capture]'))).toBe(false)
   })
@@ -45,7 +45,7 @@ describe('review', () => {
     n('p2.md', `type: projet\nstatut: actif\nmodifie: ${ilYA(1)}`),
   ]
 
-  it('rend les étapes dans l’ordre, de ce qui disperse le plus', () => {
+  it('returns the steps in order, from what scatters most', () => {
     expect(review(coffre, CTX).map((g) => g.etape)).toEqual([
       'inbox',
       'orphans',
@@ -55,28 +55,28 @@ describe('review', () => {
     ])
   })
 
-  /** « 0 note orpheline » ne récompense personne et rallonge une liste dont
-   * la brièveté est tout l'intérêt. */
-  it('écarte les étapes vides', () => {
+  /** « 0 orphan notes » rewards nobody and lengthens a list whose shortness
+   * is the whole point. */
+  it('drops the empty steps', () => {
     const propre = [n('p.md', `type: projet\nstatut: actif\nmodifie: ${ilYA(1)}`)]
     expect(review(propre, CTX)).toEqual([])
     expect(toSettle(review(propre, CTX))).toBe(0)
   })
 
-  it('ne compte pas une capture deux fois', () => {
+  it('does not count a capture twice', () => {
     const g = review(coffre, CTX)
     const orphans = g.find((x) => x.etape === 'orphans')!.entities.map((e) => e.id)
     expect(orphans).toEqual(['notes/libre.md'])
   })
 
-  it('ne retient que les actions ouvertes sans échéance', () => {
+  it('keeps only open actions with no due date', () => {
     const ids = review(coffre, CTX)
       .find((g) => g.etape === 'sansEcheance')!
       .entities.map((e) => e.id)
     expect(ids).toEqual(['a1.md'])
   })
 
-  it('compte ce qui reste à régler', () => {
+  it('counts what is left to settle', () => {
     expect(toSettle(review(coffre, CTX))).toBe(5)
   })
 })
@@ -87,21 +87,21 @@ describe('projectsBeyond', () => {
       n(`p${i}.md`, `type: projet\nstatut: actif\nmodifie: ${ilYA(i)}`),
     )
 
-  it('ne rend rien tant que la limite n’est pas dépassée', () => {
+  it('returns nothing until the limit is passed', () => {
     expect(projectsBeyond(actifs(5), 5)).toEqual([])
   })
 
   /**
-   * L'ordre est la recommandation : ce qu'on n'a pas touché depuis un mois
-   * est ce qu'il faut mettre en pause, pas ce qu'on vient d'ouvrir.
+   * The order is the recommendation: what has gone untouched for a month is
+   * what should be paused, not what was just opened.
    */
-  it('propose d’abord les moins récemment touchés', () => {
+  it('offers the least recently touched first', () => {
     const out = projectsBeyond(actifs(8), 5)
     expect(out).toHaveLength(3)
     expect(out.map((p) => p.id)).toEqual(['p7.md', 'p6.md', 'p5.md'])
   })
 
-  it('ignore les projets qui ne sont pas actifs', () => {
+  it('ignores projects that are not active', () => {
     const coffre = [...actifs(3), n('x.md', 'type: projet\nstatut: en-pause')]
     expect(projectsBeyond(coffre, 2)).toHaveLength(1)
   })
@@ -113,29 +113,29 @@ describe('la cadence', () => {
     expect(daysSince(ilYA(0), MAINTENANT)).toBe(0)
   })
 
-  it('traverse un changement d’heure sans décaler', () => {
-    // Le 25 octobre 2026 est un changement d'heure européen.
+  it('crosses a daylight-saving change without drifting', () => {
+    // 25 October 2026 is a European daylight-saving change.
     expect(daysSince('2026-10-20', Date.parse('2026-10-27T12:00:00'))).toBe(7)
   })
 
-  /** La première review est celle qui compte le plus : attendre une semaine
-   * pour la propose gâche cette semaine. */
-  it('est due quand il n’y en a jamais eu', () => {
+  /** The first review is the one that matters most: waiting a week to offer
+   * it wastes that week. */
+  it('is due when there has never been one', () => {
     expect(reviewDue('', 7, MAINTENANT)).toBe(true)
   })
 
-  it('est due passé la cadence, pas avant', () => {
+  it('is due once the cadence has passed, not before', () => {
     expect(reviewDue(ilYA(6), 7, MAINTENANT)).toBe(false)
     expect(reviewDue(ilYA(7), 7, MAINTENANT)).toBe(true)
   })
 
-  it('est due sur une date illisible, plutôt que de se taire', () => {
+  it('is due on an unreadable date, rather than staying silent', () => {
     expect(reviewDue('pas une date', 7, MAINTENANT)).toBe(true)
   })
 })
 
 describe('stalledActions', () => {
-  it('relève ce qui traîne depuis trop longtemps, le plus vieux d’abord', () => {
+  it('picks up what has been sitting too long, oldest first', () => {
     const coffre = [
       n('vieille.md', `type: action\nstatut: a-faire\ncree: ${ilYA(300)}`),
       n('ancienne.md', `type: action\nstatut: en-cours\ncree: ${ilYA(120)}`),
@@ -156,24 +156,24 @@ describe('languishingCaptures', () => {
     n('notes/triee.md', `type: note\ncree: ${ilYA(10)}`),
   ]
 
-  it('ne retient que ce qui traîne, la plus ancienne d’abord', () => {
+  it('keeps only what is sitting, oldest first', () => {
     expect(languishingCaptures(coffre, 3, MAINTENANT).map((e) => e.id)).toEqual([
       'inbox/vieille.md',
     ])
   })
 
   /**
-   * La capture elle-même n'est jamais refusée — exception assumée au « le
-   * modèle refuse » d'ADR-0014. Bloquer le chemin le plus rapide pour noter
-   * quelque chose, c'est ainsi qu'on perd l'idée.
+   * The capture itself is never refused — an exception we own up to, against
+   * ADR-0014's « the model refuses ». Blocking the fastest path to jotting
+   * something down is how the idea gets lost.
    */
-  it('laisse passer ce qui vient d’être capturé', () => {
+  it('lets through what has just been captured', () => {
     expect(languishingCaptures(coffre, 3, MAINTENANT).map((e) => e.id)).not.toContain(
       'inbox/hier.md',
     )
   })
 
-  it('ne compte pas une note déjà triée', () => {
+  it('does not count a note already triaged', () => {
     expect(languishingCaptures(coffre, 3, MAINTENANT).map((e) => e.id)).not.toContain(
       'notes/triee.md',
     )

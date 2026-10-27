@@ -10,7 +10,7 @@ const sauf =
   (id: string) =>
     !absents.includes(id)
 
-describe('rien à défaire', () => {
+describe('nothing to undo', () => {
   it('refuse sur un journal vide', () => {
     expect(repair([], tout)).toEqual({ raison: 'rien' })
   })
@@ -19,7 +19,7 @@ describe('rien à défaire', () => {
 describe('renommage', () => {
   const op: Operation = { kind: 'rename', id: 'a.md', to: 'b.md', links: ['x.md'] }
 
-  it('remet la note à son nom, et les liens avec', () => {
+  it('puts the note back under its name, and the links with it', () => {
     expect(repair(e(op), sauf('a.md'))).toEqual({
       kind: 'renommer',
       de: 'b.md',
@@ -29,20 +29,20 @@ describe('renommage', () => {
   })
 
   /**
-   * La vérification qui vaut plus que la fonctionnalité : une annulation qui
-   * détruit est pire que pas d'annulation.
+   * The check worth more than the feature itself: an undo that destroys is
+   * worse than no undo.
    */
-  it('refuse si une note porte à nouveau l’ancien nom', () => {
+  it('refuses when a note carries the old name again', () => {
     expect(repair(e(op), tout)).toEqual({ raison: 'perime', op })
   })
 
-  it('refuse si la note renommée a disparu depuis', () => {
+  it('refuses when the renamed note has since gone', () => {
     expect(repair(e(op), rien)).toEqual({ raison: 'perime', op })
   })
 })
 
 describe('suppression', () => {
-  it('recrée la note depuis le contenu que le journal a gardé', () => {
+  it('recreates the note from the content the log kept', () => {
     const op: Operation = { kind: 'delete', id: 'a.md', contenu: '# A\n' }
     expect(repair(e(op), rien)).toEqual({
       kind: 'recreer',
@@ -51,7 +51,7 @@ describe('suppression', () => {
     })
   })
 
-  it('refuse si le journal n’a pas gardé le contenu', () => {
+  it('refuses when the log did not keep the content', () => {
     const op: Operation = { kind: 'delete', id: 'a.md' }
     expect(repair(e(op), rien)).toEqual({ raison: 'irreversible', op })
   })
@@ -63,7 +63,7 @@ describe('suppression', () => {
 })
 
 describe('tags', () => {
-  it('défait une fusion : remet l’ancien tag, retire le nouveau', () => {
+  it('undoes a merge: puts the old tag back, removes the new one', () => {
     const op: Operation = {
       kind: 'tag-rename',
       from: 'veille',
@@ -78,7 +78,7 @@ describe('tags', () => {
     })
   })
 
-  it('défait une suppression : remet le tag, sans rien retirer', () => {
+  it('undoes a removal: puts the tag back, removing nothing', () => {
     const op: Operation = { kind: 'tag-delete', from: 'veille', notes: ['a.md'] }
     expect(repair(e(op), tout)).toEqual({
       kind: 'retablirTag',
@@ -92,12 +92,12 @@ describe('tags', () => {
 describe('extraction', () => {
   const op: Operation = { kind: 'extract', meeting: 'r.md', created: ['a.md', 'b.md'] }
 
-  it('supprime ce qu’elle a créé', () => {
+  it('deletes what it created', () => {
     expect(repair(e(op), tout)).toEqual({ kind: 'supprimer', ids: ['a.md', 'b.md'] })
   })
 
-  /** Une note déjà retravaillée appartient à son auteur : on n'y touche plus. */
-  it('ne supprime que ce qui existe encore', () => {
+  /** A note already worked on again belongs to its author: hands off. */
+  it('deletes only what still exists', () => {
     expect(repair(e(op), sauf('a.md'))).toEqual({ kind: 'supprimer', ids: ['b.md'] })
   })
 
@@ -106,12 +106,12 @@ describe('extraction', () => {
   })
 })
 
-describe('ce qu’on ne défait pas', () => {
+describe('what we do not undo', () => {
   /**
-   * Créer une note et ouvrir un coffre ne sont pas des erreurs : supprimer
-   * ce que quelqu'un vient de faire serait une surprise pire que de le laisser.
+   * Creating a note and opening a vault are not mistakes: deleting what
+   * someone has just done would be a worse surprise than leaving it.
    */
-  it('refuse une création et une ouverture de coffre', () => {
+  it('refuses a creation and a vault opening', () => {
     for (const op of [
       { kind: 'create', id: 'a.md' },
       { kind: 'vault', path: '/coffre' },
@@ -124,9 +124,9 @@ describe('ce qu’on ne défait pas', () => {
 
 describe('annuler une annulation', () => {
   /**
-   * Enchaîner une annulation sur une annulation, c'est un rétablissement — et
-   * un bouton qui alterne entre deux sens est un bouton auquel personne ne se
-   * fie. L'historique reste complet pour autant.
+   * Chaining an undo onto an undo is a redo — and a button that alternates
+   * between two directions is a button nobody trusts. The history stays
+   * complete all the same.
    */
   it('refuse', () => {
     const op: Operation = { kind: 'undo', quoi: 'un renommage' }

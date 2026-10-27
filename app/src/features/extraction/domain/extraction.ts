@@ -8,6 +8,19 @@
 import { z } from 'zod'
 import type { Extraction } from '../../../ports'
 
+/**
+ * **The prompt stays French, and that is deliberate.**
+ *
+ * These strings are not code and not interface text: they are what is sent to
+ * the model, and they steer the extraction of a French-language meeting. The
+ * last line asks the model to answer in French, so the actions and decisions
+ * it writes land in the vault in the language of the meeting. Translating them
+ * would not rename anything — it would change what the model produces.
+ *
+ * Following the transcription language here is a feature, not a rename, and it
+ * belongs with the language detection that `features/transcription` already
+ * carries.
+ */
 export const ExtractionSchema = z.object({
   resume: z.string().describe('Résumé de la réunion en 3 à 5 phrases.'),
   participants: z

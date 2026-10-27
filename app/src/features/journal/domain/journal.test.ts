@@ -10,13 +10,13 @@ import {
 } from './journal'
 
 describe('describe', () => {
-  it('nomme la note, pas son chemin', () => {
+  it('names the note, not its path', () => {
     expect(describeOperation({ kind: 'delete', id: 'projets/refonte.md' })).toBe(
       'Note « refonte » supprimée',
     )
   })
 
-  it("dit combien de notes une opération a réécrites, et se tait s'il n'y en a pas", () => {
+  it("says how many notes an operation rewrote, and stays quiet when none", () => {
     expect(
       describeOperation({
         kind: 'rename',
@@ -51,7 +51,7 @@ describe('describe', () => {
 })
 
 describe('touchesSeveralNotes', () => {
-  it("distingue ce qui déborde de sa cible — c'est ce qu'on cherche dans un journal", () => {
+  it("tells what overflowed its target — which is what one looks for in a log", () => {
     expect(touchesSeveralNotes({ kind: 'delete', id: 'a.md' })).toBe(false)
     expect(
       touchesSeveralNotes({ kind: 'rename', id: 'a.md', to: 'b.md', links: [] }),
@@ -81,17 +81,17 @@ describe('analyser', () => {
     expect(analyser(serialise(e))).toEqual([e])
   })
 
-  it('survit à une dernière ligne tronquée par un arrêt brutal', () => {
+  it('survives a last line truncated by an abrupt stop', () => {
     expect(analyser(`${serialise(e)}{"at":"2026-`)).toEqual([e])
   })
 
-  it('écarte ce qui n’a pas la forme attendue', () => {
+  it('drops what is not the expected shape', () => {
     expect(analyser('{"bidon":1}\n[]\n"texte"')).toEqual([])
   })
 })
 
 describe('prune', () => {
-  it('garde les plus récentes', () => {
+  it('keeps the most recent ones', () => {
     const beaucoup = Array.from({ length: 10 }, (_, i) => ({
       at: String(i),
       op: { kind: 'delete', id: `${i}.md` } as const,
@@ -102,7 +102,7 @@ describe('prune', () => {
 })
 
 describe('folderOf', () => {
-  it('sépare un renommage d’un déplacement', () => {
+  it('tells a rename from a move', () => {
     expect(folderOf('projets/a.md')).toBe('projets')
     expect(folderOf('a.md')).toBe('')
     expect(folderOf('a/b/c.md')).toBe('a/b')

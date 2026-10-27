@@ -20,7 +20,7 @@ const raw = {
 }
 
 describe('normaliser', () => {
-  it('convertit les chaînes vides en absence', () => {
+  it('turns empty strings into absence', () => {
     // The model is forced to always emit the field; downstream, an empty due
     // date must become an absence again.
     const e = normalise(raw)
@@ -31,13 +31,13 @@ describe('normaliser', () => {
     })
   })
 
-  it('écarte les entrées sans titre et les participants vides', () => {
+  it('drops entries with no title, and empty participants', () => {
     const e = normalise(raw)
     expect(e.actions).toHaveLength(2)
     expect(e.participants).toEqual(['Alice', 'Bob'])
   })
 
-  it('rejette une réponse hors schéma plutôt que de la rafistoler', () => {
+  it('rejects an off-schema answer rather than patching it up', () => {
     // A small local model often produces loose JSON: a clean failure beats an
     // invented action.
     expect(() => normalise({ resume: 'x' })).toThrow()
@@ -46,7 +46,7 @@ describe('normaliser', () => {
 })
 
 describe('toMarkdown', () => {
-  it('rend les actions en cases à cocher avec responsable et échéance', () => {
+  it('renders the actions as checkboxes, with owner and due date', () => {
     const md = toMarkdown(normalise(raw))
     expect(md).toContain('- [ ] Installer BlackHole — *Alice · 2026-11-01*')
     expect(md).toContain('- [ ] Relire la spec')

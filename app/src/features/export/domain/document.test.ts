@@ -17,10 +17,10 @@ describe('construire', () => {
   ]
 
   /**
-   * L'appelant a déjà trié — les lignes d'un Gantt, par exemple. Retrier ici
-   * écraserait silencieusement un choix délibéré.
+   * The caller has already ordered them — a Gantt's rows, for instance.
+   * Re-ordering here would silently override a deliberate choice.
    */
-  it('respecte l’ordre donné', () => {
+  it('honours the given order', () => {
     expect(construire(notes, BASE).sections.map((s) => s.titre)).toEqual([
       'Relancer',
       'Refonte',
@@ -28,7 +28,7 @@ describe('construire', () => {
     ])
   })
 
-  it('groupe par type dans l’ordre du produit quand on le demande', () => {
+  it('groups by type in the product’s order when asked to', () => {
     const s = construire(notes, { ...BASE, grouper: true }).sections
     expect(s.map((x) => x.titre)).toEqual([
       'projet',
@@ -43,17 +43,17 @@ describe('construire', () => {
   })
 
   /**
-   * Un document remis à quelqu'un survit à l'état du coffre qui l'a produit.
-   * Un lecteur qui ne peut pas savoir quand c'était vrai supposera que ça
-   * l'est encore.
+   * A document handed to someone outlives the state of the vault that
+   * produced it. A reader with no way of knowing when it was true will assume
+   * it still is.
    */
-  it('porte la date, et ce dont il est tiré', () => {
+  it('carries the date, and what it is drawn from', () => {
     const doc = construire(notes, { ...BASE, selection: 'projet Refonte' })
     expect(doc.provenance).toContain('27 octobre 2026')
     expect(doc.provenance).toContain('projet Refonte')
   })
 
-  it('suit la langue pour la date', () => {
+  it('follows the language for the date', () => {
     expect(construire(notes, { ...BASE, locale: 'en' }).provenance).toContain('October')
   })
 
@@ -63,12 +63,12 @@ describe('construire', () => {
 })
 
 describe('summary', () => {
-  it('n’existe pas sous deux notes : ce serait du bruit', () => {
+  it('does not exist under two notes: it would be noise', () => {
     const une = construire([n('a.md', 'type: note\ntitre: Seule')], BASE)
     expect(summary(une)).toEqual([])
   })
 
-  it('apparaît dès deux notes', () => {
+  it('appears from two notes on', () => {
     const deux = construire(
       [n('a.md', 'type: note\ntitre: Une'), n('b.md', 'type: note\ntitre: Deux')],
       BASE,
@@ -78,7 +78,7 @@ describe('summary', () => {
 })
 
 describe('fileName', () => {
-  it('survit à tout système de fichiers', () => {
+  it('survives any file system', () => {
     expect(fileName('Compte rendu — réunion du 12/03', 'pdf')).toBe(
       'compte-rendu-reunion-du-12-03.pdf',
     )

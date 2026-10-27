@@ -4,24 +4,24 @@ import { parseBlock, BlockError, isAggregate } from './hub'
 const parse = (y: string) => parseBlock(y)
 
 describe('parseBlock', () => {
-  it('rend la vue table par défaut', () => {
+  it('returns the table view by default', () => {
     expect(parse('types: [action]').view).toBe('table')
   })
 
-  it('accepte une chaîne là où une liste est attendue', () => {
+  it('accepts a string where a list is expected', () => {
     expect(parse('types: action').criterion).toMatchObject({ types: ['action'] })
   })
 
-  it("rejette une clé inconnue plutôt que de l'ignorer", () => {
+  it("rejects an unknown key rather than ignoring it", () => {
     // A typo must be visible, not produce a silently wrong result.
     expect(() => parse('limites: 5')).toThrow(/Clé inconnue/)
   })
 
-  it("rejette un type d'entité inconnu", () => {
+  it("rejects an unknown entity type", () => {
     expect(() => parse('types: [tache]')).toThrow(/Type inconnu/)
   })
 
-  it('rejette un champ hors de la liste fermée', () => {
+  it('rejects a field outside the closed list', () => {
     expect(() => parse('trier: [{champ: contenu, sens: asc}]')).toThrow(/champ inconnu/)
     expect(() => parse('grouperPar: donnees')).toThrow(/champ inconnu/)
     expect(() => parse('colonnes: [id]')).toThrow(/champ inconnu/)
@@ -35,17 +35,17 @@ describe('parseBlock', () => {
     expect(() => parse('vue: barres')).toThrow(/exige « grouperPar »/)
   })
 
-  it('exige « sur » pour tout agrégat autre que compte', () => {
+  it('requires « sur » for every aggregate but compte', () => {
     expect(() => parse('grouperPar: projet\nagregat: somme')).toThrow(/exige un champ/)
     expect(parse('grouperPar: projet').criterion).toMatchObject({ agregat: 'compte' })
   })
 
-  it('rejette une limite non entière', () => {
+  it('rejects a non-integer limit', () => {
     expect(() => parse('limite: 0')).toThrow(/integer positif/)
     expect(() => parse('limite: abc')).toThrow(/integer positif/)
   })
 
-  it('signale un YAML invalide avec un message affichable', () => {
+  it('reports invalid YAML with a displayable message', () => {
     expect(() => parse('titre: [non fermé')).toThrow(BlockError)
   })
 
@@ -53,7 +53,7 @@ describe('parseBlock', () => {
     expect(() => parse('- a\n- b')).toThrow(/objet YAML/)
   })
 
-  it('compose un critère agrégé complet', () => {
+  it('composes a complete aggregate criterion', () => {
     const b = parse(`
 titre: Actions par statut
 vue: barres
@@ -72,12 +72,12 @@ depuis: {champ: cree, valeur: 2026-01-01}
 })
 
 describe('la vue gantt', () => {
-  it('est acceptée comme les autres', () => {
+  it('is accepted like the others', () => {
     const b = parseBlock('titre: Planning\nvue: gantt\ntypes: [projet]')
     expect(b.view).toBe('gantt')
   })
 
-  it("n'est pas une vue agrégée : elle travaille sur des entités", () => {
+  it("is not an aggregate view: it works on entities", () => {
     const b = parseBlock('vue: gantt\ntypes: [projet]')
     expect(isAggregate(b.criterion)).toBe(false)
   })
@@ -92,19 +92,19 @@ describe('les vues de disposition', () => {
     })
   }
 
-  // `colonnesPar` reste dans le vocabulaire de requête, comme `colonnes` :
-  // c'est ce que l'utilisateur tape, et la traduction vers le champ d'entité
-  // se fait à la lecture, par `readField`.
-  it('donne au kanban le statut comme colonne par défaut', () => {
+  // `colonnesPar` stays in the query vocabulary, like `colonnes`: it is what
+  // the user types, and the translation to the entity field happens on read,
+  // through `readField`.
+  it('gives the kanban status as its default column', () => {
     expect(parseBlock('vue: kanban\ntypes: [action]').colonnesPar).toBe('statut')
   })
 
-  it('accepte un autre champ de colonne, et refuse un champ inconnu', () => {
+  it('accepts another column field, and refuses an unknown one', () => {
     expect(parseBlock('vue: kanban\ncolonnesPar: projet').colonnesPar).toBe('projet')
     expect(() => parseBlock('vue: kanban\ncolonnesPar: inconnu')).toThrow(BlockError)
   })
 
-  it('ne pose `colonnesPar` que sur le kanban', () => {
+  it('sets `colonnesPar` on the kanban only', () => {
     expect(parseBlock('vue: table\ntypes: [action]').colonnesPar).toBeUndefined()
   })
 })

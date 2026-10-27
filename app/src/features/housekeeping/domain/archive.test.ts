@@ -24,7 +24,7 @@ describe('les chemins', () => {
     expect(restoredPath('projets/a.md')).toBe('projets/a.md')
   })
 
-  it('reconnaît ce qui est archivé, sans confondre un préfixe', () => {
+  it('recognises what is archived, without confusing a prefix', () => {
     expect(isArchived('archive/a.md')).toBe(true)
     expect(isArchived('archives-2024/a.md')).toBe(false)
   })
@@ -42,35 +42,35 @@ describe('archivable', () => {
     n('archive/p0.md', `type: projet\nstatut: termine\nmodifie: ${ilYA(400)}`),
   ]
 
-  it('ne propose que ce qui est réglé **et** oublié', () => {
+  it('offers only what is settled **and** forgotten', () => {
     expect(archivable(coffre, 180, MAINTENANT).map((e) => e.id)).toEqual([
       'p1.md',
       'a1.md',
     ])
   })
 
-  /** Un projet clos hier est encore dans les conversations. */
-  it('laisse tranquille ce qui vient d’être réglé', () => {
+  /** A project closed yesterday is still in the conversations. */
+  it('leaves alone what has just been settled', () => {
     expect(archivable(coffre, 180, MAINTENANT).map((e) => e.id)).not.toContain('p2.md')
   })
 
   /**
-   * Une décision reste utile longtemps après le projet qu'elle a tranché —
-   * c'est même la raison de l'avoir écrite.
+   * A decision stays useful long after the project it settled — that is the
+   * very reason for having written it down.
    */
-  it('ne propose jamais une décision, une réunion ni une note', () => {
+  it('never offers a decision, a meeting or a note', () => {
     const ids = archivable(coffre, 180, MAINTENANT).map((e) => e.id)
     expect(ids).not.toContain('d1.md')
     expect(ids).not.toContain('r1.md')
   })
 
-  it('ne repropose pas ce qui est déjà archivé', () => {
+  it('does not offer again what is already archived', () => {
     expect(archivable(coffre, 180, MAINTENANT).map((e) => e.id)).not.toContain(
       'archive/p0.md',
     )
   })
 
-  it('respecte un autre délai', () => {
+  it('honours a different delay', () => {
     expect(archivable(coffre, 5, MAINTENANT).map((e) => e.id)).toContain('p2.md')
   })
 })
@@ -85,10 +85,10 @@ describe('leftBehind', () => {
   ]
 
   /**
-   * Archiver un projet en emportant ses actions vivantes en silence, c'est
-   * ainsi qu'un système perd du travail. On les montre, on ne cascade pas.
+   * Archiving a project and silently taking its live actions with it is how a
+   * system loses work. We show them; we do not cascade.
    */
-  it('signale le travail vivant rattaché à ce qui part', () => {
+  it('flags the live work attached to what is leaving', () => {
     expect(
       leftBehind(coffre, ['p.md'])
         .map((e) => e.id)
@@ -96,7 +96,7 @@ describe('leftBehind', () => {
     ).toEqual(['attente.md', 'ouverte.md'])
   })
 
-  it('ne compte pas ce qui est déjà réglé, ni ce qui est ailleurs', () => {
+  it('does not count what is already settled, nor what is elsewhere', () => {
     const ids = leftBehind(coffre, ['p.md']).map((e) => e.id)
     expect(ids).not.toContain('faite.md')
     expect(ids).not.toContain('ailleurs.md')

@@ -25,25 +25,25 @@ const contexte = (over: Partial<NoteContext> = {}): NoteContext => ({
 })
 
 describe('le registre', () => {
-  it('n’a pas deux fonctionnalités du même freeId', () => {
+  it('has no two features with the same id', () => {
     const ids = FEATURES.map((f) => f.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('ne déclare que des réglages qui existent', () => {
+  it('declares only settings that exist', () => {
     for (const f of FEATURES) {
       if (f.reglage) expect(DEFAULTS).toHaveProperty(f.reglage)
     }
   })
 
   /**
-   * Le garde-fou qui donne sa valeur à la liste `permissions`.
+   * The guard that gives the `permissions` list its value.
    *
-   * Une fonctionnalité qui déclare une permission non accordée ment sur ce
-   * qu'elle exige ; l'écrire sans le vérifier serait de la documentation, pas
-   * une déclaration.
+   * A feature declaring a permission that is not granted lies about what it
+   * requires; writing it without checking would be documentation, not a
+   * declaration.
    */
-  it('ne déclare que des permissions réellement accordées', () => {
+  it('declares only permissions that are actually granted', () => {
     const accordees = new Set(
       permissions.permissions.map((p) => (typeof p === 'string' ? p : p.identifier)),
     )
@@ -59,12 +59,12 @@ describe('le registre', () => {
 })
 
 describe('enabled', () => {
-  it('une fonctionnalité sans réglage est toujours active', () => {
+  it('a feature with no setting is always on', () => {
     const calendrier = FEATURES.find((f) => f.id === 'calendar')!
     expect(enabled(calendrier, DEFAULTS)).toBe(true)
   })
 
-  it('suit le réglage quand il y en a un', () => {
+  it('follows the setting when there is one', () => {
     const t = FEATURES.find((f) => f.id === 'transcription')!
     expect(enabled(t, DEFAULTS)).toBe(true)
     expect(enabled(t, { ...DEFAULTS, transcription: false })).toBe(false)
@@ -72,7 +72,7 @@ describe('enabled', () => {
 })
 
 describe('noteContributions', () => {
-  it('n’affiche la transcription que sur une réunion avec audio, en aperçu', () => {
+  it('shows transcription only on a meeting with audio, in preview', () => {
     const ids = (c: NoteContext) => noteContributions(FEATURES, c).map((a) => a.id)
 
     expect(ids(contexte())).toContain('transcription')
@@ -83,7 +83,7 @@ describe('noteContributions', () => {
     ).not.toContain('transcription')
   })
 
-  it('n’affiche l’extraction qu’une fois la transcription écrite', () => {
+  it('shows extraction only once the transcription is written', () => {
     const sans = noteContributions(FEATURES, contexte()).map((a) => a.id)
     const avec = noteContributions(FEATURES, contexte({ transcription: 'du texte' })).map(
       (a) => a.id,
@@ -93,10 +93,10 @@ describe('noteContributions', () => {
   })
 
   /**
-   * L'ordre relatif, pas la liste exacte : figer la liste casse le test à
-   * chaque fonctionnalité ajoutée, sans rien dire de ce qui compte ici.
+   * The relative order, not the exact list: freezing the list breaks the test
+   * on every feature added, while saying nothing about what matters here.
    */
-  it('respecte l’ordre du registre : transcribe avant d’extraire', () => {
+  it('honours the registry order: transcribe before extracting', () => {
     const ids = noteContributions(FEATURES, contexte({ transcription: 'du texte' })).map(
       (a) => a.id,
     )
@@ -104,7 +104,7 @@ describe('noteContributions', () => {
     expect(ids.indexOf('transcription')).toBeGreaterThanOrEqual(0)
   })
 
-  it('retire ce qui est désactivé dans les réglages', () => {
+  it('removes what is switched off in the settings', () => {
     const ids = noteContributions(
       FEATURES,
       contexte({ settings: { ...DEFAULTS, transcription: false } }),
@@ -112,7 +112,7 @@ describe('noteContributions', () => {
     expect(ids).not.toContain('transcription')
   })
 
-  it('joint les gestionnaires du host aux props du component', () => {
+  it('joins the host’s handlers to the component’s props', () => {
     const onTranscribed = () => {}
     const apports = noteContributions(
       FEATURES,

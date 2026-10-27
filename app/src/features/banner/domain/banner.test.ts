@@ -15,10 +15,10 @@ const cles = (e: Entity, autres: Entity[] = []) =>
 
 describe('le silence', () => {
   /**
-   * La règle qui décide si la chose marche : un banner qui affiche toujours
-   * quelque chose devient du papier peint en une semaine.
+   * The rule that decides whether the thing works at all: a banner that always
+   * shows something becomes wallpaper within a week.
    */
-  it('ne dit rien d’une action saine', () => {
+  it('says nothing about a healthy action', () => {
     expect(
       cles(
         n(
@@ -29,13 +29,13 @@ describe('le silence', () => {
     ).toEqual([])
   })
 
-  it('ne dit rien d’une note rattachée', () => {
+  it('says nothing about an attached note', () => {
     expect(cles(n('x.md', 'type: note\nprojet: p.md'))).toEqual([])
   })
 })
 
 describe('les actions', () => {
-  it('dit depuis combien de temps ça attend, et qui', () => {
+  it('says how long it has been waiting, and on whom', () => {
     const m = banner(
       n(
         'a.md',
@@ -47,7 +47,7 @@ describe('les actions', () => {
     expect(m[0].params).toEqual({ qui: 'Marie', n: 12 })
   })
 
-  it('signale le retard, et c’est une alerte', () => {
+  it('flags the delay, and that is an alert', () => {
     const m = banner(
       n(
         'a.md',
@@ -73,7 +73,7 @@ describe('les actions', () => {
     ).toContain('banner.ensablee')
   })
 
-  it('se tait sur l’ensablement d’une action close', () => {
+  it('stays quiet about a closed action going stale', () => {
     expect(
       cles(n('a.md', `type: action\nstatut: fait\nprojet: p.md\ncree: ${ilYA(200)}`)),
     ).toEqual([])
@@ -87,7 +87,7 @@ describe('les projets', () => {
     n('a3.md', 'type: action\nstatut: en-attente\nprojet: p.md'),
   ]
 
-  it('rend l’avancement et ce qui attend', () => {
+  it('returns the progress and what is waiting', () => {
     const m = banner(n('p.md', `type: projet\nstatut: actif\nmodifie: ${ilYA(1)}`), {
       entities: actions,
       maintenant: MAINTENANT,
@@ -99,8 +99,8 @@ describe('les projets', () => {
     })
   })
 
-  /** Un projet actif sans aucune action est une intention, pas un projet. */
-  it('alerte sur un projet sans la moindre action', () => {
+  /** An active project with no action at all is an intention, not a project. */
+  it('alerts on a project with not one action', () => {
     expect(cles(n('p.md', `type: projet\nstatut: actif\nmodifie: ${ilYA(1)}`))).toEqual([
       'banner.aucuneAction',
     ])
@@ -112,15 +112,15 @@ describe('les projets', () => {
     ).toContain('banner.dort')
   })
 
-  it('ne reproche pas son sommeil à un projet en pause', () => {
+  it('does not hold its sleep against a paused project', () => {
     expect(
       cles(n('p.md', `type: projet\nstatut: en-pause\nmodifie: ${ilYA(90)}`), actions),
     ).not.toContain('banner.dort')
   })
 })
 
-describe('les réunions', () => {
-  it('dit ce qui en est né', () => {
+describe('meetings', () => {
+  it('says what came out of it', () => {
     const m = banner(n('r.md', 'type: reunion\ndate: 2026-10-01'), {
       entities: [n('a.md', 'type: action\nstatut: a-faire\nreunion: r.md\nprojet: p.md')],
       maintenant: MAINTENANT,
@@ -129,8 +129,8 @@ describe('les réunions', () => {
     expect(m[0].params.n).toBe(1)
   })
 
-  /** Une réunion dont rien n'est sorti est la question que l'outil doit poser. */
-  it('le dit aussi quand rien n’en est né', () => {
+  /** A meeting nothing came out of is the question the tool should ask. */
+  it('says so too when nothing came out of it', () => {
     expect(cles(n('r.md', 'type: reunion\ndate: 2026-10-01'))).toEqual([
       'banner.aucuneActionNee',
     ])
@@ -155,7 +155,7 @@ describe('l’ordre', () => {
 })
 
 describe('les captures', () => {
-  it('signale une capture non triée, en alerte', () => {
+  it('flags an untriaged capture, as an alert', () => {
     expect(cles(n('inbox/c.md', 'type: note\ntags: [capture]'))).toEqual([
       'banner.captureNonTriee',
     ])
