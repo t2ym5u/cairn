@@ -420,6 +420,7 @@ const fr: Messages = {
   'origine.note': 'note',
   'sidebar.entretien': 'Entretien',
   'sidebar.revue': 'Revue',
+  'signal.inbox': '{n} capture à trier | {n} captures à trier',
 }
 
 export default fr

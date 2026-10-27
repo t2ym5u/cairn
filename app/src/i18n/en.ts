@@ -415,6 +415,7 @@ const en: Messages = {
   'origine.note': 'note',
   'sidebar.entretien': 'Housekeeping',
   'sidebar.revue': 'Review',
+  'signal.inbox': '{n} capture to sort | {n} captures to sort',
 }
 
 export default en

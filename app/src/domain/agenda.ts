@@ -5,6 +5,7 @@
  * Pure functions over a snapshot of the vault, like the indicators — the
  * dashboard counts, the agenda places.
  */
+import { capturesEnSouffrance, estCapture } from '../features/review/domain/review'
 import {
   isActionOpen,
   isAction,
@@ -256,6 +257,7 @@ export function resume(
   entities: Entity[],
   maintenant = Date.now(),
   seuilDormant = 30,
+  seuilInbox = 3,
 ): Signal[] {
   const ouvertes = entities.filter(isAction).filter(isActionOpen)
   const parTranche = (t: Echeance) =>
@@ -269,6 +271,8 @@ export function resume(
     .filter(isMeeting)
     .filter((r) => tranche(r.date, maintenant) === 'aujourdhui')
   const attente = entities.filter(isAction).filter((a) => a.status === 'en-attente')
+  const captures = entities.filter(estCapture)
+  const souffrance = capturesEnSouffrance(entities, seuilInbox, maintenant)
   const sansProjet = entities.filter(isProject).length === 0
 
   // Un signal porte sa clé et ses paramètres ; l'accord et la langue sont
@@ -303,6 +307,17 @@ export function resume(
       gravite: 'alerte',
       nombre: dormants.length,
       params: { n: dormants.length, jours: seuilDormant },
+    },
+    /*
+     * L'inbox s'aggrave avec le temps : une capture d'hier est normale, une
+     * capture de la semaine dernière est une idée qu'on est en train de
+     * perdre. C'est la seule gravité variable du résumé, et c'est voulu.
+     */
+    {
+      key: 'inbox',
+      gravite: souffrance.length ? 'alerte' : 'information',
+      nombre: captures.length,
+      params: { n: captures.length },
     },
     // Ce qui attend n'est pas une alerte : c'est une relance à envisager.
     {

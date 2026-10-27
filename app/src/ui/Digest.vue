@@ -12,7 +12,12 @@ const emit = defineEmits<{ agenda: [] }>()
 
 const settings = useReglages()
 const signaux = computed(() =>
-  resume(props.entities, Date.now(), settings.value.seuilDormant),
+  resume(
+    props.entities,
+    Date.now(),
+    settings.value.seuilDormant,
+    settings.value.seuilInbox,
+  ),
 )
 </script>
 

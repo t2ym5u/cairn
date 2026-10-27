@@ -188,6 +188,8 @@ export interface Reglages {
   limiteProjets: number
   /** Days between two reviews. */
   cadenceRevue: number
+  /** Days after which an untriaged capture becomes an alert. */
+  seuilInbox: number
   /** ISO day of the last review. Empty while there has never been one. */
   derniereRevue: string
   /**
@@ -246,6 +248,7 @@ export const DEFAUTS: Reglages = {
   seuilArchive: 180,
   limiteProjets: 5,
   cadenceRevue: 7,
+  seuilInbox: 3,
   derniereRevue: '',
   variables: {},
 }
@@ -359,6 +362,7 @@ export function normalise(raw: unknown): Reglages {
     seuilArchive: entier(o.seuilArchive, DEFAUTS.seuilArchive, 7, 3650),
     limiteProjets: entier(o.limiteProjets, DEFAUTS.limiteProjets, 1, 50),
     cadenceRevue: entier(o.cadenceRevue, DEFAUTS.cadenceRevue, 1, 90),
+    seuilInbox: entier(o.seuilInbox, DEFAUTS.seuilInbox, 1, 90),
     derniereRevue: typeof o.derniereRevue === 'string' ? o.derniereRevue : '',
     variables: variables(o.variables),
   }

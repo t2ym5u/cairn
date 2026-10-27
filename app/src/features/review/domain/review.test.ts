@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { versEntite } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
 import {
-  actionsEnsablees,
   aRegler,
+  actionsEnsablees,
+  capturesEnSouffrance,
   estCapture,
   joursDepuis,
   projetsAuDela,
@@ -145,5 +146,36 @@ describe('actionsEnsablees', () => {
       'vieille.md',
       'ancienne.md',
     ])
+  })
+})
+
+describe('capturesEnSouffrance', () => {
+  const coffre = [
+    n('inbox/vieille.md', `type: note\ntags: [capture]\ncree: ${ilYA(10)}`),
+    n('inbox/hier.md', `type: note\ntags: [capture]\ncree: ${ilYA(1)}`),
+    n('notes/triee.md', `type: note\ncree: ${ilYA(10)}`),
+  ]
+
+  it('ne retient que ce qui traîne, la plus ancienne d’abord', () => {
+    expect(capturesEnSouffrance(coffre, 3, MAINTENANT).map((e) => e.id)).toEqual([
+      'inbox/vieille.md',
+    ])
+  })
+
+  /**
+   * La capture elle-même n'est jamais refusée — exception assumée au « le
+   * modèle refuse » d'ADR-0014. Bloquer le chemin le plus rapide pour noter
+   * quelque chose, c'est ainsi qu'on perd l'idée.
+   */
+  it('laisse passer ce qui vient d’être capturé', () => {
+    expect(capturesEnSouffrance(coffre, 3, MAINTENANT).map((e) => e.id)).not.toContain(
+      'inbox/hier.md',
+    )
+  })
+
+  it('ne compte pas une note déjà triée', () => {
+    expect(capturesEnSouffrance(coffre, 3, MAINTENANT).map((e) => e.id)).not.toContain(
+      'notes/triee.md',
+    )
   })
 })

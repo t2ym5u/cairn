@@ -141,6 +141,28 @@ export function revueDue(
   return jours === null || jours >= cadence
 }
 
+/**
+ * Captures left untriaged for too long.
+ *
+ * **Capture itself is never refused**, and that is a deliberate exception to
+ * ADR-0014's « the model refuses ». Blocking the fastest path to writing
+ * something down is how one loses the idea — and an idea lost costs more than
+ * an inbox that is three items too long. The pressure therefore comes
+ * afterwards: a capture that has not been triaged is a signal that worsens,
+ * not a file that sleeps.
+ */
+export function capturesEnSouffrance(
+  entities: Entity[],
+  jours = 3,
+  maintenant = Date.now(),
+): Entity[] {
+  const limite = maintenant - jours * JOUR
+  return entities
+    .filter(estCapture)
+    .filter((e) => Date.parse(`${e.created.slice(0, 10)}T12:00:00`) < limite)
+    .sort((a, b) => a.created.localeCompare(b.created))
+}
+
 /** Actions open so long they are probably not actions any more. */
 export function actionsEnsablees(
   entities: Entity[],
