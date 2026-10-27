@@ -15,8 +15,8 @@ import { Command } from '@tauri-apps/plugin-shell'
 import type { RunnerPort, QueryOutput } from '../../../ports'
 import { ErreurAffichable } from '../../../domain/errors'
 
-const SOUS_DOSSIER = 'cellules'
-const NOM_FICHIER = 'cellule.ts'
+const SUBFOLDER = 'cellules'
+const FILE_NAME = 'cellule.ts'
 
 export class DenoRunner implements RunnerPort {
   /** Since the path is fixed, runs are serialised. */
@@ -39,9 +39,9 @@ export class DenoRunner implements RunnerPort {
   }
 
   async #lancer(code: string, langage: 'typescript' | 'javascript'): Promise<QueryOutput> {
-    const folder = await join(await appLocalDataDir(), SOUS_DOSSIER)
+    const folder = await join(await appLocalDataDir(), SUBFOLDER)
     await mkdir(folder, { recursive: true })
-    const path = await join(folder, NOM_FICHIER)
+    const path = await join(folder, FILE_NAME)
 
     // The file always carries the .ts extension: Deno reads JavaScript as a
     // superset, so there is no need to vary the path.
@@ -62,7 +62,7 @@ export class DenoRunner implements RunnerPort {
       stdout: result.stdout,
       stderr: result.stderr,
       code: result.code ?? -1,
-      duree: Math.round(performance.now() - start),
+      duration: Math.round(performance.now() - start),
     }
   }
 }

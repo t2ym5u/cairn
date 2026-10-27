@@ -12,10 +12,10 @@ import { messageDe } from '../../../domain/errors'
 import type { Entity } from '../../../domain/types'
 import type { IndexPort, VaultPort } from '../../../ports'
 import { useLocale, useT } from '../../../ui/i18n-context'
-import { versDocx } from '../adapters/docx'
-import { imprimer } from '../adapters/pdf'
+import { toDocx } from '../adapters/docx'
+import { print } from '../adapters/pdf'
 import { construire, fileName } from '../domain/document'
-import { resoudreBlocs } from '../domain/resolve'
+import { resolveBlocks } from '../domain/resolve'
 
 const props = defineProps<{
   notes: Entity[]
@@ -44,7 +44,7 @@ async function document() {
     ? await Promise.all(
         props.notes.map(async (n) => ({
           ...n,
-          content: await resoudreBlocs(n.content, props.index),
+          content: await resolveBlocks(n.content, props.index),
         })),
       )
     : props.notes
@@ -61,7 +61,7 @@ async function enPdf() {
   busy.value = true
   error.value = undefined
   try {
-    await imprimer(await document(), props.base)
+    await print(await document(), props.base)
     emit('fermer')
   } catch (e) {
     error.value = messageDe(e, t)
@@ -76,7 +76,7 @@ async function enDocx() {
   try {
     const doc = await document()
     const chemin = `_exports/${fileName(doc.titre, 'docx')}`
-    await props.vault.ecrireBinaire(chemin, await versDocx(doc))
+    await props.vault.ecrireBinaire(chemin, await toDocx(doc))
     emit('ecrit', chemin)
     emit('fermer')
   } catch (e) {

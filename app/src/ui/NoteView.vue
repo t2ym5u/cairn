@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, h, ref, watch } from 'vue'
 import { isProject, type Entity, type Project, type Meeting } from '../domain/types'
-import type { Esquisse } from '../features/extraction/domain/entities'
+import type { Draft } from '../features/extraction/domain/entities'
 import { insertOutput } from '../domain/render'
 import type { Platform } from '../ports'
 import Apercu from './Preview.vue'
 import Proprietes from './Properties.vue'
 import { useReglages } from './settings-context'
-import { apportsNote, FONCTIONNALITES } from '../features'
+import { noteContributions, FEATURES } from '../features'
 import { useT } from './i18n-context'
 import { messageDe } from '../domain/errors'
 import { toggleTask } from '../domain/tasks'
@@ -58,7 +58,7 @@ const emit = defineEmits<{
   remove: []
   actionDepuisSelection: [passage: string]
   attach: [files: File[], inserer: (markdown: string) => void]
-  creerDepuisExtraction: [meeting: Meeting, drafts: Esquisse[]]
+  creerDepuisExtraction: [meeting: Meeting, drafts: Draft[]]
   exporter: []
 }>()
 
@@ -285,7 +285,7 @@ const diagnostics = computed(() =>
 )
 
 const apports = computed(() =>
-  apportsNote(FONCTIONNALITES, {
+  noteContributions(FEATURES, {
     entity: props.entity,
     entities: props.entities,
     mode: mode.value,
@@ -469,7 +469,7 @@ const apports = computed(() =>
       Les sections apportées par les fonctionnalités. Cette vue ne connaît
       aucune d'entre elles par son nom : elle rend le registre.
     -->
-    <component :is="a.composant" v-for="a in apports" :key="a.id" v-bind="a.props" />
+    <component :is="a.component" v-for="a in apports" :key="a.id" v-bind="a.props" />
 
     <div
       v-if="selected"

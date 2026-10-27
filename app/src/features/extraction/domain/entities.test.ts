@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { corpsAction, normaliserTitre, propose } from './entities'
+import { actionBody, normaliseTitle, propose } from './entities'
 import type { Action, Decision, Entity, Meeting } from '../../../domain/types'
 import type { Extraction } from '../../../ports'
 
@@ -62,9 +62,9 @@ const decision = (title: string, p: Partial<Decision> = {}): Entity =>
     ...p,
   }) as Decision
 
-describe('normaliserTitre', () => {
+describe('normaliseTitle', () => {
   it('ignore casse, accents et ponctuation', () => {
-    expect(normaliserTitre('Relire la Spéc !')).toBe(normaliserTitre('relire la spec'))
+    expect(normaliseTitle('Relire la Spéc !')).toBe(normaliseTitle('relire la spec'))
   })
 })
 
@@ -107,19 +107,19 @@ describe('propose', () => {
   })
 })
 
-describe('corpsAction', () => {
+describe('actionBody', () => {
   it('renvoie vers la réunion par un wikilink', () => {
     const [a] = propose(extraction, meeting, [])
-    expect(corpsAction(a as never, meeting)).toContain('[[reunions/cadrage]]')
+    expect(actionBody(a as never, meeting)).toContain('[[reunions/cadrage]]')
   })
 
   it('mentionne le responsable en texte, pas en champ', () => {
     const [a] = propose(extraction, meeting, [])
-    expect(corpsAction(a as never, meeting)).toContain('Assigné à : Alice')
+    expect(actionBody(a as never, meeting)).toContain('Assigné à : Alice')
   })
 
   it("omet la ligne quand personne n'est assigné", () => {
     const [, b] = propose(extraction, meeting, [])
-    expect(corpsAction(b as never, meeting)).not.toContain('Assigné à')
+    expect(actionBody(b as never, meeting)).not.toContain('Assigné à')
   })
 })

@@ -34,13 +34,13 @@ describe('replaceLinks', () => {
     )
   })
 
-  it("préserve l'ancre", () => {
+  it("préserve l'anchor", () => {
     expect(replaceLinks('[[notes/ancien#section]]', ancien, nouveau)).toBe(
       '[[archive/nouveau#section]]',
     )
   })
 
-  it('préserve ancre et alias ensemble', () => {
+  it('préserve anchor et alias ensemble', () => {
     expect(replaceLinks('[[notes/ancien#s|texte]]', ancien, nouveau)).toBe(
       '[[archive/nouveau#s|texte]]',
     )

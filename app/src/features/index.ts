@@ -26,10 +26,10 @@ import { semantic } from './semantic/feature'
 import { quickCapture } from './quick-capture/feature'
 import { recurrence } from './recurrence/feature'
 import { transcription } from './transcription/feature'
-import type { Fonctionnalite } from './types'
+import type { Feature } from './types'
 
 /** Order matters: it is the order sections appear in a note. */
-export const FONCTIONNALITES: Fonctionnalite[] = [
+export const FEATURES: Feature[] = [
   banner,
   audio,
   transcription,
@@ -48,5 +48,5 @@ export const FONCTIONNALITES: Fonctionnalite[] = [
   semantic,
 ]
 
-export { activee, apportsNote } from './types'
-export type { ApportNote, ContexteNote, Fonctionnalite } from './types'
+export { enabled, noteContributions } from './types'
+export type { NoteContribution, NoteContext, Feature } from './types'

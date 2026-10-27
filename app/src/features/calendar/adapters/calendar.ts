@@ -11,14 +11,14 @@ import type { CalendarPort } from '../../../ports'
 import { ErreurAffichable } from '../../../domain/errors'
 
 /** Hosts that publish calendars, mirroring the Tauri capabilities. */
-export const HOTES_AUTORISES = [
+export const ALLOWED_HOSTS = [
   'calendar.google.com',
   'outlook.office365.com',
   'outlook.office.com',
   'outlook.live.com',
 ]
 
-export class CalendrierIcs implements CalendarPort {
+export class IcsCalendar implements CalendarPort {
   async recuperer(url: string): Promise<string> {
     let hote: string
     try {
@@ -26,10 +26,10 @@ export class CalendrierIcs implements CalendarPort {
     } catch {
       throw new ErreurAffichable('erreur.urlCalendrierInvalide', { url })
     }
-    if (!HOTES_AUTORISES.includes(hote)) {
+    if (!ALLOWED_HOSTS.includes(hote)) {
       throw new ErreurAffichable('erreur.hoteNonAutorise', {
         hote,
-        autorises: HOTES_AUTORISES.join(', '),
+        autorises: ALLOWED_HOSTS.join(', '),
       })
     }
 

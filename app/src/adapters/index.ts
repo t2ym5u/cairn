@@ -6,14 +6,14 @@
  */
 import type { Platform } from '../ports'
 
-const dansTauri = (): boolean =>
+const inTauri = (): boolean =>
   typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
-export async function creerPlatform(): Promise<{ platform: Platform; natif: boolean }> {
-  if (dansTauri()) {
-    const { creerTauriPlatform } = await import('./tauri')
-    return { platform: creerTauriPlatform(), natif: true }
+export async function createPlatform(): Promise<{ platform: Platform; natif: boolean }> {
+  if (inTauri()) {
+    const { createTauriPlatform } = await import('./tauri')
+    return { platform: createTauriPlatform(), natif: true }
   }
-  const { creerMockPlatform } = await import('./mock')
-  return { platform: creerMockPlatform(), natif: false }
+  const { createMockPlatform } = await import('./mock')
+  return { platform: createMockPlatform(), natif: false }
 }

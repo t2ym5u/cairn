@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { bcp47Tag } from '../../../domain/i18n'
 import { computed, onMounted, ref } from 'vue'
-import { decrire, touchePlusieursNotes, type Entree } from '../domain/journal'
+import { describeOperation, touchesSeveralNotes, type Entree } from '../domain/journal'
 import type { JournalPort } from '../../../ports'
 import { useT, useLocale } from '../../../ui/i18n-context'
 
@@ -124,8 +124,8 @@ const heure = (at: string) =>
           <span class="w-10 shrink-0 text-xs tabular-nums text-faible">{{
             heure(e.at)
           }}</span>
-          <span :class="touchePlusieursNotes(e.op) ? '' : 'text-doux'">
-            {{ decrire(e.op) }}
+          <span :class="touchesSeveralNotes(e.op) ? '' : 'text-doux'">
+            {{ describeOperation(e.op) }}
           </span>
         </li>
       </ul>

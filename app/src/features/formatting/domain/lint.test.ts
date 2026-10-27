@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { analyser, identifiants, liensMorts } from './lint'
+import { analyser, identifiants, deadLinks } from './lint'
 
 const ctx = { existants: identifiants(['projets/refonte.md', 'notes/x.md']) }
 const cles = (md: string) => analyser(md, ctx).map((d) => d.cle)
@@ -28,7 +28,7 @@ describe('liens', () => {
     expect(cles('[[projets/refonte]] et [[notes/x.md]]')).toEqual([])
   })
 
-  it('suit l’alias et l’ancre jusqu’à la vraie cible', () => {
+  it('suit l’alias et l’anchor jusqu’à la vraie cible', () => {
     expect(cles('[[projets/refonte|autre nom]] et [[notes/x#section]]')).toEqual([])
   })
 
@@ -83,8 +83,8 @@ describe('les numéros de ligne', () => {
   })
 })
 
-describe('liensMorts', () => {
+describe('deadLinks', () => {
   it('rend les cibles manquantes, sans doublon', () => {
-    expect(liensMorts('[[a]] [[a]] [[notes/x]]', ctx.existants)).toEqual(['a'])
+    expect(deadLinks('[[a]] [[a]] [[notes/x]]', ctx.existants)).toEqual(['a'])
   })
 })

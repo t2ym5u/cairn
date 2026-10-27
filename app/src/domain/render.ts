@@ -9,9 +9,9 @@ import MarkdownIt from 'markdown-it'
 import { parse as parseYaml } from 'yaml'
 import type { Criterion, AggregateCriterion } from '../ports'
 import {
-  analyserBloc,
-  construireCritere,
-  ErreurBloc,
+  parseBlock,
+  parseCriterion,
+  BlockError,
   type BlocHub,
 } from '../features/hub/domain/hub'
 
@@ -203,20 +203,20 @@ function parseCell(info: string, corps: string, end: number): Cell {
   try {
     raw = parseYaml(header[1]) ?? {}
   } catch (e) {
-    throw new ErreurBloc(
+    throw new BlockError(
       `En-tête hub invalide : ${e instanceof Error ? e.message : String(e)}`,
     )
   }
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-    throw new ErreurBloc("L'en-tête hub attend un objet « nom: critère ».")
+    throw new BlockError("L'en-tête hub attend un objet « nom: critère ».")
   }
 
   const queries: Record<string, Criterion | AggregateCriterion> = {}
-  for (const [name, critere] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof critere !== 'object' || critere === null || Array.isArray(critere)) {
-      throw new ErreurBloc(`La requête « ${name} » attend un objet.`)
+  for (const [name, criterion] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof criterion !== 'object' || criterion === null || Array.isArray(criterion)) {
+      throw new BlockError(`La requête « ${name} » attend un objet.`)
     }
-    queries[name] = construireCritere(critere as Record<string, unknown>)
+    queries[name] = parseCriterion(criterion as Record<string, unknown>)
   }
   return { code: corps, langage, queries, end }
 }
@@ -254,14 +254,14 @@ export function splitRender(content: string, base?: string): Segment[] {
       else {
         segments.push(
           isHub
-            ? { genre: 'hub', block: analyserBloc(m[2]) }
+            ? { genre: 'hub', block: parseBlock(m[2]) }
             : { genre: 'cellule', cell: parseCell(info, m[2], end) },
         )
       }
     } catch (e) {
       segments.push({
         genre: 'erreur',
-        message: e instanceof ErreurBloc ? e.message : String(e),
+        message: e instanceof BlockError ? e.message : String(e),
         source: m[2].trim(),
       })
     }
@@ -295,7 +295,7 @@ export function render(content: string, base?: string): string {
       if (s.genre === 'mermaid')
         return `<pre><code>${escapeHtml(s.source)}</code></pre>`
       if (s.genre === 'hub') {
-        return `<pre><code>${escapeHtml(JSON.stringify(s.block.critere, null, 2))}</code></pre>`
+        return `<pre><code>${escapeHtml(JSON.stringify(s.block.criterion, null, 2))}</code></pre>`
       }
       return `<pre><code>${escapeHtml(s.source)}</code></pre>`
     })

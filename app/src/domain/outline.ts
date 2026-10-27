@@ -55,7 +55,7 @@ export function splitSections(markdown: string): NoteSection[] {
   const lignes = markdown.split('\n')
   const sections: NoteSection[] = []
   let courante: NoteSection = {
-    id: 'preambule',
+    id: 'preamble',
     level: 0,
     header: '',
     corps: '',

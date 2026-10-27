@@ -36,7 +36,7 @@ const TASK = /^\s*(?:[-*+]|\d+[.)])\s+\[ \]/m
 const TASK_COUNT = /^\s*(?:[-*+]|\d+[.)])\s+\[[ xX]\]/gm
 const TAG_INLINE = /(?:^|\s)#([\w-]{2,})/g
 
-const dossierDe = (id: string): string => (id.includes('/') ? id.split('/')[0] : '')
+const folderOf = (id: string): string => (id.includes('/') ? id.split('/')[0] : '')
 
 /** Reads the vault without changing anything. */
 export function survey(notes: RawNote[]): Survey {
@@ -50,7 +50,7 @@ export function survey(notes: RawNote[]): Survey {
     if (data.type) deja++
     if (TASK.test(content)) withTasks++
 
-    const d = dossierDe(n.id)
+    const d = folderOf(n.id)
     if (d) dossiers.set(d, (dossiers.get(d) ?? 0) + 1)
 
     const vus = new Set<string>()
@@ -114,7 +114,7 @@ export function propose(notes: RawNote[], seuilTaches = 3): Proposal[] {
     const { data, content } = split(n.contenu)
     if (data.type) continue
 
-    const dossier = dossierDe(n.id).toLowerCase()
+    const dossier = folderOf(n.id).toLowerCase()
 
     if (MEETING_FOLDERS.includes(dossier) || DATE_NAME.test(n.id)) {
       out.push({ id: n.id, type: 'reunion', motif: 'import.motif.reunion' })

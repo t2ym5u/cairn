@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { analyserBloc, ErreurBloc, estAgrege } from './hub'
+import { parseBlock, BlockError, isAggregate } from './hub'
 
-const parse = (y: string) => analyserBloc(y)
+const parse = (y: string) => parseBlock(y)
 
-describe('analyserBloc', () => {
+describe('parseBlock', () => {
   it('rend la vue table par défaut', () => {
     expect(parse('types: [action]').view).toBe('table')
   })
 
   it('accepte une chaîne là où une liste est attendue', () => {
-    expect(parse('types: action').critere).toMatchObject({ types: ['action'] })
+    expect(parse('types: action').criterion).toMatchObject({ types: ['action'] })
   })
 
   it("rejette une clé inconnue plutôt que de l'ignorer", () => {
@@ -37,7 +37,7 @@ describe('analyserBloc', () => {
 
   it('exige « sur » pour tout agrégat autre que compte', () => {
     expect(() => parse('grouperPar: projet\nagregat: somme')).toThrow(/exige un champ/)
-    expect(parse('grouperPar: projet').critere).toMatchObject({ agregat: 'compte' })
+    expect(parse('grouperPar: projet').criterion).toMatchObject({ agregat: 'compte' })
   })
 
   it('rejette une limite non entière', () => {
@@ -46,7 +46,7 @@ describe('analyserBloc', () => {
   })
 
   it('signale un YAML invalide avec un message affichable', () => {
-    expect(() => parse('titre: [non fermé')).toThrow(ErreurBloc)
+    expect(() => parse('titre: [non fermé')).toThrow(BlockError)
   })
 
   it("rejette autre chose qu'un objet", () => {
@@ -62,7 +62,7 @@ grouperPar: statut
 depuis: {champ: cree, valeur: 2026-01-01}
 `)
     expect(b.title).toBe('Actions par statut')
-    expect(b.critere).toMatchObject({
+    expect(b.criterion).toMatchObject({
       types: ['action'],
       grouperPar: 'statut',
       agregat: 'compte',
@@ -73,22 +73,22 @@ depuis: {champ: cree, valeur: 2026-01-01}
 
 describe('la vue gantt', () => {
   it('est acceptée comme les autres', () => {
-    const b = analyserBloc('titre: Planning\nvue: gantt\ntypes: [projet]')
+    const b = parseBlock('titre: Planning\nvue: gantt\ntypes: [projet]')
     expect(b.view).toBe('gantt')
   })
 
   it("n'est pas une vue agrégée : elle travaille sur des entités", () => {
-    const b = analyserBloc('vue: gantt\ntypes: [projet]')
-    expect(estAgrege(b.critere)).toBe(false)
+    const b = parseBlock('vue: gantt\ntypes: [projet]')
+    expect(isAggregate(b.criterion)).toBe(false)
   })
 })
 
 describe('les vues de disposition', () => {
   for (const vue of ['calendrier', 'kanban', 'chronologie'] as const) {
     it(`accepte « ${vue} » et la laisse travailler sur des entités`, () => {
-      const b = analyserBloc(`vue: ${vue}\ntypes: [action]`)
+      const b = parseBlock(`vue: ${vue}\ntypes: [action]`)
       expect(b.view).toBe(vue)
-      expect(estAgrege(b.critere)).toBe(false)
+      expect(isAggregate(b.criterion)).toBe(false)
     })
   }
 
@@ -96,15 +96,15 @@ describe('les vues de disposition', () => {
   // c'est ce que l'utilisateur tape, et la traduction vers le champ d'entité
   // se fait à la lecture, par `readField`.
   it('donne au kanban le statut comme colonne par défaut', () => {
-    expect(analyserBloc('vue: kanban\ntypes: [action]').colonnesPar).toBe('statut')
+    expect(parseBlock('vue: kanban\ntypes: [action]').colonnesPar).toBe('statut')
   })
 
   it('accepte un autre champ de colonne, et refuse un champ inconnu', () => {
-    expect(analyserBloc('vue: kanban\ncolonnesPar: projet').colonnesPar).toBe('projet')
-    expect(() => analyserBloc('vue: kanban\ncolonnesPar: inconnu')).toThrow(ErreurBloc)
+    expect(parseBlock('vue: kanban\ncolonnesPar: projet').colonnesPar).toBe('projet')
+    expect(() => parseBlock('vue: kanban\ncolonnesPar: inconnu')).toThrow(BlockError)
   })
 
   it('ne pose `colonnesPar` que sur le kanban', () => {
-    expect(analyserBloc('vue: table\ntypes: [action]').colonnesPar).toBeUndefined()
+    expect(parseBlock('vue: table\ntypes: [action]').colonnesPar).toBeUndefined()
   })
 })

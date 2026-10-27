@@ -31,7 +31,7 @@ export interface FormatRules {
   finDeFichier: boolean
 }
 
-export const REGLES_PAR_DEFAUT: FormatRules = {
+export const DEFAULT_RULES: FormatRules = {
   puces: true,
   espacesFinaux: true,
   lignesVides: true,
@@ -39,10 +39,10 @@ export const REGLES_PAR_DEFAUT: FormatRules = {
   finDeFichier: true,
 }
 
-const DELIMITEUR_YAML = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/
+const YAML_DELIMITER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/
 const CODE_FENCE = /^\s{0,3}(`{3,}|~{3,})/
 const TITRE = /^#{1,6}\s/
-const PUCE = /^(\s*)([*+])(\s+)/
+const BULLET = /^(\s*)([*+])(\s+)/
 
 /**
  * A hard line break: two or more spaces ending a line that has content **and
@@ -52,21 +52,21 @@ const PUCE = /^(\s*)([*+])(\s+)/
  * join two lines the author kept apart — but trailing spaces before a blank
  * line separate nothing, and are just dirt.
  */
-const FIN_ESPACEE = /\S {2,}$/
+const TRAILING_SPACE = /\S {2,}$/
 
-const retourDur = (lignes: string[], i: number): boolean =>
-  FIN_ESPACEE.test(lignes[i]) && !!lignes[i + 1]?.trim()
+const hardBreak = (lignes: string[], i: number): boolean =>
+  TRAILING_SPACE.test(lignes[i]) && !!lignes[i + 1]?.trim()
 
 /** Splits the frontmatter off, so no rule can reach it. */
 function separer(markdown: string): { header: string; corps: string } {
-  const m = markdown.match(DELIMITEUR_YAML)
+  const m = markdown.match(YAML_DELIMITER)
   return m
     ? { header: m[0], corps: markdown.slice(m[0].length) }
     : { header: '', corps: markdown }
 }
 
 /** Marks each line of the body: inside a fence, or not. */
-function horsCloture(lignes: string[]): boolean[] {
+function outsideFence(lignes: string[]): boolean[] {
   const out: boolean[] = []
   let cloture: string | null = null
   for (const ligne of lignes) {
@@ -85,19 +85,19 @@ function horsCloture(lignes: string[]): boolean[] {
 
 export function formater(
   markdown: string,
-  regles: FormatRules = REGLES_PAR_DEFAUT,
+  regles: FormatRules = DEFAULT_RULES,
 ): string {
   const { header, corps } = separer(markdown)
   let lignes = corps.split('\n')
-  const libre = horsCloture(lignes)
+  const libre = outsideFence(lignes)
 
   lignes = lignes.map((ligne, i) => {
     if (!libre[i]) return ligne
     let out = ligne
     if (regles.espacesFinaux) {
-      out = retourDur(lignes, i) ? out.replace(/ +$/, '  ') : out.replace(/\s+$/, '')
+      out = hardBreak(lignes, i) ? out.replace(/ +$/, '  ') : out.replace(/\s+$/, '')
     }
-    if (regles.puces) out = out.replace(PUCE, '$1-$3')
+    if (regles.puces) out = out.replace(BULLET, '$1-$3')
     return out
   })
 
@@ -105,8 +105,8 @@ export function formater(
     const gardees: string[] = []
     for (let i = 0; i < lignes.length; i++) {
       const vide = libre[i] && !lignes[i].trim()
-      const videAvant = gardees.length > 0 && !gardees.at(-1)!.trim()
-      if (vide && videAvant && libre[i - 1]) continue
+      const blankBefore = gardees.length > 0 && !gardees.at(-1)!.trim()
+      if (vide && blankBefore && libre[i - 1]) continue
       gardees.push(lignes[i])
     }
     lignes = gardees
@@ -115,12 +115,12 @@ export function formater(
   if (regles.titres) {
     const aere: string[] = []
     lignes.forEach((ligne, i) => {
-      const estTitre = libre[i] && TITRE.test(ligne)
-      if (estTitre && aere.length && aere.at(-1)!.trim()) aere.push('')
+      const isHeading = libre[i] && TITRE.test(ligne)
+      if (isHeading && aere.length && aere.at(-1)!.trim()) aere.push('')
       aere.push(ligne)
-      if (estTitre) {
-        const suivante = lignes[i + 1]
-        if (suivante?.trim()) aere.push('')
+      if (isHeading) {
+        const next = lignes[i + 1]
+        if (next?.trim()) aere.push('')
       }
     })
     lignes = aere

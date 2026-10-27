@@ -23,7 +23,7 @@ import type { Platform } from '../ports'
  * adding a field for one feature does not change the host's signature for the
  * others.
  */
-export interface ContexteNote {
+export interface NoteContext {
   entity: Entity
   entities: Entity[]
   /** `apercu` | `edition` | `source`. Most contributions only show in preview. */
@@ -37,13 +37,13 @@ export interface ContexteNote {
 }
 
 /** A section rendered above the note body. */
-export interface ApportNote {
-  composant: Component
-  visible(c: ContexteNote): boolean
-  props(c: ContexteNote): Record<string, unknown>
+export interface NoteContribution {
+  component: Component
+  visible(c: NoteContext): boolean
+  props(c: NoteContext): Record<string, unknown>
 }
 
-export interface Fonctionnalite {
+export interface Feature {
   /** Stable identifier; also the folder name under `features/`. */
   id: string
   /** Translation key for the name shown in the settings panel. */
@@ -56,7 +56,7 @@ export interface Fonctionnalite {
    */
   reglage?: keyof Settings
   /** Section contributed to a note view, if any. */
-  note?: ApportNote
+  note?: NoteContribution
   /**
    * The feature's own messages, one catalogue per language.
    *
@@ -78,19 +78,19 @@ export interface Fonctionnalite {
 }
 
 /** Whether a feature is switched on in the given settings. */
-export const activee = (f: Fonctionnalite, r: Settings): boolean =>
+export const enabled = (f: Feature, r: Settings): boolean =>
   f.reglage === undefined || r[f.reglage] !== false
 
 /** The note sections to render, in registration order. */
-export function apportsNote(
-  features: Fonctionnalite[],
-  c: ContexteNote,
-): { id: string; composant: Component; props: Record<string, unknown> }[] {
+export function noteContributions(
+  features: Feature[],
+  c: NoteContext,
+): { id: string; component: Component; props: Record<string, unknown> }[] {
   return features
-    .filter((f) => f.note && activee(f, c.settings) && f.note.visible(c))
+    .filter((f) => f.note && enabled(f, c.settings) && f.note.visible(c))
     .map((f) => ({
       id: f.id,
-      composant: f.note!.composant,
+      component: f.note!.component,
       props: { ...f.note!.props(c), ...c.evenements },
     }))
 }

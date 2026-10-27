@@ -70,7 +70,7 @@ const limite = ref(5)
 const cadence = ref(7)
 
 /** A vault with nothing in it skips the migration step: there is nothing to migrate. */
-function suivante() {
+function next() {
   if (etape.value === 1) {
     limite.value = startingLimit(projets.value)
     etape.value = propositions.value.length ? 2 : 3
@@ -192,7 +192,7 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
         </div>
 
         <div class="mt-6 flex items-center gap-2">
-          <button :class="bouton" @click="suivante">{{ t('onboarding.suivant') }}</button>
+          <button :class="bouton" @click="next">{{ t('onboarding.suivant') }}</button>
           <button :class="secondaire" @click="emit('annuler')">
             {{ t('onboarding.changerDeCoffre') }}
           </button>
@@ -225,7 +225,7 @@ const secondaire = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-
       </ul>
 
       <div class="mt-5 flex items-center gap-2">
-        <button :class="bouton" @click="suivante">
+        <button :class="bouton" @click="next">
           {{ t('onboarding.typerRetenues', { n: acceptees.length }) }}
         </button>
         <button :class="secondaire" @click="retenues = new Set()">

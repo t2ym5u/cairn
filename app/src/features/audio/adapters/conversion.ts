@@ -5,13 +5,13 @@
  * dependency**. The webview's decoder reads the AAC produced by WKWebView just
  * as it reads the Opus produced elsewhere, which covers every recording format.
  */
-import { TAUX_WHISPER } from '../domain/wav'
+import { WHISPER_RATE } from '../domain/wav'
 import { ErreurAffichable } from '../../../domain/errors'
 
 export interface AudioDecode {
   echantillons: Float32Array
   /** Duration in seconds, used to estimate transcription progress. */
-  duree: number
+  duration: number
 }
 
 /**
@@ -21,7 +21,7 @@ export interface AudioDecode {
  * call's often sit on separate channels, and keeping only one would lose half
  * the conversation.
  */
-export async function versMono16k(octets: Uint8Array): Promise<AudioDecode> {
+export async function toMono16k(octets: Uint8Array): Promise<AudioDecode> {
   const context = new AudioContext()
   let decode: AudioBuffer
   try {
@@ -35,15 +35,15 @@ export async function versMono16k(octets: Uint8Array): Promise<AudioDecode> {
   }
   await context.close()
 
-  const longueur = Math.ceil(decode.duration * TAUX_WHISPER)
+  const longueur = Math.ceil(decode.duration * WHISPER_RATE)
   if (!longueur) throw new ErreurAffichable('erreur.enregistrementVide')
 
-  const hors = new OfflineAudioContext(1, longueur, TAUX_WHISPER)
+  const hors = new OfflineAudioContext(1, longueur, WHISPER_RATE)
   const source = hors.createBufferSource()
   source.buffer = decode
   source.connect(hors.destination)
   source.start()
   const rendu = await hors.startRendering()
 
-  return { echantillons: rendu.getChannelData(0), duree: decode.duration }
+  return { echantillons: rendu.getChannelData(0), duration: decode.duration }
 }

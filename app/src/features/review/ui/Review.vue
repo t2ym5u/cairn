@@ -13,14 +13,14 @@ import { computed, ref } from 'vue'
 import type { Entity, Project } from '../../../domain/types'
 import { isProject } from '../../../domain/types'
 import { useT } from '../../../ui/i18n-context'
-import { aRegler, revue, type Etape } from '../domain/review'
+import { toSettle, review, type Step } from '../domain/review'
 
 const props = defineProps<{
   entities: Entity[]
   seuilDormant: number
   limiteProjets: number
   /** ISO day of the last review, empty if there has never been one. */
-  derniere: string
+  last: string
 }>()
 const emit = defineEmits<{
   /** Applies a patch to one entity. */
@@ -32,7 +32,7 @@ const emit = defineEmits<{
 const t = useT()
 
 const groupes = computed(() =>
-  revue(props.entities, {
+  review(props.entities, {
     seuilDormant: props.seuilDormant,
     limiteProjets: props.limiteProjets,
   }),
@@ -67,14 +67,14 @@ const champ =
   'rounded border border-forte bg-transparent px-1.5 py-0.5 text-xs outline-none'
 const bouton = 'rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol'
 
-function suivante() {
+function next() {
   if (etape.value < groupes.value.length - 1) etape.value++
 }
 function precedente() {
   if (etape.value > 0) etape.value--
 }
 
-const libelle = (e: Etape) => t(`review.etape.${e}`)
+const libelle = (e: Step) => t(`review.etape.${e}`)
 </script>
 
 <template>
@@ -103,7 +103,7 @@ const libelle = (e: Etape) => t(`review.etape.${e}`)
           {{ t('review.avancement', { n: etape + 1, total: groupes.length }) }}
         </span>
         <span class="ml-auto text-xs tabular-nums text-faible">
-          {{ t('review.resteARegler', { n: aRegler(groupes) }) }}
+          {{ t('review.resteARegler', { n: toSettle(groupes) }) }}
         </span>
       </div>
 
@@ -238,9 +238,9 @@ const libelle = (e: Etape) => t(`review.etape.${e}`)
           <button
             v-if="etape < groupes.length - 1"
             class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90"
-            @click="suivante"
+            @click="next"
           >
-            {{ t('review.suivante') }}
+            {{ t('review.next') }}
           </button>
           <button
             v-else
@@ -249,8 +249,8 @@ const libelle = (e: Etape) => t(`review.etape.${e}`)
           >
             {{ t('review.terminer') }}
           </button>
-          <span v-if="derniere" class="ml-auto text-xs text-faible">
-            {{ t('review.derniere', { date: derniere }) }}
+          <span v-if="last" class="ml-auto text-xs text-faible">
+            {{ t('review.last', { date: last }) }}
           </span>
         </div>
       </section>

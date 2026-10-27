@@ -162,7 +162,7 @@ describe('byDay', () => {
     id: start,
     title: 'RDV',
     start,
-    journeeEntiere: false,
+    allDay: false,
     calendrier: 'Pro',
   })
 
@@ -213,7 +213,7 @@ describe('monthGrid', () => {
     const g = monthGrid(new Date('2026-10-15T12:00:00'))
     // 1 October 2026 is a Thursday: the grid starts on Monday 28 September.
     expect(isoDay(g.start)).toBe('2026-09-28')
-    expect(g.nbJours).toBe(42)
+    expect(g.dayCount).toBe(42)
   })
 
   it('couvre un mois commençant un lundi sans semaine vide en tête', () => {

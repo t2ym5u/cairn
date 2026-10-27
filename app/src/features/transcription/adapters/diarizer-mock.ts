@@ -1,5 +1,5 @@
 /** Two speakers alternating every ten seconds: enough to exercise the UI. */
-import type { TourParole } from '../domain/diarization'
+import type { SpeakerTurn } from '../domain/diarization'
 import type { DiarizerPort } from '../../../ports'
 
 export const mockDiarizer: DiarizerPort = {
@@ -7,7 +7,7 @@ export const mockDiarizer: DiarizerPort = {
     return true
   },
   async segmenter() {
-    const tours: TourParole[] = []
+    const tours: SpeakerTurn[] = []
     for (let i = 0; i < 12; i++) {
       tours.push({
         start: i * 10,

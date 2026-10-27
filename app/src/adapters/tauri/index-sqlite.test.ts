@@ -23,12 +23,12 @@ let brute: DatabaseSync
  * notamment — donc on reconstruit la liste dans l'ordre des occurrences.
  */
 function place(sql: string, params: unknown[]): [string, unknown[]] {
-  const ordonnes: unknown[] = []
+  const ordered: unknown[] = []
   const out = sql.replace(/\$(\d+)/g, (_m, n: string) => {
-    ordonnes.push(params[Number(n) - 1])
+    ordered.push(params[Number(n) - 1])
     return '?'
   })
-  return [out, ordonnes]
+  return [out, ordered]
 }
 
 const lisible = (v: unknown) =>
@@ -39,13 +39,13 @@ vi.mock('@tauri-apps/plugin-sql', () => ({
     load: async () => ({
       execute: async (sql: string, params: unknown[] = []) => {
         const [q, p] = place(sql, params)
-        brute.prepare(q).run(...(p.map(versSql) as never[]))
+        brute.prepare(q).run(...(p.map(toSql) as never[]))
       },
       select: async (sql: string, params: unknown[] = []) => {
         const [q, p] = place(sql, params)
         return brute
           .prepare(q)
-          .all(...(p.map(versSql) as never[]))
+          .all(...(p.map(toSql) as never[]))
           .map((r: Record<string, unknown>) =>
             Object.fromEntries(Object.entries(r).map(([k, v]) => [k, lisible(v)])),
           )
@@ -55,7 +55,7 @@ vi.mock('@tauri-apps/plugin-sql', () => ({
 }))
 
 /** Les tableaux d'octets voyagent en BLOB ; le reste tel quel. */
-const versSql = (v: unknown) =>
+const toSql = (v: unknown) =>
   Array.isArray(v) ? new Uint8Array(v as number[]) : (v as never)
 
 const { SqliteIndex } = await import('./index-sqlite')
@@ -246,10 +246,10 @@ describe('embeddings', () => {
   })
 
   /**
-   * Les vecteurs survivent à une reconstruction : recalculer une
-   * transcription entière coûte des minutes. Seuls les orphelins partent.
+   * Les vectors survivent à une reconstruction : recalculer une
+   * transcription entière coûte des minutes. Seuls les orphans partent.
    */
-  it('survit à une reconstruction, sauf les orphelins', async () => {
+  it('survit à une reconstruction, sauf les orphans', async () => {
     const i = await index([
       note('a.md', 'type: note\ntitre: A'),
       note('b.md', 'type: note\ntitre: B'),

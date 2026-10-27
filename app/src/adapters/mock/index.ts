@@ -19,12 +19,12 @@ import type {
   ShellPort,
   TranscriberPort,
 } from '../../ports'
-import { CaptureAudio } from '../../features/audio/adapters/capture'
+import { AudioCapture } from '../../features/audio/adapters/capture'
 import { MockVault } from './vault'
 import { MockJournal } from '../../features/journal/adapters/journal-mock'
 import { mockDiarizer } from '../../features/transcription/adapters/diarizer-mock'
 import { ErreurAffichable } from '../../domain/errors'
-import { plusProches } from '../../features/semantic/domain/embedding'
+import { nearest } from '../../features/semantic/domain/embedding'
 import { mockEmbedder } from '../../features/semantic/adapters/embedder-mock'
 
 const absent = (quoi: string) => (): never => {
@@ -48,14 +48,14 @@ class MockIndex implements IndexPort {
   async without(id: string) {
     this.#entities = this.#entities.filter((e) => e.id !== id)
   }
-  async chercher(critere: Criterion): Promise<SearchHit[]> {
-    const q = critere.text?.toLowerCase().trim()
+  async chercher(criterion: Criterion): Promise<SearchHit[]> {
+    const q = criterion.text?.toLowerCase().trim()
     let r = this.#entities
-    if (critere.types?.length) r = r.filter((e) => critere.types!.includes(e.type))
-    if (critere.project)
-      r = r.filter((e) => (e as { project?: string }).project === critere.project)
-    if (critere.tags?.length)
-      r = r.filter((e) => critere.tags!.some((t) => e.tags.includes(t)))
+    if (criterion.types?.length) r = r.filter((e) => criterion.types!.includes(e.type))
+    if (criterion.project)
+      r = r.filter((e) => (e as { project?: string }).project === criterion.project)
+    if (criterion.tags?.length)
+      r = r.filter((e) => criterion.tags!.some((t) => e.tags.includes(t)))
     if (q) {
       // Titre, content **et** tags, comme l'index FTS5.
       r = r.filter(
@@ -66,24 +66,24 @@ class MockIndex implements IndexPort {
       )
     }
     return r
-      .slice(0, critere.limite ?? 50)
+      .slice(0, criterion.limite ?? 50)
       .map((entity) => ({ entity, score: entity.title.toLowerCase() === q ? 1 : 0.5 }))
   }
-  async agreger(critere: AggregateCriterion): Promise<Group[]> {
-    const rows = (await this.chercher({ ...critere, limite: 10_000 })).map(
+  async agreger(criterion: AggregateCriterion): Promise<Group[]> {
+    const rows = (await this.chercher({ ...criterion, limite: 10_000 })).map(
       (r) => r.entity,
     )
     const buckets = new Map<string | null, number[]>()
     for (const e of rows) {
-      const key = (e as unknown as Record<string, unknown>)[critere.grouperPar]
+      const key = (e as unknown as Record<string, unknown>)[criterion.grouperPar]
       const k = key === undefined || key === null ? null : String(key)
-      const raw = critere.sur
-        ? Number((e as unknown as Record<string, unknown>)[critere.sur])
+      const raw = criterion.sur
+        ? Number((e as unknown as Record<string, unknown>)[criterion.sur])
         : 1
       buckets.set(k, [...(buckets.get(k) ?? []), Number.isFinite(raw) ? raw : 0])
     }
     const reduire = (v: number[]): number => {
-      switch (critere.agregat ?? 'compte') {
+      switch (criterion.agregat ?? 'compte') {
         case 'somme':
           return v.reduce((a, b) => a + b, 0)
         case 'moyenne':
@@ -99,29 +99,29 @@ class MockIndex implements IndexPort {
     return [...buckets]
       .map(([key, v]) => ({ key, value: reduire(v) }))
       .sort((a, b) => b.value - a.value)
-      .slice(0, critere.limite ?? 100)
+      .slice(0, criterion.limite ?? 100)
   }
 
-  /** Les vecteurs du coffre factice, en mémoire : pas de SQLite à simuler. */
-  readonly vecteurs = new Map<
+  /** Les vectors du coffre factice, en mémoire : pas de SQLite à simuler. */
+  readonly vectors = new Map<
     string,
     { vecteur: Float32Array; modele: string; maj: string }
   >()
 
   async majEmbedding(id: string, vecteur: Float32Array, modele: string, maj: string) {
-    this.vecteurs.set(id, { vecteur, modele, maj })
+    this.vectors.set(id, { vecteur, modele, maj })
   }
 
   async etatEmbeddings() {
     return Object.fromEntries(
-      [...this.vecteurs].map(([id, v]) => [id, { modele: v.modele, maj: v.maj }]),
+      [...this.vectors].map(([id, v]) => [id, { modele: v.modele, maj: v.maj }]),
     )
   }
 
   async chercherSemantique(vecteur: Float32Array, limite = 20): Promise<SearchHit[]> {
-    const voisins = plusProches(
+    const voisins = nearest(
       vecteur,
-      [...this.vecteurs].map(([id, v]) => ({ id, vecteur: v.vecteur })),
+      [...this.vectors].map(([id, v]) => ({ id, vecteur: v.vecteur })),
       limite,
     )
     const out: SearchHit[] = []
@@ -161,22 +161,22 @@ const mockCapture: CapturePort = {
   desactiver: async () => {},
 }
 
-const mockCalendrier: CalendarPort = { recuperer: absent('Calendrier') }
+const mockCalendar: CalendarPort = { recuperer: absent('Calendrier') }
 
-export function creerMockPlatform(): Platform {
+export function createMockPlatform(): Platform {
   const vault = new MockVault()
   return {
     vault,
     index: new MockIndex(),
     // Capture works in a browser too — only writing the file fails, and it must
     // fail loudly.
-    audio: new CaptureAudio((path, octets) => vault.ecrireBinaire(path, octets)),
+    audio: new AudioCapture((path, octets) => vault.ecrireBinaire(path, octets)),
     transcriber: mockTranscriber,
     extractor: mockExtractor,
     shell: mockShell,
     runner: mockRunner,
     capture: mockCapture,
-    calendrier: mockCalendrier,
+    calendrier: mockCalendar,
     journal: new MockJournal(),
     embedder: mockEmbedder,
     diarizer: mockDiarizer,

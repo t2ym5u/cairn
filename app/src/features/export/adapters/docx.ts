@@ -23,13 +23,13 @@ import {
   TextRun,
   WidthType,
 } from 'docx'
-import type { DocumentExport } from '../domain/document'
-import { enBlocs, enFragments, type Bloc, type Fragment } from '../domain/docx-model'
+import type { ExportDocument } from '../domain/document'
+import { toBlocks, toFragments, type Bloc, type Fragment } from '../domain/docx-model'
 
 const PALETTE = { encre: '111111', doux: '666666', trait: 'DDDDDD', fond: 'F7F7F7' }
 
 const runs = (texte: string, extra: Partial<Fragment> = {}): TextRun[] =>
-  enFragments(texte).map(
+  toFragments(texte).map(
     (f) =>
       new TextRun({
         text: f.texte,
@@ -40,7 +40,7 @@ const runs = (texte: string, extra: Partial<Fragment> = {}): TextRun[] =>
       }),
   )
 
-const NIVEAUX = [
+const LEVELS = [
   HeadingLevel.HEADING_1,
   HeadingLevel.HEADING_2,
   HeadingLevel.HEADING_3,
@@ -49,13 +49,13 @@ const NIVEAUX = [
   HeadingLevel.HEADING_6,
 ]
 
-function versParagraphes(bloc: Bloc): (Paragraph | Table)[] {
+function toParagraphs(bloc: Bloc): (Paragraph | Table)[] {
   switch (bloc.genre) {
     case 'titre':
       return [
         new Paragraph({
           children: runs(bloc.texte),
-          heading: NIVEAUX[Math.min(bloc.niveau, 6) - 1],
+          heading: LEVELS[Math.min(bloc.niveau, 6) - 1],
           spacing: { before: 240, after: 120 },
           // Un titre seul en pied de page est la marque d'un document
           // que personne n'a mis en forme.
@@ -151,7 +151,7 @@ function versParagraphes(bloc: Bloc): (Paragraph | Table)[] {
 }
 
 /** Builds the `.docx` and returns its bytes. */
-export async function versDocx(doc: DocumentExport): Promise<Uint8Array> {
+export async function toDocx(doc: ExportDocument): Promise<Uint8Array> {
   const enfants: (Paragraph | Table)[] = [
     new Paragraph({
       children: [new TextRun({ text: doc.titre, bold: true, size: 44 })],
@@ -188,12 +188,12 @@ export async function versDocx(doc: DocumentExport): Promise<Uint8Array> {
     enfants.push(
       new Paragraph({
         children: runs(s.titre),
-        heading: NIVEAUX[Math.min(s.niveau, 6) - 1],
+        heading: LEVELS[Math.min(s.niveau, 6) - 1],
         spacing: { before: 280, after: 120 },
         keepNext: true,
       }),
     )
-    for (const bloc of enBlocs(s.corps)) enfants.push(...versParagraphes(bloc))
+    for (const bloc of toBlocks(s.corps)) enfants.push(...toParagraphs(bloc))
   }
 
   const document = new Document({

@@ -8,15 +8,15 @@ import {
   shallowRef,
   watch,
 } from 'vue'
-import { creerPlatform } from './adapters'
+import { createPlatform } from './adapters'
 import { tagInventory, renameTag } from './domain/fields'
 import { fusionner, reconcileTabs, without } from './domain/vault'
 import {
-  analyserIcs,
-  doitRafraichir,
-  type EvenementCalendrier,
+  parseIcs,
+  needsRefresh,
+  type CalendarEvent,
 } from './features/calendar/domain/calendar'
-import { corpsAction, type Esquisse } from './features/extraction/domain/entities'
+import { actionBody, type Draft } from './features/extraction/domain/entities'
 import { attachmentPath, attachmentMarkdown } from './domain/attachments'
 import { applyTemplate, templates as survey, blockTemplates } from './domain/templates'
 import { demoVault } from './domain/demo'
@@ -30,7 +30,7 @@ import {
 } from './domain/creation'
 import { replaceLinks } from './domain/rename'
 import type { Entity, Meeting, EntityType } from './domain/types'
-import { decrire, dossierDe } from './features/journal/domain/journal'
+import { describeOperation, folderOf } from './features/journal/domain/journal'
 import {
   apply,
   load,
@@ -64,10 +64,10 @@ import { toEntity, toFile } from './domain/frontmatter'
 import { formater } from './features/formatting/domain/format'
 import fr from './i18n/fr'
 import { messageDe } from './domain/errors'
-import { estRefus, reparation } from './features/journal/domain/undo'
-import { relancer, type Recurrente } from './features/recurrence/domain/recurrence'
-import { cheminArchive, estArchivee } from './features/housekeeping/domain/archive'
-import { orphelins as chercherOrphelins } from './features/housekeeping/domain/orphans'
+import { isRefusal, repair } from './features/journal/domain/undo'
+import { respawn, type Recurring } from './features/recurrence/domain/recurrence'
+import { archivePath, isArchived } from './features/housekeeping/domain/archive'
+import { orphans as chercherOrphelins } from './features/housekeeping/domain/orphans'
 import Entretien from './features/housekeeping/ui/Housekeeping.vue'
 import Revue from './features/review/ui/Review.vue'
 import { canOpenProject, type Refusal } from './domain/creation'
@@ -141,7 +141,7 @@ const entitesVisibles = computed(() => {
 
 type VuePrincipale =
   | 'tableau'
-  | 'revue'
+  | 'review'
   | 'agenda'
   | 'gantt'
   | 'decisions'
@@ -153,7 +153,7 @@ const vuePrincipale = ref<VuePrincipale>('tableau')
 function navigate(v: VuePrincipale) {
   vuePrincipale.value = v
   active.value = undefined
-  // Le relevé des orphelins parcourt tout le coffre : on ne le fait qu'en
+  // Le relevé des orphans parcourt tout le coffre : on ne le fait qu'en
   // arrivant sur la vue qui l'affiche.
   if (v === 'entretien') void relerverOrphelins()
 }
@@ -343,12 +343,12 @@ async function ecrire(entity: Entity) {
       ? { ...entity, content: formater(entity.content, settings.value.formatRules) }
       : entity
     /*
-     * Une note récurrente réglée **repart** à sa date suivante au lieu de
+     * Une note récurrente réglée **repart** à sa date next au lieu de
      * disparaître. Fait ici, sur le chemin unique de l'écriture : cocher
      * depuis l'aperçu ou changer le statut dans les propriétés doivent avoir
      * le même effet.
      */
-    const suite = relancer(propre as unknown as Recurrente)
+    const suite = respawn(propre as unknown as Recurring)
     const ecrite = await platform.value!.vault.write(
       suite ? ({ ...propre, ...suite } as Entity) : propre,
     )
@@ -437,7 +437,7 @@ function surRaccourci(e: KeyboardEvent) {
 
 onMounted(async () => {
   window.addEventListener('keydown', surRaccourci)
-  const { platform: p, natif: n } = await creerPlatform()
+  const { platform: p, natif: n } = await createPlatform()
   platform.value = p
   natif.value = n
   const vault = settings.value.vaults.find((c) => c.id === settings.value.coffreActif)
@@ -658,7 +658,7 @@ async function adopterCoffre(path: string) {
  * an action coming out of a meeting entered no indicator at all. Each entity
  * points back to its meeting and inherits its project.
  */
-async function creerDepuisExtraction(meeting: Meeting, drafts: Esquisse[]) {
+async function creerDepuisExtraction(meeting: Meeting, drafts: Draft[]) {
   try {
     const plat = platform.value!
     const project = meeting.projects[0]
@@ -682,7 +682,7 @@ async function creerDepuisExtraction(meeting: Meeting, drafts: Esquisse[]) {
               meeting: meeting.id,
               project,
               due: draft.due,
-              content: corpsAction(draft, meeting),
+              content: actionBody(draft, meeting),
             }
           : {
               ...base,
@@ -748,16 +748,16 @@ async function annulerDerniere(): Promise<string | null> {
   const plat = platform.value!
   const entrees = await plat.journal.lire()
   const existe = (id: string) => entities.value.some((e) => e.id === id)
-  const r = reparation(entrees, existe)
+  const r = repair(entrees, existe)
 
-  if (estRefus(r)) return r.raison
+  if (isRefusal(r)) return r.raison
 
   try {
     switch (r.kind) {
       case 'renommer': {
         const note = entities.value.find((e) => e.id === r.de)
         if (!note) return 'perime'
-        await renommerNote(note, fileName(r.vers), dossierDe(r.vers) || undefined)
+        await renommerNote(note, fileName(r.vers), folderOf(r.vers) || undefined)
         break
       }
       case 'recreer': {
@@ -790,7 +790,7 @@ async function annulerDerniere(): Promise<string | null> {
     }
     void plat.journal.consigner({
       kind: 'undo',
-      quoi: decrire(entrees.at(-1)!.op),
+      quoi: describeOperation(entrees.at(-1)!.op),
     })
     error.value = undefined
     return null
@@ -853,7 +853,7 @@ async function libererProjet(id: string) {
   reprendre?.()
 }
 
-/* ----------------------------------------------------------------- revue */
+/* ----------------------------------------------------------------- review */
 
 /**
  * Settles one item of the review.
@@ -885,7 +885,7 @@ function terminerRevue() {
 
 /* ------------------------------------------------------------- entretien */
 
-const orphelins = ref<string[]>([])
+const orphans = ref<string[]>([])
 
 /**
  * Lists attachments nothing points at.
@@ -896,7 +896,7 @@ const orphelins = ref<string[]>([])
 async function relerverOrphelins() {
   try {
     const fichiers = await platform.value!.vault.listerFichiers()
-    orphelins.value = chercherOrphelins(
+    orphans.value = chercherOrphelins(
       fichiers,
       entities.value.map((e) => e.content),
       entities.value
@@ -916,16 +916,16 @@ async function relerverOrphelins() {
 async function archiver(ids: string[]) {
   for (const id of ids) {
     const note = entities.value.find((e) => e.id === id)
-    if (!note || estArchivee(id)) continue
-    const cible = cheminArchive(id)
-    await renommerNote(note, note.title, dossierDe(cible) || undefined)
+    if (!note || isArchived(id)) continue
+    const cible = archivePath(id)
+    await renommerNote(note, note.title, folderOf(cible) || undefined)
   }
 }
 
 async function supprimerFichiers(chemins: string[]) {
   try {
     for (const chemin of chemins) await platform.value!.vault.remove(chemin)
-    orphelins.value = orphelins.value.filter((f) => !chemins.includes(f))
+    orphans.value = orphans.value.filter((f) => !chemins.includes(f))
     error.value = undefined
   } catch (e) {
     signaler(e)
@@ -994,7 +994,7 @@ async function renommerNote(entity: Entity, title: string, folder?: string) {
     }
 
     void plat.journal.consigner({
-      kind: dossierDe(entity.id) === dossierDe(newId) ? 'rename' : 'move',
+      kind: folderOf(entity.id) === folderOf(newId) ? 'rename' : 'move',
       id: entity.id,
       to: newId,
       links: reecrites,
@@ -1043,7 +1043,7 @@ async function renommerTagPartout(depuis: string, vers: string) {
 
 const tagsConnus = computed(() => tagInventory(entities.value).map((t) => t.tag))
 
-const evenementsCalendrier = ref<EvenementCalendrier[]>([])
+const evenementsCalendrier = ref<CalendarEvent[]>([])
 const erreursCalendrier = ref<string[]>([])
 /** Epoch of the last successful fetch, shown in the agenda. */
 const calendrierCharge = ref<number | null>(null)
@@ -1069,12 +1069,12 @@ async function rafraichirCalendriers() {
   const jusqu = new Date()
   jusqu.setMonth(jusqu.getMonth() + 2)
 
-  const tous: EvenementCalendrier[] = []
+  const tous: CalendarEvent[] = []
   const erreurs: string[] = []
   for (const c of activeOnes) {
     try {
       tous.push(
-        ...analyserIcs(await p.calendrier.recuperer(c.url), c.name, depuis, jusqu),
+        ...parseIcs(await p.calendrier.recuperer(c.url), c.name, depuis, jusqu),
       )
     } catch (e) {
       erreurs.push(`${c.name} : ${messageDe(e, t)}`)
@@ -1094,7 +1094,7 @@ async function rafraichirCalendriers() {
  */
 function peutEtreRafraichir() {
   if (
-    doitRafraichir(calendrierCharge.value, Date.now(), settings.value.calendrierMinutes)
+    needsRefresh(calendrierCharge.value, Date.now(), settings.value.calendrierMinutes)
   ) {
     void rafraichirCalendriers()
   }
@@ -1286,11 +1286,11 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           @choose="choose"
         />
         <Revue
-          v-else-if="vuePrincipale === 'revue'"
+          v-else-if="vuePrincipale === 'review'"
           :entities="entities"
           :seuil-dormant="settings.seuilDormant"
           :limite-projets="settings.limiteProjets"
-          :derniere="settings.derniereRevue"
+          :last="settings.derniereRevue"
           @regler="reglerDepuisRevue"
           @terminer="terminerRevue"
           @choose="choose"
@@ -1299,7 +1299,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         <Entretien
           v-else-if="vuePrincipale === 'entretien'"
           :entities="entities"
-          :orphelins="orphelins"
+          :orphans="orphans"
           :seuil="settings.seuilArchive"
           @archiver="archiver"
           @supprimer-fichiers="supprimerFichiers"
@@ -1322,7 +1322,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           v-else
           :entities="entitesVisibles"
           @choose="choose"
-          @revue="navigate('revue')"
+          @review="navigate('review')"
         >
           <Resume :entities="entitesVisibles" @agenda="navigate('agenda')" />
         </TableauDeBord>

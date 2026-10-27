@@ -1,8 +1,8 @@
-import type { Fonctionnalite } from '../types'
+import type { Feature } from '../types'
 import fr from './i18n/fr'
 import en from './i18n/en'
 
-export const diagrams: Fonctionnalite = {
+export const diagrams: Feature = {
   id: 'diagrams',
   label: 'diagrams.label',
   description: 'diagrams.description',

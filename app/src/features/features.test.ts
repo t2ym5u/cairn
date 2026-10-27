@@ -3,8 +3,8 @@ import permissions from '../../src-tauri/capabilities/default.json'
 import { DEFAULTS } from '../domain/settings'
 import { toEntity } from '../domain/frontmatter'
 import type { Entity, Meeting } from '../domain/types'
-import { FONCTIONNALITES } from './index'
-import { activee, apportsNote, type ContexteNote } from './types'
+import { FEATURES } from './index'
+import { enabled, noteContributions, type NoteContext } from './types'
 
 const reunion = (audio?: string): Meeting =>
   toEntity(
@@ -13,7 +13,7 @@ const reunion = (audio?: string): Meeting =>
     '2026-01-01',
   ) as Meeting
 
-const contexte = (over: Partial<ContexteNote> = {}): ContexteNote => ({
+const contexte = (over: Partial<NoteContext> = {}): NoteContext => ({
   entity: reunion('_audio/a.webm'),
   entities: [],
   mode: 'apercu',
@@ -26,12 +26,12 @@ const contexte = (over: Partial<ContexteNote> = {}): ContexteNote => ({
 
 describe('le registre', () => {
   it('n’a pas deux fonctionnalités du même freeId', () => {
-    const ids = FONCTIONNALITES.map((f) => f.id)
+    const ids = FEATURES.map((f) => f.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
   it('ne déclare que des réglages qui existent', () => {
-    for (const f of FONCTIONNALITES) {
+    for (const f of FEATURES) {
       if (f.reglage) expect(DEFAULTS).toHaveProperty(f.reglage)
     }
   })
@@ -47,7 +47,7 @@ describe('le registre', () => {
     const accordees = new Set(
       permissions.permissions.map((p) => (typeof p === 'string' ? p : p.identifier)),
     )
-    for (const f of FONCTIONNALITES) {
+    for (const f of FEATURES) {
       for (const p of f.permissions ?? []) {
         expect({ [f.id]: p, accordee: accordees.has(p) }).toEqual({
           [f.id]: p,
@@ -58,22 +58,22 @@ describe('le registre', () => {
   })
 })
 
-describe('activee', () => {
+describe('enabled', () => {
   it('une fonctionnalité sans réglage est toujours active', () => {
-    const calendrier = FONCTIONNALITES.find((f) => f.id === 'calendar')!
-    expect(activee(calendrier, DEFAULTS)).toBe(true)
+    const calendrier = FEATURES.find((f) => f.id === 'calendar')!
+    expect(enabled(calendrier, DEFAULTS)).toBe(true)
   })
 
   it('suit le réglage quand il y en a un', () => {
-    const t = FONCTIONNALITES.find((f) => f.id === 'transcription')!
-    expect(activee(t, DEFAULTS)).toBe(true)
-    expect(activee(t, { ...DEFAULTS, transcription: false })).toBe(false)
+    const t = FEATURES.find((f) => f.id === 'transcription')!
+    expect(enabled(t, DEFAULTS)).toBe(true)
+    expect(enabled(t, { ...DEFAULTS, transcription: false })).toBe(false)
   })
 })
 
-describe('apportsNote', () => {
+describe('noteContributions', () => {
   it('n’affiche la transcription que sur une réunion avec audio, en aperçu', () => {
-    const ids = (c: ContexteNote) => apportsNote(FONCTIONNALITES, c).map((a) => a.id)
+    const ids = (c: NoteContext) => noteContributions(FEATURES, c).map((a) => a.id)
 
     expect(ids(contexte())).toContain('transcription')
     expect(ids(contexte({ mode: 'edition' }))).not.toContain('transcription')
@@ -84,9 +84,9 @@ describe('apportsNote', () => {
   })
 
   it('n’affiche l’extraction qu’une fois la transcription écrite', () => {
-    const sans = apportsNote(FONCTIONNALITES, contexte()).map((a) => a.id)
-    const avec = apportsNote(
-      FONCTIONNALITES,
+    const sans = noteContributions(FEATURES, contexte()).map((a) => a.id)
+    const avec = noteContributions(
+      FEATURES,
       contexte({ transcription: 'du texte' }),
     ).map((a) => a.id)
     expect(sans).not.toContain('extraction')
@@ -98,7 +98,7 @@ describe('apportsNote', () => {
    * chaque fonctionnalité ajoutée, sans rien dire de ce qui compte ici.
    */
   it('respecte l’ordre du registre : transcrire avant d’extraire', () => {
-    const ids = apportsNote(FONCTIONNALITES, contexte({ transcription: 'du texte' })).map(
+    const ids = noteContributions(FEATURES, contexte({ transcription: 'du texte' })).map(
       (a) => a.id,
     )
     expect(ids.indexOf('transcription')).toBeLessThan(ids.indexOf('extraction'))
@@ -106,17 +106,17 @@ describe('apportsNote', () => {
   })
 
   it('retire ce qui est désactivé dans les réglages', () => {
-    const ids = apportsNote(
-      FONCTIONNALITES,
+    const ids = noteContributions(
+      FEATURES,
       contexte({ settings: { ...DEFAULTS, transcription: false } }),
     ).map((a) => a.id)
     expect(ids).not.toContain('transcription')
   })
 
-  it('joint les gestionnaires du host aux props du composant', () => {
+  it('joint les gestionnaires du host aux props du component', () => {
     const onTranscribed = () => {}
-    const apports = apportsNote(
-      FONCTIONNALITES,
+    const apports = noteContributions(
+      FEATURES,
       contexte({ evenements: { onTranscribed } }),
     )
     const a = apports.find((x) => x.id === 'transcription')!

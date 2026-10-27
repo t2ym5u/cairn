@@ -16,9 +16,9 @@ const fr: Messages = {
   'review.rienARglerAide':
     'Pas de capture en attente, pas de note en vrac, pas d’action sans date, pas de projet qui dort.',
   'review.terminer': 'Terminer la revue',
-  'review.suivante': 'Suivant',
+  'review.next': 'Suivant',
   'review.precedente': 'Précédent',
-  'review.derniere': 'dernière revue le {date}',
+  'review.last': 'dernière revue le {date}',
   'review.etape.inbox': 'Captures à trier',
   'review.etape.orphans': 'Notes rattachées à rien',
   'review.etape.sansEcheance': 'Actions sans date',
@@ -28,7 +28,7 @@ const fr: Messages = {
   'review.aide.inbox':
     'Une capture est une idée attrapée au vol. Elle devient une action, ou une note rattachée à un projet — mais elle ne reste pas là.',
   'review.aide.orphans':
-    'Une note qui ne se attachedTo à rien est la mesure la plus directe du fourre-tout. Rattache-la, ou assume-la comme référence.',
+    'Une note qui ne se rattache à rien est la mesure la plus directe du fourre-tout. Rattache-la, ou assume-la comme référence.',
   'review.aide.sansEcheance':
     'Une action sans date est une intention, pas un engagement. Donne-lui un jour, ou abandonne-la — les deux valent mieux que l’oubli.',
   'review.aide.attente':

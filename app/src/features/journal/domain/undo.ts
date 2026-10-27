@@ -12,7 +12,7 @@
  */
 import type { Entree, Operation } from './journal'
 
-export type Reparation =
+export type Repair =
   /** Rename the note back, and rewrite the links that followed it. */
   | { kind: 'renommer'; de: string; vers: string; liens: string[] }
   /** Recreate a deleted note from the content the log kept. */
@@ -38,13 +38,13 @@ export type Refusal =
  * something that has arrived since » — a check worth more than the feature
  * itself, because an undo that destroys is worse than no undo.
  */
-export function reparation(
+export function repair(
   entrees: Entree[],
   existe: (id: string) => boolean,
-): Reparation | Refusal {
-  const derniere = entrees.at(-1)
-  if (!derniere) return { raison: 'rien' }
-  const op = derniere.op
+): Repair | Refusal {
+  const last = entrees.at(-1)
+  if (!last) return { raison: 'rien' }
+  const op = last.op
 
   switch (op.kind) {
     case 'rename':
@@ -69,9 +69,9 @@ export function reparation(
     case 'extract': {
       // Only what still exists is removed: a note the user has since edited
       // and kept is theirs now.
-      const presentes = op.created.filter(existe)
-      if (!presentes.length) return { raison: 'perime', op }
-      return { kind: 'supprimer', ids: presentes }
+      const present = op.created.filter(existe)
+      if (!present.length) return { raison: 'perime', op }
+      return { kind: 'supprimer', ids: present }
     }
 
     // Creating a note and opening a vault are not mistakes to undo: deleting
@@ -83,4 +83,4 @@ export function reparation(
   }
 }
 
-export const estRefus = (r: Reparation | Refusal): r is Refusal => 'raison' in r
+export const isRefusal = (r: Repair | Refusal): r is Refusal => 'raison' in r

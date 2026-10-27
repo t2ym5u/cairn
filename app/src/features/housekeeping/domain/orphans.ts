@@ -31,7 +31,7 @@ function normaliser(brut: string): string | null {
 }
 
 /** Every vault file a note points at. */
-export function referencees(contenus: string[]): Set<string> {
+export function referenced(contenus: string[]): Set<string> {
   const out = new Set<string>()
   for (const contenu of contenus) {
     for (const motif of REFERENCES) {
@@ -51,12 +51,12 @@ export function referencees(contenus: string[]): Set<string> {
  * the `audio` frontmatter field, not through a link in the body, and listing
  * them all as orphans would bury the real ones.
  */
-export function orphelins(
+export function orphans(
   fichiers: string[],
   contenus: string[],
   audio: string[],
 ): string[] {
-  const vues = referencees(contenus)
+  const vues = referenced(contenus)
   const gardes = new Set(audio.map((a) => a.replace(/^\.?\//, '')))
   return fichiers
     .filter((f) => !vues.has(f))

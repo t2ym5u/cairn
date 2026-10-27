@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Entree, Operation } from './journal'
-import { estRefus, reparation } from './undo'
+import { isRefusal, repair } from './undo'
 
 const e = (op: Operation): Entree[] => [{ at: '2026-10-27T10:00:00.000Z', op }]
 const rien = () => false
@@ -12,7 +12,7 @@ const sauf =
 
 describe('rien à défaire', () => {
   it('refuse sur un journal vide', () => {
-    expect(reparation([], tout)).toEqual({ raison: 'rien' })
+    expect(repair([], tout)).toEqual({ raison: 'rien' })
   })
 })
 
@@ -20,7 +20,7 @@ describe('renommage', () => {
   const op: Operation = { kind: 'rename', id: 'a.md', to: 'b.md', links: ['x.md'] }
 
   it('remet la note à son nom, et les liens avec', () => {
-    expect(reparation(e(op), sauf('a.md'))).toEqual({
+    expect(repair(e(op), sauf('a.md'))).toEqual({
       kind: 'renommer',
       de: 'b.md',
       vers: 'a.md',
@@ -33,18 +33,18 @@ describe('renommage', () => {
    * détruit est pire que pas d'annulation.
    */
   it('refuse si une note porte à nouveau l’ancien nom', () => {
-    expect(reparation(e(op), tout)).toEqual({ raison: 'perime', op })
+    expect(repair(e(op), tout)).toEqual({ raison: 'perime', op })
   })
 
   it('refuse si la note renommée a disparu depuis', () => {
-    expect(reparation(e(op), rien)).toEqual({ raison: 'perime', op })
+    expect(repair(e(op), rien)).toEqual({ raison: 'perime', op })
   })
 })
 
 describe('suppression', () => {
   it('recrée la note depuis le contenu que le journal a gardé', () => {
     const op: Operation = { kind: 'delete', id: 'a.md', contenu: '# A\n' }
-    expect(reparation(e(op), rien)).toEqual({
+    expect(repair(e(op), rien)).toEqual({
       kind: 'recreer',
       id: 'a.md',
       contenu: '# A\n',
@@ -53,12 +53,12 @@ describe('suppression', () => {
 
   it('refuse si le journal n’a pas gardé le contenu', () => {
     const op: Operation = { kind: 'delete', id: 'a.md' }
-    expect(reparation(e(op), rien)).toEqual({ raison: 'irreversible', op })
+    expect(repair(e(op), rien)).toEqual({ raison: 'irreversible', op })
   })
 
   it('refuse si une note a repris l’freeId', () => {
     const op: Operation = { kind: 'delete', id: 'a.md', contenu: '# A\n' }
-    expect(reparation(e(op), tout)).toEqual({ raison: 'perime', op })
+    expect(repair(e(op), tout)).toEqual({ raison: 'perime', op })
   })
 })
 
@@ -70,7 +70,7 @@ describe('tags', () => {
       to: 'veille-techno',
       notes: ['a.md', 'b.md'],
     }
-    expect(reparation(e(op), tout)).toEqual({
+    expect(repair(e(op), tout)).toEqual({
       kind: 'retablirTag',
       tag: 'veille',
       retirer: 'veille-techno',
@@ -80,7 +80,7 @@ describe('tags', () => {
 
   it('défait une suppression : remet le tag, sans rien retirer', () => {
     const op: Operation = { kind: 'tag-delete', from: 'veille', notes: ['a.md'] }
-    expect(reparation(e(op), tout)).toEqual({
+    expect(repair(e(op), tout)).toEqual({
       kind: 'retablirTag',
       tag: 'veille',
       retirer: undefined,
@@ -93,16 +93,16 @@ describe('extraction', () => {
   const op: Operation = { kind: 'extract', meeting: 'r.md', created: ['a.md', 'b.md'] }
 
   it('supprime ce qu’elle a créé', () => {
-    expect(reparation(e(op), tout)).toEqual({ kind: 'supprimer', ids: ['a.md', 'b.md'] })
+    expect(repair(e(op), tout)).toEqual({ kind: 'supprimer', ids: ['a.md', 'b.md'] })
   })
 
   /** Une note déjà retravaillée appartient à son auteur : on n'y touche plus. */
   it('ne supprime que ce qui existe encore', () => {
-    expect(reparation(e(op), sauf('a.md'))).toEqual({ kind: 'supprimer', ids: ['b.md'] })
+    expect(repair(e(op), sauf('a.md'))).toEqual({ kind: 'supprimer', ids: ['b.md'] })
   })
 
   it('refuse quand plus rien ne subsiste', () => {
-    expect(reparation(e(op), rien)).toEqual({ raison: 'perime', op })
+    expect(repair(e(op), rien)).toEqual({ raison: 'perime', op })
   })
 })
 
@@ -116,8 +116,8 @@ describe('ce qu’on ne défait pas', () => {
       { kind: 'create', id: 'a.md' },
       { kind: 'vault', path: '/coffre' },
     ] as Operation[]) {
-      const r = reparation(e(op), tout)
-      expect(estRefus(r) && r.raison).toBe('irreversible')
+      const r = repair(e(op), tout)
+      expect(isRefusal(r) && r.raison).toBe('irreversible')
     }
   })
 })
@@ -130,7 +130,7 @@ describe('annuler une annulation', () => {
    */
   it('refuse', () => {
     const op: Operation = { kind: 'undo', quoi: 'un renommage' }
-    const r = reparation(e(op), tout)
-    expect(estRefus(r) && r.raison).toBe('irreversible')
+    const r = repair(e(op), tout)
+    expect(isRefusal(r) && r.raison).toBe('irreversible')
   })
 })

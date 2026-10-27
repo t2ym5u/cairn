@@ -29,20 +29,20 @@ export type View = (typeof VUES)[number]
 export interface BlocHub {
   title?: string
   view: View
-  critere: Criterion | AggregateCriterion
+  criterion: Criterion | AggregateCriterion
   /** Columns shown in `table` view. Defaults to title, status, due date. */
   columns: QueryField[]
   /**
    * Field the `kanban` view splits into columns. Defaults to the status.
    *
    * A key of its own rather than `grouperPar`: that one turns the query into
-   * an aggregate, which returns counts. A board needs the entities.
+   * an agregat, which returns counts. A board needs the entities.
    */
   colonnesPar?: QueryField
 }
 
 /** Column order per field, so a board does not sort « fait » before « à faire ». */
-export const ORDRE_COLONNES: Record<string, readonly string[]> = {
+export const COLUMN_ORDER: Record<string, readonly string[]> = {
   statut: [
     'a-faire',
     'en-attente',
@@ -57,7 +57,7 @@ export const ORDRE_COLONNES: Record<string, readonly string[]> = {
   origine: ['manuel', 'reunion', 'note'],
 }
 
-const CLES_CRITERE = new Set([
+const CRITERION_KEYS = new Set([
   'texte',
   'types',
   'projet',
@@ -68,33 +68,33 @@ const CLES_CRITERE = new Set([
   'trier',
   'limite',
 ])
-const CLES_AGREGE = new Set(['grouperPar', 'agregat', 'sur'])
-const CLES_BLOC = new Set(['titre', 'vue', 'colonnes', 'colonnesPar'])
-const AGREGATS = new Set(['compte', 'somme', 'moyenne', 'min', 'max'])
+const AGGREGATE_KEYS = new Set(['grouperPar', 'agregat', 'sur'])
+const BLOCK_KEYS = new Set(['titre', 'vue', 'colonnes', 'colonnesPar'])
+const AGGREGATES = new Set(['compte', 'somme', 'moyenne', 'min', 'max'])
 
-export class ErreurBloc extends Error {}
+export class BlockError extends Error {}
 
-const estChamp = (v: unknown): v is QueryField =>
+const isQueryField = (v: unknown): v is QueryField =>
   (QUERY_FIELDS as readonly string[]).includes(String(v))
 
 const field = (v: unknown, ou: string): QueryField => {
-  if (!estChamp(v)) {
-    throw new ErreurBloc(
+  if (!isQueryField(v)) {
+    throw new BlockError(
       `${ou} : champ inconnu « ${String(v)} ». Attendus : ${QUERY_FIELDS.join(', ')}.`,
     )
   }
   return v
 }
 
-const listeDeTextes = (v: unknown, key: string): string[] => {
+const textList = (v: unknown, key: string): string[] => {
   if (typeof v === 'string') return [v]
   if (Array.isArray(v)) return v.map(String)
-  throw new ErreurBloc(`« ${key} » attend une liste ou une chaîne.`)
+  throw new BlockError(`« ${key} » attend une liste ou une chaîne.`)
 }
 
 const borne = (v: unknown, key: string): { field: QueryField; value: string } => {
   if (typeof v !== 'object' || v === null) {
-    throw new ErreurBloc(`« ${key} » attend { champ, valeur }.`)
+    throw new BlockError(`« ${key} » attend { champ, valeur }.`)
   }
   const o = v as Record<string, unknown>
   // `champ` and `valeur` are what one types in the note.
@@ -105,49 +105,49 @@ const borne = (v: unknown, key: string): { field: QueryField; value: string } =>
  * Validates an already decoded criteria object. Shared by ` ```hub ` blocks and
  * by the queries declared at the head of a code cell (ADR-0006).
  */
-export function construireCritere(o: Record<string, unknown>): Criterion | AggregateCriterion {
+export function parseCriterion(o: Record<string, unknown>): Criterion | AggregateCriterion {
   for (const key of Object.keys(o)) {
-    if (!CLES_CRITERE.has(key) && !CLES_AGREGE.has(key)) {
-      throw new ErreurBloc(`Clé inconnue « ${key} ».`)
+    if (!CRITERION_KEYS.has(key) && !AGGREGATE_KEYS.has(key)) {
+      throw new BlockError(`Clé inconnue « ${key} ».`)
     }
   }
-  return batirCritere(o)
+  return buildCriterion(o)
 }
 
-/** Parses a block's YAML body. Throws `ErreurBloc` with a displayable message. */
-export function analyserBloc(yaml: string): BlocHub {
+/** Parses a block's YAML body. Throws `BlockError` with a displayable message. */
+export function parseBlock(yaml: string): BlocHub {
   let raw: unknown
   try {
     raw = parseYaml(yaml) ?? {}
   } catch (e) {
-    throw new ErreurBloc(`YAML invalide : ${e instanceof Error ? e.message : String(e)}`)
+    throw new BlockError(`YAML invalide : ${e instanceof Error ? e.message : String(e)}`)
   }
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-    throw new ErreurBloc('Le bloc attend un objet YAML (clé: valeur).')
+    throw new BlockError('Le bloc attend un objet YAML (clé: valeur).')
   }
   const o = raw as Record<string, unknown>
 
   for (const key of Object.keys(o)) {
-    if (!CLES_BLOC.has(key) && !CLES_CRITERE.has(key) && !CLES_AGREGE.has(key)) {
-      throw new ErreurBloc(`Clé inconnue « ${key} ».`)
+    if (!BLOCK_KEYS.has(key) && !CRITERION_KEYS.has(key) && !AGGREGATE_KEYS.has(key)) {
+      throw new BlockError(`Clé inconnue « ${key} ».`)
     }
   }
 
   const view = (o.vue ?? 'table') as View
   if (!VUES.includes(view)) {
-    throw new ErreurBloc(
+    throw new BlockError(
       `Vue inconnue « ${String(o.vue)} ». Attendues : ${VUES.join(', ')}.`,
     )
   }
 
-  const critere = batirCritere(o) as Record<string, unknown>
+  const criterion = buildCriterion(o) as Record<string, unknown>
 
-  if (view === 'barres' && critere.grouperPar === undefined) {
-    throw new ErreurBloc('La vue « barres » exige « grouperPar ».')
+  if (view === 'barres' && criterion.grouperPar === undefined) {
+    throw new BlockError('La vue « barres » exige « grouperPar ».')
   }
 
   const columns = o.colonnes
-    ? listeDeTextes(o.colonnes, 'colonnes').map((c) => field(c, 'colonnes'))
+    ? textList(o.colonnes, 'colonnes').map((c) => field(c, 'colonnes'))
     : (['titre', 'statut', 'echeance'] as QueryField[])
 
   return {
@@ -157,42 +157,42 @@ export function analyserBloc(yaml: string): BlocHub {
     columns,
     colonnesPar:
       view === 'kanban' ? field(o.colonnesPar ?? 'statut', 'colonnesPar') : undefined,
-    critere: critere as Criterion | AggregateCriterion,
+    criterion: criterion as Criterion | AggregateCriterion,
   }
 }
 
-function batirCritere(o: Record<string, unknown>): Criterion | AggregateCriterion {
-  const critere: Record<string, unknown> = {}
-  if (o.texte !== undefined) critere.text = String(o.texte)
-  if (o.projet !== undefined) critere.project = String(o.projet)
-  if (o.statuts !== undefined) critere.statuts = listeDeTextes(o.statuts, 'statuts')
-  if (o.tags !== undefined) critere.tags = listeDeTextes(o.tags, 'tags')
-  if (o.depuis !== undefined) critere.depuis = borne(o.depuis, 'depuis')
-  if (o.jusqu !== undefined) critere.jusqu = borne(o.jusqu, 'jusqu')
+function buildCriterion(o: Record<string, unknown>): Criterion | AggregateCriterion {
+  const criterion: Record<string, unknown> = {}
+  if (o.texte !== undefined) criterion.text = String(o.texte)
+  if (o.projet !== undefined) criterion.project = String(o.projet)
+  if (o.statuts !== undefined) criterion.statuts = textList(o.statuts, 'statuts')
+  if (o.tags !== undefined) criterion.tags = textList(o.tags, 'tags')
+  if (o.depuis !== undefined) criterion.depuis = borne(o.depuis, 'depuis')
+  if (o.jusqu !== undefined) criterion.jusqu = borne(o.jusqu, 'jusqu')
   if (o.limite !== undefined) {
     const n = Number(o.limite)
     if (!Number.isInteger(n) || n < 1)
-      throw new ErreurBloc('« limite » attend un integer positif.')
-    critere.limite = n
+      throw new BlockError('« limite » attend un integer positif.')
+    criterion.limite = n
   }
 
   if (o.types !== undefined) {
-    const types = listeDeTextes(o.types, 'types')
+    const types = textList(o.types, 'types')
     for (const t of types) {
       if (!(TYPES as readonly string[]).includes(t)) {
-        throw new ErreurBloc(`Type inconnu « ${t} ». Attendus : ${TYPES.join(', ')}.`)
+        throw new BlockError(`Type inconnu « ${t} ». Attendus : ${TYPES.join(', ')}.`)
       }
     }
-    critere.types = types as EntityType[]
+    criterion.types = types as EntityType[]
   }
 
   if (o.trier !== undefined) {
-    const brutTris = Array.isArray(o.trier) ? o.trier : [o.trier]
-    critere.sort = brutTris.map((t) => {
+    const rawSorts = Array.isArray(o.trier) ? o.trier : [o.trier]
+    criterion.sort = rawSorts.map((t) => {
       const x = (typeof t === 'object' && t !== null ? t : {}) as Record<string, unknown>
       const sens = String(x.sens ?? 'asc')
       if (sens !== 'asc' && sens !== 'desc') {
-        throw new ErreurBloc(`« sens » attend asc ou desc, reçu « ${sens} ».`)
+        throw new BlockError(`« sens » attend asc ou desc, reçu « ${sens} ».`)
       }
       return { field: field(x.champ, 'trier'), sens }
     })
@@ -200,21 +200,21 @@ function batirCritere(o: Record<string, unknown>): Criterion | AggregateCriterio
 
   if (o.grouperPar !== undefined) {
     const agregat = String(o.agregat ?? 'compte')
-    if (!AGREGATS.has(agregat)) {
-      throw new ErreurBloc(
-        `Agrégat inconnu « ${agregat} ». Attendus : ${[...AGREGATS].join(', ')}.`,
+    if (!AGGREGATES.has(agregat)) {
+      throw new BlockError(
+        `Agrégat inconnu « ${agregat} ». Attendus : ${[...AGGREGATES].join(', ')}.`,
       )
     }
     if (agregat !== 'compte' && o.sur === undefined) {
-      throw new ErreurBloc(`L'agrégat « ${agregat} » exige un champ « sur ».`)
+      throw new BlockError(`L'agrégat « ${agregat} » exige un champ « sur ».`)
     }
-    critere.grouperPar = field(o.grouperPar, 'grouperPar')
-    critere.agregat = agregat
-    if (o.sur !== undefined) critere.sur = field(o.sur, 'sur')
+    criterion.grouperPar = field(o.grouperPar, 'grouperPar')
+    criterion.agregat = agregat
+    if (o.sur !== undefined) criterion.sur = field(o.sur, 'sur')
   }
 
-  return critere as Criterion | AggregateCriterion
+  return criterion as Criterion | AggregateCriterion
 }
 
-export const estAgrege = (c: Criterion | AggregateCriterion): c is AggregateCriterion =>
+export const isAggregate = (c: Criterion | AggregateCriterion): c is AggregateCriterion =>
   'grouperPar' in c && c.grouperPar !== undefined

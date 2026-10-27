@@ -67,12 +67,12 @@ describe('les couches', () => {
   })
 
   it('donne un manifeste à chaque fonctionnalité du registre', async () => {
-    const { FONCTIONNALITES } = await import('./features')
+    const { FEATURES } = await import('./features')
     const dossiers = new Set(
       TOUS.map((f) => f.rel.match(/^features\/([^/]+)\//)?.[1]).filter(Boolean),
     )
     // L'inverse n'est pas vrai : diagrammes, blocs hub et capture rapide
     // contribuent ailleurs que dans le registre et n'ont pas de manifeste.
-    for (const f of FONCTIONNALITES) expect([...dossiers]).toContain(f.id)
+    for (const f of FEATURES) expect([...dossiers]).toContain(f.id)
   })
 })

@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
-import { aEmbarquer, etat, lots } from './indexing'
+import { toEmbed, etat, lots } from './indexing'
 
 const n = (id: string, modifie: string): Entity =>
   toEntity(id, `---\ntitre: ${id}\nmodifie: ${modifie}\n---\n`, '2026-01-01')
 
 const coffre = [n('a.md', '2026-03-02'), n('b.md', '2026-03-01'), n('c.md', '2026-03-03')]
 
-describe('aEmbarquer', () => {
+describe('toEmbed', () => {
   it('prend tout quand rien n’est stocké', () => {
-    expect(aEmbarquer(coffre, {}, 'm')).toHaveLength(3)
+    expect(toEmbed(coffre, {}, 'm')).toHaveLength(3)
   })
 
   it('laisse de côté ce qui est à jour', () => {
     const stocke = { 'a.md': { modele: 'm', maj: '2026-03-02' } }
-    expect(aEmbarquer(coffre, stocke, 'm').map((e) => e.id)).toEqual(['b.md', 'c.md'])
+    expect(toEmbed(coffre, stocke, 'm').map((e) => e.id)).toEqual(['b.md', 'c.md'])
   })
 
   it('reprend tout quand le modèle a changé', () => {
@@ -24,7 +24,7 @@ describe('aEmbarquer', () => {
       'b.md': { modele: 'autre', maj: '2026-12-31' },
       'c.md': { modele: 'autre', maj: '2026-12-31' },
     }
-    expect(aEmbarquer(coffre, stocke, 'm')).toHaveLength(3)
+    expect(toEmbed(coffre, stocke, 'm')).toHaveLength(3)
   })
 
   /**
@@ -32,7 +32,7 @@ describe('aEmbarquer', () => {
    * est ce qu'on a modifié le plus récemment — donc ce qu'on cherchera.
    */
   it('traite de la plus ancienne modification à la plus récente', () => {
-    expect(aEmbarquer(coffre, {}, 'm').map((e) => e.id)).toEqual(['b.md', 'a.md', 'c.md'])
+    expect(toEmbed(coffre, {}, 'm').map((e) => e.id)).toEqual(['b.md', 'a.md', 'c.md'])
   })
 })
 

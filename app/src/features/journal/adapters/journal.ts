@@ -16,9 +16,9 @@ import {
 } from '@tauri-apps/plugin-fs'
 import {
   analyser,
-  elaguer,
-  MAX_ENTREES,
-  serialiser,
+  prune,
+  MAX_ENTRIES,
+  serialise,
   type Entree,
   type Operation,
 } from '../domain/journal'
@@ -27,12 +27,12 @@ import type { JournalPort } from '../../../ports'
 const FICHIER = 'journal.jsonl'
 const DANS = { baseDir: BaseDirectory.AppData } as const
 
-export class JournalFichier implements JournalPort {
+export class FileJournal implements JournalPort {
   async consigner(op: Operation): Promise<void> {
     try {
       // The directory does not exist before the first write.
       await mkdir('', { ...DANS, recursive: true })
-      await writeTextFile(FICHIER, serialiser({ at: new Date().toISOString(), op }), {
+      await writeTextFile(FICHIER, serialise({ at: new Date().toISOString(), op }), {
         ...DANS,
         append: true,
       })
@@ -45,10 +45,10 @@ export class JournalFichier implements JournalPort {
     try {
       if (!(await exists(FICHIER, DANS))) return []
       const entrees = analyser(await readTextFile(FICHIER, DANS))
-      const gardees = elaguer(entrees)
+      const gardees = prune(entrees)
       // Rewriting only once the cap is exceeded keeps reads cheap.
       if (gardees.length < entrees.length) {
-        await writeTextFile(FICHIER, gardees.map(serialiser).join(''), DANS)
+        await writeTextFile(FICHIER, gardees.map(serialise).join(''), DANS)
       }
       return gardees
     } catch {
@@ -61,5 +61,5 @@ export class JournalFichier implements JournalPort {
   }
 
   /** Exposed for the settings panel, which says how much the log may hold. */
-  readonly max = MAX_ENTREES
+  readonly max = MAX_ENTRIES
 }

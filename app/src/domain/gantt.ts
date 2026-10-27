@@ -40,7 +40,7 @@ export interface GanttRow {
 
 export interface Gantt {
   start: string
-  nbJours: number
+  dayCount: number
   rows: GanttRow[]
 }
 
@@ -64,12 +64,12 @@ function place(
   start: string | null,
   end: string | null,
   window: string,
-  nbJours: number,
+  dayCount: number,
 ): Pick<GanttRow, 'debutIndex' | 'finIndex' | 'deborde'> | null {
   // With no date at all, there is nothing to place.
   if (!start && !end) return null
 
-  const dernier = nbJours - 1
+  const dernier = dayCount - 1
 
   if (!start) {
     const i = span(window, end!)
@@ -103,7 +103,7 @@ export interface GanttOptions {
 export function gantt(
   entities: Entity[],
   start: Date,
-  nbJours: number,
+  dayCount: number,
   options: GanttOptions = {},
 ): Gantt {
   const window = isoDay(start)
@@ -120,7 +120,7 @@ export function gantt(
     .sort((a, b) => (a.start ?? a.due ?? '').localeCompare(b.start ?? b.due ?? ''))
 
   const addAction = (a: Action) => {
-    const pos = place(day(a.start), day(a.due), window, nbJours)
+    const pos = place(day(a.start), day(a.due), window, dayCount)
     if (!pos) return
     rows.push({
       entity: a,
@@ -133,7 +133,7 @@ export function gantt(
   }
 
   for (const project of projects) {
-    const pos = place(day(project.start), day(project.due), window, nbJours)
+    const pos = place(day(project.start), day(project.due), window, dayCount)
     const own = actions.filter((a) => a.project === project.id)
 
     if (pos) {
@@ -151,7 +151,7 @@ export function gantt(
             index: span(window, j.iso),
             reached: j.reached,
           }))
-          .filter((j) => j.index >= 0 && j.index < nbJours),
+          .filter((j) => j.index >= 0 && j.index < dayCount),
         avancement: progress.get(project.id) ?? null,
         finished: project.status === 'termine' || project.status === 'abandonne',
       })
@@ -166,16 +166,16 @@ export function gantt(
   )
   orphans.forEach(addAction)
 
-  return { start: window, nbJours, rows }
+  return { start: window, dayCount, rows }
 }
 
 /** Default window: the Monday a fortnight ago, spanning `semaines` weeks. */
 export function windowFrom(
   anchor: Date,
   weeks: number,
-): { start: Date; nbJours: number } {
+): { start: Date; dayCount: number } {
   const d = new Date(anchor)
   d.setHours(0, 0, 0, 0)
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
-  return { start: decaler(d, -14), nbJours: weeks * 7 }
+  return { start: decaler(d, -14), dayCount: weeks * 7 }
 }

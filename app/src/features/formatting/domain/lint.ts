@@ -25,15 +25,15 @@ export interface Diagnostic {
 
 const CODE_FENCE = /^\s{0,3}(`{3,}|~{3,})/
 const TITRE = /^(#{1,6})\s+(.*)$/
-const TACHE_VIDE = /^\s*(?:[-*+]|\d+[.)])\s+\[[ xX]\]\s*$/
+const EMPTY_TASK = /^\s*(?:[-*+]|\d+[.)])\s+\[[ xX]\]\s*$/
 const WIKILINK = /\[\[([^\]|#\n]+)(?:[#|][^\]\n]*)?\]\]/g
 
-const DELIMITEUR_YAML = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/
+const YAML_DELIMITER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/
 
 /** Normalises a link target the way the vault stores identifiers. */
 const cible = (lien: string) => lien.trim().replace(/\.md$/i, '')
 
-export interface ContexteLint {
+export interface LintContext {
   /** Identifiers that exist in the vault, with or without `.md`. */
   existants: Set<string>
 }
@@ -45,16 +45,16 @@ export interface ContexteLint {
  * example, not a link, and reporting it would train the author to ignore the
  * list — which is how a linter dies.
  */
-export function analyser(markdown: string, ctx: ContexteLint): Diagnostic[] {
+export function analyser(markdown: string, ctx: LintContext): Diagnostic[] {
   const out: Diagnostic[] = []
-  const corps = markdown.replace(DELIMITEUR_YAML, (m) =>
+  const corps = markdown.replace(YAML_DELIMITER, (m) =>
     '\n'.repeat(m.split('\n').length - 1),
   )
   const lignes = corps.split('\n')
 
   let cloture: string | null = null
-  let dernierNiveau = 0
-  const titresVus = new Map<string, number>()
+  let lastLevel = 0
+  const seenHeadings = new Map<string, number>()
 
   lignes.forEach((ligne, i) => {
     const f = ligne.match(CODE_FENCE)
@@ -72,32 +72,32 @@ export function analyser(markdown: string, ctx: ContexteLint): Diagnostic[] {
 
       // A level skipped breaks the outline — and the table of contents any
       // reader builds in their head.
-      if (dernierNiveau && niveau > dernierNiveau + 1) {
+      if (lastLevel && niveau > lastLevel + 1) {
         out.push({
           ligne: i,
           gravite: 'information',
           cle: 'formatting.lint.niveauSaute',
-          params: { de: dernierNiveau, a: niveau },
+          params: { de: lastLevel, a: niveau },
         })
       }
-      dernierNiveau = niveau
+      lastLevel = niveau
 
       // Two identical headings make two identical anchors: a link to either
       // lands on the first, always.
-      if (texte && titresVus.has(texte)) {
+      if (texte && seenHeadings.has(texte)) {
         out.push({
           ligne: i,
           gravite: 'information',
           cle: 'formatting.lint.titreEnDouble',
-          params: { titre: t[2].trim(), ligne: titresVus.get(texte)! + 1 },
+          params: { titre: t[2].trim(), ligne: seenHeadings.get(texte)! + 1 },
         })
       } else if (texte) {
-        titresVus.set(texte, i)
+        seenHeadings.set(texte, i)
       }
       return
     }
 
-    if (TACHE_VIDE.test(ligne)) {
+    if (EMPTY_TASK.test(ligne)) {
       out.push({
         ligne: i,
         gravite: 'information',
@@ -140,7 +140,7 @@ export function identifiants(ids: string[]): Set<string> {
 }
 
 /** Targets a note points at that do not exist. Used by the vault-wide report. */
-export const liensMorts = (markdown: string, existants: Set<string>): string[] =>
+export const deadLinks = (markdown: string, existants: Set<string>): string[] =>
   extractLinks(markdown)
     .map(cible)
     .filter((c) => c && !existants.has(c))

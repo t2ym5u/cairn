@@ -12,7 +12,7 @@ import {
   bucket,
   type DueBucket,
 } from '../domain/agenda'
-import type { EvenementCalendrier } from '../features/calendar/domain/calendar'
+import type { CalendarEvent } from '../features/calendar/domain/calendar'
 import { isMeeting, type Entity } from '../domain/types'
 import { useT, useLocale } from './i18n-context'
 
@@ -21,7 +21,7 @@ const locale = useLocale()
 
 const props = defineProps<{
   entities: Entity[]
-  evenements: EvenementCalendrier[]
+  evenements: CalendarEvent[]
   erreurs: string[]
   /** Epoch of the last fetch, or null if nothing has been loaded yet. */
   chargeA: number | null
@@ -75,7 +75,7 @@ const periode = computed(() => {
 const groupes = computed(() => agenda(props.entities))
 
 const parTrancheCalendrier = computed(() => {
-  const buckets = new Map<DueBucket, EvenementCalendrier[]>()
+  const buckets = new Map<DueBucket, CalendarEvent[]>()
   for (const e of props.evenements) {
     const t = bucket(e.start.slice(0, 10))
     // A past appointment took place: it is not « overdue ».
@@ -107,7 +107,7 @@ const days = computed(() => {
     return byDay(props.entities, props.evenements, mondayOf(anchor.value), 7)
   }
   const g = monthGrid(anchor.value)
-  return byDay(props.entities, props.evenements, g.start, g.nbJours)
+  return byDay(props.entities, props.evenements, g.start, g.dayCount)
 })
 
 const moisAncre = computed(() => anchor.value.getMonth())
@@ -147,8 +147,8 @@ const majLe = computed(() =>
       }),
 )
 
-const heure = (e: EvenementCalendrier) =>
-  e.journeeEntiere
+const heure = (e: CalendarEvent) =>
+  e.allDay
     ? t('agenda.journee')
     : new Date(e.start).toLocaleTimeString(bcp47Tag(locale.value), {
         hour: '2-digit',

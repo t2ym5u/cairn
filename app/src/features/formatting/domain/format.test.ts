@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { formater, REGLES_PAR_DEFAUT } from './format'
+import { formater, DEFAULT_RULES } from './format'
 
-const f = (md: string) => formater(md, REGLES_PAR_DEFAUT)
+const f = (md: string) => formater(md, DEFAULT_RULES)
 
 describe('les frontières', () => {
   /**
@@ -57,7 +57,7 @@ describe('les règles', () => {
    * supprimer joindrait deux lignes que l'auteur a voulues séparées.
    */
   it('préserve un retour à la ligne dur, en le normalisant à deux espaces', () => {
-    expect(f('une ligne    \nla suivante\n')).toBe('une ligne  \nla suivante\n')
+    expect(f('une ligne    \nla next\n')).toBe('une ligne  \nla next\n')
   })
 
   it('réduit les lignes vides à une seule', () => {
@@ -118,7 +118,7 @@ describe('idempotence', () => {
 describe('les règles se désactivent une à une', () => {
   it('respecte un format désactivé', () => {
     const md = '* un\n'
-    expect(formater(md, { ...REGLES_PAR_DEFAUT, puces: false })).toBe(md)
+    expect(formater(md, { ...DEFAULT_RULES, puces: false })).toBe(md)
   })
 
   it('ne fait rien quand tout est désactivé', () => {

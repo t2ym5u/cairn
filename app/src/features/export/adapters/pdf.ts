@@ -11,8 +11,8 @@
  * would carry its theme, its accent and its sidebar onto paper, where none of
  * them mean anything.
  */
-import type { DocumentExport } from '../domain/document'
-import { versHtml } from '../domain/print'
+import type { ExportDocument } from '../domain/document'
+import { toHtml } from '../domain/print'
 
 /**
  * Opens the print dialog on the document.
@@ -22,7 +22,7 @@ import { versHtml } from '../domain/print'
  * something the webview is told. Claiming otherwise would be a lie in the
  * interface.
  */
-export function imprimer(doc: DocumentExport, base?: string): Promise<void> {
+export function print(doc: ExportDocument, base?: string): Promise<void> {
   return new Promise((resolve, rejeter) => {
     const cadre = document.createElement('iframe')
     cadre.setAttribute('aria-hidden', 'true')
@@ -51,7 +51,7 @@ export function imprimer(doc: DocumentExport, base?: string): Promise<void> {
       }
     }
 
-    const html = versHtml(doc, base)
+    const html = toHtml(doc, base)
     cadre.srcdoc = html
   })
 }

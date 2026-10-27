@@ -17,7 +17,7 @@ const emit = defineEmits<{ choose: [id: string]; navigate: [view: View] }>()
 
 type View =
   | 'tableau'
-  | 'revue'
+  | 'review'
   | 'agenda'
   | 'gantt'
   | 'decisions'
@@ -26,8 +26,8 @@ type View =
   | 'entretien'
 
 const VUES: { key: View; label: string }[] = [
-  { key: 'tableau', label: 'sidebar.tableauDeBord' },
-  { key: 'revue', label: 'sidebar.revue' },
+  { key: 'tableau', label: 'sidebar.dashboard' },
+  { key: 'review', label: 'sidebar.review' },
   { key: 'agenda', label: 'sidebar.agenda' },
   { key: 'gantt', label: 'sidebar.gantt' },
   { key: 'decisions', label: 'sidebar.decisions' },

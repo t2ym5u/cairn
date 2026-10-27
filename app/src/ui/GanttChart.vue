@@ -30,7 +30,7 @@ const emit = defineEmits<{ choose: [id: string] }>()
 const window = computed(() => windowFrom(props.anchor, props.echelle.weeks))
 
 const diagramme = computed(() =>
-  gantt(props.entities, window.value.start, window.value.nbJours, {
+  gantt(props.entities, window.value.start, window.value.dayCount, {
     tout: props.tout ?? false,
   }),
 )
@@ -41,13 +41,13 @@ const aujourdhui = computed(() => {
       new Date(diagramme.value.start).getTime()) /
       86_400_000,
   )
-  return i >= 0 && i < diagramme.value.nbJours ? i : null
+  return i >= 0 && i < diagramme.value.dayCount ? i : null
 })
 
 /** Header: one block per month covered, with its day count inside the window. */
 const months = computed(() => {
   const blocks: { key: string; label: string; days: number }[] = []
-  for (let i = 0; i < diagramme.value.nbJours; i++) {
+  for (let i = 0; i < diagramme.value.dayCount; i++) {
     const d = decaler(window.value.start, i)
     const key = `${d.getFullYear()}-${d.getMonth()}`
     const dernier = blocks.at(-1)
@@ -69,13 +69,13 @@ const months = computed(() => {
 /** Week markers: indexes of the Mondays, for the vertical rules. */
 const lundis = computed(() => {
   const out: number[] = []
-  for (let i = 0; i < diagramme.value.nbJours; i++) {
+  for (let i = 0; i < diagramme.value.dayCount; i++) {
     if (decaler(window.value.start, i).getDay() === 1) out.push(i)
   }
   return out
 })
 
-const largeurTotale = computed(() => `${diagramme.value.nbJours * props.echelle.width}px`)
+const largeurTotale = computed(() => `${diagramme.value.dayCount * props.echelle.width}px`)
 
 const dateOf = (i: number) => isoDay(decaler(window.value.start, i))
 
@@ -248,7 +248,7 @@ const infobulle = (l: (typeof diagramme.value.rows)[number]) => {
       </span>
       <span class="flex items-center gap-1.5">
         <span class="font-mono"
-          >{{ dateOf(0) }} → {{ dateOf(diagramme.nbJours - 1) }}</span
+          >{{ dateOf(0) }} → {{ dateOf(diagramme.dayCount - 1) }}</span
         >
       </span>
     </p>

@@ -53,13 +53,13 @@ export interface Entree {
 const nom = (id: string): string => id.split('/').pop()?.replace(/\.md$/i, '') ?? id
 
 /** The containing folder of an identifier, « la racine » when there is none. */
-export const dossierDe = (id: string): string =>
+export const folderOf = (id: string): string =>
   id.includes('/') ? id.slice(0, id.lastIndexOf('/')) : ''
 
 const notes = (n: number): string => `${n} note${n > 1 ? 's' : ''}`
 
 /** One readable French line per entry. The log is for a human to read. */
-export function decrire(op: Operation): string {
+export function describeOperation(op: Operation): string {
   switch (op.kind) {
     case 'create':
       return op.from
@@ -70,7 +70,7 @@ export function decrire(op: Operation): string {
         op.links.length ? `, ${notes(op.links.length)} réécrites` : ''
       }`
     case 'move':
-      return `Note « ${nom(op.id)} » déplacée vers ${dossierDe(op.to) || 'la racine'}${
+      return `Note « ${nom(op.id)} » déplacée vers ${folderOf(op.to) || 'la racine'}${
         op.links.length ? `, ${notes(op.links.length)} réécrites` : ''
       }`
     case 'delete':
@@ -93,7 +93,7 @@ export function decrire(op: Operation): string {
 }
 
 /** Whether an operation rewrote notes other than its own target. */
-export const touchePlusieursNotes = (op: Operation): boolean =>
+export const touchesSeveralNotes = (op: Operation): boolean =>
   ('links' in op && op.links.length > 0) ||
   ('notes' in op && op.notes.length > 0) ||
   (op.kind === 'extract' && op.created.length > 0)
@@ -120,7 +120,7 @@ export function analyser(raw: string): Entree[] {
   return output
 }
 
-export const serialiser = (e: Entree): string => `${JSON.stringify(e)}\n`
+export const serialise = (e: Entree): string => `${JSON.stringify(e)}\n`
 
 /**
  * Caps the log's length.
@@ -129,7 +129,7 @@ export const serialiser = (e: Entree): string => `${JSON.stringify(e)}\n`
  * operations covers any chronology one would actually reconstruct, and bounds
  * a file that nothing else would ever shrink.
  */
-export const MAX_ENTREES = 2000
+export const MAX_ENTRIES = 2000
 
-export const elaguer = (entrees: Entree[], max = MAX_ENTREES): Entree[] =>
+export const prune = (entrees: Entree[], max = MAX_ENTRIES): Entree[] =>
   entrees.length <= max ? entrees : entrees.slice(entrees.length - max)

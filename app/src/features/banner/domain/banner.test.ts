@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
-import { bandeau } from './banner'
+import { banner } from './banner'
 
 const MAINTENANT = Date.parse('2026-10-27T12:00:00Z')
 const ilYA = (j: number) =>
@@ -11,11 +11,11 @@ const n = (id: string, front: string): Entity =>
   toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
 
 const cles = (e: Entity, autres: Entity[] = []) =>
-  bandeau(e, { entities: [e, ...autres], maintenant: MAINTENANT }).map((m) => m.cle)
+  banner(e, { entities: [e, ...autres], maintenant: MAINTENANT }).map((m) => m.cle)
 
 describe('le silence', () => {
   /**
-   * La règle qui décide si la chose marche : un bandeau qui affiche toujours
+   * La règle qui décide si la chose marche : un banner qui affiche toujours
    * quelque chose devient du papier peint en une semaine.
    */
   it('ne dit rien d’une action saine', () => {
@@ -36,7 +36,7 @@ describe('le silence', () => {
 
 describe('les actions', () => {
   it('dit depuis combien de temps ça attend, et qui', () => {
-    const m = bandeau(
+    const m = banner(
       n(
         'a.md',
         `type: action\nstatut: en-attente\nattendDe: Marie\nmodifie: ${ilYA(12)}\nprojet: p.md`,
@@ -48,7 +48,7 @@ describe('les actions', () => {
   })
 
   it('signale le retard, et c’est une alerte', () => {
-    const m = bandeau(
+    const m = banner(
       n(
         'a.md',
         `type: action\nstatut: a-faire\necheance: ${ilYA(4)}\nprojet: p.md\ncree: ${ilYA(5)}`,
@@ -88,7 +88,7 @@ describe('les projets', () => {
   ]
 
   it('rend l’avancement et ce qui attend', () => {
-    const m = bandeau(n('p.md', `type: projet\nstatut: actif\nmodifie: ${ilYA(1)}`), {
+    const m = banner(n('p.md', `type: projet\nstatut: actif\nmodifie: ${ilYA(1)}`), {
       entities: actions,
       maintenant: MAINTENANT,
     })
@@ -121,7 +121,7 @@ describe('les projets', () => {
 
 describe('les réunions', () => {
   it('dit ce qui en est né', () => {
-    const m = bandeau(n('r.md', 'type: reunion\ndate: 2026-10-01'), {
+    const m = banner(n('r.md', 'type: reunion\ndate: 2026-10-01'), {
       entities: [n('a.md', 'type: action\nstatut: a-faire\nreunion: r.md\nprojet: p.md')],
       maintenant: MAINTENANT,
     })
@@ -145,7 +145,7 @@ describe('les réunions', () => {
 
 describe('l’ordre', () => {
   it('place les alertes avant le reste', () => {
-    const m = bandeau(n('a.md', `type: action\nstatut: a-faire\ncree: ${ilYA(200)}`), {
+    const m = banner(n('a.md', `type: action\nstatut: a-faire\ncree: ${ilYA(200)}`), {
       entities: [],
       maintenant: MAINTENANT,
     })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { estAgrege } from '../../hub/domain/hub'
-import { fusionnerVariables, preambule, type Variables } from '../domain/preamble'
+import { isAggregate } from '../../hub/domain/hub'
+import { mergeVariables, preamble, type Variables } from '../domain/preamble'
 import type { Cell } from '../../../domain/render'
 import type { IndexPort, RunnerPort, QueryOutput } from '../../../ports'
 import { useT } from '../../../ui/i18n-context'
@@ -23,7 +23,7 @@ const emit = defineEmits<{ output: [end: number, text: string] }>()
 const result = ref<QueryOutput>()
 /** What the cell will actually see, for the badge above it. */
 const variables = computed(() =>
-  fusionnerVariables(props.variablesCoffre, props.variablesNote),
+  mergeVariables(props.variablesCoffre, props.variablesNote),
 )
 
 const error = ref<string>()
@@ -40,15 +40,15 @@ async function executer() {
   result.value = undefined
   try {
     const data: Record<string, unknown> = {}
-    for (const [name, critere] of Object.entries(props.cell.queries)) {
-      data[name] = estAgrege(critere)
-        ? await props.index.agreger(critere)
-        : (await props.index.chercher(critere)).map((r) => r.entity)
+    for (const [name, criterion] of Object.entries(props.cell.queries)) {
+      data[name] = isAggregate(criterion)
+        ? await props.index.agreger(criterion)
+        : (await props.index.chercher(criterion)).map((r) => r.entity)
     }
 
-    const prelude = preambule(
+    const prelude = preamble(
       data,
-      fusionnerVariables(props.variablesCoffre, props.variablesNote),
+      mergeVariables(props.variablesCoffre, props.variablesNote),
     )
     const r = await props.runner.executer(prelude + props.cell.code, props.cell.langage)
     result.value = r
@@ -112,7 +112,7 @@ async function executer() {
         class="overflow-x-auto p-3 font-mono text-xs text-erreur"
         >{{ result.stderr.trim() }}</pre>
       <p class="px-3 pb-2 text-xs text-faible">
-        code {{ result.code }} · {{ result.duree }} ms
+        code {{ result.code }} · {{ result.duration }} ms
       </p>
     </div>
   </figure>

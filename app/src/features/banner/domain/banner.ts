@@ -21,13 +21,13 @@ import {
 
 const JOUR = 86_400_000
 
-export type Ton = 'alerte' | 'information' | 'calme'
+export type Tone = 'alerte' | 'information' | 'calme'
 
 export interface Mention {
   /** `banner.<name>`, resolved by the interface. */
   cle: string
   params: Record<string, string | number>
-  ton: Ton
+  ton: Tone
 }
 
 /**
@@ -45,7 +45,7 @@ function jours(depuis: string, maintenant: number): number {
   return Math.max(0, Math.round((midi.getTime() - d) / JOUR))
 }
 
-export interface ContexteBandeau {
+export interface BannerContext {
   entities: Entity[]
   maintenant?: number
   /** Days after which an open action is probably not an action any more. */
@@ -58,7 +58,7 @@ export interface ContexteBandeau {
  * Returns an empty list for a healthy note — and that silence is the signal
  * that the note needs nothing.
  */
-export function bandeau(e: Entity, ctx: ContexteBandeau): Mention[] {
+export function banner(e: Entity, ctx: BannerContext): Mention[] {
   const maintenant = ctx.maintenant ?? Date.now()
   const ensable = ctx.seuilEnsablement ?? 90
   const out: Mention[] = []
@@ -155,6 +155,6 @@ export function bandeau(e: Entity, ctx: ContexteBandeau): Mention[] {
     }
   }
 
-  const rang: Record<Ton, number> = { alerte: 0, information: 1, calme: 2 }
+  const rang: Record<Tone, number> = { alerte: 0, information: 1, calme: 2 }
   return out.sort((a, b) => rang[a.ton] - rang[b.ton])
 }

@@ -17,10 +17,10 @@ const en: Messages = {
     'Nothing to put away: everything settled is still recent.',
   'housekeeping.toutRetenir': 'select all',
   'housekeeping.archiver': 'Archive {n} note | Archive {n} notes',
-  'housekeeping.laissesEnPlan':
+  'housekeeping.leftBehind':
     '{n} live action is attached to what is leaving. | {n} live actions are attached to what is leaving.',
-  'housekeeping.orphelins': 'Orphan attachments',
-  'housekeeping.orphelinsAide':
+  'housekeeping.orphans': 'Orphan attachments',
+  'housekeeping.orphansHelp':
     'No note refers to them any more. Nothing is deleted on its own: a file may be referenced from outside the vault, or kept on purpose — and an attachment deleted by mistake cannot be recovered from the note that no longer mentions it.',
   'housekeeping.rienDOrphelin': 'No orphan attachment.',
   'housekeeping.supprimer': 'Delete {n} file | Delete {n} files',

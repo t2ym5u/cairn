@@ -11,16 +11,16 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import { fetch as fetchTauri } from '@tauri-apps/plugin-http'
 import { Command } from '@tauri-apps/plugin-shell'
 import { z } from 'zod'
-import { CONSIGNE, normalise, SchemaExtraction } from '../domain/extraction'
+import { INSTRUCTION, normalise, ExtractionSchema } from '../domain/extraction'
 import { load } from '../../../domain/settings'
 import type { Extraction, ExtractorPort, ExtractionEngine } from '../../../ports'
 import { ErreurAffichable } from '../../../domain/errors'
 
 const OLLAMA = 'http://localhost:11434'
-const SERVICE_TROUSSEAU = 'personal-hub'
-const COMPTE_TROUSSEAU = 'anthropic'
+const KEYCHAIN_SERVICE = 'personal-hub'
+const KEYCHAIN_ACCOUNT = 'anthropic'
 
-export const modeleOllama = (): string => load().modeleOllama
+export const ollamaModel = (): string => load().ollamaModel
 
 /**
  * Reads the API key from the macOS Keychain.
@@ -31,14 +31,14 @@ export const modeleOllama = (): string => load().modeleOllama
  * Create it once with:
  * `security add-generic-password -s personal-hub -a anthropic -w <key>`
  */
-export async function cleTrousseau(): Promise<string | null> {
+export async function keychainKey(): Promise<string | null> {
   try {
     const r = await Command.create('security', [
       'find-generic-password',
       '-s',
-      SERVICE_TROUSSEAU,
+      KEYCHAIN_SERVICE,
       '-a',
-      COMPTE_TROUSSEAU,
+      KEYCHAIN_ACCOUNT,
       '-w',
     ]).execute()
     const key = r.stdout.trim()
@@ -49,7 +49,7 @@ export async function cleTrousseau(): Promise<string | null> {
 }
 
 /** Locally installed models; an empty list when Ollama does not answer. */
-export async function modelesOllama(): Promise<string[]> {
+export async function ollamaModels(): Promise<string[]> {
   try {
     const r = await fetchTauri(`${OLLAMA}/api/tags`, { method: 'GET' })
     if (!r.ok) return []
@@ -61,10 +61,10 @@ export async function modelesOllama(): Promise<string[]> {
 }
 
 const invite = (transcription: string) =>
-  `${CONSIGNE}\n\n--- TRANSCRIPTION ---\n${transcription}`
+  `${INSTRUCTION}\n\n--- TRANSCRIPTION ---\n${transcription}`
 
 async function viaOllama(transcription: string): Promise<Extraction> {
-  const template = modeleOllama()
+  const template = ollamaModel()
   const r = await fetchTauri(`${OLLAMA}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -73,7 +73,7 @@ async function viaOllama(transcription: string): Promise<Extraction> {
       stream: false,
       // Ollama accepts a JSON schema to constrain its output: that is the only
       // way to get usable JSON out of a small model.
-      format: z.toJSONSchema(SchemaExtraction),
+      format: z.toJSONSchema(ExtractionSchema),
       options: { temperature: 0 },
       messages: [{ role: 'user', content: invite(transcription) }],
     }),
@@ -93,11 +93,11 @@ async function viaOllama(transcription: string): Promise<Extraction> {
 }
 
 async function viaClaude(transcription: string): Promise<Extraction> {
-  const apiKey = await cleTrousseau()
+  const apiKey = await keychainKey()
   if (!apiKey) {
     throw new ErreurAffichable('erreur.cleApiAbsente', {
-      service: SERVICE_TROUSSEAU,
-      compte: COMPTE_TROUSSEAU,
+      service: KEYCHAIN_SERVICE,
+      compte: KEYCHAIN_ACCOUNT,
     })
   }
 
@@ -118,7 +118,7 @@ async function viaClaude(transcription: string): Promise<Extraction> {
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
     messages: [{ role: 'user', content: invite(transcription) }],
-    output_config: { format: betaZodOutputFormat(SchemaExtraction) },
+    output_config: { format: betaZodOutputFormat(ExtractionSchema) },
   })
 
   if (reponse.stop_reason === 'refusal') {
@@ -130,9 +130,9 @@ async function viaClaude(transcription: string): Promise<Extraction> {
   return normalise(reponse.parsed_output)
 }
 
-export class Extracteur implements ExtractorPort {
+export class Extractor implements ExtractorPort {
   async moteursDisponibles(): Promise<ExtractionEngine[]> {
-    const [key, templates] = await Promise.all([cleTrousseau(), modelesOllama()])
+    const [key, templates] = await Promise.all([keychainKey(), ollamaModels()])
     const moteurs: ExtractionEngine[] = []
     if (templates.length) moteurs.push('ollama')
     if (key) moteurs.push('claude')

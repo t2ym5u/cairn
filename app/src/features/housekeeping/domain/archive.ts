@@ -14,21 +14,21 @@
 import type { Entity } from '../../../domain/types'
 import { isAction, isProject } from '../../../domain/types'
 
-export const DOSSIER_ARCHIVE = 'archive'
+export const ARCHIVE_FOLDER = 'archive'
 
 const JOUR = 86_400_000
 
 /** Whether a note already lives in the archive. */
-export const estArchivee = (id: string): boolean =>
-  id === DOSSIER_ARCHIVE || id.startsWith(`${DOSSIER_ARCHIVE}/`)
+export const isArchived = (id: string): boolean =>
+  id === ARCHIVE_FOLDER || id.startsWith(`${ARCHIVE_FOLDER}/`)
 
 /** Where a note goes when archived. Its path is preserved underneath. */
-export const cheminArchive = (id: string): string =>
-  estArchivee(id) ? id : `${DOSSIER_ARCHIVE}/${id}`
+export const archivePath = (id: string): string =>
+  isArchived(id) ? id : `${ARCHIVE_FOLDER}/${id}`
 
 /** And back out again, for an unarchive. */
-export const cheminRestaure = (id: string): string =>
-  estArchivee(id) ? id.slice(DOSSIER_ARCHIVE.length + 1) : id
+export const restoredPath = (id: string): string =>
+  isArchived(id) ? id.slice(ARCHIVE_FOLDER.length + 1) : id
 
 /**
  * Entities that are settled and have not moved for a while.
@@ -36,7 +36,7 @@ export const cheminRestaure = (id: string): string =>
  * Settled is not enough on its own: a project closed yesterday is still being
  * talked about. The delay is what separates « finished » from « forgotten ».
  */
-export function archivables(
+export function archivable(
   entities: Entity[],
   jours = 180,
   maintenant = Date.now(),
@@ -52,7 +52,7 @@ export function archivables(
   }
 
   return entities
-    .filter((e) => !estArchivee(e.id))
+    .filter((e) => !isArchived(e.id))
     .filter(regle)
     .filter((e) => Date.parse(e.modified) < limite)
     .sort((a, b) => a.modified.localeCompare(b.modified))
@@ -65,7 +65,7 @@ export function archivables(
  * live actions with it is how a system loses work; showing them lets the
  * decision be made.
  */
-export function laissesEnPlan(entities: Entity[], archives: string[]): Entity[] {
+export function leftBehind(entities: Entity[], archives: string[]): Entity[] {
   const partants = new Set(archives)
   return entities
     .filter(isAction)

@@ -18,7 +18,7 @@ import { isAction, isMeeting, isProject, type Entity } from '../../../domain/typ
  * would otherwise appear twice, and a calendar square showing the same project
  * twice tells the reader nothing. The Gantt view is what shows a span.
  */
-export function dateCalendaire(e: Entity): string | undefined {
+export function calendarDate(e: Entity): string | undefined {
   if (isAction(e) || isProject(e)) return e.due?.slice(0, 10)
   if (isMeeting(e) || e.type === 'decision') {
     return (e as { date?: string }).date?.slice(0, 10)
@@ -26,7 +26,7 @@ export function dateCalendaire(e: Entity): string | undefined {
   return undefined
 }
 
-export interface JourGrille {
+export interface GridDay {
   /** `YYYY-MM-DD`. */
   date: string
   /** Whether the day belongs to the anchor's month, or pads the grid. */
@@ -40,7 +40,7 @@ export interface JourGrille {
  * Always whole weeks, so the grid is rectangular: a month starting on a
  * Saturday would otherwise leave a ragged first row.
  */
-export function grille(entities: Entity[], anchor: Date): JourGrille[] {
+export function grille(entities: Entity[], anchor: Date): GridDay[] {
   const premier = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
   // `getDay()` counts from Sunday; we count from Monday.
   const depuis = decaler(premier, -((premier.getDay() + 6) % 7))
@@ -48,15 +48,15 @@ export function grille(entities: Entity[], anchor: Date): JourGrille[] {
   const dernier = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0)
   const jusqu = decaler(dernier, 6 - ((dernier.getDay() + 6) % 7))
 
-  const nbJours = Math.round((jusqu.getTime() - depuis.getTime()) / 86_400_000) + 1
+  const dayCount = Math.round((jusqu.getTime() - depuis.getTime()) / 86_400_000) + 1
 
   const par = new Map<string, Entity[]>()
   for (const e of entities) {
-    const d = dateCalendaire(e)
+    const d = calendarDate(e)
     if (d) par.set(d, [...(par.get(d) ?? []), e])
   }
 
-  return Array.from({ length: nbJours }, (_, i) => {
+  return Array.from({ length: dayCount }, (_, i) => {
     const jour = decaler(depuis, i)
     const date = isoDay(jour)
     return {
@@ -71,7 +71,7 @@ export function grille(entities: Entity[], anchor: Date): JourGrille[] {
 
 /* --------------------------------------------------------------- colonnes */
 
-export interface Colonne {
+export interface Column {
   /** The field value, or `''` for the entities that have none. */
   valeur: string
   entities: Entity[]
@@ -89,7 +89,7 @@ export function colonnes(
   entities: Entity[],
   champ: string,
   ordre: readonly string[] = [],
-): Colonne[] {
+): Column[] {
   const par = new Map<string, Entity[]>()
   for (const e of entities) {
     const brut = (e as unknown as Record<string, unknown>)[champ]
@@ -113,7 +113,7 @@ export function colonnes(
     )
 }
 
-/* ------------------------------------------------------------ chronologie */
+/* ------------------------------------------------------------ timeline */
 
 export interface Moment {
   /** `YYYY-MM`. */
@@ -127,10 +127,10 @@ export interface Moment {
  * Anything with no calendar date is left out: a timeline entry with no date
  * has no place on a timeline, and showing it at the end would suggest one.
  */
-export function chronologie(entities: Entity[]): Moment[] {
+export function timeline(entities: Entity[]): Moment[] {
   const par = new Map<string, Entity[]>()
   for (const e of entities) {
-    const d = dateCalendaire(e)
+    const d = calendarDate(e)
     if (!d) continue
     const mois = d.slice(0, 7)
     par.set(mois, [...(par.get(mois) ?? []), e])
@@ -140,7 +140,7 @@ export function chronologie(entities: Entity[]): Moment[] {
     .map(([mois, liste]) => ({
       mois,
       entities: liste.sort((a, b) =>
-        (dateCalendaire(b) ?? '').localeCompare(dateCalendaire(a) ?? ''),
+        (calendarDate(b) ?? '').localeCompare(calendarDate(a) ?? ''),
       ),
     }))
 }

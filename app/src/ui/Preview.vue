@@ -146,7 +146,7 @@ function surClic(e: MouseEvent) {
             <pre
               v-else-if="s.genre === 'hub' && !settings.blocsHub"
               class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
-              >{{ raw(JSON.stringify(s.block.critere, null, 2)) }}</pre>
+              >{{ raw(JSON.stringify(s.block.criterion, null, 2)) }}</pre>
             <BlocHub
               v-else-if="s.genre === 'hub'"
               :block="s.block"

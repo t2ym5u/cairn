@@ -22,7 +22,7 @@ export const CADENCES = [
 ] as const
 export type Cadence = (typeof CADENCES)[number]
 
-export const estCadence = (v: unknown): v is Cadence =>
+export const isCadence = (v: unknown): v is Cadence =>
   (CADENCES as readonly string[]).includes(String(v))
 
 /**
@@ -33,7 +33,7 @@ export const estCadence = (v: unknown): v is Cadence =>
  * lands a day off — which is exactly how a recurring action drifts out of its
  * day.
  */
-export function prochaine(iso: string, cadence: Cadence): string {
+export function next(iso: string, cadence: Cadence): string {
   const d = new Date(`${iso.slice(0, 10)}T12:00:00`)
   if (Number.isNaN(d.getTime())) return iso
 
@@ -61,12 +61,12 @@ export function prochaine(iso: string, cadence: Cadence): string {
  * come back on the 3rd of March.
  */
 function mois(d: Date, n: number): Date {
-  const jourDuMois = d.getDate()
+  const dayOfMonth = d.getDate()
   const out = new Date(d)
   out.setDate(1)
   out.setMonth(out.getMonth() + n)
   const dernier = new Date(out.getFullYear(), out.getMonth() + 1, 0).getDate()
-  out.setDate(Math.min(jourDuMois, dernier))
+  out.setDate(Math.min(dayOfMonth, dernier))
   return out
 }
 
@@ -75,7 +75,7 @@ const jour = (d: Date): string =>
     d.getDate(),
   ).padStart(2, '0')}`
 
-export interface Recurrente {
+export interface Recurring {
   status: string
   due?: string
   date?: string
@@ -89,21 +89,21 @@ export interface Recurrente {
  * has not been completed. The caller writes the result, so the decision stays
  * testable without a vault.
  */
-export function relancer<T extends Recurrente>(
+export function respawn<T extends Recurring>(
   note: T,
   fait: readonly string[] = ['fait'],
 ): Partial<T> | null {
-  if (!estCadence(note.recurrence)) return null
+  if (!isCadence(note.recurrence)) return null
   if (!fait.includes(note.status)) return null
 
-  const ancre = note.due ?? note.date
-  if (!ancre) return null
+  const anchor = note.due ?? note.date
+  if (!anchor) return null
 
-  const suivante = prochaine(ancre, note.recurrence)
+  const date = next(anchor, note.recurrence)
   // La note repart à faire, à sa nouvelle date : une récurrence réglée est
   // une récurrence qui recommence, pas une qui disparaît.
   return {
-    ...(note.due !== undefined ? { due: suivante } : { date: suivante }),
+    ...(note.due !== undefined ? { due: date } : { date: date }),
     status: note.due !== undefined ? 'a-faire' : note.status,
   } as Partial<T>
 }

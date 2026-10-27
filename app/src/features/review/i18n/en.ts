@@ -16,9 +16,9 @@ const en: Messages = {
   'review.rienARglerAide':
     'No capture waiting, no loose note, no action without a date, no sleeping project.',
   'review.terminer': 'Finish the review',
-  'review.suivante': 'Next',
+  'review.next': 'Next',
   'review.precedente': 'Previous',
-  'review.derniere': 'last review on {date}',
+  'review.last': 'last review on {date}',
   'review.etape.inbox': 'Captures to sort',
   'review.etape.orphans': 'Notes attached to nothing',
   'review.etape.sansEcheance': 'Actions with no date',

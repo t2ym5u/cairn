@@ -6,9 +6,9 @@
  * plain TypeScript, so testable without a browser.
  */
 
-export const TAUX_WHISPER = 16_000
+export const WHISPER_RATE = 16_000
 
-const ecrireTexte = (view: DataView, decalage: number, text: string) => {
+const writeText = (view: DataView, decalage: number, text: string) => {
   for (let i = 0; i < text.length; i++) view.setUint8(decalage + i, text.charCodeAt(i))
 }
 
@@ -18,15 +18,15 @@ const ecrireTexte = (view: DataView, decalage: number, text: string) => {
  * Values outside [-1, 1] are clipped: an overflow would wrap around in integer
  * arithmetic and produce an audible crackle.
  */
-export function encoderWav(echantillons: Float32Array, taux = TAUX_WHISPER): Uint8Array {
-  const octetsDonnees = echantillons.length * 2
-  const tampon = new ArrayBuffer(44 + octetsDonnees)
+export function encodeWav(echantillons: Float32Array, taux = WHISPER_RATE): Uint8Array {
+  const dataBytes = echantillons.length * 2
+  const tampon = new ArrayBuffer(44 + dataBytes)
   const view = new DataView(tampon)
 
-  ecrireTexte(view, 0, 'RIFF')
-  view.setUint32(4, 36 + octetsDonnees, true)
-  ecrireTexte(view, 8, 'WAVE')
-  ecrireTexte(view, 12, 'fmt ')
+  writeText(view, 0, 'RIFF')
+  view.setUint32(4, 36 + dataBytes, true)
+  writeText(view, 8, 'WAVE')
+  writeText(view, 12, 'fmt ')
   view.setUint32(16, 16, true) // size of the fmt chunk
   view.setUint16(20, 1, true) // PCM integer
   view.setUint16(22, 1, true) // mono
@@ -34,8 +34,8 @@ export function encoderWav(echantillons: Float32Array, taux = TAUX_WHISPER): Uin
   view.setUint32(28, taux * 2, true) // octets par seconde
   view.setUint16(32, 2, true) // alignement de bloc
   view.setUint16(34, 16, true) // bits per sample
-  ecrireTexte(view, 36, 'data')
-  view.setUint32(40, octetsDonnees, true)
+  writeText(view, 36, 'data')
+  view.setUint32(40, dataBytes, true)
 
   for (let i = 0; i < echantillons.length; i++) {
     const v = Math.max(-1, Math.min(1, echantillons[i]))

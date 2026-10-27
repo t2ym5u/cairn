@@ -18,9 +18,9 @@ import type { Entity } from '../../../domain/types'
  * characters, and an embedding model truncates silently past its window. A cut
  * we choose beats one we discover.
  */
-export const LONGUEUR_MAX = 2000
+export const MAX_LENGTH = 2000
 
-const DELIMITEUR_YAML = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/
+const YAML_DELIMITER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/
 const CODE_FENCE = /^```[\s\S]*?^```$/gm
 
 /**
@@ -30,32 +30,32 @@ const CODE_FENCE = /^```[\s\S]*?^```$/gm
  * than anything in the body. Code fences are dropped — a note about a meeting
  * should not match on the `console.log` it happens to contain.
  */
-export function texteAIndexer(e: Entity): string {
+export function textToIndex(e: Entity): string {
   const corps = e.content
-    .replace(DELIMITEUR_YAML, '')
+    .replace(YAML_DELIMITER, '')
     .replace(CODE_FENCE, ' ')
     .replace(/\s+/g, ' ')
     .trim()
   const tags = e.tags.length ? ` (${e.tags.join(', ')})` : ''
-  return `${e.title}${tags}\n\n${corps}`.slice(0, LONGUEUR_MAX)
+  return `${e.title}${tags}\n\n${corps}`.slice(0, MAX_LENGTH)
 }
 
 /** Cosine similarity. Zero for mismatched or empty vectors, never `NaN`. */
-export function cosinus(a: Float32Array, b: Float32Array): number {
+export function cosine(a: Float32Array, b: Float32Array): number {
   if (a.length !== b.length || !a.length) return 0
   let produit = 0
-  let normeA = 0
-  let normeB = 0
+  let normA = 0
+  let normB = 0
   for (let i = 0; i < a.length; i++) {
     produit += a[i] * b[i]
-    normeA += a[i] * a[i]
-    normeB += b[i] * b[i]
+    normA += a[i] * a[i]
+    normB += b[i] * b[i]
   }
-  const d = Math.sqrt(normeA) * Math.sqrt(normeB)
+  const d = Math.sqrt(normA) * Math.sqrt(normB)
   return d === 0 ? 0 : produit / d
 }
 
-export interface Voisin {
+export interface Neighbour {
   id: string
   score: number
 }
@@ -67,14 +67,14 @@ export interface Voisin {
  * it, a query about cooking in a work vault still returns twenty notes, each
  * with a confident-looking rank. Returning nothing is the honest answer.
  */
-export function plusProches(
+export function nearest(
   requete: Float32Array,
-  vecteurs: { id: string; vecteur: Float32Array }[],
+  vectors: { id: string; vecteur: Float32Array }[],
   limite = 20,
   seuil = 0.3,
-): Voisin[] {
-  return vecteurs
-    .map((v) => ({ id: v.id, score: cosinus(requete, v.vecteur) }))
+): Neighbour[] {
+  return vectors
+    .map((v) => ({ id: v.id, score: cosine(requete, v.vecteur) }))
     .filter((v) => v.score >= seuil)
     .sort((a, b) => b.score - a.score)
     .slice(0, limite)
@@ -83,12 +83,12 @@ export function plusProches(
 /* -------------------------------------------------------------- stockage */
 
 /** A vector as SQLite stores it: the raw bytes of a `Float32Array`. */
-export const versOctets = (v: Float32Array): number[] => [
+export const toBytes = (v: Float32Array): number[] => [
   ...new Uint8Array(v.buffer, v.byteOffset, v.byteLength),
 ]
 
 /** The reverse. A length that is not a multiple of four is not a vector. */
-export function versVecteur(octets: number[]): Float32Array {
+export function toVector(octets: number[]): Float32Array {
   if (octets.length % 4 !== 0) return new Float32Array(0)
   return new Float32Array(new Uint8Array(octets).buffer)
 }
@@ -99,7 +99,7 @@ export function versVecteur(octets: number[]): Float32Array {
  * Changing model invalidates everything: two models do not share a space, and
  * comparing across them produces scores that look plausible and mean nothing.
  */
-export const aReindexer = (
+export const toReindex = (
   note: { modified: string },
   stocke: { modele: string; maj: string } | undefined,
   modele: string,

@@ -10,7 +10,7 @@ import type { Aggregate, QueryField, Criterion, AggregateCriterion, Sort } from 
 import { ErreurAffichable } from '../../domain/errors'
 
 /** Closed field → column mapping. Any unknown field is rejected. */
-const COLONNE: Record<QueryField, string> = {
+const COLUMN: Record<QueryField, string> = {
   type: 'e.type',
   titre: 'e.titre',
   statut: 'e.statut',
@@ -25,8 +25,8 @@ const COLONNE: Record<QueryField, string> = {
 }
 
 const column = (c: QueryField): string => {
-  const col = COLONNE[c]
-  if (!col) throw new ErreurAffichable('erreur.champInconnu', { champ: String(c) })
+  const col = COLUMN[c]
+  if (!col) throw new ErreurAffichable('erreur.unknownField', { champ: String(c) })
   return col
 }
 
@@ -45,34 +45,34 @@ const quote = (t: string) => `"${t.replace(/"/g, '""')}"`
  * **Everything is quoted before it reaches SQLite**: an `OR`, `NEAR`, `*` or
  * `:` typed by the user is text, never an operator.
  */
-export function versFts(text: string): string {
-  const positifs: string[] = []
-  const negatifs: string[] = []
+export function toFts(text: string): string {
+  const positives: string[] = []
+  const negatives: string[] = []
 
   // Quoted phrases first, then the remaining words.
   const tokens = text.match(/-?"[^"]*"|\S+/g) ?? []
   for (const token of tokens) {
-    const exclu = token.startsWith('-')
-    const nu = exclu ? token.slice(1) : token
+    const excluded = token.startsWith('-')
+    const nu = excluded ? token.slice(1) : token
     if (!nu) continue
 
     if (nu.startsWith('"')) {
       const phrase = nu.replace(/^"|"$/g, '').trim()
-      if (phrase) (exclu ? negatifs : positifs).push(quote(phrase))
+      if (phrase) (excluded ? negatives : positives).push(quote(phrase))
     } else {
       // Prefix matching applies to positive terms only: excluding a prefix
       // would rule out far more than the user means to.
-      ;(exclu ? negatifs : positifs).push(exclu ? quote(nu) : `${quote(nu)}*`)
+      ;(excluded ? negatives : positives).push(excluded ? quote(nu) : `${quote(nu)}*`)
     }
   }
 
-  if (!positifs.length) {
+  if (!positives.length) {
     // FTS5 rejects a purely negative query; with no positive term there is
     // nothing for the exclusions to subtract from.
-    return negatifs.length ? '' : ''
+    return negatives.length ? '' : ''
   }
-  const requete = positifs.join(' AND ')
-  return negatifs.length ? `${requete} NOT (${negatifs.join(' OR ')})` : requete
+  const requete = positives.join(' AND ')
+  return negatives.length ? `${requete} NOT (${negatives.join(' OR ')})` : requete
 }
 
 export interface Fragment {
@@ -115,7 +115,7 @@ const ordre = (tris: Sort[] | undefined, defaut: string): string => {
 }
 
 /** Search: join FTS5 only when free text was actually asked for. */
-export function requeteRecherche(c: Criterion): Fragment {
+export function searchQuery(c: Criterion): Fragment {
   const params: unknown[] = []
   const clauses = filtres(c, params)
 
@@ -128,13 +128,13 @@ export function requeteRecherche(c: Criterion): Fragment {
   // lets the interface show *why* a note came up.
   let extracted = "''"
 
-  const fts = c.text?.trim() ? versFts(c.text) : ''
+  const fts = c.text?.trim() ? toFts(c.text) : ''
   if (fts) {
     params.push(fts)
     source = `entites_fts f JOIN entites e ON e.id = f.id`
     clauses.push(`entites_fts MATCH $${params.length}`)
     score = '-bm25(entites_fts)'
-    // Colonne 2 = content (0 = id, 1 = title).
+    // Column 2 = content (0 = id, 1 = title).
     extracted = `snippet(entites_fts, 2, '${MARQUE_DEBUT}', '${MARQUE_FIN}', '…', 14)`
   }
 
@@ -160,7 +160,7 @@ const EXPRESSION: Record<Aggregate, (col: string) => string> = {
 }
 
 /** Aggregation computed in SQL, so a custom page never loads the whole vault. */
-export function requeteAgregation(c: AggregateCriterion): Fragment {
+export function aggregateQuery(c: AggregateCriterion): Fragment {
   const params: unknown[] = []
   const clauses = filtres(c, params)
   const agregat = c.agregat ?? 'compte'
@@ -171,7 +171,7 @@ export function requeteAgregation(c: AggregateCriterion): Fragment {
 
   let source = 'entites e'
   if (c.text?.trim()) {
-    params.push(versFts(c.text))
+    params.push(toFts(c.text))
     source = `entites_fts f JOIN entites e ON e.id = f.id`
     clauses.push(`entites_fts MATCH $${params.length}`)
   }

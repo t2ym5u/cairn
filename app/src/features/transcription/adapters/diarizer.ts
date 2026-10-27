@@ -13,16 +13,16 @@
 import { appLocalDataDir, homeDir, join } from '@tauri-apps/api/path'
 import { exists, mkdir, writeFile } from '@tauri-apps/plugin-fs'
 import { Command } from '@tauri-apps/plugin-shell'
-import { analyserDiarisation, type TourParole } from '../domain/diarization'
+import { parseDiarization, type SpeakerTurn } from '../domain/diarization'
 import { load } from '../../../domain/settings'
-import { encoderWav } from '../../audio/domain/wav'
+import { encodeWav } from '../../audio/domain/wav'
 import type { DiarizerPort } from '../../../ports'
-import { versMono16k } from '../../audio/adapters/conversion'
-import type { LecteurAudio } from './transcriber'
+import { toMono16k } from '../../audio/adapters/conversion'
+import type { AudioReader } from './transcriber'
 import { ErreurAffichable } from '../../../domain/errors'
 
-const SOUS_DOSSIER = 'diarisation'
-const NOM_WAV = 'entree.wav'
+const SUBFOLDER = 'diarisation'
+const WAV_NAME = 'entree.wav'
 
 /** Resolves a configured path, expanding a leading `~/`. */
 async function resoudre(chemin: string): Promise<string> {
@@ -32,46 +32,46 @@ async function resoudre(chemin: string): Promise<string> {
 }
 
 export class SherpaDiarizer implements DiarizerPort {
-  #read: LecteurAudio
+  #read: AudioReader
   /** The WAV path is fixed, so runs are serialised, as for transcription. */
   #file: Promise<unknown> = Promise.resolve()
 
-  constructor(read: LecteurAudio) {
+  constructor(read: AudioReader) {
     this.#read = read
   }
 
-  async #modeles(): Promise<{ segmentation: string; empreinte: string } | null> {
+  async #modeles(): Promise<{ segmentation: string; fingerprint: string } | null> {
     const r = load()
     const segmentation = await resoudre(r.modeleSegmentation)
-    const empreinte = await resoudre(r.modeleEmpreinte)
-    if (!segmentation || !empreinte) return null
-    return { segmentation, empreinte }
+    const fingerprint = await resoudre(r.modeleEmpreinte)
+    if (!segmentation || !fingerprint) return null
+    return { segmentation, fingerprint }
   }
 
   async disponible(): Promise<boolean> {
     try {
       const m = await this.#modeles()
       if (!m) return false
-      return (await exists(m.segmentation)) && (await exists(m.empreinte))
+      return (await exists(m.segmentation)) && (await exists(m.fingerprint))
     } catch {
       return false
     }
   }
 
-  async segmenter(cheminAudio: string): Promise<TourParole[]> {
+  async segmenter(cheminAudio: string): Promise<SpeakerTurn[]> {
     const tache = this.#file.then(() => this.#lancer(cheminAudio))
     this.#file = tache.catch(() => undefined)
     return tache
   }
 
-  async #lancer(cheminAudio: string): Promise<TourParole[]> {
+  async #lancer(cheminAudio: string): Promise<SpeakerTurn[]> {
     const m = await this.#modeles()
     if (!m) {
       throw new ErreurAffichable('erreur.diarisationNonConfiguree')
     }
     for (const [label, chemin] of [
       ['segmentation', m.segmentation],
-      ['empreinte vocale', m.empreinte],
+      ['fingerprint vocale', m.fingerprint],
     ] as const) {
       if (!(await exists(chemin))) {
         throw new ErreurAffichable('erreur.modeleDiarisationIntrouvable', {
@@ -82,19 +82,19 @@ export class SherpaDiarizer implements DiarizerPort {
     }
 
     const octets = await this.#read(cheminAudio)
-    const { echantillons } = await versMono16k(octets)
+    const { echantillons } = await toMono16k(octets)
 
-    const folder = await join(await appLocalDataDir(), SOUS_DOSSIER)
+    const folder = await join(await appLocalDataDir(), SUBFOLDER)
     await mkdir(folder, { recursive: true })
-    const wav = await join(folder, NOM_WAV)
-    await writeFile(wav, encoderWav(echantillons))
+    const wav = await join(folder, WAV_NAME)
+    await writeFile(wav, encodeWav(echantillons))
 
     let sortie = ''
     let erreurs = ''
     const commande = Command.create('sherpa-diarize', [
       '--clustering.num-clusters=-1',
       `--segmentation.pyannote-model=${m.segmentation}`,
-      `--embedding.model=${m.empreinte}`,
+      `--embedding.model=${m.fingerprint}`,
       wav,
     ])
     commande.stdout.on('data', (morceau: string) => {
@@ -120,6 +120,6 @@ export class SherpaDiarizer implements DiarizerPort {
         detail: erreurs.trim(),
       })
     }
-    return analyserDiarisation(sortie)
+    return parseDiarization(sortie)
   }
 }

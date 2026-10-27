@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
-import { chronologie, colonnes, dateCalendaire, grille } from './views'
+import { timeline, colonnes, calendarDate, grille } from './views'
 
 const e = (id: string, front: string): Entity =>
   toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
@@ -12,26 +12,26 @@ const ACTIONS = [
   e('a3.md', 'type: action\ntitre: Gamma\nstatut: a-faire'),
 ]
 
-describe('dateCalendaire', () => {
+describe('calendarDate', () => {
   it('prend l’échéance d’une action ou d’un projet', () => {
-    expect(dateCalendaire(ACTIONS[0])).toBe('2026-03-10')
-    expect(dateCalendaire(e('p.md', 'type: projet\necheance: 2026-05-01'))).toBe(
+    expect(calendarDate(ACTIONS[0])).toBe('2026-03-10')
+    expect(calendarDate(e('p.md', 'type: projet\necheance: 2026-05-01'))).toBe(
       '2026-05-01',
     )
   })
 
   it('prend la date d’une réunion ou d’une décision', () => {
-    expect(dateCalendaire(e('r.md', 'type: reunion\ndate: 2026-02-02'))).toBe(
+    expect(calendarDate(e('r.md', 'type: reunion\ndate: 2026-02-02'))).toBe(
       '2026-02-02',
     )
-    expect(dateCalendaire(e('d.md', 'type: decision\ndate: 2026-02-03'))).toBe(
+    expect(calendarDate(e('d.md', 'type: decision\ndate: 2026-02-03'))).toBe(
       '2026-02-03',
     )
   })
 
   it('rend undefined pour ce qui n’a pas sa place sur un calendrier', () => {
-    expect(dateCalendaire(ACTIONS[2])).toBeUndefined()
-    expect(dateCalendaire(e('n.md', 'type: note'))).toBeUndefined()
+    expect(calendarDate(ACTIONS[2])).toBeUndefined()
+    expect(calendarDate(e('n.md', 'type: note'))).toBeUndefined()
   })
 })
 
@@ -85,7 +85,7 @@ describe('colonnes', () => {
   })
 })
 
-describe('chronologie', () => {
+describe('timeline', () => {
   const entites = [
     e('r1.md', 'type: reunion\ntitre: Janvier\ndate: 2026-01-10'),
     e('r2.md', 'type: reunion\ntitre: Mars\ndate: 2026-03-02'),
@@ -94,11 +94,11 @@ describe('chronologie', () => {
   ]
 
   it('groupe par mois, du plus récent au plus ancien', () => {
-    expect(chronologie(entites).map((m) => m.mois)).toEqual(['2026-03', '2026-01'])
+    expect(timeline(entites).map((m) => m.mois)).toEqual(['2026-03', '2026-01'])
   })
 
   it('ordonne chaque mois du plus récent au plus ancien', () => {
-    expect(chronologie(entites)[0].entities.map((x) => x.title)).toEqual([
+    expect(timeline(entites)[0].entities.map((x) => x.title)).toEqual([
       'Mars bis',
       'Mars',
     ])
@@ -106,7 +106,7 @@ describe('chronologie', () => {
 
   it('écarte ce qui n’a pas de date : une entrée sans date n’a pas de place', () => {
     expect(
-      chronologie(entites)
+      timeline(entites)
         .flatMap((m) => m.entities)
         .map((x) => x.title),
     ).not.toContain('Sans date')

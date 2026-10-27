@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { enBlocs, enFragments } from './docx-model'
+import { toBlocks, toFragments } from './docx-model'
 
-const genres = (md: string) => enBlocs(md).map((b) => b.genre)
+const genres = (md: string) => toBlocks(md).map((b) => b.genre)
 
-describe('enBlocs', () => {
+describe('toBlocks', () => {
   it('reconnaît les titres, paragraphes et traits', () => {
     expect(genres('# Un\n\ndu texte\n\n---\n')).toEqual([
       'titre',
@@ -13,12 +13,12 @@ describe('enBlocs', () => {
   })
 
   it('recolle un paragraphe réparti sur plusieurs lignes', () => {
-    const b = enBlocs('une phrase\ncoupée en deux\n')
+    const b = toBlocks('une phrase\ncoupée en deux\n')
     expect(b).toEqual([{ genre: 'paragraphe', texte: 'une phrase coupée en deux' }])
   })
 
   it('distingue une tâche d’une puce ordinaire', () => {
-    expect(enBlocs('- [ ] à faire\n- [x] faite\n- une puce\n')).toEqual([
+    expect(toBlocks('- [ ] à faire\n- [x] faite\n- une puce\n')).toEqual([
       { genre: 'tache', texte: 'à faire', fait: false },
       { genre: 'tache', texte: 'faite', fait: true },
       { genre: 'puce', texte: 'une puce', niveau: 0 },
@@ -26,12 +26,12 @@ describe('enBlocs', () => {
   })
 
   it('garde le niveau d’imbrication des puces, plafonné', () => {
-    const b = enBlocs('- a\n  - b\n        - trop profond\n')
+    const b = toBlocks('- a\n  - b\n        - trop profond\n')
     expect(b.map((x) => (x.genre === 'puce' ? x.niveau : -1))).toEqual([0, 1, 3])
   })
 
   it('garde le contenu d’une clôture tel quel', () => {
-    const b = enBlocs('```ts\nconst x = 1\n  indenté\n```\n')
+    const b = toBlocks('```ts\nconst x = 1\n  indenté\n```\n')
     expect(b).toEqual([{ genre: 'code', texte: 'const x = 1\n  indenté' }])
   })
 
@@ -44,7 +44,7 @@ describe('enBlocs', () => {
   })
 
   it('lit un tableau, en-tête compris', () => {
-    const b = enBlocs('| a | b |\n| --- | --- |\n| 1 | 2 |\n')
+    const b = toBlocks('| a | b |\n| --- | --- |\n| 1 | 2 |\n')
     expect(b).toEqual([
       {
         genre: 'tableau',
@@ -61,13 +61,13 @@ describe('enBlocs', () => {
   })
 
   it('déséchappe une barre à l’intérieur d’une cellule', () => {
-    const b = enBlocs('| a | b |\n| --- | --- |\n| x \\| y | 2 |\n')
+    const b = toBlocks('| a | b |\n| --- | --- |\n| x \\| y | 2 |\n')
     expect(b[0].genre === 'tableau' && b[0].lignes[1][0]).toBe('x | y')
   })
 
   /** Un encadré devient une citation dont le type ouvre le texte. */
   it('transforme un encadré en citation étiquetée', () => {
-    expect(enBlocs('> [!attention]\n> du texte\n')).toEqual([
+    expect(toBlocks('> [!attention]\n> du texte\n')).toEqual([
       { genre: 'citation', texte: 'ATTENTION — ' },
       { genre: 'citation', texte: 'du texte' },
     ])
@@ -78,9 +78,9 @@ describe('enBlocs', () => {
   })
 })
 
-describe('enFragments', () => {
+describe('toFragments', () => {
   it('sépare gras, italique et monospace', () => {
-    expect(enFragments('du **gras** et de l’*italique* et du `code`')).toEqual([
+    expect(toFragments('du **gras** et de l’*italique* et du `code`')).toEqual([
       { texte: 'du ' },
       { texte: 'gras', gras: true },
       { texte: ' et de l’' },
@@ -91,7 +91,7 @@ describe('enFragments', () => {
   })
 
   it('accepte les deux notations du gras et de l’italique', () => {
-    expect(enFragments('__a__ et _b_')).toEqual([
+    expect(toFragments('__a__ et _b_')).toEqual([
       { texte: 'a', gras: true },
       { texte: ' et ' },
       { texte: 'b', italique: true },
@@ -100,14 +100,14 @@ describe('enFragments', () => {
 
   /** Hors du coffre, un wikilink ne mène nulle part : il reste lisible. */
   it('réduit un wikilink à son libellé', () => {
-    expect(enFragments('voir [[projets/refonte|la refonte]]')).toEqual([
+    expect(toFragments('voir [[projets/refonte|la refonte]]')).toEqual([
       { texte: 'voir ' },
       { texte: 'la refonte', italique: true },
     ])
-    expect(enFragments('[[notes/x]]')).toEqual([{ texte: 'notes/x', italique: true }])
+    expect(toFragments('[[notes/x]]')).toEqual([{ texte: 'notes/x', italique: true }])
   })
 
   it('laisse un texte nu en un seul fragment', () => {
-    expect(enFragments('rien de spécial')).toEqual([{ texte: 'rien de spécial' }])
+    expect(toFragments('rien de spécial')).toEqual([{ texte: 'rien de spécial' }])
   })
 })

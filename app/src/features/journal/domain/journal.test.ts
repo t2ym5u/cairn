@@ -1,24 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import {
   analyser,
-  dossierDe,
-  decrire,
-  elaguer,
-  serialiser,
-  touchePlusieursNotes,
+  folderOf,
+  describeOperation,
+  prune,
+  serialise,
+  touchesSeveralNotes,
   type Entree,
 } from './journal'
 
-describe('decrire', () => {
+describe('describe', () => {
   it('nomme la note, pas son chemin', () => {
-    expect(decrire({ kind: 'delete', id: 'projets/refonte.md' })).toBe(
+    expect(describeOperation({ kind: 'delete', id: 'projets/refonte.md' })).toBe(
       'Note « refonte » supprimée',
     )
   })
 
   it("dit combien de notes une opération a réécrites, et se tait s'il n'y en a pas", () => {
     expect(
-      decrire({
+      describeOperation({
         kind: 'rename',
         id: 'a.md',
         to: 'b.md',
@@ -38,26 +38,26 @@ describe('decrire', () => {
         ],
       }),
     ).toBe('Note « a » renommée en « b », 12 notes réécrites')
-    expect(decrire({ kind: 'rename', id: 'a.md', to: 'b.md', links: [] })).toBe(
+    expect(describeOperation({ kind: 'rename', id: 'a.md', to: 'b.md', links: [] })).toBe(
       'Note « a » renommée en « b »',
     )
   })
 
   it('accorde le singulier', () => {
-    expect(decrire({ kind: 'tag-delete', from: 'veille', notes: ['n0.md'] })).toBe(
+    expect(describeOperation({ kind: 'tag-delete', from: 'veille', notes: ['n0.md'] })).toBe(
       'Tag #veille retiré de 1 note',
     )
   })
 })
 
-describe('touchePlusieursNotes', () => {
+describe('touchesSeveralNotes', () => {
   it("distingue ce qui déborde de sa cible — c'est ce qu'on cherche dans un journal", () => {
-    expect(touchePlusieursNotes({ kind: 'delete', id: 'a.md' })).toBe(false)
+    expect(touchesSeveralNotes({ kind: 'delete', id: 'a.md' })).toBe(false)
     expect(
-      touchePlusieursNotes({ kind: 'rename', id: 'a.md', to: 'b.md', links: [] }),
+      touchesSeveralNotes({ kind: 'rename', id: 'a.md', to: 'b.md', links: [] }),
     ).toBe(false)
     expect(
-      touchePlusieursNotes({
+      touchesSeveralNotes({
         kind: 'rename',
         id: 'a.md',
         to: 'b.md',
@@ -65,7 +65,7 @@ describe('touchePlusieursNotes', () => {
       }),
     ).toBe(true)
     expect(
-      touchePlusieursNotes({
+      touchesSeveralNotes({
         kind: 'extract',
         meeting: 'r.md',
         created: ['n0.md', 'n1.md', 'n2.md', 'n3.md'],
@@ -78,11 +78,11 @@ describe('analyser', () => {
   const e: Entree = { at: '2026-10-21T10:00:00.000Z', op: { kind: 'delete', id: 'a.md' } }
 
   it('fait un aller-retour', () => {
-    expect(analyser(serialiser(e))).toEqual([e])
+    expect(analyser(serialise(e))).toEqual([e])
   })
 
   it('survit à une dernière ligne tronquée par un arrêt brutal', () => {
-    expect(analyser(`${serialiser(e)}{"at":"2026-`)).toEqual([e])
+    expect(analyser(`${serialise(e)}{"at":"2026-`)).toEqual([e])
   })
 
   it('écarte ce qui n’a pas la forme attendue', () => {
@@ -90,21 +90,21 @@ describe('analyser', () => {
   })
 })
 
-describe('elaguer', () => {
+describe('prune', () => {
   it('garde les plus récentes', () => {
     const beaucoup = Array.from({ length: 10 }, (_, i) => ({
       at: String(i),
       op: { kind: 'delete', id: `${i}.md` } as const,
     }))
-    expect(elaguer(beaucoup, 3).map((x) => x.at)).toEqual(['7', '8', '9'])
-    expect(elaguer(beaucoup, 20)).toHaveLength(10)
+    expect(prune(beaucoup, 3).map((x) => x.at)).toEqual(['7', '8', '9'])
+    expect(prune(beaucoup, 20)).toHaveLength(10)
   })
 })
 
-describe('dossierDe', () => {
+describe('folderOf', () => {
   it('sépare un renommage d’un déplacement', () => {
-    expect(dossierDe('projets/a.md')).toBe('projets')
-    expect(dossierDe('a.md')).toBe('')
-    expect(dossierDe('a/b/c.md')).toBe('a/b')
+    expect(folderOf('projets/a.md')).toBe('projets')
+    expect(folderOf('a.md')).toBe('')
+    expect(folderOf('a/b/c.md')).toBe('a/b')
   })
 })

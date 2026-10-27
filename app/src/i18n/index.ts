@@ -10,7 +10,7 @@
  * imports the core catalogue alone — reaching for this one there would close
  * an import cycle through the register.
  */
-import { FONCTIONNALITES } from '../features'
+import { FEATURES } from '../features'
 import type { Locale, Messages } from '../domain/i18n'
 import coreEn from './en'
 import coreFr from './fr'
@@ -24,6 +24,6 @@ const NOYAU: Record<Locale, Messages> = { fr: coreFr, en: coreEn }
  */
 export function catalogue(locale: Locale): Messages {
   const messages: Messages = {}
-  for (const f of FONCTIONNALITES) Object.assign(messages, f.messages?.[locale])
+  for (const f of FEATURES) Object.assign(messages, f.messages?.[locale])
   return { ...messages, ...NOYAU[locale] }
 }

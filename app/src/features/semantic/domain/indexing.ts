@@ -7,26 +7,26 @@
  * an operation that long has to be interruptible and has to say where it is.
  */
 import type { Entity } from '../../../domain/types'
-import { aReindexer } from './embedding'
+import { toReindex } from './embedding'
 
-export interface EtatIndexation {
+export interface IndexingState {
   /** Notes whose vector is current. */
   aJour: number
   /** Notes still to embed. */
   restant: number
 }
 
-export type Stocke = Record<string, { modele: string; maj: string }>
+export type Store = Record<string, { modele: string; maj: string }>
 
 /** Notes whose vector is missing or stale, oldest modification first. */
-export function aEmbarquer(entities: Entity[], stocke: Stocke, modele: string): Entity[] {
+export function toEmbed(entities: Entity[], stocke: Store, modele: string): Entity[] {
   return entities
-    .filter((e) => aReindexer(e, stocke[e.id], modele))
+    .filter((e) => toReindex(e, stocke[e.id], modele))
     .sort((a, b) => a.modified.localeCompare(b.modified))
 }
 
-export function etat(entities: Entity[], stocke: Stocke, modele: string): EtatIndexation {
-  const restant = aEmbarquer(entities, stocke, modele).length
+export function etat(entities: Entity[], stocke: Store, modele: string): IndexingState {
+  const restant = toEmbed(entities, stocke, modele).length
   return { aJour: entities.length - restant, restant }
 }
 

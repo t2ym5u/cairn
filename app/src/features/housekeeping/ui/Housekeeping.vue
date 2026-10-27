@@ -9,12 +9,12 @@
 import { computed, ref } from 'vue'
 import type { Entity } from '../../../domain/types'
 import { useT } from '../../../ui/i18n-context'
-import { archivables, laissesEnPlan } from '../domain/archive'
+import { archivable, leftBehind } from '../domain/archive'
 
 const props = defineProps<{
   entities: Entity[]
   /** Attachments with no note pointing at them. Empty while not computed. */
-  orphelins: string[]
+  orphans: string[]
   seuil: number
 }>()
 const emit = defineEmits<{
@@ -25,13 +25,13 @@ const emit = defineEmits<{
 
 const t = useT()
 
-const candidats = computed(() => archivables(props.entities, props.seuil))
+const candidats = computed(() => archivable(props.entities, props.seuil))
 const retenus = ref(new Set<string>())
 
 const orphelinsRetenus = ref(new Set<string>())
 
 /** Live work attached to what is about to be put away. */
-const enPlan = computed(() => laissesEnPlan(props.entities, [...retenus.value]))
+const enPlan = computed(() => leftBehind(props.entities, [...retenus.value]))
 
 /** Rend un nouvel ensemble ; l'appelant réaffecte. Le gabarit déréférence. */
 function basculer(courant: Set<string>, id: string): Set<string> {
@@ -97,7 +97,7 @@ const toutRetenir = () => (retenus.value = new Set(candidats.value.map((e) => e.
         class="mb-3 rounded-md border border-alerte-bordure bg-alerte-fond p-2"
       >
         <p class="mb-1 text-xs text-alerte">
-          {{ t('housekeeping.laissesEnPlan', { n: enPlan.length }) }}
+          {{ t('housekeeping.leftBehind', { n: enPlan.length }) }}
         </p>
         <button
           v-for="a in enPlan"
@@ -121,16 +121,16 @@ const toutRetenir = () => (retenus.value = new Set(candidats.value.map((e) => e.
 
     <!-- ------------------------------------------- pièces jointes orphans -->
     <section class="rounded-lg border border-bordure p-4">
-      <h2 class="mb-2 text-sm font-medium">{{ t('housekeeping.orphelins') }}</h2>
-      <p class="mb-3 text-xs text-doux">{{ t('housekeeping.orphelinsAide') }}</p>
+      <h2 class="mb-2 text-sm font-medium">{{ t('housekeeping.orphans') }}</h2>
+      <p class="mb-3 text-xs text-doux">{{ t('housekeeping.orphansHelp') }}</p>
 
-      <p v-if="!orphelins.length" class="text-sm text-doux">
+      <p v-if="!orphans.length" class="text-sm text-doux">
         {{ t('housekeeping.rienDOrphelin') }}
       </p>
 
       <template v-else>
         <ul class="mb-3 space-y-0.5">
-          <li v-for="f in orphelins" :key="f">
+          <li v-for="f in orphans" :key="f">
             <label
               class="flex cursor-pointer items-baseline gap-2 rounded px-1 py-0.5 hover:bg-survol"
             >

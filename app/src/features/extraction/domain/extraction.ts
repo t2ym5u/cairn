@@ -8,7 +8,7 @@
 import { z } from 'zod'
 import type { Extraction } from '../../../ports'
 
-export const SchemaExtraction = z.object({
+export const ExtractionSchema = z.object({
   resume: z.string().describe('Résumé de la réunion en 3 à 5 phrases.'),
   participants: z
     .array(z.string())
@@ -40,7 +40,7 @@ export const SchemaExtraction = z.object({
     .describe('Arbitrages tranchés pendant la réunion.'),
 })
 
-export const CONSIGNE = `Tu analyses la transcription d'une réunion, produite automatiquement et donc imparfaite : coupures de parole, mots mal transcrits, hésitations.
+export const INSTRUCTION = `Tu analyses la transcription d'une réunion, produite automatiquement et donc imparfaite : coupures de parole, mots mal transcrits, hésitations.
 
 Extrais uniquement ce qui est réellement dit.
 
@@ -58,7 +58,7 @@ Réponds en français.`
  * field, but an absence must stay an absence downstream.
  */
 export function normalise(raw: unknown): Extraction {
-  const v = SchemaExtraction.parse(raw)
+  const v = ExtractionSchema.parse(raw)
   const empty = (s: string) => (s.trim() ? s.trim() : undefined)
   return {
     resume: v.resume.trim(),
@@ -82,7 +82,7 @@ export function normalise(raw: unknown): Extraction {
 }
 
 /** Renders the extraction as Markdown, inserted under a heading of its own. */
-export function versMarkdown(e: Extraction): string {
+export function toMarkdown(e: Extraction): string {
   const rows: string[] = ['### Résumé', '', e.resume, '']
   if (e.participants.length) {
     rows.push('### Participants', '', e.participants.map((p) => `- ${p}`).join('\n'), '')

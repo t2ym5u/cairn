@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { estAgrege, ORDRE_COLONNES, type BlocHub } from '../domain/hub'
-import { chronologie, colonnes, grille } from '../domain/views'
+import { isAggregate, COLUMN_ORDER, type BlocHub } from '../domain/hub'
+import { timeline, colonnes, grille } from '../domain/views'
 import { FIELD_TO_CODE, readField } from '../../../domain/fields'
 import { bcp47Tag } from '../../../domain/i18n'
 import type { Entity } from '../../../domain/types'
@@ -26,11 +26,11 @@ watch(
     chargement.value = true
     error.value = undefined
     try {
-      if (estAgrege(block.critere)) {
-        groupes.value = await props.index.agreger(block.critere)
+      if (isAggregate(block.criterion)) {
+        groupes.value = await props.index.agreger(block.criterion)
         entities.value = []
       } else {
-        entities.value = (await props.index.chercher(block.critere)).map((r) => r.entity)
+        entities.value = (await props.index.chercher(block.criterion)).map((r) => r.entity)
         groupes.value = []
       }
     } catch (e) {
@@ -62,11 +62,11 @@ const planches = computed(() =>
   colonnes(
     entities.value,
     FIELD_TO_CODE[props.block.colonnesPar ?? 'statut'],
-    ORDRE_COLONNES[props.block.colonnesPar ?? 'statut'] ?? [],
+    COLUMN_ORDER[props.block.colonnesPar ?? 'statut'] ?? [],
   ),
 )
 
-const moments = computed(() => chronologie(entities.value))
+const moments = computed(() => timeline(entities.value))
 
 const numeroJour = (date: string) => Number(date.slice(8, 10))
 
@@ -114,7 +114,7 @@ const part = (v: number): number => {
       class="px-4 py-4 text-3xl font-semibold tabular-nums"
     >
       {{
-        estAgrege(block.critere)
+        isAggregate(block.criterion)
           ? groupes.reduce((s, g) => s + g.value, 0)
           : entities.length
       }}
@@ -212,7 +212,7 @@ const part = (v: number): number => {
       </div>
     </div>
 
-    <!-- chronologie -->
+    <!-- timeline -->
     <div v-else-if="block.view === 'chronologie'" class="p-2">
       <p v-if="!moments.length" class="px-2 py-2 text-sm text-doux">
         {{ t('hub.aucunResultat') }}

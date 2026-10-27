@@ -25,7 +25,7 @@ import Embeddings from '../features/semantic/ui/Embeddings.vue'
 import Journal from '../features/journal/ui/Journal.vue'
 import { useT } from './i18n-context'
 import { ref } from 'vue'
-import { FONCTIONNALITES } from '../features'
+import { FEATURES } from '../features'
 
 const t = useT()
 
@@ -146,7 +146,7 @@ const LIBELLE_THEME: Record<(typeof THEMES)[number], string> = {
   custom: 'theme.custom',
 }
 /** Transcription languages, translated like any other displayed label. */
-const libelleLangue = (l: (typeof LANGUAGES)[number]): string => t(`settings.langue.${l}`)
+const libelleLangue = (l: (typeof LANGUAGES)[number]): string => t(`settings.language.${l}`)
 const LIBELLE_MOTEUR: Record<(typeof ENGINES)[number], string> = {
   ollama: 'Ollama (local)',
   claude: 'Claude (API)',
@@ -477,7 +477,7 @@ const field =
         </h3>
 
         <div
-          v-for="f in FONCTIONNALITES"
+          v-for="f in FEATURES"
           :key="f.id"
           class="mb-2 rounded-lg border border-bordure"
         >
@@ -654,7 +654,7 @@ const field =
             <template v-if="f.id === 'transcription'">
               <div class="mt-3 border-t border-bordure pt-3">
                 <div class="mb-2 flex items-center justify-between gap-4">
-                  <label class="text-sm">{{ t('settings.langue') }}</label>
+                  <label class="text-sm">{{ t('settings.language') }}</label>
                   <select
                     :class="field"
                     :value="settings.langueTranscription"
@@ -748,7 +748,7 @@ const field =
             <template v-if="f.id === 'extraction'">
               <div class="mt-3 border-t border-bordure pt-3">
                 <div class="mb-2 flex items-center justify-between gap-4">
-                  <label class="text-sm">{{ t('settings.moteurParDefaut') }}</label>
+                  <label class="text-sm">{{ t('settings.defaultEngine') }}</label>
                   <select
                     :class="field"
                     :value="settings.moteurExtraction"
@@ -762,13 +762,13 @@ const field =
                   </select>
                 </div>
                 <div class="flex items-center justify-between gap-4">
-                  <label class="text-sm">{{ t('settings.modeleOllama') }}</label>
+                  <label class="text-sm">{{ t('settings.ollamaModel') }}</label>
                   <input
                     type="text"
                     :class="`${field} w-44 font-mono text-xs`"
-                    :value="settings.modeleOllama"
+                    :value="settings.ollamaModel"
                     @change="
-                      set('modeleOllama', ($event.target as HTMLInputElement).value)
+                      set('ollamaModel', ($event.target as HTMLInputElement).value)
                     "
                   />
                 </div>
@@ -945,7 +945,7 @@ const field =
 
         <div class="mb-3 flex items-center justify-between gap-4">
           <div>
-            <label class="text-sm">{{ t('settings.langueDeLInterface') }}</label>
+            <label class="text-sm">{{ t('settings.uiLanguage') }}</label>
             <p class="text-xs text-doux">
               {{ t('settings.seulsLesTextesAffichesSuivent') }}
             </p>

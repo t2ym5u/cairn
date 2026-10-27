@@ -14,14 +14,14 @@
 import type { Segment } from '../../../ports'
 
 /** A stretch of audio attributed to one speaker. */
-export interface TourParole {
+export interface SpeakerTurn {
   start: number
   end: number
   /** `speaker_00`, `speaker_01`… as the tool numbers them. */
   speaker: string
 }
 
-export interface SegmentAttribue extends Segment {
+export interface AttributedSegment extends Segment {
   /** Absent when no turn overlaps the segment. */
   speaker?: string
 }
@@ -37,8 +37,8 @@ export interface SegmentAttribue extends Segment {
  */
 const LIGNE = /^\s*(\d+(?:\.\d+)?)\s*-{1,2}>?\s*(\d+(?:\.\d+)?)\s+(\S+)\s*$/
 
-export function analyserDiarisation(output: string): TourParole[] {
-  const tours: TourParole[] = []
+export function parseDiarization(output: string): SpeakerTurn[] {
+  const tours: SpeakerTurn[] = []
   for (const ligne of output.split(/\r?\n/)) {
     const m = ligne.match(LIGNE)
     if (!m) continue
@@ -51,7 +51,7 @@ export function analyserDiarisation(output: string): TourParole[] {
 }
 
 /** Seconds shared by two intervals. */
-const recouvrement = (a: Segment | TourParole, b: TourParole): number =>
+const overlap = (a: Segment | SpeakerTurn, b: SpeakerTurn): number =>
   Math.max(0, Math.min(a.end, b.end) - Math.max(a.start, b.start))
 
 /**
@@ -64,14 +64,14 @@ const recouvrement = (a: Segment | TourParole, b: TourParole): number =>
  * A segment overlapping nothing keeps no speaker — saying « unknown » is more
  * honest than attributing it to the nearest neighbour.
  */
-export function attribuer(segments: Segment[], tours: TourParole[]): SegmentAttribue[] {
+export function attribute(segments: Segment[], tours: SpeakerTurn[]): AttributedSegment[] {
   return segments.map((s) => {
     let best: string | undefined
     let max = 0
     for (const t of tours) {
-      // Les tours sont triés : au-delà, plus aucun recouvrement possible.
+      // Les tours sont triés : au-delà, plus aucun overlap possible.
       if (t.start >= s.end) break
-      const part = recouvrement(s, t)
+      const part = overlap(s, t)
       if (part > max) {
         max = part
         best = t.speaker
@@ -82,7 +82,7 @@ export function attribuer(segments: Segment[], tours: TourParole[]): SegmentAttr
 }
 
 /** Speakers actually present, in order of first appearance. */
-export function intervenants(segments: SegmentAttribue[]): string[] {
+export function speakers(segments: AttributedSegment[]): string[] {
   const vus: string[] = []
   for (const s of segments) {
     if (s.speaker && !vus.includes(s.speaker)) vus.push(s.speaker)
@@ -99,8 +99,8 @@ export function intervenants(segments: SegmentAttribue[]): string[] {
  *
  * `noms` maps a tool label to a real name, when the user has supplied one.
  */
-export function versMarkdownAttribue(
-  segments: SegmentAttribue[],
+export function toAttributedMarkdown(
+  segments: AttributedSegment[],
   noms: Record<string, string> = {},
 ): string {
   const mmss = (s: number) =>
@@ -122,7 +122,7 @@ export function versMarkdownAttribue(
 }
 
 /** Default display label: `speaker_00` → « Intervenant 1 ». */
-export function libelleIntervenant(speaker: string): string {
+export function speakerLabel(speaker: string): string {
   const m = speaker.match(/(\d+)\s*$/)
   return m ? `Intervenant ${Number(m[1]) + 1}` : speaker
 }

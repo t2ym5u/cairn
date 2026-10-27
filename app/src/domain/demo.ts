@@ -416,7 +416,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     cree: j(-40),
     modifie: j(-20),
   })
-  // Récurrente : la régler la repose à la semaine suivante.
+  // Récurrente : la régler la repose à la semaine next.
   action(7, {
     statut: 'a-faire',
     projet: projectId(refonte),
@@ -442,7 +442,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
   })
 
   /* ----------------------------------------------------------------- réunions */
-  const [hebdo, cadrage, revue] = t.reunions
+  const [hebdo, cadrage, review] = t.reunions
   const meetingId = (r: [string, string]) => `reunions/${slug(r[0])}.md`
 
   ajouter(
@@ -475,16 +475,16 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
   )
   // Aucune action n'en est née : le bandeau le dira.
   ajouter(
-    meetingId(revue),
+    meetingId(review),
     {
       type: 'reunion',
-      titre: revue[0],
+      titre: review[0],
       date: j(-20),
       participants: `[personnes/${slug(t.personnes[2])}.md]`,
       cree: j(-20),
       modifie: j(-20),
     },
-    revue[1],
+    review[1],
   )
 
   /* ---------------------------------------------------------------- décisions */
@@ -503,7 +503,7 @@ export function demoVault(now = new Date(), locale: Locale = 'fr'): DemoFile[] {
     },
     `## Contexte\n\n${d1[1]}\n`,
   )
-  // Sans conséquences écrites : le bandeau le signalera.
+  // Sans conséquences écrites : le banner le signalera.
   ajouter(
     `decisions/${slug(d2[0])}.md`,
     {

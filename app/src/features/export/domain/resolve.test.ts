@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
-import { resoudreBlocs } from './resolve'
+import { resolveBlocks } from './resolve'
 
 const n = (id: string, front: string): Entity =>
   toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
@@ -23,9 +23,9 @@ const BLOC = ['```hub', 'titre: Actions', 'vue: table', 'types: [action]', '```'
   '\n',
 )
 
-describe('resoudreBlocs', () => {
+describe('resolveBlocks', () => {
   it('remplace la requête par son résultat, en tableau Markdown', async () => {
-    const out = await resoudreBlocs(`avant\n\n${BLOC}\n\naprès\n`, resolveur)
+    const out = await resolveBlocks(`avant\n\n${BLOC}\n\naprès\n`, resolveur)
     expect(out).toContain('**Actions**')
     expect(out).toContain('| titre | statut | echeance |')
     expect(out).toContain('| Relancer | a-faire | 2026-03-01 |')
@@ -34,7 +34,7 @@ describe('resoudreBlocs', () => {
   })
 
   it('garde ce qui entoure le bloc', async () => {
-    const out = await resoudreBlocs(`avant\n\n${BLOC}\n\naprès\n`, resolveur)
+    const out = await resolveBlocks(`avant\n\n${BLOC}\n\naprès\n`, resolveur)
     expect(out.startsWith('avant')).toBe(true)
     expect(out.trimEnd().endsWith('après')).toBe(true)
   })
@@ -47,7 +47,7 @@ describe('resoudreBlocs', () => {
       'grouperPar: statut',
       '```',
     ].join('\n')
-    const out = await resoudreBlocs(agrege, resolveur)
+    const out = await resolveBlocks(agrege, resolveur)
     expect(out).toContain('- a-faire : 1')
     expect(out).toContain('- en-cours : 1')
   })
@@ -58,16 +58,16 @@ describe('resoudreBlocs', () => {
    */
   it('laisse en l’état un bloc illisible, plutôt que de l’escamoter', async () => {
     const casse = '```hub\nvue: inexistante\n```'
-    expect(await resoudreBlocs(casse, resolveur)).toBe(casse)
+    expect(await resolveBlocks(casse, resolveur)).toBe(casse)
   })
 
   it('ne touche pas à une note sans bloc', async () => {
     const md = '# Titre\n\ndu texte\n'
-    expect(await resoudreBlocs(md, resolveur)).toBe(md)
+    expect(await resolveBlocks(md, resolveur)).toBe(md)
   })
 
   it('traite plusieurs blocs dans la même note', async () => {
-    const out = await resoudreBlocs(`${BLOC}\n\ntexte\n\n${BLOC}\n`, resolveur)
+    const out = await resolveBlocks(`${BLOC}\n\ntexte\n\n${BLOC}\n`, resolveur)
     expect(out.match(/\*\*Actions\*\*/g)).toHaveLength(2)
   })
 
@@ -76,6 +76,6 @@ describe('resoudreBlocs', () => {
       ...resolveur,
       chercher: async () => [{ entity: n('x.md', 'type: action\ntitre: "a | b"') }],
     }
-    expect(await resoudreBlocs(BLOC, avecBarre)).toContain('a \\| b')
+    expect(await resolveBlocks(BLOC, avecBarre)).toContain('a \\| b')
   })
 })

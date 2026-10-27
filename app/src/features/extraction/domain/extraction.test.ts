@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalise, versMarkdown } from './extraction'
+import { normalise, toMarkdown } from './extraction'
 
 const raw = {
   resume: '  Cadrage du projet.  ',
@@ -45,16 +45,16 @@ describe('normaliser', () => {
   })
 })
 
-describe('versMarkdown', () => {
+describe('toMarkdown', () => {
   it('rend les actions en cases à cocher avec responsable et échéance', () => {
-    const md = versMarkdown(normalise(raw))
+    const md = toMarkdown(normalise(raw))
     expect(md).toContain('- [ ] Installer BlackHole — *Alice · 2026-11-01*')
     expect(md).toContain('- [ ] Relire la spec')
     expect(md).not.toContain('Relire la spec —')
   })
 
   it('omet les sections vides', () => {
-    const md = versMarkdown(normalise({ ...raw, actions: [], decisions: [] }))
+    const md = toMarkdown(normalise({ ...raw, actions: [], decisions: [] }))
     expect(md).not.toContain('### Actions')
     expect(md).not.toContain('### Décisions')
     expect(md).toContain('### Résumé')

@@ -12,7 +12,7 @@
  * is both simpler and exactly what is wanted — a printed note has no sidebar.
  */
 import { render } from '../../../domain/render'
-import type { DocumentExport } from './document'
+import type { ExportDocument } from './document'
 
 /**
  * The stylesheet.
@@ -42,11 +42,11 @@ body {
 .couverture h1 { margin: 0; font-size: 22pt; line-height: 1.2; letter-spacing: -0.01em; }
 .couverture p { margin: .35cm 0 0; color: #666; font-size: 9.5pt; }
 
-.sommaire { margin-bottom: 1.4cm; }
-.sommaire h2 { margin: 0 0 .3cm; font-size: 9pt; letter-spacing: .08em;
+.summary { margin-bottom: 1.4cm; }
+.summary h2 { margin: 0 0 .3cm; font-size: 9pt; letter-spacing: .08em;
   text-transform: uppercase; color: #666; font-weight: 600; }
-.sommaire ol { margin: 0; padding-left: 1.1em; color: #333; font-size: 10pt; }
-.sommaire li { margin: .08cm 0; }
+.summary ol { margin: 0; padding-left: 1.1em; color: #333; font-size: 10pt; }
+.summary li { margin: .08cm 0; }
 
 section { break-inside: auto; }
 section + section { margin-top: .9cm; }
@@ -96,7 +96,7 @@ section:first-of-type h1.groupe { break-before: auto; }
 .corps .wikilink { border-bottom: .5pt dotted #999; }
 `
 
-const echapper = (s: string): string =>
+const escape = (s: string): string =>
   s.replace(
     /[&<>"]/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c,
@@ -109,19 +109,19 @@ const echapper = (s: string): string =>
  * unreachable from a printed page without it, and a missing image in a
  * document one has handed over is not a thing one can take back.
  */
-export function versHtml(doc: DocumentExport, base?: string): string {
+export function toHtml(doc: ExportDocument, base?: string): string {
   const entrees = doc.sections.filter((s) => s.id)
-  const sommaire =
+  const summary =
     entrees.length >= 2
-      ? `<nav class="sommaire"><h2>Sommaire</h2><ol>${entrees
-          .map((s) => `<li>${echapper(s.titre)}</li>`)
+      ? `<nav class="summary"><h2>Sommaire</h2><ol>${entrees
+          .map((s) => `<li>${escape(s.titre)}</li>`)
           .join('')}</ol></nav>`
       : ''
 
   const corps = doc.sections
     .map((s) => {
-      if (!s.id) return `<section><h1 class="groupe">${echapper(s.titre)}</h1></section>`
-      const titre = `<h${s.niveau} class="note">${echapper(s.titre)}</h${s.niveau}>`
+      if (!s.id) return `<section><h1 class="groupe">${escape(s.titre)}</h1></section>`
+      const titre = `<h${s.niveau} class="note">${escape(s.titre)}</h${s.niveau}>`
       const rendu = s.corps.trim()
         ? `<div class="corps">${render(s.corps, base)}</div>`
         : ''
@@ -131,14 +131,14 @@ export function versHtml(doc: DocumentExport, base?: string): string {
 
   return `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<title>${echapper(doc.titre)}</title>
+<title>${escape(doc.titre)}</title>
 <style>${STYLE}</style>
 </head><body>
 <header class="couverture">
-  <h1>${echapper(doc.titre)}</h1>
-  <p>${echapper(doc.provenance)}</p>
+  <h1>${escape(doc.titre)}</h1>
+  <p>${escape(doc.provenance)}</p>
 </header>
-${sommaire}
+${summary}
 ${corps}
 </body></html>`
 }

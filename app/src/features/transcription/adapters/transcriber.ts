@@ -10,20 +10,20 @@ import { appLocalDataDir, homeDir, join } from '@tauri-apps/api/path'
 import { exists, mkdir, writeFile } from '@tauri-apps/plugin-fs'
 import { Command } from '@tauri-apps/plugin-shell'
 import { load } from '../../../domain/settings'
-import { encoderWav } from '../../audio/domain/wav'
-import { analyserLigne } from '../domain/whisper'
+import { encodeWav } from '../../audio/domain/wav'
+import { parseLine } from '../domain/whisper'
 import type { Segment, TranscriberPort } from '../../../ports'
-import { versMono16k } from '../../audio/adapters/conversion'
+import { toMono16k } from '../../audio/adapters/conversion'
 import { ErreurAffichable } from '../../../domain/errors'
 
-const SOUS_DOSSIER = 'transcription'
-const NOM_WAV = 'entree.wav'
+const SUBFOLDER = 'transcription'
+const WAV_NAME = 'entree.wav'
 
 /** Reads an audio file from the vault. Supplied by the adapter, as for capture. */
-export type LecteurAudio = (path: string) => Promise<Uint8Array>
+export type AudioReader = (path: string) => Promise<Uint8Array>
 
 /** Model path: the one from the settings, else the default under the home directory. */
-export async function cheminModele(): Promise<string> {
+export async function modelPath(): Promise<string> {
   const chosen = load().modeleWhisper.trim()
   if (chosen) {
     return chosen.startsWith('~/') ? join(await homeDir(), chosen.slice(2)) : chosen
@@ -32,11 +32,11 @@ export async function cheminModele(): Promise<string> {
 }
 
 export class WhisperTranscriber implements TranscriberPort {
-  #read: LecteurAudio
+  #read: AudioReader
   /** Since the WAV path is fixed, transcriptions are serialised. */
   #file: Promise<unknown> = Promise.resolve()
 
-  constructor(read: LecteurAudio) {
+  constructor(read: AudioReader) {
     this.#read = read
   }
 
@@ -59,18 +59,18 @@ export class WhisperTranscriber implements TranscriberPort {
     if (!/^[a-z]{2}$/.test(langue))
       throw new ErreurAffichable('erreur.codeLangueInvalide', { langue })
 
-    const template = await cheminModele()
+    const template = await modelPath()
     if (!(await exists(template))) {
       throw new ErreurAffichable('erreur.modeleWhisperIntrouvable', { chemin: template })
     }
 
     const octets = await this.#read(cheminAudio)
-    const { echantillons, duree } = await versMono16k(octets)
+    const { echantillons, duration } = await toMono16k(octets)
 
-    const folder = await join(await appLocalDataDir(), SOUS_DOSSIER)
+    const folder = await join(await appLocalDataDir(), SUBFOLDER)
     await mkdir(folder, { recursive: true })
-    const wav = await join(folder, NOM_WAV)
-    await writeFile(wav, encoderWav(echantillons))
+    const wav = await join(folder, WAV_NAME)
+    await writeFile(wav, encodeWav(echantillons))
 
     const segments: Segment[] = []
     let reste = ''
@@ -82,11 +82,11 @@ export class WhisperTranscriber implements TranscriberPort {
       const rows = reste.split(/\r?\n/)
       reste = rows.pop() ?? ''
       for (const row of rows) {
-        const segment = analyserLigne(row)
+        const segment = parseLine(row)
         if (!segment) continue
         segments.push(segment)
         // Progress is derived from the timestamp reached, not from a line counter.
-        if (duree > 0) options.progression?.(Math.min(1, segment.end / duree))
+        if (duration > 0) options.progression?.(Math.min(1, segment.end / duration))
       }
     })
     commande.stderr.on('data', (m: string) => {
@@ -101,8 +101,8 @@ export class WhisperTranscriber implements TranscriberPort {
       commande.spawn().catch(rejeter)
     })
 
-    const derniere = analyserLigne(reste)
-    if (derniere) segments.push(derniere)
+    const last = parseLine(reste)
+    if (last) segments.push(last)
 
     if (code !== 0 && !segments.length) {
       throw new ErreurAffichable('erreur.whisperEchec', {

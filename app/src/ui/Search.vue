@@ -31,7 +31,7 @@ const cherche = ref(false)
 /**
  * Deux modes, un seul champ.
  *
- * « Mots » interroge FTS5, « Sens » les vecteurs. Les filtres — type, tag,
+ * « Mots » interroge FTS5, « Sens » les vectors. Les filtres — type, tag,
  * projet, dates — ne s'appliquent qu'au premier : un filtre sur une recherche
  * vectorielle réduirait un classement déjà approximatif et donnerait
  * l'illusion d'une précision qu'il n'a pas.
@@ -45,7 +45,7 @@ const projects = computed(() =>
     .sort((a, b) => a.title.localeCompare(b.title, 'fr')),
 )
 
-const critere = computed<Criterion>(() => ({
+const criterion = computed<Criterion>(() => ({
   text: text.value.trim() || undefined,
   types: types.value.length ? types.value : undefined,
   tags: tags.value.length ? tags.value : undefined,
@@ -58,7 +58,7 @@ const critere = computed<Criterion>(() => ({
 }))
 
 const active = computed(() => {
-  const c = critere.value
+  const c = criterion.value
   return !!(c.text || c.types || c.tags || c.project || c.depuis || c.jusqu)
 })
 
@@ -67,7 +67,7 @@ let token = 0
 // Le mode et le critère déclenchent la même recherche : changer de mode ne
 // change pas ce qu'on cherche, seulement comment.
 watch(
-  [critere, parSens],
+  [criterion, parSens],
   async ([c]) => {
     if (!active.value) {
       results.value = []

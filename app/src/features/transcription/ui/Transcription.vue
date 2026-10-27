@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import {
-  attribuer,
-  intervenants,
-  libelleIntervenant,
-  versMarkdownAttribue,
+  attribute,
+  speakers,
+  speakerLabel,
+  toAttributedMarkdown,
 } from '../domain/diarization'
-import { versMarkdown } from '../domain/whisper'
+import { toMarkdown } from '../domain/whisper'
 import type { Meeting } from '../../../domain/types'
 import type { DiarizerPort, ShellPort, TranscriberPort } from '../../../ports'
 import { useReglages } from '../../../ui/settings-context'
@@ -67,7 +67,7 @@ async function transcrire() {
 
     if (!(diarisable.value && separer.value)) {
       voix.value = []
-      emit('transcribed', versMarkdown(segments))
+      emit('transcribed', toMarkdown(segments))
       return
     }
 
@@ -75,16 +75,16 @@ async function transcrire() {
     phase.value = 'diarisation'
     try {
       const tours = await props.diarizer.segmenter(props.meeting.audio)
-      const attribues = attribuer(segments, tours)
-      voix.value = intervenants(attribues)
-      const noms = Object.fromEntries(voix.value.map((v) => [v, libelleIntervenant(v)]))
-      emit('transcribed', versMarkdownAttribue(attribues, noms))
+      const attribues = attribute(segments, tours)
+      voix.value = speakers(attribues)
+      const noms = Object.fromEntries(voix.value.map((v) => [v, speakerLabel(v)]))
+      emit('transcribed', toAttributedMarkdown(attribues, noms))
     } catch (e) {
       voix.value = []
       error.value = t('transcription.diarisationEchouee', {
         erreur: messageDe(e, t),
       })
-      emit('transcribed', versMarkdown(segments))
+      emit('transcribed', toMarkdown(segments))
     }
   } catch (e) {
     error.value = messageDe(e, t)
@@ -122,7 +122,7 @@ async function transcrire() {
         :title="t('transcription.attribuerChaquePassageAUn')"
       >
         <input v-model="separer" type="checkbox" :disabled="busy" />
-        {{ t('transcription.intervenants') }}
+        {{ t('transcription.speakers') }}
       </label>
 
       <button

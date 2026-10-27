@@ -2,7 +2,7 @@
  * À quelle échelle les hypothèses tiennent-elles ?
  *
  * Tout a été conçu pour « quelques milliers de notes » — rechargement
- * incrémental, cosinus en force brute — et rien n'avait jamais tourné sur un
+ * incrémental, cosine en force brute — et rien n'avait jamais tourné sur un
  * coffre de cette taille. Ce fichier mesure, sur du vrai SQLite.
  *
  * Ce n'est pas un test de performance au sens strict : une machine partagée ne
@@ -15,20 +15,20 @@ import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { toEntity } from '../../domain/frontmatter'
 import type { Entity } from '../../domain/types'
-import { plusProches } from '../../features/semantic/domain/embedding'
+import { nearest } from '../../features/semantic/domain/embedding'
 
 let brute: DatabaseSync
 
 function place(sql: string, params: unknown[]): [string, unknown[]] {
-  const ordonnes: unknown[] = []
+  const ordered: unknown[] = []
   const out = sql.replace(/\$(\d+)/g, (_m, n: string) => {
-    ordonnes.push(params[Number(n) - 1])
+    ordered.push(params[Number(n) - 1])
     return '?'
   })
-  return [out, ordonnes]
+  return [out, ordered]
 }
 
-const versSql = (v: unknown) =>
+const toSql = (v: unknown) =>
   Array.isArray(v) ? new Uint8Array(v as number[]) : (v as never)
 
 vi.mock('@tauri-apps/plugin-sql', () => ({
@@ -36,11 +36,11 @@ vi.mock('@tauri-apps/plugin-sql', () => ({
     load: async () => ({
       execute: async (sql: string, params: unknown[] = []) => {
         const [q, p] = place(sql, params)
-        brute.prepare(q).run(...(p.map(versSql) as never[]))
+        brute.prepare(q).run(...(p.map(toSql) as never[]))
       },
       select: async (sql: string, params: unknown[] = []) => {
         const [q, p] = place(sql, params)
-        return brute.prepare(q).all(...(p.map(versSql) as never[]))
+        return brute.prepare(q).all(...(p.map(toSql) as never[]))
       },
     }),
   },
@@ -64,7 +64,7 @@ const MOTS = [
   'cadrage',
 ]
 
-function coffreSynthetique(n: number): Entity[] {
+function syntheticVault(n: number): Entity[] {
   const out: Entity[] = []
   for (let i = 0; i < n; i++) {
     const type = ['note', 'action', 'projet', 'reunion'][i % 4]
@@ -99,12 +99,12 @@ beforeEach(() => {
 
 describe(`un coffre de ${TAILLE} notes`, () => {
   it('se reconstruit, se cherche et se filtre sans effondrement', async () => {
-    const coffre = coffreSynthetique(TAILLE)
+    const coffre = syntheticVault(TAILLE)
     const index = new SqliteIndex()
     await index.utiliser('echelle')
 
     const construction = await chrono(() => index.rebuild(coffre))
-    const pleinTexte = await chrono(() => index.chercher({ text: 'passerelle' }))
+    const fullText = await chrono(() => index.chercher({ text: 'passerelle' }))
     const filtre = await chrono(() =>
       index.chercher({ types: ['action'], statuts: ['a-faire'] }),
     )
@@ -115,14 +115,14 @@ describe(`un coffre de ${TAILLE} notes`, () => {
 
     console.log(
       `\n  ${TAILLE} notes — construction ${construction | 0} ms · plein texte ` +
-        `${pleinTexte | 0} ms · filtre ${filtre | 0} ms · rétroliens ${retro | 0} ms · ` +
+        `${fullText | 0} ms · filtre ${filtre | 0} ms · rétroliens ${retro | 0} ms · ` +
         `agrégat ${agregat | 0} ms\n`,
     )
 
     // Bornes larges : on attrape un ordre de grandeur, pas dix pour cent.
     expect(construction).toBeLessThan(30_000)
     for (const [quoi, ms] of [
-      ['plein texte', pleinTexte],
+      ['plein texte', fullText],
       ['filtre', filtre],
       ['rétroliens', retro],
       ['agrégat', agregat],
@@ -134,16 +134,16 @@ describe(`un coffre de ${TAILLE} notes`, () => {
     expect((await index.chercher({ text: 'passerelle' })).length).toBeGreaterThan(0)
   }, 120_000)
 
-  it('compare les vecteurs en force brute sans s’écrouler', async () => {
+  it('compare les vectors en force brute sans s’écrouler', async () => {
     // 768 dimensions : la taille que rend `nomic-embed-text`.
-    const vecteurs = Array.from({ length: TAILLE }, (_, i) => ({
+    const vectors = Array.from({ length: TAILLE }, (_, i) => ({
       id: `n${i}`,
       vecteur: Float32Array.from({ length: 768 }, (_, k) => Math.sin(i * 0.01 + k)),
     }))
-    const requete = vecteurs[0].vecteur
+    const requete = vectors[0].vecteur
 
-    const ms = await chrono(async () => plusProches(requete, vecteurs, 20))
-    console.log(`  cosinus sur ${TAILLE} vecteurs de 768 — ${ms | 0} ms\n`)
+    const ms = await chrono(async () => nearest(requete, vectors, 20))
+    console.log(`  cosine sur ${TAILLE} vectors de 768 — ${ms | 0} ms\n`)
 
     // ADR-0005 parie que la force brute suffit à cette échelle. Voici la borne.
     expect(ms).toBeLessThan(2000)

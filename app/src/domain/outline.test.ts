@@ -27,7 +27,7 @@ describe('splitSections', () => {
     expect(splitSections('## Un\n\ntexte').map((x) => x.level)).toEqual([2])
   })
 
-  it('garde le contenu sous son titre, titre suivant exclu', () => {
+  it('garde le contenu sous son titre, titre suivant excluded', () => {
     const [, ordre] = splitSections(NOTE)
     expect(ordre.corps).toContain('- un')
     expect(ordre.corps).not.toContain('Détail')

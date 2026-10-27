@@ -10,7 +10,7 @@ const en: Messages = {
   'transcription.espagnol': 'Spanish',
   'transcription.francais': 'French',
   'transcription.identificationDesIntervenants': 'Identifying speakers…',
-  'transcription.intervenants': 'speakers',
+  'transcription.speakers': 'speakers',
   'transcription.ouvrirLEnregistrementDansL':
     'Open the recording in the default application',
   'transcription.transcrire': 'Transcribe',

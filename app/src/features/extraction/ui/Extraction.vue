@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { versMarkdown } from '../domain/extraction'
-import { propose, type Esquisse } from '../domain/entities'
+import { toMarkdown } from '../domain/extraction'
+import { propose, type Draft } from '../domain/entities'
 import type { Entity, Meeting } from '../../../domain/types'
 import type { Extraction, ExtractorPort, ExtractionEngine } from '../../../ports'
 import { useReglages } from '../../../ui/settings-context'
@@ -18,7 +18,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   extracted: [markdown: string, result: Extraction]
-  create: [drafts: Esquisse[]]
+  create: [drafts: Draft[]]
 }>()
 
 const LIBELLE: Record<ExtractionEngine, string> = {
@@ -33,7 +33,7 @@ const busy = ref(false)
 const error = ref<string>()
 
 /** Proposals reviewed before creation: nothing enters the vault unapproved. */
-const drafts = ref<Esquisse[]>([])
+const drafts = ref<Draft[]>([])
 const selected = ref<Set<number>>(new Set())
 
 const nbRetenues = computed(() => selected.value.size)
@@ -49,7 +49,7 @@ async function extraire() {
   error.value = undefined
   try {
     const r = await props.extractor.extraire(props.transcription, moteur.value)
-    emit('extracted', versMarkdown(r), r)
+    emit('extracted', toMarkdown(r), r)
 
     const propositions = propose(r, props.meeting, props.entities)
     drafts.value = propositions

@@ -13,7 +13,7 @@ import {
 import { CHOIX, CUSTOM, stackOf, type FontRole } from './fonts'
 import { calloutCss, resolveCallouts, TYPE_VALIDE, type Callout } from './callouts'
 import {
-  REGLES_PAR_DEFAUT,
+  DEFAULT_RULES,
   type FormatRules,
 } from '../features/formatting/domain/format'
 import { UI_LANGUAGES, type UiLanguage } from './i18n'
@@ -172,7 +172,7 @@ export interface Settings {
   modeleSegmentation: string
   /** Path to the speaker-embedding ONNX model. */
   modeleEmpreinte: string
-  modeleOllama: string
+  ollamaModel: string
   /** Days of inactivity after which a project counts as dormant. */
   seuilDormant: number
   /** Days after which a settled note is proposed for archiving. */
@@ -233,7 +233,7 @@ export const DEFAULTS: Settings = {
 
   langueUI: 'systeme',
   formatageAuto: true,
-  formatRules: { ...REGLES_PAR_DEFAUT },
+  formatRules: { ...DEFAULT_RULES },
   lintNotes: true,
   callouts: [],
   modeNoteDefaut: 'apercu',
@@ -243,7 +243,7 @@ export const DEFAULTS: Settings = {
   diarisation: false,
   modeleSegmentation: '',
   modeleEmpreinte: '',
-  modeleOllama: 'llama3.1',
+  ollamaModel: 'llama3.1',
   seuilDormant: 30,
   seuilArchive: 180,
   limiteProjets: 5,
@@ -354,10 +354,10 @@ export function normalise(raw: unknown): Settings {
     modeleSegmentation:
       typeof o.modeleSegmentation === 'string' ? o.modeleSegmentation : '',
     modeleEmpreinte: typeof o.modeleEmpreinte === 'string' ? o.modeleEmpreinte : '',
-    modeleOllama:
-      typeof o.modeleOllama === 'string' && o.modeleOllama.trim()
-        ? o.modeleOllama
-        : DEFAULTS.modeleOllama,
+    ollamaModel:
+      typeof o.ollamaModel === 'string' && o.ollamaModel.trim()
+        ? o.ollamaModel
+        : DEFAULTS.ollamaModel,
     seuilDormant: integer(o.seuilDormant, DEFAULTS.seuilDormant, 1, 365),
     seuilArchive: integer(o.seuilArchive, DEFAULTS.seuilArchive, 7, 3650),
     limiteProjets: integer(o.limiteProjets, DEFAULTS.limiteProjets, 1, 50),
@@ -405,9 +405,9 @@ function roles(
 function formatRules(raw: unknown): FormatRules {
   const o =
     typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
-  const out = { ...REGLES_PAR_DEFAUT }
-  for (const k of Object.keys(REGLES_PAR_DEFAUT) as (keyof FormatRules)[]) {
-    out[k] = boolean(o[k], REGLES_PAR_DEFAUT[k])
+  const out = { ...DEFAULT_RULES }
+  for (const k of Object.keys(DEFAULT_RULES) as (keyof FormatRules)[]) {
+    out[k] = boolean(o[k], DEFAULT_RULES[k])
   }
   return out
 }

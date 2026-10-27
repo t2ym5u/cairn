@@ -11,8 +11,8 @@ import { messageDe } from '../../../domain/errors'
 import type { Entity } from '../../../domain/types'
 import type { EmbedderPort, IndexPort } from '../../../ports'
 import { useT } from '../../../ui/i18n-context'
-import { texteAIndexer } from '../domain/embedding'
-import { aEmbarquer, etat, lots, type Stocke } from '../domain/indexing'
+import { textToIndex } from '../domain/embedding'
+import { toEmbed, etat, lots, type Store } from '../domain/indexing'
 
 const props = defineProps<{
   entities: Entity[]
@@ -22,7 +22,7 @@ const props = defineProps<{
 
 const t = useT()
 
-const stocke = ref<Stocke>({})
+const stocke = ref<Store>({})
 const modele = ref('')
 const disponible = ref(false)
 const busy = ref(false)
@@ -52,15 +52,15 @@ async function indexer() {
   stop.value = false
   error.value = undefined
   try {
-    const restants = aEmbarquer(props.entities, stocke.value, modele.value)
+    const restants = toEmbed(props.entities, stocke.value, modele.value)
     total.value = restants.length
     faits.value = 0
 
     for (const lot of lots(restants)) {
       if (stop.value) break
-      const vecteurs = await props.embedder.plonger(lot.map(texteAIndexer))
+      const vectors = await props.embedder.plonger(lot.map(textToIndex))
       for (const [i, note] of lot.entries()) {
-        await props.index.majEmbedding(note.id, vecteurs[i], modele.value, note.modified)
+        await props.index.majEmbedding(note.id, vectors[i], modele.value, note.modified)
         // Le relevé est mis à jour au fur et à mesure : une indexation
         // interrompue garde ce qu'elle a déjà fait.
         stocke.value = {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { demoVault } from './demo'
 import { toEntity } from './frontmatter'
 import { resume } from './agenda'
-import { ETAPES, revue } from '../features/review/domain/review'
+import { STEPS, review } from '../features/review/domain/review'
 import type { Action, Entity, Project } from './types'
 
 const QUAND = new Date('2026-06-15T10:00:00Z')
@@ -68,14 +68,14 @@ describe('coffre de démonstration', () => {
     ])
   })
 
-  it('remplit toutes les étapes de la revue', () => {
-    const groupes = revue(lire(), {
+  it('remplit toutes les étapes de la review', () => {
+    const groupes = review(lire(), {
       seuilDormant: 30,
       limiteProjets: 5,
       maintenant: QUAND.getTime(),
     })
-    // Même raison : la revue laisse tomber les étapes vides.
-    expect(groupes.map((g) => g.etape)).toEqual([...ETAPES])
+    // Même raison : la review laisse tomber les étapes vides.
+    expect(groupes.map((g) => g.etape)).toEqual([...STEPS])
   })
 
   it('a de quoi dessiner un Gantt : des projets datés, avec jalons', () => {

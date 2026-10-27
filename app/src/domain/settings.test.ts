@@ -37,7 +37,7 @@ describe('normaliser', () => {
   })
 
   it('refuse un modèle Ollama vide', () => {
-    expect(normalise({ modeleOllama: '   ' }).modeleOllama).toBe(DEFAULTS.modeleOllama)
+    expect(normalise({ ollamaModel: '   ' }).ollamaModel).toBe(DEFAULTS.ollamaModel)
   })
 })
 

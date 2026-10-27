@@ -3,13 +3,13 @@
  *
  * Enough to exercise indexing and ranking without Ollama — two texts sharing
  * words come out closer than two that share none, which is the only property
- * the interface relies on.
+ * the interface related on.
  */
 import type { EmbedderPort } from '../../../ports'
 
 const TAILLE = 64
 
-const empreinte = (texte: string): Float32Array => {
+const fingerprint = (texte: string): Float32Array => {
   const v = new Float32Array(TAILLE)
   for (const mot of texte.toLowerCase().split(/\W+/).filter(Boolean)) {
     let h = 0
@@ -25,6 +25,6 @@ export const mockEmbedder: EmbedderPort = {
     return true
   },
   async plonger(textes) {
-    return textes.map(empreinte)
+    return textes.map(fingerprint)
   },
 }

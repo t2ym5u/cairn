@@ -16,18 +16,18 @@ import type { Entity } from '../../domain/types'
 import type { VaultEvent, VaultPort } from '../../ports'
 import { ErreurAffichable } from '../../domain/errors'
 
-const CLE_RACINE = 'personal-hub.racine'
-const IGNORES = new Set(['.git', '.obsidian', '.trash', 'node_modules'])
+const ROOT_KEY = 'personal-hub.racine'
+const IGNORED = new Set(['.git', '.obsidian', '.trash', 'node_modules'])
 
 /**
  * Window during which a file we just wrote is ignored by the watcher. Without
  * it, every save would trigger a reload of what we have only just written.
  */
-const FENETRE_ECRITURE = 2_000
+const WRITE_WINDOW = 2_000
 
 /** The real vault on disk. Entity paths are relative to its root. */
 export class TauriVault implements VaultPort {
-  #root: string | null = localStorage.getItem(CLE_RACINE)
+  #root: string | null = localStorage.getItem(ROOT_KEY)
   /** Recent writes, keyed by relative path, so we do not listen to ourselves. */
   #ourWrites = new Map<string, number>()
 
@@ -49,7 +49,7 @@ export class TauriVault implements VaultPort {
     if (!(await exists(chosen)))
       throw new ErreurAffichable('erreur.coffreIntrouvable', { chemin: chosen })
     this.#root = chosen
-    localStorage.setItem(CLE_RACINE, chosen)
+    localStorage.setItem(ROOT_KEY, chosen)
     await this.#ensureGitignore()
     return chosen
   }
@@ -150,7 +150,7 @@ export class TauriVault implements VaultPort {
     const entrees = await readDir(absolu)
     const sorties: string[] = []
     for (const e of entrees) {
-      if (e.name.startsWith('.') || IGNORES.has(e.name)) continue
+      if (e.name.startsWith('.') || IGNORED.has(e.name)) continue
       const relative = prefixe ? `${prefixe}/${e.name}` : e.name
       if (e.isDirectory) {
         sorties.push(...(await this.#walkFichiers(`${absolu}/${e.name}`, relative)))
@@ -189,7 +189,7 @@ export class TauriVault implements VaultPort {
     const id = absolu.slice(root.length + 1)
     if (!id.toLowerCase().endsWith('.md')) return null
     const segments = id.split('/')
-    if (segments.some((s) => s.startsWith('.') || IGNORES.has(s))) return null
+    if (segments.some((s) => s.startsWith('.') || IGNORED.has(s))) return null
     return id
   }
 
@@ -197,7 +197,7 @@ export class TauriVault implements VaultPort {
   #isOurOwn(id: string): boolean {
     const quand = this.#ourWrites.get(id)
     if (quand === undefined) return false
-    if (Date.now() - quand > FENETRE_ECRITURE) {
+    if (Date.now() - quand > WRITE_WINDOW) {
       this.#ourWrites.delete(id)
       return false
     }
@@ -209,7 +209,7 @@ export class TauriVault implements VaultPort {
     const entrees = await readDir(absolu)
     const sorties: string[] = []
     for (const e of entrees) {
-      if (e.name.startsWith('.') || IGNORES.has(e.name)) continue
+      if (e.name.startsWith('.') || IGNORED.has(e.name)) continue
       const relative = prefixe ? `${prefixe}/${e.name}` : e.name
       if (e.isDirectory)
         sorties.push(...(await this.#walk(`${absolu}/${e.name}`, relative)))

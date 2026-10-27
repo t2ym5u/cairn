@@ -32,10 +32,10 @@ const fr: Messages = {
   'dashboard.overdueActions': 'Actions en retard',
   'dashboard.actionsWithoutDue': 'Actions sans échéance',
   'dashboard.aucunProjectActif': 'Aucun projet actif.',
-  'dashboard.avancementDesProjectsActifs': 'Progress des projets actifs',
-  'dashboard.orphanNotes': 'Notes orphans',
+  'dashboard.activeProjectProgress': 'Avancement des projets actifs',
+  'dashboard.orphanNotes': 'Notes orphelines',
   'dashboard.dormantProjects': 'Projets dormants',
-  'dashboard.tableauDeBord': 'Board de bord',
+  'dashboard.title': 'Tableau de bord',
   'decisions.aucuneDecisionEnregistree': 'Aucune décision enregistrée.',
   'decisions.ceQuiAEteTranche': 'Ce qui a été tranché, du plus récent au plus ancien.',
   'decisions.choix': 'Choix',
@@ -118,7 +118,7 @@ const fr: Messages = {
     'https://calendar.google.com/calendar/ical/…/basic.ics',
   'settings.identifierLesIntervenants': 'Identifier les intervenants',
   'settings.jours': 'jours',
-  'settings.langue': 'Language',
+  'settings.language': 'Langue',
   'settings.largeurDesNotes': 'Largeur des notes',
   'settings.lesCouleursNonRedefiniesCi':
     'Les couleurs non redéfinies ci-dessous viennent de cette base.',
@@ -127,7 +127,7 @@ const fr: Messages = {
   'settings.modeleDeSegmentation': 'Modèle de segmentation',
   'settings.modeleOllama': 'Modèle Ollama',
   'settings.modeleWhisper': 'Modèle whisper',
-  'settings.moteurParDefaut': 'Engine par défaut',
+  'settings.defaultEngine': 'Moteur par défaut',
   'settings.nom': 'Nom',
   'settings.nomExactParExempleBerkeley': 'Nom exact, par exemple Berkeley Mono',
   'settings.occuperTouteLaLargeurDisponible': 'Occuper toute la largeur disponible',
@@ -183,7 +183,7 @@ const fr: Messages = {
     "Un coffre est un simple dossier de fichiers Markdown. Cairn y ajoute de la structure et des indicateurs ; Obsidian continue de l'ouvrir comme avant.",
   'welcome.unCoffreObsidianOuN':
     "Un coffre Obsidian, ou n'importe quel dossier de notes Markdown. Rien n'y est modifié à l'ouverture.",
-  'settings.langueDeLInterface': "Language de l'interface",
+  'settings.uiLanguage': "Langue de l'interface",
   'settings.seulsLesTextesAffichesSuivent':
     'Seuls les textes affichés suivent. Le format des notes reste identique.',
   'settings.langue.fr': 'Français',
@@ -267,7 +267,7 @@ const fr: Messages = {
   'editeur.vscode': 'Visual Studio Code',
   'editeur.cursor': 'Cursor',
   'editeur.systeme': 'Application par défaut',
-  'sidebar.tableauDeBord': 'Board de bord',
+  'sidebar.dashboard': 'Tableau de bord',
   'sidebar.agenda': 'Agenda',
   'sidebar.gantt': 'Gantt',
   'sidebar.decisions': 'Décisions',
@@ -328,7 +328,7 @@ const fr: Messages = {
   'erreur.enregistrementVideSansSon': 'Enregistrement vide : aucun son capté.',
   'erreur.enregistrementVide': 'Enregistrement vide.',
   'erreur.urlCalendrierInvalide': 'URL de calendrier invalide : {url}',
-  'erreur.champInconnu': 'QueryField inconnu dans le critère : {champ}',
+  'erreur.unknownField': 'Champ inconnu dans le critère : {champ}',
   'erreur.agregatSansSur': "L'agrégat « {agregat} » exige un champ « sur ».",
   'erreur.modeleDiarisationIntrouvable': 'Modèle de {modele} introuvable : {chemin}',
   'erreur.diarisationEchec': 'Diarisation échouée (code {code}).\n{detail}',
@@ -348,7 +348,7 @@ const fr: Messages = {
   'erreur.permissionsNonSupportees':
     "Permissions non supportées en v1 : {permissions}. Les cellules s'exécutent sans accès au réseau ni au disque.",
   'erreur.denoIntrouvable':
-    'Deno introuvable ou non exécutable. Installer Deno et le render accessible dans le PATH. ({detail})',
+    'Deno introuvable ou non exécutable. Installer Deno et le rendre accessible dans le PATH. ({detail})',
   'erreur.aucunEmbedding':
     'Aucun embedding calculé. La recherche sémantique exige Ollama, pas encore câblé.',
   'erreur.embeddingsNonCables':

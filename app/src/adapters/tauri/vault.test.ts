@@ -72,7 +72,7 @@ const { TauriVault } = await import('./vault')
 
 const RACINE = '/coffre'
 
-const ecrireFichier = (chemin: string, contenu: string) => {
+const writeFile = (chemin: string, contenu: string) => {
   const parts = chemin.split('/')
   for (let i = 1; i < parts.length; i++) fs.dossiers.add(parts.slice(0, i).join('/'))
   fs.fichiers.set(chemin, contenu)
@@ -175,20 +175,20 @@ describe('écriture', () => {
 describe('lister', () => {
   it('ne rend que des `.md`, et descend dans les sous-dossiers', async () => {
     const v = await coffre()
-    ecrireFichier('/coffre/a.md', '---\ntitre: A\n---\n')
-    ecrireFichier('/coffre/projets/b.md', '---\ntitre: B\n---\n')
-    ecrireFichier('/coffre/image.png', 'x')
+    writeFile('/coffre/a.md', '---\ntitre: A\n---\n')
+    writeFile('/coffre/projets/b.md', '---\ntitre: B\n---\n')
+    writeFile('/coffre/image.png', 'x')
     expect((await v.lister()).map((e) => e.id).sort()).toEqual(['a.md', 'projets/b.md'])
   })
 
   /** Un coffre Obsidian ouvert tel quel ne doit pas ramener sa configuration. */
   it('ignore `.obsidian`, `.git`, `.trash` et `node_modules`', async () => {
     const v = await coffre()
-    ecrireFichier('/coffre/.obsidian/plugins/x.md', 'x')
-    ecrireFichier('/coffre/.git/note.md', 'x')
-    ecrireFichier('/coffre/.trash/vieille.md', 'x')
-    ecrireFichier('/coffre/node_modules/paquet/readme.md', 'x')
-    ecrireFichier('/coffre/vraie.md', '---\ntitre: V\n---\n')
+    writeFile('/coffre/.obsidian/plugins/x.md', 'x')
+    writeFile('/coffre/.git/note.md', 'x')
+    writeFile('/coffre/.trash/vieille.md', 'x')
+    writeFile('/coffre/node_modules/paquet/readme.md', 'x')
+    writeFile('/coffre/vraie.md', '---\ntitre: V\n---\n')
     expect((await v.lister()).map((e) => e.id)).toEqual(['vraie.md'])
   })
 })
@@ -201,8 +201,8 @@ describe('inspect', () => {
 
   it('marque les dossiers d’une barre oblique, et ne filtre rien', async () => {
     const v = await coffre()
-    ecrireFichier('/coffre/notes/a.md', 'x')
-    ecrireFichier('/coffre/b.md', 'x')
+    writeFile('/coffre/notes/a.md', 'x')
+    writeFile('/coffre/b.md', 'x')
     // `inspect` sert l'écran d'accueil : il rend ce qui est là, tel quel —
     // c'est `lister` qui décide ce qui est une note.
     expect((await v.inspect(RACINE)).sort()).toEqual(['.gitignore', 'b.md', 'notes/'])

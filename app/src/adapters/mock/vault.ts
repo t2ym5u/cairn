@@ -17,7 +17,7 @@ import { ErreurAffichable } from '../../domain/errors'
 const days = (n: number): string =>
   new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
 
-const FICHIERS: Record<string, string> = {
+const FILES: Record<string, string> = {
   'projects/personal-hub.md': `---
 type: projet
 titre: personal-hub
@@ -129,7 +129,7 @@ date: ${days(2)}
 projet: projets/personal-hub.md
 contexte: Tauri impose Rust comme dépendance de compilation, pas comme langage à écrire.
 choix: Tout le produit en TypeScript, via les plugins officiels Tauri v2 et des sidecars.
-consequences: sqlite-vec devient inaccessible, remplacé par un cosinus en TS. BlackHole remplace ScreenCaptureKit.
+consequences: sqlite-vec devient inaccessible, remplacé par un cosine en TS. BlackHole remplace ScreenCaptureKit.
 cree: ${days(2)}
 modifie: ${days(2)}
 ---
@@ -186,7 +186,7 @@ Voir [[projets/personal-hub]].
 }
 
 export class MockVault implements VaultPort {
-  #files = new Map(Object.entries(FICHIERS))
+  #files = new Map(Object.entries(FILES))
   #root: string | null = '/coffre-exemple'
   #subscribers = new Set<(e: VaultEvent[]) => void>()
 

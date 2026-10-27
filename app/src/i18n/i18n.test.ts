@@ -7,7 +7,7 @@
  * de supprimer la fonctionnalité. Ces quatre tests sont le filet.
  */
 import { describe, expect, it } from 'vitest'
-import { FONCTIONNALITES } from '../features'
+import { FEATURES } from '../features'
 import { catalogue } from './index'
 import en from './en'
 import fr from './fr'
@@ -28,7 +28,7 @@ const camel = (id: string) =>
 describe('les catalogues', () => {
   it('couvrent les mêmes clés dans les deux langues', () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort())
-    for (const f of FONCTIONNALITES) {
+    for (const f of FEATURES) {
       if (!f.messages) continue
       expect({ [f.id]: Object.keys(f.messages.en ?? {}).sort() }).toEqual({
         [f.id]: Object.keys(f.messages.fr ?? {}).sort(),
@@ -42,7 +42,7 @@ describe('les catalogues', () => {
    * et la supprimer laisserait alors une clé orpheline.
    */
   it('rangent chaque clé de fonctionnalité sous son freeId', () => {
-    for (const f of FONCTIONNALITES) {
+    for (const f of FEATURES) {
       for (const langue of Object.values(f.messages ?? {})) {
         for (const cle of Object.keys(langue)) {
           expect({ [f.id]: cle.startsWith(`${camel(f.id)}.`) }).toEqual({ [f.id]: true })
@@ -52,7 +52,7 @@ describe('les catalogues', () => {
   })
 
   it('ne laissent aucune clé de fonctionnalité dans le catalogue du noyau', () => {
-    const prefixes = FONCTIONNALITES.map((f) => `${camel(f.id)}.`)
+    const prefixes = FEATURES.map((f) => `${camel(f.id)}.`)
     const intruses = Object.keys(fr).filter((c) => prefixes.some((p) => c.startsWith(p)))
     expect(intruses).toEqual([])
   })
@@ -61,7 +61,7 @@ describe('les catalogues', () => {
     const tout = catalogue('en')
     expect(Object.keys(tout).length).toBeGreaterThan(Object.keys(en).length)
     for (const c of Object.keys(en)) expect(tout).toHaveProperty(c)
-    for (const f of FONCTIONNALITES) {
+    for (const f of FEATURES) {
       for (const c of Object.keys(f.messages?.en ?? {})) expect(tout).toHaveProperty(c)
     }
   })
@@ -89,7 +89,7 @@ describe('les catalogues', () => {
       appels.has(c) || [...appels].some((a) => a && c.startsWith(a))
 
     expect(Object.keys(fr).filter((c) => !vivante(c))).toEqual([])
-    for (const f of FONCTIONNALITES) {
+    for (const f of FEATURES) {
       const mortes = Object.keys(f.messages?.fr ?? {}).filter((c) => !vivante(c))
       expect({ [f.id]: mortes }).toEqual({ [f.id]: [] })
     }

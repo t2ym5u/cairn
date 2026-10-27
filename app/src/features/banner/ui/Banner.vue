@@ -10,15 +10,15 @@
 import { computed } from 'vue'
 import type { Entity } from '../../../domain/types'
 import { useT } from '../../../ui/i18n-context'
-import { bandeau, type Ton } from '../domain/banner'
+import { banner, type Tone } from '../domain/banner'
 
 const props = defineProps<{ entity: Entity; entities: Entity[] }>()
 
 const t = useT()
 
-const mentions = computed(() => bandeau(props.entity, { entities: props.entities }))
+const mentions = computed(() => banner(props.entity, { entities: props.entities }))
 
-const COULEUR: Record<Ton, string> = {
+const COULEUR: Record<Tone, string> = {
   alerte: 'text-alerte',
   information: 'text-doux',
   calme: 'text-faible',

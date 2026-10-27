@@ -8,7 +8,7 @@
  * House rule: no `import` from `@tauri-apps/*` outside `src/adapters/tauri/`.
  */
 import type { CodeEditor } from '../domain/external-editor'
-import type { TourParole } from '../features/transcription/domain/diarization'
+import type { SpeakerTurn } from '../features/transcription/domain/diarization'
 import type { Entree, Operation } from '../features/journal/domain/journal'
 import type { Entity, EntityType } from '../domain/types'
 
@@ -117,7 +117,7 @@ export interface AggregateCriterion extends Criterion {
   grouperPar: QueryField
   /** Defaults to `compte`. */
   agregat?: Aggregate
-  /** The aggregated field. Required for every aggregate except `compte`. */
+  /** The aggregated field. Required for every agregat except `compte`. */
   sur?: QueryField
 }
 
@@ -152,9 +152,9 @@ export interface IndexPort {
   majEntite(entity: Entity): Promise<void>
   without(id: string): Promise<void>
   /** Recherche plein texte (FTS5). */
-  chercher(critere: Criterion): Promise<SearchHit[]>
+  chercher(criterion: Criterion): Promise<SearchHit[]>
   /** Aggregation, computed in SQL so a custom page never loads the whole vault. */
-  agreger(critere: AggregateCriterion): Promise<Group[]>
+  agreger(criterion: AggregateCriterion): Promise<Group[]>
   /** Semantic search: embeddings as BLOBs, cosine similarity in TypeScript (ADR-0005). */
   chercherSemantique(vecteur: Float32Array, limite?: number): Promise<SearchHit[]>
   /** Stores a note's vector. Replaces the previous one. */
@@ -180,7 +180,7 @@ export interface Device {
 export interface CaptureState {
   enCours: boolean
   /** Elapsed time, in seconds. */
-  duree: number
+  duration: number
   /** Instantaneous level between 0 and 1, for a visual meter. */
   level: number
 }
@@ -260,7 +260,7 @@ export interface QueryOutput {
   stderr: string
   code: number
   /** Wall-clock run time, in milliseconds. */
-  duree: number
+  duration: number
 }
 
 /** Runs a code cell. Deno as a sidecar, no state kept between cells (ADR-0003). */
@@ -309,7 +309,7 @@ export interface DiarizerPort {
   /** Whether the binary and both models are present. Never throws. */
   disponible(): Promise<boolean>
   /** Speaker turns over the whole recording. */
-  segmenter(cheminAudio: string): Promise<TourParole[]>
+  segmenter(cheminAudio: string): Promise<SpeakerTurn[]>
 }
 
 /**

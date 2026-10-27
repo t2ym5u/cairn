@@ -10,20 +10,20 @@
  */
 import ICAL from 'ical.js'
 
-export interface EvenementCalendrier {
+export interface CalendarEvent {
   /** Stable identifier: the event UID, suffixed with its date for recurrences. */
   id: string
   title: string
   /** Start: `YYYY-MM-DD` for an all-day event, full ISO otherwise. */
   start: string
   end?: string
-  journeeEntiere: boolean
+  allDay: boolean
   lieu?: string
   /** Name of the originating calendar, for display. */
   calendrier: string
 }
 
-const jourLocal = (d: Date): string =>
+const localDay = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
     d.getDate(),
   ).padStart(2, '0')}`
@@ -37,31 +37,31 @@ const MAX_OCCURRENCES = 400
  * Recurring series are expanded over the requested window only: unbounded, a
  * « every Monday, forever » rule would produce an infinite list.
  */
-export function analyserIcs(
+export function parseIcs(
   ics: string,
   nomCalendrier: string,
   depuis: Date,
   jusqu: Date,
-): EvenementCalendrier[] {
+): CalendarEvent[] {
   const root = new ICAL.Component(ICAL.parse(ics))
-  const output: EvenementCalendrier[] = []
+  const output: CalendarEvent[] = []
 
-  for (const composant of root.getAllSubcomponents('vevent')) {
-    const evenement = new ICAL.Event(composant)
+  for (const component of root.getAllSubcomponents('vevent')) {
+    const evenement = new ICAL.Event(component)
     // Modified occurrences of a series are carried by the series itself.
     if (evenement.isRecurrenceException()) continue
 
-    const journeeEntiere = evenement.startDate?.isDate ?? false
-    const duree = evenement.duration?.toSeconds() ?? 0
+    const allDay = evenement.startDate?.isDate ?? false
+    const duration = evenement.duration?.toSeconds() ?? 0
 
     const add = (start: Date) => {
-      const end = duree ? new Date(start.getTime() + duree * 1000) : undefined
+      const end = duration ? new Date(start.getTime() + duration * 1000) : undefined
       output.push({
         id: `${evenement.uid}@${start.toISOString()}`,
         title: evenement.summary || '(sans titre)',
-        start: journeeEntiere ? jourLocal(start) : start.toISOString(),
-        end: end ? (journeeEntiere ? jourLocal(end) : end.toISOString()) : undefined,
-        journeeEntiere,
+        start: allDay ? localDay(start) : start.toISOString(),
+        end: end ? (allDay ? localDay(end) : end.toISOString()) : undefined,
+        allDay,
         lieu: evenement.location || undefined,
         calendrier: nomCalendrier,
       })
@@ -75,9 +75,9 @@ export function analyserIcs(
 
     const iterateur = evenement.iterator()
     for (let n = 0; n < MAX_OCCURRENCES; n++) {
-      const suivante = iterateur.next()
-      if (!suivante) break
-      const start = suivante.toJSDate()
+      const next = iterateur.next()
+      if (!next) break
+      const start = next.toJSDate()
       if (start > jusqu) break
       if (start >= depuis) add(start)
     }
@@ -97,7 +97,7 @@ export function analyserIcs(
  * `minutes` at zero disables automatic refresh entirely; the manual button in
  * the agenda keeps working.
  */
-export function doitRafraichir(
+export function needsRefresh(
   lastAt: number | null,
   now: number,
   minutes: number,

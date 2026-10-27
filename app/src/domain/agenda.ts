@@ -5,7 +5,7 @@
  * Pure functions over a snapshot of the vault, like the indicators — the
  * dashboard counts, the agenda places.
  */
-import { capturesEnSouffrance, estCapture } from '../features/review/domain/review'
+import { languishingCaptures, isCapture } from '../features/review/domain/review'
 import {
   isActionOpen,
   isAction,
@@ -17,7 +17,7 @@ import {
   type Entity,
   type Meeting,
 } from './types'
-import type { EvenementCalendrier } from '../features/calendar/domain/calendar'
+import type { CalendarEvent } from '../features/calendar/domain/calendar'
 import { dormantProjects } from './kpi'
 
 /** Local midnight of a timestamp's day. */
@@ -145,7 +145,7 @@ export interface AgendaDay {
   /** `AAAA-MM-JJ`. */
   date: string
   rows: AgendaRow[]
-  evenements: EvenementCalendrier[]
+  evenements: CalendarEvent[]
 }
 
 /**
@@ -156,12 +156,12 @@ export interface AgendaDay {
  */
 export function byDay(
   entities: Entity[],
-  evenements: EvenementCalendrier[],
+  evenements: CalendarEvent[],
   start: Date,
-  nbJours: number,
+  dayCount: number,
 ): AgendaDay[] {
   const vides = (): AgendaDay[] =>
-    Array.from({ length: nbJours }, (_, i) => ({
+    Array.from({ length: dayCount }, (_, i) => ({
       date: isoDay(decaler(start, i)),
       rows: [],
       evenements: [],
@@ -204,9 +204,9 @@ export function byDay(
  * Always 42 days, even when the month needs fewer — a grid of varying height
  * makes the layout jump from one month to the next.
  */
-export function monthGrid(anchor: Date): { start: Date; nbJours: number } {
+export function monthGrid(anchor: Date): { start: Date; dayCount: number } {
   const premier = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
-  return { start: mondayOf(premier), nbJours: 42 }
+  return { start: mondayOf(premier), dayCount: 42 }
 }
 
 export interface DecisionMonth {
@@ -271,8 +271,8 @@ export function resume(
     .filter(isMeeting)
     .filter((r) => bucket(r.date, maintenant) === 'aujourdhui')
   const attente = entities.filter(isAction).filter((a) => a.status === 'en-attente')
-  const captures = entities.filter(estCapture)
-  const languishing = capturesEnSouffrance(entities, seuilInbox, maintenant)
+  const captures = entities.filter(isCapture)
+  const languishing = languishingCaptures(entities, seuilInbox, maintenant)
   const noProject = entities.filter(isProject).length === 0
 
   // Un signal porte sa clé et ses paramètres ; l'accord et la langue sont

@@ -14,7 +14,7 @@ const fr: Messages = {
   'transcription.espagnol': 'espagnol',
   'transcription.francais': 'français',
   'transcription.identificationDesIntervenants': 'Identification des intervenants…',
-  'transcription.intervenants': 'intervenants',
+  'transcription.speakers': 'intervenants',
   'transcription.ouvrirLEnregistrementDansL':
     "Ouvrir l'enregistrement dans l'application par défaut",
   'transcription.transcrire': 'Transcrire',

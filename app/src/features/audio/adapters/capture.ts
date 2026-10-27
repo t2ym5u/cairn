@@ -15,8 +15,8 @@ import { AUDIO_FOLDER } from '../../../domain/attachments'
 /** Recordings folder, at the vault root. */
 
 /** Known drivers that expose system audio as an input. */
-const MOTIFS_SON_SYSTEME =
-  /blackhole|soundflower|loopback|aggregate|agrégé|multi-?output/i
+const SYSTEM_SOUND_PATTERNS =
+  /blackhole|soundflower|loopback|agregat|agrégé|multi-?output/i
 
 /** In order of preference. WKWebView only produces AAC in an MP4 container. */
 const FORMATS: { mime: string; ext: string }[] = [
@@ -26,7 +26,7 @@ const FORMATS: { mime: string; ext: string }[] = [
   { mime: 'audio/ogg;codecs=opus', ext: 'ogg' },
 ]
 
-const choisirFormat = (): { mime: string; ext: string } => {
+const pickFormat = (): { mime: string; ext: string } => {
   if (typeof MediaRecorder === 'undefined') {
     throw new ErreurAffichable('erreur.mediaRecorderIndisponible')
   }
@@ -38,19 +38,19 @@ const choisirFormat = (): { mime: string; ext: string } => {
 const horodatage = (): string =>
   new Date().toISOString().replace(/[:.]/g, '-').replace(/Z$/, '')
 
-export type Ecrivain = (path: string, octets: Uint8Array) => Promise<string>
+export type Writer = (path: string, octets: Uint8Array) => Promise<string>
 
-export class CaptureAudio implements AudioPort {
-  #write: Ecrivain
+export class AudioCapture implements AudioPort {
+  #write: Writer
   #context?: AudioContext
   #flux: MediaStream[] = []
-  #enregistreur?: MediaRecorder
+  #recorder?: MediaRecorder
   #parts: Blob[] = []
   #analyseur?: AnalyserNode
   #start = 0
   #ext = 'webm'
 
-  constructor(write: Ecrivain) {
+  constructor(write: Writer) {
     this.#write = write
   }
 
@@ -72,7 +72,7 @@ export class CaptureAudio implements AudioPort {
       .map((d) => ({
         id: d.deviceId,
         name: d.label || 'Entrée sans nom',
-        sonSysteme: MOTIFS_SON_SYSTEME.test(d.label),
+        sonSysteme: SYSTEM_SOUND_PATTERNS.test(d.label),
       }))
   }
 
@@ -81,10 +81,10 @@ export class CaptureAudio implements AudioPort {
    * how one's own voice and the call's are caught at the same time.
    */
   async demarrer(ids: string[]): Promise<void> {
-    if (this.#enregistreur) throw new ErreurAffichable('erreur.enregistrementDejaEnCours')
+    if (this.#recorder) throw new ErreurAffichable('erreur.enregistrementDejaEnCours')
     if (!ids.length) throw new ErreurAffichable('erreur.aucunPeripherique')
 
-    const format = choisirFormat()
+    const format = pickFormat()
     this.#ext = format.ext
     this.#flux = await Promise.all(
       ids.map((deviceId) =>
@@ -107,28 +107,28 @@ export class CaptureAudio implements AudioPort {
     this.#analyseur = analyseur
 
     this.#parts = []
-    const enregistreur = new MediaRecorder(destination.stream, { mimeType: format.mime })
-    enregistreur.ondataavailable = (e) => {
+    const recorder = new MediaRecorder(destination.stream, { mimeType: format.mime })
+    recorder.ondataavailable = (e) => {
       if (e.data.size) this.#parts.push(e.data)
     }
     // One chunk per second: if the application dies, only a second is lost.
-    enregistreur.start(1000)
-    this.#enregistreur = enregistreur
+    recorder.start(1000)
+    this.#recorder = recorder
     this.#start = performance.now()
   }
 
   async arreter(): Promise<string> {
-    const enregistreur = this.#enregistreur
-    if (!enregistreur) throw new ErreurAffichable('erreur.aucunEnregistrementEnCours')
+    const recorder = this.#recorder
+    if (!recorder) throw new ErreurAffichable('erreur.aucunEnregistrementEnCours')
 
     const octets = await new Promise<Uint8Array>((resolve, rejeter) => {
-      enregistreur.onerror = () =>
+      recorder.onerror = () =>
         rejeter(new ErreurAffichable('erreur.echecEnregistrement'))
-      enregistreur.onstop = async () => {
-        const blob = new Blob(this.#parts, { type: enregistreur.mimeType })
+      recorder.onstop = async () => {
+        const blob = new Blob(this.#parts, { type: recorder.mimeType })
         resolve(new Uint8Array(await blob.arrayBuffer()))
       }
-      enregistreur.stop()
+      recorder.stop()
     })
 
     this.#cleanup()
@@ -137,10 +137,10 @@ export class CaptureAudio implements AudioPort {
   }
 
   etat(): CaptureState {
-    if (!this.#enregistreur) return { enCours: false, duree: 0, level: 0 }
+    if (!this.#recorder) return { enCours: false, duration: 0, level: 0 }
     return {
       enCours: true,
-      duree: (performance.now() - this.#start) / 1000,
+      duration: (performance.now() - this.#start) / 1000,
       level: this.#level(),
     }
   }
@@ -166,7 +166,7 @@ export class CaptureAudio implements AudioPort {
     void this.#context?.close()
     this.#context = undefined
     this.#analyseur = undefined
-    this.#enregistreur = undefined
+    this.#recorder = undefined
     this.#parts = []
   }
 }

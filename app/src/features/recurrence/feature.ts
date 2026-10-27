@@ -1,8 +1,8 @@
-import type { Fonctionnalite } from '../types'
+import type { Feature } from '../types'
 import en from './i18n/en'
 import fr from './i18n/fr'
 
-export const recurrence: Fonctionnalite = {
+export const recurrence: Feature = {
   id: 'recurrence',
   label: 'recurrence.label',
   description: 'recurrence.description',

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toEntity } from '../../../domain/frontmatter'
 import type { Entity } from '../../../domain/types'
-import { construire, fileName, sommaire } from './document'
+import { construire, fileName, summary } from './document'
 
 const n = (id: string, front: string, corps = ''): Entity =>
   toEntity(id, `---\n${front}\n---\n${corps}`, '2026-01-01')
@@ -62,10 +62,10 @@ describe('construire', () => {
   })
 })
 
-describe('sommaire', () => {
+describe('summary', () => {
   it('n’existe pas sous deux notes : ce serait du bruit', () => {
     const une = construire([n('a.md', 'type: note\ntitre: Seule')], BASE)
-    expect(sommaire(une)).toEqual([])
+    expect(summary(une)).toEqual([])
   })
 
   it('apparaît dès deux notes', () => {
@@ -73,7 +73,7 @@ describe('sommaire', () => {
       [n('a.md', 'type: note\ntitre: Une'), n('b.md', 'type: note\ntitre: Deux')],
       BASE,
     )
-    expect(sommaire(deux)).toHaveLength(2)
+    expect(summary(deux)).toHaveLength(2)
   })
 })
 

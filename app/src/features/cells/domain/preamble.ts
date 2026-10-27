@@ -23,7 +23,7 @@ export type Variables = Record<string, unknown>
  * The note wins over the vault: a note that sets `env: staging` means it, and
  * the global default is what it is overriding.
  */
-export const fusionnerVariables = (
+export const mergeVariables = (
   coffre: Variables | undefined,
   note: Variables | undefined,
 ): Variables => ({ ...(coffre ?? {}), ...(note ?? {}) })
@@ -35,7 +35,7 @@ export const fusionnerVariables = (
  * would shift every line of the cell for no reason, and the line numbers a
  * stack trace reports with it.
  */
-export function preambule(hub: Variables, vars: Variables): string {
+export function preamble(hub: Variables, vars: Variables): string {
   const rows: string[] = []
   if (Object.keys(hub).length) {
     rows.push(`const hub = ${JSON.stringify(hub)} as Record<string, any>;`)
@@ -47,5 +47,5 @@ export function preambule(hub: Variables, vars: Variables): string {
 }
 
 /** Number of injected lines, to map a reported line back to the cell's own. */
-export const lignesInjectees = (prelude: string): number =>
+export const injectedLines = (prelude: string): number =>
   prelude ? prelude.split('\n').length - 1 : 0

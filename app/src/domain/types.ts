@@ -39,7 +39,7 @@ export interface Base {
   title: string
   created: IsoDate
   modified: IsoDate
-  /** Corps Markdown, frontmatter exclu. */
+  /** Corps Markdown, frontmatter excluded. */
   content: string
   /** Targets of the `[[...]]` wikilinks found in the body. */
   links: string[]

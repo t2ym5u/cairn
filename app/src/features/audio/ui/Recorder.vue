@@ -11,7 +11,7 @@ const emit = defineEmits<{ finished: [path: string] }>()
 const ouvert = ref(false)
 const peripheriques = ref<Device[]>([])
 const chosen = ref<string[]>([])
-const etat = ref<CaptureState>({ enCours: false, duree: 0, level: 0 })
+const etat = ref<CaptureState>({ enCours: false, duration: 0, level: 0 })
 const error = ref<string>()
 let pouls: ReturnType<typeof setInterval> | undefined
 
@@ -44,12 +44,12 @@ async function arreter() {
   clearInterval(pouls)
   try {
     const path = await props.audio.arreter()
-    etat.value = { enCours: false, duree: 0, level: 0 }
+    etat.value = { enCours: false, duration: 0, level: 0 }
     ouvert.value = false
     emit('finished', path)
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
-    etat.value = { enCours: false, duree: 0, level: 0 }
+    etat.value = { enCours: false, duration: 0, level: 0 }
   }
 }
 
@@ -76,7 +76,7 @@ onBeforeUnmount(() => clearInterval(pouls))
         class="inline-block h-2 w-2 rounded-full"
         :class="etat.enCours ? 'animate-pulse bg-erreur-plein' : 'bg-faible'"
       />
-      {{ etat.enCours ? `Arrêter ${mmss(etat.duree)}` : 'Enregistrer' }}
+      {{ etat.enCours ? `Arrêter ${mmss(etat.duration)}` : 'Enregistrer' }}
     </button>
 
     <div

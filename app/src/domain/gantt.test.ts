@@ -149,6 +149,6 @@ describe('windowFrom', () => {
     const f = windowFrom(new Date('2026-10-21T12:00:00'), 8)
     // Lundi 19 octobre, moins 14 jours.
     expect(f.start.getDate()).toBe(5)
-    expect(f.nbJours).toBe(56)
+    expect(f.dayCount).toBe(56)
   })
 })

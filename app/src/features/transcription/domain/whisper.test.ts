@@ -1,31 +1,31 @@
 import { describe, expect, it } from 'vitest'
-import { analyserLigne, analyserSortie, versMarkdown } from './whisper'
-import { encoderWav, TAUX_WHISPER } from '../../audio/domain/wav'
+import { parseLine, parseOutput, toMarkdown } from './whisper'
+import { encodeWav, WHISPER_RATE } from '../../audio/domain/wav'
 
-describe('analyserLigne', () => {
+describe('parseLine', () => {
   it('analyse un segment horodaté', () => {
-    expect(analyserLigne('[00:00:01.200 --> 00:00:04.900]   Bonjour à tous')).toEqual({
+    expect(parseLine('[00:00:01.200 --> 00:00:04.900]   Bonjour à tous')).toEqual({
       start: 1.2,
       end: 4.9,
       text: 'Bonjour à tous',
     })
   })
 
-  it('convertit heures et minutes en secondes', () => {
-    expect(analyserLigne('[01:02:03.500 --> 01:02:04.000]  x')?.start).toBeCloseTo(3723.5)
+  it('convertit heures et minutes en seconds', () => {
+    expect(parseLine('[01:02:03.500 --> 01:02:04.000]  x')?.start).toBeCloseTo(3723.5)
   })
 
   it('ignore les lignes de journal et les bannières', () => {
     expect(
-      analyserLigne('whisper_init_from_file_with_params_no_state: loading'),
+      parseLine('whisper_init_from_file_with_params_no_state: loading'),
     ).toBeNull()
-    expect(analyserLigne('')).toBeNull()
+    expect(parseLine('')).toBeNull()
   })
 
   it('ignore un segment au texte vide', () => {
     // whisper emits empty segments over silences: keeping them would litter the
     // transcript with contentless lines.
-    expect(analyserLigne('[00:00:00.000 --> 00:00:02.000]  ')).toBeNull()
+    expect(parseLine('[00:00:00.000 --> 00:00:02.000]  ')).toBeNull()
   })
 })
 
@@ -35,7 +35,7 @@ describe('ligne réelle de whisper-cli 1.9.5', () => {
     const brute =
       '[00:00:00.000 --> 00:00:10.500]   And so, my fellow Americans, ask not ' +
       'what your country can do for you, ask what you can do for your country.'
-    expect(analyserLigne(brute)).toMatchObject({
+    expect(parseLine(brute)).toMatchObject({
       start: 0,
       end: 10.5,
       text: expect.stringContaining('fellow Americans'),
@@ -43,7 +43,7 @@ describe('ligne réelle de whisper-cli 1.9.5', () => {
   })
 })
 
-describe('analyserSortie', () => {
+describe('parseOutput', () => {
   it('ne retient que les segments au milieu du bruit', () => {
     const output = [
       'whisper_model_load: loading model',
@@ -52,21 +52,21 @@ describe('analyserSortie', () => {
       'system_info: n_threads = 4',
       '[00:00:02.000 --> 00:00:04.000]   Second',
     ].join('\n')
-    expect(analyserSortie(output).map((s) => s.text)).toEqual(['Premier', 'Second'])
+    expect(parseOutput(output).map((s) => s.text)).toEqual(['Premier', 'Second'])
   })
 })
 
-describe('versMarkdown', () => {
-  it('horodate chaque segment en minutes et secondes', () => {
-    expect(versMarkdown([{ start: 65, end: 70, text: 'Salut' }])).toBe(
+describe('toMarkdown', () => {
+  it('horodate chaque segment en minutes et seconds', () => {
+    expect(toMarkdown([{ start: 65, end: 70, text: 'Salut' }])).toBe(
       '**[01:05]** Salut',
     )
   })
 })
 
-describe('encoderWav', () => {
+describe('encodeWav', () => {
   it('produit un en-tête RIFF/WAVE conforme', () => {
-    const wav = encoderWav(new Float32Array([0, 0.5, -0.5]))
+    const wav = encodeWav(new Float32Array([0, 0.5, -0.5]))
     const text = (d: number, n: number) => String.fromCharCode(...wav.slice(d, d + n))
     expect(text(0, 4)).toBe('RIFF')
     expect(text(8, 4)).toBe('WAVE')
@@ -75,13 +75,13 @@ describe('encoderWav', () => {
 
     const view = new DataView(wav.buffer)
     expect(view.getUint16(22, true)).toBe(1) // mono
-    expect(view.getUint32(24, true)).toBe(TAUX_WHISPER)
+    expect(view.getUint32(24, true)).toBe(WHISPER_RATE)
     expect(view.getUint16(34, true)).toBe(16) // bits
   })
 
   it('écrête au lieu de replier les valeurs hors bornes', () => {
     // Without clipping, 1.5 would overflow the signed integer and crackle.
-    const view = new DataView(encoderWav(new Float32Array([1.5, -1.5])).buffer)
+    const view = new DataView(encodeWav(new Float32Array([1.5, -1.5])).buffer)
     expect(view.getInt16(44, true)).toBe(0x7fff)
     expect(view.getInt16(46, true)).toBe(-0x8000)
   })

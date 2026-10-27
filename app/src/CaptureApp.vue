@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef } from 'vue'
-import { creerPlatform } from './adapters'
+import { createPlatform } from './adapters'
 import { apply, load } from './domain/settings'
 import type { Platform } from './ports'
 import CaptureRapide from './features/quick-capture/ui/CaptureRapide.vue'
@@ -40,7 +40,7 @@ onMounted(async () => {
   // inherit the theme.
   apply(load(), document.documentElement)
   try {
-    const { platform: p } = await creerPlatform()
+    const { platform: p } = await createPlatform()
     platform.value = p
   } catch (e) {
     error.value = messageDe(e, t)

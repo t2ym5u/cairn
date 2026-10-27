@@ -13,7 +13,7 @@
 import { formatDate, type Locale } from '../../../domain/i18n'
 import type { Entity } from '../../../domain/types'
 
-export interface SectionExport {
+export interface ExportSection {
   /** Heading level, 1 for a note's title. */
   niveau: number
   titre: string
@@ -23,17 +23,17 @@ export interface SectionExport {
   id?: string
 }
 
-export interface DocumentExport {
+export interface ExportDocument {
   titre: string
   /** One line under the title: when, and from what. */
   provenance: string
-  sections: SectionExport[]
+  sections: ExportSection[]
 }
 
 /** Groups notes by type, in the order the product thinks about them. */
 const ORDRE: string[] = ['projet', 'action', 'reunion', 'decision', 'note', 'personne']
 
-export interface OptionsExport {
+export interface ExportOptions {
   titre: string
   locale: Locale
   /** Group by entity type and insert a heading per group. */
@@ -50,7 +50,7 @@ export interface OptionsExport {
  * and re-sorting here would quietly override a deliberate choice — exporting
  * a Gantt's rows in Gantt order, say.
  */
-export function construire(notes: Entity[], o: OptionsExport): DocumentExport {
+export function construire(notes: Entity[], o: ExportOptions): ExportDocument {
   const maintenant = o.maintenant ?? new Date()
   const jour = formatDate(maintenant.toISOString(), o.locale, {
     day: 'numeric',
@@ -58,7 +58,7 @@ export function construire(notes: Entity[], o: OptionsExport): DocumentExport {
     year: 'numeric',
   })
 
-  const sections: SectionExport[] = []
+  const sections: ExportSection[] = []
 
   if (o.grouper) {
     const par = new Map<string, Entity[]>()
@@ -86,9 +86,9 @@ export function construire(notes: Entity[], o: OptionsExport): DocumentExport {
 }
 
 /** Entries of the table of contents. Absent below two notes: it would be noise. */
-export function sommaire(doc: DocumentExport): SectionExport[] {
-  const avecCorps = doc.sections.filter((s) => s.id)
-  return avecCorps.length >= 2 ? doc.sections : []
+export function summary(doc: ExportDocument): ExportSection[] {
+  const withBody = doc.sections.filter((s) => s.id)
+  return withBody.length >= 2 ? doc.sections : []
 }
 
 /**

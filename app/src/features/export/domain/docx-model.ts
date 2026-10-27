@@ -23,14 +23,14 @@ export type Bloc =
   | { genre: 'separator' }
 
 const TITRE = /^(#{1,6})\s+(.*)$/
-const PUCE = /^(\s*)[-*+]\s+(.*)$/
+const BULLET = /^(\s*)[-*+]\s+(.*)$/
 const TASK = /^\s*[-*+]\s+\[( |x|X)\]\s+(.*)$/
-const NUMERO = /^\s*\d+[.)]\s+(.*)$/
-const CITATION = /^\s{0,3}>\s?(.*)$/
+const NUMBER = /^\s*\d+[.)]\s+(.*)$/
+const QUOTE = /^\s{0,3}>\s?(.*)$/
 const CODE_FENCE = /^\s{0,3}(`{3,}|~{3,})/
-const LIGNE_TABLEAU = /^\s*\|(.+)\|\s*$/
-const SEPARATEUR_TABLEAU = /^\s*\|[\s:|-]+\|\s*$/
-const TRAIT = /^\s{0,3}(-{3,}|\*{3,}|_{3,})\s*$/
+const TABLE_ROW = /^\s*\|(.+)\|\s*$/
+const TABLE_SEPARATOR = /^\s*\|[\s:|-]+\|\s*$/
+const RULE = /^\s{0,3}(-{3,}|\*{3,}|_{3,})\s*$/
 
 /** The callout marker is a label, not a link: it becomes the quote's opening. */
 const MARKER = /^\[!(\w+)\]\s*/
@@ -43,14 +43,14 @@ const cellules = (ligne: string): string[] =>
     .map((c) => c.replace(/\\\|/g, '|').trim())
 
 /** Splits a note into blocks a word processor can hold. */
-export function enBlocs(markdown: string): Bloc[] {
+export function toBlocks(markdown: string): Bloc[] {
   const lignes = markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '').split('\n')
   const out: Bloc[] = []
   let cloture: string | null = null
   let code: string[] = []
   let paragraphe: string[] = []
 
-  const viderParagraphe = () => {
+  const flushParagraph = () => {
     const texte = paragraphe.join(' ').trim()
     if (texte) out.push({ genre: 'paragraphe', texte })
     paragraphe = []
@@ -62,7 +62,7 @@ export function enBlocs(markdown: string): Bloc[] {
     const f = ligne.match(CODE_FENCE)
     if (f) {
       if (cloture === null) {
-        viderParagraphe()
+        flushParagraph()
         cloture = f[1][0]
         code = []
       } else if (f[1][0] === cloture) {
@@ -77,40 +77,40 @@ export function enBlocs(markdown: string): Bloc[] {
     }
 
     if (!ligne.trim()) {
-      viderParagraphe()
+      flushParagraph()
       continue
     }
 
-    if (TRAIT.test(ligne)) {
-      viderParagraphe()
+    if (RULE.test(ligne)) {
+      flushParagraph()
       out.push({ genre: 'separator' })
       continue
     }
 
     const t = ligne.match(TITRE)
     if (t) {
-      viderParagraphe()
+      flushParagraph()
       out.push({ genre: 'titre', niveau: t[1].length, texte: t[2].trim() })
       continue
     }
 
     // Un tableau : la ligne d'en-tête, son séparateur, puis les lignes.
-    if (LIGNE_TABLEAU.test(ligne) && SEPARATEUR_TABLEAU.test(lignes[i + 1] ?? '')) {
-      viderParagraphe()
-      const lignesTableau: string[][] = [cellules(ligne)]
+    if (TABLE_ROW.test(ligne) && TABLE_SEPARATOR.test(lignes[i + 1] ?? '')) {
+      flushParagraph()
+      const tableRows: string[][] = [cellules(ligne)]
       let j = i + 2
-      while (j < lignes.length && LIGNE_TABLEAU.test(lignes[j])) {
-        lignesTableau.push(cellules(lignes[j]))
+      while (j < lignes.length && TABLE_ROW.test(lignes[j])) {
+        tableRows.push(cellules(lignes[j]))
         j++
       }
-      out.push({ genre: 'tableau', lignes: lignesTableau })
+      out.push({ genre: 'tableau', lignes: tableRows })
       i = j - 1
       continue
     }
 
     const tache = ligne.match(TASK)
     if (tache) {
-      viderParagraphe()
+      flushParagraph()
       out.push({
         genre: 'tache',
         fait: tache[1].toLowerCase() === 'x',
@@ -119,9 +119,9 @@ export function enBlocs(markdown: string): Bloc[] {
       continue
     }
 
-    const puce = ligne.match(PUCE)
+    const puce = ligne.match(BULLET)
     if (puce) {
-      viderParagraphe()
+      flushParagraph()
       out.push({
         genre: 'puce',
         // Deux espaces par niveau, plafonné : au-delà, Word ne suit plus.
@@ -131,16 +131,16 @@ export function enBlocs(markdown: string): Bloc[] {
       continue
     }
 
-    const numero = ligne.match(NUMERO)
+    const numero = ligne.match(NUMBER)
     if (numero) {
-      viderParagraphe()
+      flushParagraph()
       out.push({ genre: 'numero', texte: numero[1].trim() })
       continue
     }
 
-    const citation = ligne.match(CITATION)
+    const citation = ligne.match(QUOTE)
     if (citation) {
-      viderParagraphe()
+      flushParagraph()
       const m = citation[1].match(MARKER)
       out.push({
         genre: 'citation',
@@ -154,7 +154,7 @@ export function enBlocs(markdown: string): Bloc[] {
     paragraphe.push(ligne.trim())
   }
 
-  viderParagraphe()
+  flushParagraph()
   // Une clôture jamais refermée garde quand même son contenu.
   if (cloture !== null && code.length) out.push({ genre: 'code', texte: code.join('\n') })
   return out
@@ -170,7 +170,7 @@ export interface Fragment {
 const INLINE = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|`[^`]+`|\[\[[^\]]+\]\])/g
 
 /** Splits a line into the runs a word processor can style. */
-export function enFragments(texte: string): Fragment[] {
+export function toFragments(texte: string): Fragment[] {
   const out: Fragment[] = []
   let dernier = 0
   for (const m of texte.matchAll(INLINE)) {

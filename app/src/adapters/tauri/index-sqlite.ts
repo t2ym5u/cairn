@@ -17,18 +17,18 @@ import type {
   SearchHit,
 } from '../../ports'
 import { readField } from '../../domain/fields'
-import { requeteAgregation, requeteRecherche } from './sql'
+import { aggregateQuery, searchQuery } from './sql'
 import { ErreurAffichable } from '../../domain/errors'
 import {
-  plusProches,
-  versOctets,
-  versVecteur,
+  nearest,
+  toBytes,
+  toVector,
 } from '../../features/semantic/domain/embedding'
 
 const PREFIXE = 'sqlite:cairn-index'
 
 /** File name derived from the vault key, stripped of anything surprising. */
-const fichierDe = (key: string): string =>
+const fileOf = (key: string): string =>
   key ? `${PREFIXE}-${key.replace(/[^a-z0-9_-]/gi, '')}.db` : `${PREFIXE}.db`
 const LOT = 100
 
@@ -40,7 +40,7 @@ const LOT = 100
  * 2 — tags enter the full-text index.
  * 3 — `contexte` and `debut` columns.
  */
-const VERSION_SCHEMA = 3
+const SCHEMA_VERSION = 3
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS entites (
@@ -94,7 +94,7 @@ const field = (e: Entity, champ: QueryField): string | null => {
 }
 
 /** A link may target `notes/x.md` or `notes/x`: both forms are indexed. */
-const ciblesLien = (lien: string): string[] =>
+const linkTargets = (lien: string): string[] =>
   lien.endsWith('.md') ? [lien, lien.slice(0, -3)] : [lien, `${lien}.md`]
 
 export class SqliteIndex implements IndexPort {
@@ -120,17 +120,17 @@ export class SqliteIndex implements IndexPort {
 
   async #base(): Promise<Database> {
     if (this.#db) return this.#db
-    const db = await Database.load(fichierDe(this.#key))
+    const db = await Database.load(fileOf(this.#key))
     await db.execute('CREATE TABLE IF NOT EXISTS version (n INTEGER NOT NULL)')
     const [row] = await db.select<{ n: number }[]>('SELECT n FROM version LIMIT 1')
 
-    if (row?.n !== VERSION_SCHEMA) {
+    if (row?.n !== SCHEMA_VERSION) {
       for (const table of ['entites', 'entites_fts', 'liens', 'embeddings']) {
         const mot = table === 'entites_fts' ? 'TABLE' : 'TABLE'
         await db.execute(`DROP ${mot} IF EXISTS ${table}`)
       }
       await db.execute('DELETE FROM version')
-      await db.execute('INSERT INTO version (n) VALUES ($1)', [VERSION_SCHEMA])
+      await db.execute('INSERT INTO version (n) VALUES ($1)', [SCHEMA_VERSION])
     }
 
     for (const ddl of SCHEMA) await db.execute(ddl)
@@ -188,19 +188,19 @@ export class SqliteIndex implements IndexPort {
     )
 
     const ftsParams: unknown[] = []
-    const ftsLignes = lot.map((e) => {
+    const ftsRows = lot.map((e) => {
       const base = ftsParams.length
       ftsParams.push(e.id, e.title, e.content, e.tags.join(' '))
       return `($${base + 1},$${base + 2},$${base + 3},$${base + 4})`
     })
     await db.execute(
-      `INSERT INTO entites_fts (id,titre,contenu,tags) VALUES ${ftsLignes.join(',')}`,
+      `INSERT INTO entites_fts (id,titre,contenu,tags) VALUES ${ftsRows.join(',')}`,
       ftsParams,
     )
 
     for (const e of lot) {
       for (const lien of e.links) {
-        for (const cible of ciblesLien(lien)) {
+        for (const cible of linkTargets(lien)) {
           await db.execute('INSERT OR IGNORE INTO liens (source,cible) VALUES ($1,$2)', [
             e.id,
             cible,
@@ -234,9 +234,9 @@ export class SqliteIndex implements IndexPort {
     await db.execute('DELETE FROM liens WHERE source = $1', [id])
   }
 
-  async chercher(critere: Criterion): Promise<SearchHit[]> {
+  async chercher(criterion: Criterion): Promise<SearchHit[]> {
     const db = await this.#base()
-    const { sql, params } = requeteRecherche(critere)
+    const { sql, params } = searchQuery(criterion)
     const rows = await db.select<{ data: string; score: number; extracted: string }[]>(
       sql,
       params,
@@ -248,9 +248,9 @@ export class SqliteIndex implements IndexPort {
     }))
   }
 
-  async agreger(critere: AggregateCriterion): Promise<Group[]> {
+  async agreger(criterion: AggregateCriterion): Promise<Group[]> {
     const db = await this.#base()
-    const { sql, params } = requeteAgregation(critere)
+    const { sql, params } = aggregateQuery(criterion)
     const rows = await db.select<{ key: string | null; value: number }[]>(sql, params)
     return rows.map((l) => ({ key: l.key, value: Number(l.value) }))
   }
@@ -276,7 +276,7 @@ export class SqliteIndex implements IndexPort {
     await db.execute(
       `INSERT INTO embeddings (id, modele, vecteur, maj) VALUES ($1, $2, $3, $4)
        ON CONFLICT(id) DO UPDATE SET modele = $2, vecteur = $3, maj = $4`,
-      [id, modele, versOctets(vecteur), maj],
+      [id, modele, toBytes(vecteur), maj],
     )
   }
 
@@ -292,7 +292,7 @@ export class SqliteIndex implements IndexPort {
    * Cosinus en force brute : quelques milliers de notes se comparent en
    * millisecondes (ADR-0005).
    *
-   * Les vecteurs sont chargés d'un coup. Un index vectoriel ne commencerait à
+   * Les vectors sont chargés d'un coup. Un index vectoriel ne commencerait à
    * payer qu'à plusieurs centaines de milliers de documents — hors de portée
    * d'un coffre personnel, et il faudrait du Rust.
    */
@@ -303,9 +303,9 @@ export class SqliteIndex implements IndexPort {
     )
     if (!rows.length) throw new ErreurAffichable('erreur.aucunEmbedding')
 
-    const voisins = plusProches(
+    const voisins = nearest(
       vecteur,
-      rows.map((r) => ({ id: r.id, vecteur: versVecteur(r.vecteur) })),
+      rows.map((r) => ({ id: r.id, vecteur: toVector(r.vecteur) })),
       limite,
     )
     if (!voisins.length) return []
