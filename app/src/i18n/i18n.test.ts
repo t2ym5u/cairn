@@ -73,8 +73,12 @@ describe('the catalogues', () => {
     const appels = new Set<string>()
     for (const [chemin, texte] of Object.entries(SOURCES)) {
       // The catalogues themselves do not count: a key is not alive because it
-      // is translated, but because someone asks for it.
-      if (/\/i18n\/(fr|en)\.ts$/.test(chemin)) continue
+      // is translated, but because someone asks for it. Beware the path shape:
+      // the core catalogues come out of the glob as `./fr.ts`, the features'
+      // as `../features/x/i18n/fr.ts`. A pattern demanding the `i18n/` segment
+      // let the core ones through, so every core key validated itself and the
+      // test watched nothing for them.
+      if (/(?:^\.\/|\/i18n\/)(fr|en)\.ts$/.test(chemin)) continue
       for (const m of texte.matchAll(/'([a-z][\w-]*(?:\.[\w-]+)+)'/g)) appels.add(m[1])
       // Built keys, such as `settings.langue.${l}`. The pattern is anchored on
       // the backtick: without that anchor, any fragment of a template literal
@@ -93,6 +97,29 @@ describe('the catalogues', () => {
       const mortes = Object.keys(f.messages?.fr ?? {}).filter((c) => !vivante(c))
       expect({ [f.id]: mortes }).toEqual({ [f.id]: [] })
     }
+  })
+
+  /**
+   * The other direction, and the one that shows: a key asked for and never
+   * translated falls back to its own name, so the interface displays
+   * `onboarding.open` where a label should be. A rename pass is enough to
+   * produce one — which is exactly how it happened.
+   *
+   * Here the net is narrow on purpose, `t('…')` and nothing else: the wide
+   * capture used above sweeps up module paths and every other dotted string,
+   * and would report them all as untranslated.
+   */
+  it('have no missing key: everything called is translated', () => {
+    const tout = catalogue('fr')
+    const absentes = new Set<string>()
+    for (const [chemin, texte] of Object.entries(SOURCES)) {
+      // A test hands `t` its own two-key catalogue; its keys answer to nothing
+      // here, and demanding them would only teach the net to cry wolf.
+      if (/\.test\.ts$/.test(chemin)) continue
+      for (const m of texte.matchAll(/(?<![\w$.])t\('([^'\n]+)'/g))
+        if (!(m[1] in tout)) absentes.add(`${chemin}: ${m[1]}`)
+    }
+    expect([...absentes]).toEqual([])
   })
 })
 
