@@ -13,15 +13,36 @@
  * notes, not one of them.
  */
 
+/**
+ * What an operation has to carry.
+ *
+ * The rule, learned the hard way: **a count is not enough to undo.** Recording
+ * `tag-rename { notes: 12 }` says twelve notes were rewritten and loses which
+ * twelve — so merging a tag became irreversible from inside the application,
+ * and « Git is the net » meant leaving the application mid-flow, which nobody
+ * does. Operations therefore carry the identifiers they touched.
+ *
+ * The cost is a longer log file. It is a text file capped at two thousand
+ * entries; the trade is not close.
+ */
 export type Operation =
   | { kind: 'create'; id: string; from?: string }
-  | { kind: 'rename'; id: string; to: string; links: number }
-  | { kind: 'move'; id: string; to: string; links: number }
-  | { kind: 'delete'; id: string }
-  | { kind: 'tag-rename'; from: string; to: string; notes: number }
-  | { kind: 'tag-delete'; from: string; notes: number }
-  | { kind: 'extract'; meeting: string; created: number }
+  | { kind: 'rename'; id: string; to: string; links: string[] }
+  | { kind: 'move'; id: string; to: string; links: string[] }
+  /** `contenu` is what the note held, so a deletion can be undone. */
+  | { kind: 'delete'; id: string; contenu?: string }
+  | { kind: 'tag-rename'; from: string; to: string; notes: string[] }
+  | { kind: 'tag-delete'; from: string; notes: string[] }
+  | { kind: 'extract'; meeting: string; created: string[] }
   | { kind: 'vault'; path: string }
+  /**
+   * An undo, recorded like anything else.
+   *
+   * It is deliberately not itself undoable: chaining undo onto undo is a redo,
+   * and a button that alternates between two meanings is a button nobody
+   * trusts. The history stays complete all the same.
+   */
+  | { kind: 'undo'; quoi: string }
 
 export interface Entree {
   /** ISO instant. Precise to the second is enough to order a day's work. */
@@ -46,32 +67,36 @@ export function decrire(op: Operation): string {
         : `Note « ${nom(op.id)} » créée`
     case 'rename':
       return `Note « ${nom(op.id)} » renommée en « ${nom(op.to)} »${
-        op.links ? `, ${notes(op.links)} réécrites` : ''
+        op.links.length ? `, ${notes(op.links.length)} réécrites` : ''
       }`
     case 'move':
       return `Note « ${nom(op.id)} » déplacée vers ${dossierDe(op.to) || 'la racine'}${
-        op.links ? `, ${notes(op.links)} réécrites` : ''
+        op.links.length ? `, ${notes(op.links.length)} réécrites` : ''
       }`
     case 'delete':
       return `Note « ${nom(op.id)} » supprimée`
     case 'tag-rename':
-      return `Tag #${op.from} renommé en #${op.to} dans ${notes(op.notes)}`
+      return `Tag #${op.from} renommé en #${op.to} dans ${notes(op.notes.length)}`
     case 'tag-delete':
-      return `Tag #${op.from} retiré de ${notes(op.notes)}`
-    case 'extract':
-      return `${op.created} entité${op.created > 1 ? 's' : ''} créée${
-        op.created > 1 ? 's' : ''
-      } depuis « ${nom(op.meeting)} »`
+      return `Tag #${op.from} retiré de ${notes(op.notes.length)}`
+    case 'extract': {
+      const n = op.created.length
+      return `${n} entité${n > 1 ? 's' : ''} créée${n > 1 ? 's' : ''} depuis « ${nom(
+        op.meeting,
+      )} »`
+    }
     case 'vault':
       return `Coffre ouvert : ${op.path}`
+    case 'undo':
+      return `Annulé : ${op.quoi}`
   }
 }
 
 /** Whether an operation rewrote notes other than its own target. */
 export const touchePlusieursNotes = (op: Operation): boolean =>
-  ('links' in op && op.links > 0) ||
-  ('notes' in op && op.notes > 0) ||
-  (op.kind === 'extract' && op.created > 0)
+  ('links' in op && op.links.length > 0) ||
+  ('notes' in op && op.notes.length > 0) ||
+  (op.kind === 'extract' && op.created.length > 0)
 
 /* ------------------------------------------------------------ sérialisation */
 

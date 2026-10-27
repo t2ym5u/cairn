@@ -9,6 +9,10 @@ const t = useT()
 const locale = useLocale()
 
 const props = defineProps<{ journal: JournalPort }>()
+const emit = defineEmits<{
+  /** Rend `null` si l'annulation a réussi, sinon la raison du refus. */
+  annuler: [resolve: (raison: string | null) => void]
+}>()
 
 /**
  * The operation log, most recent first.
@@ -18,6 +22,27 @@ const props = defineProps<{ journal: JournalPort }>()
  * operations go by.
  */
 const entrees = ref<Entree[]>([])
+const refus = ref<string>()
+const annulation = ref(false)
+
+/**
+ * Undoing the last operation, without leaving the application.
+ *
+ * Git remains the net for anything older. But reverting a commit means
+ * stopping what one is doing, and nobody does that — so the mistake one just
+ * made has to be reversible here.
+ */
+async function annuler() {
+  annulation.value = true
+  refus.value = undefined
+  try {
+    const raison = await new Promise<string | null>((resolve) => emit('annuler', resolve))
+    if (raison) refus.value = raison
+    await recharger()
+  } finally {
+    annulation.value = false
+  }
+}
 const charge = ref(false)
 
 async function recharger() {
@@ -57,7 +82,14 @@ const heure = (at: string) =>
     <div class="flex items-center gap-2">
       <p class="text-sm font-medium">{{ t('journal.journalDesOperations') }}</p>
       <button
-        class="ml-auto rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
+        class="ml-auto rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol disabled:opacity-50"
+        :disabled="annulation || !entrees.length"
+        @click="annuler"
+      >
+        {{ t('journal.annulerDerniere') }}
+      </button>
+      <button
+        class="rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
         @click="recharger"
       >
         {{ t('journal.recharger') }}
@@ -73,6 +105,10 @@ const heure = (at: string) =>
 
     <p class="mb-3 text-xs text-doux">
       {{ t('journal.ceQueCairnAEcrit') }}
+    </p>
+
+    <p v-if="refus" class="mb-2 text-xs text-alerte">
+      {{ t(`journal.refus.${refus}`) }}
     </p>
 
     <p v-if="charge && !entrees.length" class="text-xs text-faible">

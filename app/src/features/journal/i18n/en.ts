@@ -15,6 +15,12 @@ const en: Messages = {
   'journal.label': 'Operation log',
   'journal.description':
     'Records what Cairn writes beyond the note being edited: renames, tag merges, bulk creations.',
+  'journal.annulerDerniere': 'Undo the last one',
+  'journal.refus.rien': 'Nothing to undo.',
+  'journal.refus.irreversible':
+    'This operation cannot be undone from the application. Git remains the net.',
+  'journal.refus.perime':
+    'The vault has changed since: undoing would destroy more recent work.',
 }
 
 export default en

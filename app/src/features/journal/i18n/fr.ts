@@ -19,6 +19,12 @@ const fr: Messages = {
   'journal.label': 'Journal des opérations',
   'journal.description':
     'Consigne ce que Cairn écrit au-delà de la note éditée : renommages, fusions de tags, créations en lot.',
+  'journal.annulerDerniere': 'Annuler la dernière',
+  'journal.refus.rien': 'Rien à annuler.',
+  'journal.refus.irreversible':
+    'Cette opération ne s’annule pas depuis l’application. Git reste le filet.',
+  'journal.refus.perime':
+    'Le coffre a changé depuis : annuler détruirait du travail plus récent.',
 }
 
 export default fr

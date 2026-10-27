@@ -133,7 +133,11 @@ const props = defineProps<{
   index: IndexPort
   embedder: EmbedderPort
 }>()
-const emit = defineEmits<{ update: [patch: Partial<Reglages>]; reset: [] }>()
+const emit = defineEmits<{
+  update: [patch: Partial<Reglages>]
+  reset: []
+  annuler: [resolve: (raison: string | null) => void]
+}>()
 
 const LIBELLE_THEME: Record<(typeof THEMES)[number], string> = {
   systeme: 'theme.systeme',
@@ -963,7 +967,10 @@ const field =
           </div>
         </div>
         <div class="mt-4">
-          <Journal :journal="journal" />
+          <Journal
+            :journal="journal"
+            @annuler="(r: (x: string | null) => void) => emit('annuler', r)"
+          />
         </div>
       </section>
 

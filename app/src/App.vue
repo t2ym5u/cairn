@@ -28,7 +28,7 @@ import {
 } from './domain/creation'
 import { remplacerLiens } from './domain/rename'
 import type { Entity, Meeting, EntityType } from './domain/types'
-import { dossierDe } from './features/journal/domain/journal'
+import { decrire, dossierDe } from './features/journal/domain/journal'
 import {
   apply,
   load,
@@ -58,9 +58,11 @@ import TableauDeBord from './ui/Dashboard.vue'
 import { useT } from './ui/i18n-context'
 import { etiquetteBcp47, resoudreLocale, traducteur } from './domain/i18n'
 import { catalogue } from './i18n'
+import { versEntite, versFichier } from './domain/frontmatter'
 import { formater } from './features/formatting/domain/format'
 import fr from './i18n/fr'
 import { messageDe } from './domain/errors'
+import { estRefus, reparation } from './features/journal/domain/undo'
 
 const t = useT()
 
@@ -518,6 +520,8 @@ async function creerDepuisExtraction(meeting: Meeting, drafts: Esquisse[]) {
     // Taken identifiers are tracked locally: entities created inside this loop
     // are not in `entites` yet.
     const pris = new Set(entities.value.map((e) => e.id))
+    // Les identifiants créés, pour que le journal puisse défaire le lot.
+    const creees: string[] = []
 
     for (const draft of drafts) {
       const base = nouvelleEntite(draft.genre, draft.title, pris)
@@ -551,12 +555,13 @@ async function creerDepuisExtraction(meeting: Meeting, drafts: Esquisse[]) {
       const ecrite = await plat.vault.write(entity)
       await plat.index.majEntite(ecrite)
       entities.value = fusionner(entities.value, ecrite)
+      creees.push(ecrite.id)
     }
-    if (drafts.length) {
+    if (creees.length) {
       void plat.journal.consigner({
         kind: 'extract',
         meeting: meeting.id,
-        created: drafts.length,
+        created: creees,
       })
     }
     error.value = undefined
@@ -587,13 +592,85 @@ async function joindreFichiers(files: File[], inserer: (markdown: string) => voi
   }
 }
 
+/**
+ * Undoes the last logged operation.
+ *
+ * The decision — what, and whether it still can be — lives in
+ * `journal/domain/undo.ts` and is tested there. What is left here is the
+ * doing: each repair is the inverse of a path that already exists above.
+ */
+async function annulerDerniere(): Promise<string | null> {
+  const plat = platform.value!
+  const entrees = await plat.journal.lire()
+  const existe = (id: string) => entities.value.some((e) => e.id === id)
+  const r = reparation(entrees, existe)
+
+  if (estRefus(r)) return r.raison
+
+  try {
+    switch (r.kind) {
+      case 'renommer': {
+        const note = entities.value.find((e) => e.id === r.de)
+        if (!note) return 'perime'
+        await renommerNote(note, nomDeFichier(r.vers), dossierDe(r.vers) || undefined)
+        break
+      }
+      case 'recreer': {
+        const entity = versEntite(r.id, r.contenu, new Date().toISOString())
+        const ecrite = await plat.vault.write(entity)
+        await plat.index.majEntite(ecrite)
+        entities.value = fusionner(entities.value, ecrite)
+        break
+      }
+      case 'retablirTag': {
+        for (const id of r.notes) {
+          const note = entities.value.find((e) => e.id === id)
+          if (!note) continue
+          const tags = [...new Set([...note.tags.filter((x) => x !== r.retirer), r.tag])]
+          const ecrite = await plat.vault.write({ ...note, tags })
+          await plat.index.majEntite(ecrite)
+          entities.value = fusionner(entities.value, ecrite)
+        }
+        break
+      }
+      case 'supprimer': {
+        for (const id of r.ids) {
+          await plat.vault.remove(id)
+          await plat.index.without(id)
+          entities.value = without(entities.value, id)
+          close(id)
+        }
+        break
+      }
+    }
+    void plat.journal.consigner({
+      kind: 'undo',
+      quoi: decrire(entrees.at(-1)!.op),
+    })
+    error.value = undefined
+    return null
+  } catch (e) {
+    signaler(e)
+    return 'perime'
+  }
+}
+
+const nomDeFichier = (id: string) => id.split('/').pop()!.replace(/\.md$/i, '')
+
 async function supprimerNote(id: string) {
   try {
+    // Le contenu est relevé **avant** la suppression : c'est lui qui rend
+    // l'opération annulable depuis l'application.
+    const avant = entities.value.find((e) => e.id === id)
     await platform.value!.vault.remove(id)
     await platform.value!.index.without(id)
     entities.value = without(entities.value, id)
     close(id)
-    void platform.value!.journal.consigner({ kind: 'delete', id })
+    void platform.value!.journal.consigner({
+      kind: 'delete',
+      id,
+      contenu: avant ? versFichier(avant) : undefined,
+    })
     error.value = undefined
   } catch (e) {
     signaler(e)
@@ -616,7 +693,7 @@ async function renommerNote(entity: Entity, title: string, folder?: string) {
       const ecrite = await plat.vault.write({ ...entity, title })
       await plat.index.majEntite(ecrite)
       entities.value = fusionner(entities.value, ecrite)
-      void plat.journal.consigner({ kind: 'rename', id: entity.id, to: newId, links: 0 })
+      void plat.journal.consigner({ kind: 'rename', id: entity.id, to: newId, links: [] })
       error.value = undefined
       return
     }
@@ -631,14 +708,14 @@ async function renommerNote(entity: Entity, title: string, folder?: string) {
     await plat.index.majEntite(ecrite)
     entities.value = fusionner(without(entities.value, entity.id), ecrite)
 
-    let reecrites = 0
+    const reecrites: string[] = []
     for (const referent of referents) {
       const content = remplacerLiens(referent.content, entity.id, newId)
       if (content === referent.content) continue
       const update = await plat.vault.write({ ...referent, content })
       await plat.index.majEntite(update)
       entities.value = fusionner(entities.value, update)
-      reecrites++
+      reecrites.push(update.id)
     }
 
     void plat.journal.consigner({
@@ -674,8 +751,13 @@ async function renommerTagPartout(depuis: string, vers: string) {
     if (touchees.length) {
       void platform.value!.journal.consigner(
         vers.trim()
-          ? { kind: 'tag-rename', from: depuis, to: vers.trim(), notes: touchees.length }
-          : { kind: 'tag-delete', from: depuis, notes: touchees.length },
+          ? {
+              kind: 'tag-rename',
+              from: depuis,
+              to: vers.trim(),
+              notes: touchees.map((e) => e.id),
+            }
+          : { kind: 'tag-delete', from: depuis, notes: touchees.map((e) => e.id) },
       )
     }
     error.value = undefined
@@ -922,6 +1004,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :settings="settings"
           @update="majReglages"
           @reset="settings = { ...DEFAUTS }"
+          @annuler="async (r) => r(await annulerDerniere())"
         />
 
         <TableauDeBord v-else :entities="entitesVisibles" @choose="choose">

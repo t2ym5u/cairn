@@ -17,16 +17,34 @@ describe('decrire', () => {
   })
 
   it("dit combien de notes une opération a réécrites, et se tait s'il n'y en a pas", () => {
-    expect(decrire({ kind: 'rename', id: 'a.md', to: 'b.md', links: 12 })).toBe(
-      'Note « a » renommée en « b », 12 notes réécrites',
-    )
-    expect(decrire({ kind: 'rename', id: 'a.md', to: 'b.md', links: 0 })).toBe(
+    expect(
+      decrire({
+        kind: 'rename',
+        id: 'a.md',
+        to: 'b.md',
+        links: [
+          'n0.md',
+          'n1.md',
+          'n2.md',
+          'n3.md',
+          'n4.md',
+          'n5.md',
+          'n6.md',
+          'n7.md',
+          'n8.md',
+          'n9.md',
+          'n10.md',
+          'n11.md',
+        ],
+      }),
+    ).toBe('Note « a » renommée en « b », 12 notes réécrites')
+    expect(decrire({ kind: 'rename', id: 'a.md', to: 'b.md', links: [] })).toBe(
       'Note « a » renommée en « b »',
     )
   })
 
   it('accorde le singulier', () => {
-    expect(decrire({ kind: 'tag-delete', from: 'veille', notes: 1 })).toBe(
+    expect(decrire({ kind: 'tag-delete', from: 'veille', notes: ['n0.md'] })).toBe(
       'Tag #veille retiré de 1 note',
     )
   })
@@ -36,14 +54,23 @@ describe('touchePlusieursNotes', () => {
   it("distingue ce qui déborde de sa cible — c'est ce qu'on cherche dans un journal", () => {
     expect(touchePlusieursNotes({ kind: 'delete', id: 'a.md' })).toBe(false)
     expect(
-      touchePlusieursNotes({ kind: 'rename', id: 'a.md', to: 'b.md', links: 0 }),
+      touchePlusieursNotes({ kind: 'rename', id: 'a.md', to: 'b.md', links: [] }),
     ).toBe(false)
     expect(
-      touchePlusieursNotes({ kind: 'rename', id: 'a.md', to: 'b.md', links: 3 }),
+      touchePlusieursNotes({
+        kind: 'rename',
+        id: 'a.md',
+        to: 'b.md',
+        links: ['n0.md', 'n1.md', 'n2.md'],
+      }),
     ).toBe(true)
-    expect(touchePlusieursNotes({ kind: 'extract', meeting: 'r.md', created: 4 })).toBe(
-      true,
-    )
+    expect(
+      touchePlusieursNotes({
+        kind: 'extract',
+        meeting: 'r.md',
+        created: ['n0.md', 'n1.md', 'n2.md', 'n3.md'],
+      }),
+    ).toBe(true)
   })
 })
 
