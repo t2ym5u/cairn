@@ -113,7 +113,6 @@ describe(`un coffre de ${TAILLE} notes`, () => {
       index.agreger({ types: ['action'], grouperPar: 'statut', agregat: 'compte' }),
     )
 
-    // eslint-disable-next-line no-console -- le chiffre est le produit du test
     console.log(
       `\n  ${TAILLE} notes — construction ${construction | 0} ms · plein texte ` +
         `${pleinTexte | 0} ms · filtre ${filtre | 0} ms · rétroliens ${retro | 0} ms · ` +
@@ -144,7 +143,6 @@ describe(`un coffre de ${TAILLE} notes`, () => {
     const requete = vecteurs[0].vecteur
 
     const ms = await chrono(async () => plusProches(requete, vecteurs, 20))
-    // eslint-disable-next-line no-console -- le chiffre est le produit du test
     console.log(`  cosinus sur ${TAILLE} vecteurs de 768 — ${ms | 0} ms\n`)
 
     // ADR-0005 parie que la force brute suffit à cette échelle. Voici la borne.
