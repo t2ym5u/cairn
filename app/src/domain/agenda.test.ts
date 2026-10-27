@@ -145,9 +145,17 @@ describe('resume', () => {
     expect(s[0].nombre).toBe(1)
   })
 
-  it('says nothing about a vault with no project', () => {
+  it('says nothing about a vault where nothing is typed', () => {
     // Nothing to say while nothing is structured: the noise would put one off.
-    expect(resume([action('a', { due: day(-1) })], NOW)).toEqual([])
+    const plain = (id: string): Entity => ({ ...base(id), type: 'note' })
+    expect(resume([plain('n'), plain('m')], NOW)).toEqual([])
+  })
+
+  it('speaks for a vault that tracks actions but no project', () => {
+    // Someone can follow actions and meetings without calling anything a
+    // project. Withholding the summary from them was the guard overreaching.
+    const s = resume([action('a', { due: day(-1) })], NOW)
+    expect(s.map((x) => x.key)).toEqual(['overdue'])
   })
 
   it('flags dormant projects against the given threshold', () => {

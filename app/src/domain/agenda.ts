@@ -10,7 +10,6 @@ import {
   isActionOpen,
   isAction,
   isDecision,
-  isProject,
   isMeeting,
   type Action,
   type Decision,
@@ -272,7 +271,14 @@ export function resume(
   const attente = entities.filter(isAction).filter((a) => a.status === 'en-attente')
   const captures = entities.filter(isCapture)
   const languishing = languishingCaptures(entities, seuilInbox, now)
-  const noProject = entities.filter(isProject).length === 0
+  /*
+   * A vault where nothing is typed has nothing to say: opened on a bare
+   * Obsidian vault every note is a plain one, and a list of zeroes would put
+   * one off. The test used to be « no project », which also silenced a vault
+   * tracking actions and meetings but calling none of them a project — the
+   * noise it avoided was not worth the summary it withheld.
+   */
+  const untyped = !entities.some((e) => e.type !== 'note' || isCapture(e))
 
   // A signal carries its key and its parameters; agreement and language are
   // the interface's business, since it alone knows which one is active.
@@ -327,5 +333,5 @@ export function resume(
     },
   ]
 
-  return noProject ? [] : signals.filter((s) => s.nombre > 0)
+  return untyped ? [] : signals.filter((s) => s.nombre > 0)
 }
