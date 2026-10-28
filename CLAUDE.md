@@ -267,8 +267,8 @@ Fait :
 - pliage des sections d'une note dans l'aperçu ;
 - `vue: gantt` dans un bloc `hub` — le diagramme entre dans une note ;
 - variables de cellule, deux portées (coffre et note) ;
-- lint et format : ESLint 10 à plat + Prettier, règles produit laissées aux
-  tests (`architecture.test.ts`, `i18n.test.ts`) ;
+- lint et format : Biome (`pnpm lint`), règles produit laissées
+  aux tests (`architecture.test.ts`, `i18n.test.ts`, `templates.test.ts`) ;
 - formatage des notes à l'enregistrement, et relecture qui signale sans
   corriger (liens morts, titres en double, niveaux sautés) ;
 - statut **« en attente de quelqu'un »** et indicateur « à faire maintenant » ;
