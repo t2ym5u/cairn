@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { describe, expect, it } from 'vitest'
-import { apply, DEFAULTS, normalise } from './settings'
+import { apply, DEFAULTS, normalise, openingMode } from './settings'
 
 describe('normalise', () => {
   it('fills in a partial configuration', () => {
@@ -279,5 +279,24 @@ describe('the project limit', () => {
     expect(normalise({ projectLimit: 100 }).projectLimit).toBe(100)
     expect(normalise({ projectLimit: 200 }).projectLimit).toBe(5)
     expect(normalise({ projectLimit: 0 }).projectLimit).toBe(5)
+  })
+})
+
+describe('openingMode', () => {
+  it('opens a note one just created where one can type', () => {
+    // Empty, or filled by a template one is about to edit: the preview of
+    // either shows nothing one came for.
+    expect(openingMode('apercu', true)).toBe('edition')
+  })
+
+  it('does not drag someone out of the mode they chose', () => {
+    // Whoever works in Markdown by hand would be as badly served by the
+    // block editor as the other way round.
+    expect(openingMode('source', true)).toBe('source')
+    expect(openingMode('edition', true)).toBe('edition')
+  })
+
+  it('leaves every other note alone', () => {
+    expect(openingMode('apercu', false)).toBe('apercu')
   })
 })

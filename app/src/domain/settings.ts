@@ -54,6 +54,21 @@ export const TOKEN_LABEL: Record<Token, string> = {
 export const NOTE_MODES = ['apercu', 'edition', 'source'] as const
 export type NoteMode = (typeof NOTE_MODES)[number]
 
+/**
+ * The mode a note opens in.
+ *
+ * A note one has just created opens **where one can type**: it is empty, or
+ * filled by a template one is about to edit, and the preview of either shows
+ * nothing one came for. The first gesture was always the same — change mode.
+ *
+ * It does not force `edition` though. Someone whose default is `source`
+ * works in Markdown by hand, and sending them to the block editor would be
+ * the same disservice in the other direction. The rule is narrower than it
+ * looks: **a created note never opens in the preview.**
+ */
+export const openingMode = (defaut: NoteMode, justCreated: boolean): NoteMode =>
+  justCreated && defaut === 'apercu' ? 'edition' : defaut
+
 export const LANGUAGES = ['fr', 'en', 'de', 'es'] as const
 export type Language = (typeof LANGUAGES)[number]
 

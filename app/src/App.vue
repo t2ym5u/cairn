@@ -122,6 +122,8 @@ const message = ref<string>()
 /** Identifiers of the open notes, in tab order. */
 const openIds = ref<string[]>([])
 const active = ref<string>()
+/** The note written a moment ago, which opens where one can type. */
+const justCreated = ref<string>()
 /**
  * Area of work filtering the views. `''` means all, `__sans` means unassigned.
  *
@@ -276,6 +278,9 @@ function resolve(target: string): string | undefined {
 }
 
 function choose(target: string) {
+  // Opening anything else ends the « just created » state: coming back to a
+  // note later is not creating it again.
+  justCreated.value = undefined
   const id = resolve(target)
   if (!id) {
     report(`Aucune note ne correspond à « ${target} ».`)
@@ -284,6 +289,12 @@ function choose(target: string) {
   if (!openIds.value.includes(id)) openIds.value = [...openIds.value, id]
   active.value = id
   error.value = undefined
+}
+
+/** Opens a note that has just been written, which opens where one can type. */
+function chooseNew(id: string) {
+  choose(id)
+  justCreated.value = id
 }
 
 function close(id: string) {
@@ -378,7 +389,7 @@ async function reallyCreate(
     await platform.value!.index.majEntite(written)
     entities.value = merge(entities.value, written)
     void platform.value!.journal.consigner({ kind: 'create', id: written.id })
-    choose(written.id)
+    chooseNew(written.id)
   } catch (e) {
     report(e)
   }
@@ -405,7 +416,7 @@ async function onRecorded(path: string) {
     await platform.value!.index.majEntite(written)
     entities.value = merge(entities.value, written)
     void platform.value!.journal.consigner({ kind: 'create', id: written.id })
-    choose(written.id)
+    chooseNew(written.id)
   } catch (e) {
     report(e)
   }
@@ -498,7 +509,7 @@ async function createActionFrom(source: Entity, passage: string) {
       id: written.id,
       from: source.id,
     })
-    choose(written.id)
+    chooseNew(written.id)
   } catch (e) {
     report(e)
   }
@@ -1287,6 +1298,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           :platform="platform"
           :blocks="templateBlocks"
           :base="vaultBase"
+          :just-created="currentNote.id === justCreated"
           @choose="choose"
           @attach="attachFiles"
           @create-from-extraction="createFromExtraction"

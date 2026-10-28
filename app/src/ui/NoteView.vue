@@ -6,6 +6,7 @@ import { insertOutput } from '../domain/render'
 import type { Platform } from '../ports'
 import Apercu from './Preview.vue'
 import Proprietes from './Properties.vue'
+import { openingMode } from '../domain/settings'
 import { useSettings } from './settings-context'
 import { noteContributions, FEATURES } from '../features'
 import { useT } from './i18n-context'
@@ -50,6 +51,8 @@ const props = defineProps<{
   blocks: { id: string; name: string; content: string }[]
   /** Base URL of the vault, used to resolve relative images. */
   base?: string
+  /** This note was written a moment ago, so it opens where one can type. */
+  justCreated?: boolean
 }>()
 const emit = defineEmits<{
   choose: [target: string]
@@ -69,7 +72,7 @@ const MODES: { key: Mode; label: string }[] = [
   { key: 'source', label: 'noteView.source' },
 ]
 const settings = useSettings()
-const mode = ref<Mode>(settings.value.modeNoteDefaut)
+const mode = ref<Mode>(openingMode(settings.value.modeNoteDefaut, !!props.justCreated))
 
 const dropHover = ref(false)
 
