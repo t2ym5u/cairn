@@ -6,7 +6,7 @@ import {
   editorViewOptionsCtx,
   rootCtx,
 } from '@milkdown/core'
-import { block, BlockProvider } from '@milkdown/plugin-block'
+import { block, BlockProvider, type DeriveContext } from '@milkdown/plugin-block'
 import { Plugin } from '@milkdown/prose/state'
 import { $prose } from '@milkdown/utils'
 import { history } from '@milkdown/plugin-history'
@@ -17,6 +17,7 @@ import { gfm } from '@milkdown/preset-gfm'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { leavesTheVault } from '../domain/preview-click'
 import { blockShortcuts } from './milkdown/block-commands'
+import { handleOffset } from './milkdown/handle-position'
 import { roundTripPlugins } from './milkdown/plugins'
 import { preserveCallouts } from './milkdown/callout'
 import { setImageBase, images } from './milkdown/image-base'
@@ -68,6 +69,22 @@ const handleTracking = $prose(
     }),
 )
 
+/**
+ * Measures what `handleOffset` needs, on the block the pointer is over.
+ *
+ * The gutter is read from the list itself rather than written down here: the
+ * figure then cannot drift from the stylesheet, at any nesting depth, since
+ * each list adds its own padding and the item moves with it.
+ */
+function offsetOf({ active, blockDom }: DeriveContext) {
+  const list = active.el.tagName === 'LI' ? active.el.parentElement : null
+  return handleOffset({
+    gutter: list ? Number.parseFloat(getComputedStyle(list).paddingLeft) : 0,
+    lineHeight: Number.parseFloat(getComputedStyle(active.el).lineHeight),
+    handleHeight: blockDom.getBoundingClientRect().height,
+  })
+}
+
 async function mount(content: string) {
   ready.value = false
   error.value = undefined
@@ -87,7 +104,14 @@ async function mount(content: string) {
       // `root`: without it the plugin moves the handle under the view's parent.
       // We hand it over explicitly, and `host` is positioned, so the
       // coordinates floating-ui computes apply to it.
-      const p = new BlockProvider({ ctx, content: handle.value!, root: host.value })
+      const p = new BlockProvider({
+        ctx,
+        content: handle.value!,
+        root: host.value,
+        // Left of the bullet and on the first line — see `offsetOf`.
+        getPlacement: () => 'left-start',
+        getOffset: offsetOf,
+      })
       provider = p
 
       /**
