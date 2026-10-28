@@ -326,7 +326,7 @@ Fait :
   s'affichaient en français dans l'interface anglaise, dont une planquée dans
   un ternaire d'attribut lié. Les mots outils remplacent l'accent comme
   indice de « c'est de la prose » ;
-- 727 tests.
+- 752 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.
