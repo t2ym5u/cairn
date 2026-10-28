@@ -24,10 +24,11 @@ const fr: Messages = {
     'Liens morts, titres en double, niveaux sautés, cases vides. Rien n’est corrigé : un lien mort peut vouloir dire « cette note reste à écrire ».',
   'formatting.problems': '{n} problème | {n} problèmes',
   'formatting.line': 'ligne {n}',
+  'formatting.goTo': 'Aller à cet endroit dans la note',
   'formatting.hide': 'Masquer',
-  'formatting.lint.deadLink': 'Lien vers une note qui n’existe pas : {cible}',
+  'formatting.lint.deadLink': 'Lien vers une note qui n’existe pas : {target}',
   'formatting.lint.emptyLink': 'Lien sans cible',
-  'formatting.lint.duplicateHeading': 'Titre déjà utilisé ligne {ligne} : « {titre} »',
+  'formatting.lint.duplicateHeading': 'Titre déjà utilisé ligne {line} : « {titre} »',
   'formatting.lint.skippedLevel': 'Niveau de titre sauté, de {de} à {a}',
   'formatting.lint.emptyTask': 'Case à cocher sans texte',
 }

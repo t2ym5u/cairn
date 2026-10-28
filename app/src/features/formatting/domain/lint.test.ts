@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { interpolate } from '../../../domain/i18n'
+import en from '../i18n/en'
+import fr from '../i18n/fr'
 import { parse, idList, deadLinks } from './lint'
 
 const ctx = { existing: idList(['projets/refonte.md', 'notes/x.md']) }
@@ -85,5 +88,56 @@ describe('the line numbers', () => {
 describe('deadLinks', () => {
   it('returns the missing targets, without duplicates', () => {
     expect(deadLinks('[[a]] [[a]] [[notes/x]]', ctx.existing)).toEqual(['a'])
+  })
+})
+
+describe('the anchors', () => {
+  /**
+   * A line number means nothing in the block editor, which is the mode one
+   * switches to in order to fix what is reported. The anchor is what survives
+   * the crossing.
+   */
+  it('name the link rather than the line', () => {
+    expect(parse('Voir [[notes/absente]].', ctx)[0].anchor).toEqual({
+      kind: 'link',
+      target: 'notes/absente',
+    })
+  })
+
+  it('send a duplicate heading to the second one, not back to the first', () => {
+    const d = parse('## Notes\n\ndu texte\n\n## notes\n', ctx)
+    expect(d[0].anchor).toEqual({ kind: 'heading', text: 'notes', nth: 1 })
+  })
+
+  it('admit having nothing to point at', () => {
+    expect(parse('- [ ] \n', ctx)[0].anchor).toEqual({ kind: 'none' })
+  })
+})
+
+describe('the messages', () => {
+  /**
+   * The guard that was missing. Both catalogues said `{cible}` where the
+   * diagnostic carried `target`, so the dead link was reported **without
+   * naming the note it pointed at** — the one thing the message was for.
+   */
+  it('leave no placeholder unfilled, in either language', () => {
+    const md = [
+      '# Un',
+      '',
+      '### Trois',
+      '',
+      'Voir [[notes/absente]] et [[  ]].',
+      '',
+      '### trois',
+      '',
+      '- [ ] ',
+    ].join('\n')
+    const diagnostics = parse(md, ctx)
+    expect(diagnostics.length).toBeGreaterThan(3)
+    for (const catalogue of [fr, en]) {
+      for (const d of diagnostics) {
+        expect(interpolate(catalogue[d.cle]!, d.params)).not.toMatch(/[{}]/)
+      }
+    }
   })
 })

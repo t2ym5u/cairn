@@ -12,12 +12,14 @@ import { $prose } from '@milkdown/utils'
 import { history } from '@milkdown/plugin-history'
 import { listener, listenerCtx } from '@milkdown/plugin-listener'
 import { commonmark } from '@milkdown/preset-commonmark'
-import { TextSelection } from '@milkdown/prose/state'
+import { NodeSelection, TextSelection } from '@milkdown/prose/state'
 import { gfm } from '@milkdown/preset-gfm'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { leavesTheVault } from '../domain/preview-click'
 import { blockShortcuts } from './milkdown/block-commands'
+import type { Anchor } from '../features/formatting/domain/lint'
 import { handleOffset } from './milkdown/handle-position'
+import { findAnchor } from './milkdown/locate'
 import { roundTripPlugins } from './milkdown/plugins'
 import { preserveCallouts } from './milkdown/callout'
 import { setImageBase, images } from './milkdown/image-base'
@@ -36,6 +38,8 @@ const props = defineProps<{
   /** Note identifier. Named `noteId`, not `key`: Vue reserves that one. */
   noteId: string
   blocks?: { id: string; name: string; content: string }[]
+  /** Where a diagnostic asks to be taken. A new object means « again ». */
+  goTo?: { anchor: Anchor } | null
 }>()
 const emit = defineEmits<{
   update: [content: string]
@@ -68,6 +72,38 @@ const handleTracking = $prose(
       view: () => ({ update: () => provider?.update() }),
     }),
 )
+
+/**
+ * Taking the caret to what a diagnostic points at.
+ *
+ * Driven by a prop rather than an exposed method: this editor is loaded
+ * lazily and mounts asynchronously, so a call made the instant one leaves the
+ * preview would land before there is a document to search. A prop waits —
+ * `mount()` replays it once there is one.
+ */
+function jump(order?: { anchor: Anchor } | null) {
+  if (!order) return
+  editor.value?.action((ctx) => {
+    const view = ctx.get(editorViewCtx)
+    const hit = findAnchor(view.state.doc, order.anchor)
+    if (!hit) return
+    const { doc, tr } = view.state
+    view.dispatch(
+      tr
+        .setSelection(
+          // A wikilink is one node: selected whole, it lights up under
+          // `.ProseMirror-selectednode`, which is the point.
+          hit.atom
+            ? NodeSelection.create(doc, hit.from)
+            : TextSelection.create(doc, hit.from, hit.to),
+        )
+        .scrollIntoView(),
+    )
+    view.focus()
+  })
+}
+
+watch(() => props.goTo, jump)
 
 /**
  * Measures what `handleOffset` needs, on the block the pointer is over.
@@ -130,6 +166,7 @@ async function mount(content: string) {
       p.update()
     })
     ready.value = true
+    jump(props.goTo)
   } catch (e) {
     // Without this relay, a failure would leave a silent empty area.
     error.value = e instanceof Error ? `${e.message}\n${e.stack ?? ''}` : String(e)

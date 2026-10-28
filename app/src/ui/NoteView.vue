@@ -12,7 +12,7 @@ import { noteContributions, FEATURES } from '../features'
 import { useT } from './i18n-context'
 import { messageOf } from '../domain/errors'
 import { toggleTask } from '../domain/tasks'
-import { parse, idList } from '../features/formatting/domain/lint'
+import { parse, idList, type Diagnostic } from '../features/formatting/domain/lint'
 import Diagnostics from '../features/formatting/ui/Diagnostics.vue'
 
 const t = useT()
@@ -318,6 +318,23 @@ const diagnostics = computed(() =>
     : [],
 )
 
+/**
+ * The diagnostic one asked to be taken to.
+ *
+ * Handed to whichever editor is open, which replays it when it is ready: the
+ * editors are lazy, and the order usually arrives at the very moment the mode
+ * changes. A fresh object on every click, so asking twice works twice.
+ */
+const goTo = ref<Diagnostic | null>(null)
+
+function locate(d: Diagnostic) {
+  // Nothing to search for — an empty checkbox is a shape, not a text. Only
+  // the source editor can place it, by its line.
+  if (d.anchor.kind === 'none') mode.value = 'source'
+  else if (mode.value === 'apercu') mode.value = 'edition'
+  goTo.value = { ...d }
+}
+
 const apports = computed(() =>
   noteContributions(FEATURES, {
     entity: props.entity,
@@ -516,7 +533,7 @@ const apports = computed(() =>
       </button>
     </section>
 
-    <Diagnostics v-if="mode === 'apercu'" :diagnostics="diagnostics" />
+    <Diagnostics :diagnostics="diagnostics" :mode="mode" @locate="locate" />
 
     <!--
       The sections contributed by the features. This view knows none of them
@@ -573,6 +590,7 @@ const apports = computed(() =>
         :note-id="entity.id"
         :base="base"
         :blocks="blocks"
+        :go-to="goTo"
         @update="onInput"
         @choose="emit('choose', $event)"
         @open-url="platform.shell.ouvrirUrl($event)"
@@ -581,6 +599,7 @@ const apports = computed(() =>
         v-else-if="mode === 'source'"
         :content="brouillon"
         :note-id="entity.id"
+        :go-to="goTo"
         @update="onInput"
       />
       <Apercu

@@ -20,10 +20,11 @@ const en: Messages = {
     'Dead links, duplicate headings, skipped levels, empty checkboxes. Nothing is fixed: a dead link may well mean “that note is still to be written”.',
   'formatting.problems': '{n} problem | {n} problems',
   'formatting.line': 'line {n}',
+  'formatting.goTo': 'Go to this spot in the note',
   'formatting.hide': 'Hide',
-  'formatting.lint.deadLink': 'Link to a note that does not exist: {cible}',
+  'formatting.lint.deadLink': 'Link to a note that does not exist: {target}',
   'formatting.lint.emptyLink': 'Link with no target',
-  'formatting.lint.duplicateHeading': 'Heading already used on line {ligne}: « {titre} »',
+  'formatting.lint.duplicateHeading': 'Heading already used on line {line}: « {titre} »',
   'formatting.lint.skippedLevel': 'Heading level skipped, from {de} to {a}',
   'formatting.lint.emptyTask': 'Checkbox with no text',
 }

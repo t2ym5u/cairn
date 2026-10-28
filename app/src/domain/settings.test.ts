@@ -28,9 +28,7 @@ describe('normalise', () => {
     // 0 is the full-width sentinel; it must survive the range clamping.
     expect(normalise({ largeurTexte: 0 }).largeurTexte).toBe(0)
     // No sentinel here: a panel dragged shut is a panel one cannot get back.
-    expect(normalise({ largeurSidebar: 0 }).largeurSidebar).toBe(
-      DEFAULTS.largeurSidebar,
-    )
+    expect(normalise({ largeurSidebar: 0 }).largeurSidebar).toBe(DEFAULTS.largeurSidebar)
     expect(normalise({ largeurSidebar: 9000 }).largeurSidebar).toBe(
       DEFAULTS.largeurSidebar,
     )

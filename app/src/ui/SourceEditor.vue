@@ -6,7 +6,12 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { vscodeShortcuts } from './shortcuts'
 import { useSettings } from './settings-context'
 
-const props = defineProps<{ content: string; noteId: string }>()
+const props = defineProps<{
+  content: string
+  noteId: string
+  /** Where a diagnostic asks to be taken. A new object means « again ». */
+  goTo?: { line: number | null } | null
+}>()
 const emit = defineEmits<{ update: [content: string] }>()
 
 const settings = useSettings()
@@ -54,7 +59,25 @@ const create = (content: string) =>
 
 onMounted(() => {
   view = new EditorView({ state: create(props.content), parent: host.value! })
+  jump(props.goTo)
 })
+
+/**
+ * Taking the caret to a diagnostic's line.
+ *
+ * Here — and only here — the line number is a real coordinate. Driven by a
+ * prop for the same reason as in the block editor: this one is loaded lazily
+ * too, and an order can arrive before the view exists.
+ */
+function jump(order?: { line: number | null } | null) {
+  if (!order || order.line === null || !view) return
+  const n = Math.min(Math.max(order.line + 1, 1), view.state.doc.lines)
+  const { from, to } = view.state.doc.line(n)
+  view.dispatch({ selection: { anchor: from, head: to }, scrollIntoView: true })
+  view.focus()
+}
+
+watch(() => props.goTo, jump)
 
 // Resync only when the note changes: otherwise every save would rewrite the
 // document out from under the user's caret.

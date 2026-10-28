@@ -14,6 +14,24 @@ import { extractLinks } from '../../../domain/frontmatter'
 
 export type Severity = 'alerte' | 'information'
 
+/**
+ * How to find the spot again, **without a line number**.
+ *
+ * A line number only means something in the source editor. In the block
+ * editor there are no lines at all, and that is the mode one switches to in
+ * order to fix what the linter reports — so the diagnostic has to name what
+ * it saw, not where it sat.
+ *
+ * `link` rather than the raw `[[…]]` text on purpose: the block editor holds
+ * a wikilink as a node of its own, whose brackets exist nowhere in the
+ * document.
+ */
+export type Anchor =
+  | { kind: 'link'; target: string }
+  /** `nth` counts from 0 among the headings carrying the same text. */
+  | { kind: 'heading'; text: string; nth: number }
+  | { kind: 'none' }
+
 export interface Diagnostic {
   /** 0-based line in the note, or `null` when it concerns the note as a whole. */
   line: number | null
@@ -21,6 +39,8 @@ export interface Diagnostic {
   /** `formatting.lint.<rule>`, resolved by the interface. */
   cle: string
   params: Record<string, string | number>
+  /** What to look for to land on it, in whichever editor is open. */
+  anchor: Anchor
 }
 
 const CODE_FENCE = /^\s{0,3}(`{3,}|~{3,})/
@@ -55,6 +75,10 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
   let fence: string | null = null
   let lastLevel = 0
   const seenHeadings = new Map<string, number>()
+  // How many headings already carried this text. A duplicate must send one to
+  // the **second** heading, not back to the first — which is the one the
+  // message is already pointing at by its line.
+  const occurrences = new Map<string, number>()
 
   lines.forEach((line, i) => {
     const f = line.match(CODE_FENCE)
@@ -68,7 +92,11 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
     const t = line.match(TITRE)
     if (t) {
       const level = t[1].length
-      const textOf = t[2].trim().toLowerCase()
+      const titre = t[2].trim()
+      const textOf = titre.toLowerCase()
+      const nth = occurrences.get(textOf) ?? 0
+      occurrences.set(textOf, nth + 1)
+      const anchor: Anchor = { kind: 'heading', text: titre, nth }
 
       // A level skipped breaks the outline — and the table of contents any
       // reader builds in their head.
@@ -78,6 +106,7 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
           gravite: 'information',
           cle: 'formatting.lint.skippedLevel',
           params: { de: lastLevel, a: level },
+          anchor,
         })
       }
       lastLevel = level
@@ -89,7 +118,8 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
           line: i,
           gravite: 'information',
           cle: 'formatting.lint.duplicateHeading',
-          params: { titre: t[2].trim(), line: seenHeadings.get(textOf)! + 1 },
+          params: { titre, line: seenHeadings.get(textOf)! + 1 },
+          anchor,
         })
       } else if (textOf) {
         seenHeadings.set(textOf, i)
@@ -103,6 +133,9 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
         gravite: 'information',
         cle: 'formatting.lint.emptyTask',
         params: {},
+        // An empty box has nothing to search for; the line number is all
+        // there is, and only the source editor can use it.
+        anchor: { kind: 'none' },
       })
     }
 
@@ -114,6 +147,7 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
           gravite: 'alerte',
           cle: 'formatting.lint.emptyLink',
           params: {},
+          anchor: { kind: 'link', target: '' },
         })
       } else if (!ctx.existing.has(c)) {
         out.push({
@@ -121,6 +155,7 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
           gravite: 'alerte',
           cle: 'formatting.lint.deadLink',
           params: { target: c },
+          anchor: { kind: 'link', target: c },
         })
       }
     }
