@@ -74,7 +74,7 @@ function commit() {
       </div>
 
       <input
-        ref="champ"
+        ref="field"
         v-model="title"
         type="text"
         :placeholder="t('newNote.title')"

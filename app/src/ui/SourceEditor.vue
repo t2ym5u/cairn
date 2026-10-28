@@ -67,5 +67,5 @@ onBeforeUnmount(() => view?.destroy())
 </script>
 
 <template>
-  <div ref="hote" class="min-h-[50vh]" />
+  <div ref="host" class="min-h-[50vh]" />
 </template>

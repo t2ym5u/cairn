@@ -255,14 +255,14 @@ onBeforeUnmount(() => {
       {{ t('blockEditor.loading') }}
     </p>
 
-    <div v-show="ready && !error" ref="hote" class="relative min-h-[50vh]" />
+    <div v-show="ready && !error" ref="host" class="relative min-h-[50vh]" />
 
     <!--
       Block handles. Always present in the DOM: BlockProvider positions and
       hides them itself, and it needs a mounted element to do so.
     -->
     <div
-      ref="poignee"
+      ref="handle"
       class="absolute flex items-center gap-0.5 text-faible"
       data-poignee-bloc
     >

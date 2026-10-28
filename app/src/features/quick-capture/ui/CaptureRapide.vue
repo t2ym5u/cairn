@@ -64,7 +64,7 @@ function onKey(e: KeyboardEvent) {
 <template>
   <div class="flex h-full flex-col bg-surface p-3">
     <textarea
-      ref="champ"
+      ref="field"
       v-model="text"
       rows="3"
       :placeholder="t('quickCapture.placeholder')"
