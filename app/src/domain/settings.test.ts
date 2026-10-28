@@ -8,7 +8,7 @@ describe('normalise', () => {
   })
 
   it('rejects an out-of-list value in favour of the default', () => {
-    expect(normalise({ theme: 'fluo' }).theme).toBe('systemDark')
+    expect(normalise({ theme: 'fluo' }).theme).toBe('system')
     expect(normalise({ moteurExtraction: 'gpt' }).moteurExtraction).toBe('ollama')
   })
 
@@ -45,7 +45,7 @@ describe('appliquer', () => {
   it('removes data-theme in system mode, to let the OS decide', () => {
     const el = document.createElement('html')
     el.setAttribute('data-theme', 'dark')
-    apply({ ...DEFAULTS, theme: 'systemDark' }, el)
+    apply({ ...DEFAULTS, theme: 'system' }, el)
     expect(el.hasAttribute('data-theme')).toBe(false)
   })
 
@@ -232,5 +232,35 @@ describe('the sidebar views', () => {
 
   it('fall back on nothing hidden when the stored value is not a list', () => {
     expect(normalise({ sidebarViewsHidden: 'gantt' }).sidebarViewsHidden).toEqual([])
+  })
+})
+
+describe('the old spelling of « system »', () => {
+  /*
+   * `systeme` became `systemDark` in the English pass — a theme word stuck
+   * onto a font, a language and an editor. Three of the four fields need no
+   * migration at all: their default *is* `system`, so `oneOf` lands the old
+   * value on the new one by itself.
+   */
+  it('lands on « system » by itself wherever it is the default', () => {
+    const old = normalise({
+      theme: 'systemDark',
+      polices: { interface: 'systemDark', notes: 'systemDark', code: 'systemDark' },
+      langueUI: 'systemDark',
+    })
+    expect(old.theme).toBe('system')
+    expect(old.langueUI).toBe('system')
+    expect(old.polices).toEqual({ interface: 'system', notes: 'system', code: 'system' })
+  })
+
+  /*
+   * The editor is the one that would have lost something: its default is
+   * `vscode`, so the old value would have fallen back onto VS Code without
+   * saying so.
+   */
+  it('is read for the editor, whose default is something else', () => {
+    expect(normalise({ editeurCode: 'systemDark' }).editeurCode).toBe('system')
+    expect(normalise({ editeurCode: 'cursor' }).editeurCode).toBe('cursor')
+    expect(normalise({ editeurCode: 'nano' }).editeurCode).toBe('vscode')
   })
 })

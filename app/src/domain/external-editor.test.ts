@@ -13,7 +13,7 @@ describe('editorUrl', () => {
   })
 
   it('returns null for the default application', () => {
-    expect(editorUrl('systemDark', '/a/b')).toBeNull()
+    expect(editorUrl('system', '/a/b')).toBeNull()
   })
 
   it('encodes segment by segment, without escaping the separators', () => {

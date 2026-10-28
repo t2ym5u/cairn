@@ -17,13 +17,13 @@ const EN = { bonjour: 'Hello', notes: '{n} note | {n} notes' }
 
 describe('resolveLocale', () => {
   it('follows the system when asked to', () => {
-    expect(resolveLocale('systemDark', 'en-US')).toBe('en')
-    expect(resolveLocale('systemDark', 'fr-CA')).toBe('fr')
+    expect(resolveLocale('system', 'en-US')).toBe('en')
+    expect(resolveLocale('system', 'fr-CA')).toBe('fr')
   })
 
   it('falls back on French for a language not shipped', () => {
-    expect(resolveLocale('systemDark', 'de-DE')).toBe('fr')
-    expect(resolveLocale('systemDark', undefined)).toBe('fr')
+    expect(resolveLocale('system', 'de-DE')).toBe('fr')
+    expect(resolveLocale('system', undefined)).toBe('fr')
   })
 
   it('honours an explicit choice', () => {

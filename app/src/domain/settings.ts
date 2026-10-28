@@ -18,7 +18,7 @@ import { VIEW_KEYS } from './views'
 
 export { CHOICES as POLICES, CUSTOM, type FontRole } from './fonts'
 
-export const THEMES = ['systemDark', 'clair', 'sombre', 'custom'] as const
+export const THEMES = ['system', 'clair', 'sombre', 'custom'] as const
 export type Theme = (typeof THEMES)[number]
 
 /**
@@ -209,13 +209,13 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
-  theme: 'systemDark',
+  theme: 'system',
   baseCustom: 'clair',
   palette: {},
   accent: '#2a78d6',
   tailleTexte: 16,
   largeurTexte: 720,
-  polices: { interface: 'systemDark', notes: 'systemDark', code: 'systemDark' },
+  polices: { interface: 'system', notes: 'system', code: 'system' },
   policesPerso: { interface: '', notes: '', code: '' },
 
   sidebarPliee: false,
@@ -240,7 +240,7 @@ export const DEFAULTS: Settings = {
   rechercheSemantique: false,
   modeleEmbedding: 'nomic-embed-text',
 
-  langueUI: 'systemDark',
+  langueUI: 'system',
   formatageAuto: true,
   formatRules: { ...DEFAULT_RULES },
   lintNotes: true,
@@ -275,6 +275,25 @@ const integer = (v: unknown, defaut: number, min: number, max: number): number =
 
 const boolean = (v: unknown, defaut: boolean): boolean =>
   typeof v === 'boolean' ? v : defaut
+
+/**
+ * Reads the old spelling of « system ».
+ *
+ * The English pass turned the stored value `systeme` into `systemDark`, which
+ * says « dark » about a theme, a font, a language and an editor alike — three
+ * of those four being nonsense. The value is now `system`.
+ *
+ * **Only the editor needs this.** Every other field validated through
+ * `oneOf` falls back on its default when the stored value is unknown, and for
+ * `theme`, `polices` and `langueUI` that default *is* `system`: the old
+ * spelling lands on the new one with the same meaning, by itself. The
+ * editor's default is `vscode`, so without this line someone who had chosen
+ * « the system's default editor » would silently find themselves on VS Code.
+ *
+ * It may go at the next version: a migration that protects one setting does
+ * not need to outlive it.
+ */
+const wasSystem = (v: unknown): unknown => (v === 'systemDark' ? 'system' : v)
 
 /**
  * Hidden views, kept to the ones that exist.
@@ -343,7 +362,7 @@ export function normalise(raw: unknown): Settings {
       typeof o.raccourciCapture === 'string' && o.raccourciCapture.trim()
         ? o.raccourciCapture.trim()
         : DEFAULTS.raccourciCapture,
-    editeurCode: oneOf(EDITEURS_INTERNE, o.editeurCode, DEFAULTS.editeurCode),
+    editeurCode: oneOf(EDITEURS_INTERNE, wasSystem(o.editeurCode), DEFAULTS.editeurCode),
     calendriers: calendriers(o.calendriers),
     calendrierMinutes: integer(o.calendrierMinutes, DEFAULTS.calendrierMinutes, 0, 1440),
     vaults: vaults(o.vaults),
@@ -497,7 +516,7 @@ export function apply(r: Settings, root: HTMLElement): void {
   // would stay stuck on the document until the next reload.
   for (const j of TOKENS) root.style.removeProperty(`--th-${j}`)
 
-  if (r.theme === 'systemDark') {
+  if (r.theme === 'system') {
     root.removeAttribute('data-theme')
   } else {
     const base = r.theme === 'custom' ? r.baseCustom : r.theme

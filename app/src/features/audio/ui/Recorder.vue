@@ -22,9 +22,9 @@ async function open() {
     devices.value = await props.audio.devices()
     // By default: the microphone and, if present, the device carrying system
     // audio — that is the combination which catches a call whole.
-    const systemDark = devices.value.find((p) => p.sonSysteme)
+    const systemSound = devices.value.find((p) => p.sonSysteme)
     const micro = devices.value.find((p) => !p.sonSysteme)
-    chosen.value = [micro?.id, systemDark?.id].filter((x): x is string => !!x)
+    chosen.value = [micro?.id, systemSound?.id].filter((x): x is string => !!x)
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
   }

@@ -115,7 +115,7 @@ function toggle(id: string) {
  * who has landed in the wrong language must still recognise their own.
  */
 const UI_LANGUAGE_LABEL: Record<UiLanguage, string> = {
-  systemDark: 'Système / System',
+  system: 'Système / System',
   fr: 'Français',
   en: 'English',
 }
@@ -135,9 +135,7 @@ const emit = defineEmits<{
 }>()
 
 const THEME_LABEL: Record<(typeof THEMES)[number], string> = {
-  // The key is code and follows the rename; the stored value does not — it
-  // sits in people's settings, and data does not get renamed (ADR-0015).
-  systemDark: 'theme.system',
+  system: 'theme.system',
   clair: 'theme.light',
   sombre: 'theme.dark',
   custom: 'theme.custom',
@@ -403,7 +401,7 @@ const field =
                 @change="setFont(r.key, ($event.target as HTMLSelectElement).value)"
               >
                 <option v-for="p in POLICES[r.key]" :key="p.key" :value="p.key">
-                  {{ p.name }}
+                  {{ p.labelKey ? t(p.labelKey) : p.name }}
                 </option>
                 <option :value="CUSTOM">{{ t('settings.custom') }}</option>
               </select>

@@ -81,7 +81,7 @@ provideSettings(settings)
 /**
  * The interface's language.
  *
- * `systemDark` follows the operating system through the webview. The vault's own
+ * `system` follows the operating system through the webview. The vault's own
  * vocabulary — frontmatter keys, field values, the `hub` grammar — never
  * follows it: it is the file format (ADR-0012).
  */

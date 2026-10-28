@@ -16,10 +16,10 @@
  * two languages.
  */
 
-export const UI_LANGUAGES = ['systemDark', 'fr', 'en'] as const
+export const UI_LANGUAGES = ['system', 'fr', 'en'] as const
 export type UiLanguage = (typeof UI_LANGUAGES)[number]
 
-/** The languages actually shipped. `systemDark` resolves to one of these. */
+/** The languages actually shipped. `system` resolves to one of these. */
 export const LOCALES = ['fr', 'en'] as const
 export type Locale = (typeof LOCALES)[number]
 
@@ -31,11 +31,11 @@ export type Messages = Record<string, string>
 /**
  * Resolves the effective language.
  *
- * `systemDark` follows the browser, which in Tauri is the operating system's
+ * `system` follows the browser, which in Tauri is the operating system's
  * setting. Anything unknown falls back rather than showing keys.
  */
 export function resolveLocale(choix: UiLanguage, navigateur?: string): Locale {
-  if (choix !== 'systemDark') return choix
+  if (choix !== 'system') return choix
   const root = (navigateur ?? '').toLowerCase().split('-')[0]
   return (LOCALES as readonly string[]).includes(root)
     ? (root as Locale)

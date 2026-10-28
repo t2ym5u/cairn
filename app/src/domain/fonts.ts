@@ -12,6 +12,14 @@ export type FontRole = 'interface' | 'notes' | 'code'
 export interface Font {
   key: string
   name: string
+  /**
+   * Translation key, for the one choice that is not a proper noun.
+   *
+   * Every other family here is named after itself — Helvetica is Helvetica in
+   * any language — so `name` is shown as it stands. « Système » is a label,
+   * and it was showing up in the English interface.
+   */
+  labelKey?: string
   /** Complete CSS stack, fallbacks included. */
   pile: string
 }
@@ -24,7 +32,12 @@ const FALLBACK: Record<FontRole, string> = {
 }
 
 const SANS: Font[] = [
-  { key: 'systemDark', name: 'Système', pile: `ui-sans-serif, ${FALLBACK.interface}` },
+  {
+    key: 'system',
+    name: 'Système',
+    labelKey: 'font.system',
+    pile: `ui-sans-serif, ${FALLBACK.interface}`,
+  },
   {
     key: 'helvetica',
     name: 'Helvetica Neue',
@@ -53,8 +66,9 @@ const SERIF: Font[] = [
 
 const MONO: Font[] = [
   {
-    key: 'systemDark',
+    key: 'system',
     name: 'Système',
+    labelKey: 'font.system',
     pile: `ui-monospace, "SF Mono", ${FALLBACK.code}`,
   },
   { key: 'menlo', name: 'Menlo', pile: `Menlo, ${FALLBACK.code}` },
