@@ -326,7 +326,22 @@ Fait :
   s'affichaient en français dans l'interface anglaise, dont une planquée dans
   un ternaire d'attribut lié. Les mots outils remplacent l'accent comme
   indice de « c'est de la prose » ;
-- 762 tests.
+- **la poignée de bloc passe à gauche de la puce** : `BlockProvider` la posait
+  au ras du bord gauche du bloc, et pour un élément de liste ce bord est là où
+  commence le texte — la puce est dessinée en dehors de la boîte ;
+- **un diagnostic emmène à l'endroit qu'il signale** : le numéro de ligne
+  n'existe que dans l'éditeur de source, et le mode vers lequel on bascule
+  pour corriger est celui par blocs. Chaque diagnostic porte une ancre — la
+  cible du lien, ou le titre et son rang parmi les homonymes — et le clic y
+  va, dans le mode ouvert. Au passage, les deux catalogues écrivaient
+  `{cible}` là où le diagnostic porte `target` : un lien mort était signalé
+  sans nommer la note visée ;
+- **précédent et suivant**, un fil unique pour la fenêtre, vues et notes
+  ensemble — pas un fil par onglet : « Tableau de bord → une action → Revue »
+  est un seul mouvement, et le découper laisserait les vues sans histoire ;
+- la largeur du panneau latéral se traîne par son bord, et le menu « ⋯ » des
+  vues flotte au lieu de pousser — ouvert, il doublait les sept libellés ;
+- 773 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.
