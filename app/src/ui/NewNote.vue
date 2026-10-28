@@ -89,7 +89,7 @@ function commit() {
         v-model="folder"
         type="text"
         list="dossiers-coffre"
-        :placeholder="`Dossier — vide : ${type}s/`"
+        :placeholder="t('newNote.folder', { folder: `${type}s` })"
         class="mt-2 w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
         @keydown.enter="commit"
         @keydown.esc="isOpen = false"

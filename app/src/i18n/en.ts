@@ -59,6 +59,7 @@ const en: Messages = {
   'gantt.milestoneReached': 'milestone reached',
   'gantt.project': 'topic',
   'gantt.closedProjects': 'closed topics',
+  'newNote.folder': 'Folder — empty: {folder}/',
   'newNote.hint':
     'Required fields are pre-filled. A folder that does not exist is created.',
   'newNote.create': 'Create',

@@ -58,6 +58,7 @@ const fr: Messages = {
   'gantt.milestoneReached': 'jalon franchi',
   'gantt.project': 'sujet',
   'gantt.closedProjects': 'sujets clos',
+  'newNote.folder': 'Dossier — vide : {folder}/',
   'newNote.hint': 'Champs obligatoires pré-remplis. Un dossier inexistant est créé.',
   'newNote.create': 'Créer',
   'newNote.new': '+ Nouvelle',
