@@ -61,7 +61,7 @@ les faire toutes, et de les faire après celles qui ouvrent le modèle.
 | ~~« Aller à » — une palette~~ | faible | **fait** le 28/10 |
 | ~~Navigation par dossier, en arbre~~ | faible | **fait** le 28/10 |
 | Point d'entrée vers les applications dédiées | faible à moyen | ouvert ; voir plus bas |
-| `systemDark` à renommer en `system` | faible | ouvert — demande une migration des réglages |
+| ~~`systemDark` à renommer en `system`~~ | faible | **fait** le 28/10 |
 | Un panneau de droite | moyen | à faire, son contenu est déjà écrit |
 | Deux notes côte à côte | moyen | après le panneau de droite |
 | Milkdown à jour, et quatre greffons | faible | à faire ; « tous les greffons », non |
@@ -230,68 +230,44 @@ Cairn affiche Jira, il devient un navigateur mal écrit, et le pari du produit
 — la structure portée par le modèle de données — est remplacé par la course à
 l'intégration. Le point d'entrée *lance* ; il n'absorbe pas.
 
-### `systemDark` veut dire « système », et ce n'est pas un thème
+### `systemDark` redevient `system` — fait le 28/10
 
-Le passage à l'anglais a renommé la valeur `systeme` en **`systemDark`**
-partout où elle apparaissait, sans voir qu'elle ne parlait pas toujours d'un
-thème :
+Le passage à l'anglais avait collé un mot de thème sur quatre réglages qui ne
+parlent pas tous de thème : la police du système, la langue du système et
+l'éditeur par défaut du système s'appelaient `systemDark`.
 
-| Où | Ce qui est stocké | Ce que ça veut dire |
+Ce qu'on a appris en le faisant, et qui vaut pour la prochaine migration de
+réglage : **`normalise()` en fait déjà la moitié.** Il valide chaque champ
+par `oneOf(valeurs, stocké, défaut)`, donc une valeur devenue inconnue
+retombe sur le défaut. Quand la valeur fautive *est* le défaut — c'était le
+cas pour `theme`, `polices.*` et `langueUI` — le renommage se migre tout
+seul. Il n'a fallu écrire une ligne que pour `editeurCode`, dont le défaut
+est `vscode` : sans elle, quelqu'un ayant choisi « éditeur par défaut du
+système » se serait retrouvé sur VS Code sans rien voir. Elle peut partir à
+la version suivante.
+
+`clair` et `sombre` n'ont pas bougé : les renommer aurait été une vraie
+migration, avec une vraie perte possible, pour rien.
+
+**Et ce que l'accident a laissé derrière lui**, qui est la partie intéressante
+pour la suite : trois clés de traduction manquaient — `sidebar.review`,
+`editeur.systemDark`, `theme.systemDark` — et les trois s'affichaient telles
+quelles à l'écran, repérées par l'utilisateur et non par les tests. Le filet
+des clés manquantes a donc été élargi trois fois dans la journée, chaque fois
+sur une forme que la précédente ne voyait pas :
+
+| Forme | Exemple | Ce qui la rendait invisible |
 |---|---|---|
-| `theme` | `systemDark` | suivre le thème du système — passe encore |
-| `polices.*` | `systemDark` | **la police du système** |
-| `langueUI` | `systemDark` | **la langue du système** |
-| `EDITORS` | `systemDark` | **l'éditeur par défaut du système** |
+| appel littéral | `t('sidebar.filter')` | — (déjà couverte) |
+| propriété de table | `label: 'sidebar.review'` | la clé n'atteint `t` que par une variable |
+| valeur de table | `systemDark: 'theme.systemDark'` | idem, sans même un nom de propriété reconnaissable |
 
-La preuve est restée sur place : `fonts.ts` affiche toujours
-`name: 'Système'` à côté de la clé `systemDark`.
-
-**C'est une donnée, pas un identifiant**, et c'est ce qui rend la correction
-moins triviale qu'elle n'en a l'air : ces valeurs sont écrites dans les
-réglages de l'utilisateur, et ADR-0015 pose qu'une donnée ne se renomme pas.
-Sauf que celle-ci est fausse — ce n'est pas un nom choisi, c'est un accident
-de remplacement, et `langueUI: 'systemDark'` restera incompréhensible tant
-qu'il sera là.
-
-**Le nom : `system`.** C'est le mot que le remplacement visait ; l'accident
-est le suffixe `Dark`, pas la traduction. La clé `editor.system` et la clé
-`theme.system` l'emploient déjà, donc la valeur et la clé finiraient par
-s'accorder. Et on ne touche **pas** à `clair` et `sombre` : les renommer
-serait une vraie migration, avec une vraie perte possible, pour rien. On
-corrige ce qui est faux, on ne rouvre pas ce qui a seulement l'air
-incohérent.
-
-**La migration est bien plus petite que ce passage ne le laissait croire —
-elle concerne un champ sur quatre.** `normalise()` valide chaque champ par
-`oneOf(valeurs, stocké, défaut)` : une valeur inconnue retombe sur le défaut.
-Or `systemDark` **est** le défaut de `theme`, de `polices.*` et de `langueUI`.
-
-| Champ | Défaut | Ce que fait une valeur `systemDark` stockée | Migration |
-|---|---|---|---|
-| `theme` | `systemDark` | retombe sur le défaut, qui a le même sens | aucune |
-| `polices.*` | `systemDark` | idem | aucune |
-| `langueUI` | `systemDark` | idem | aucune |
-| `editeurCode` | **`vscode`** | retombe sur VS Code — le choix est perdu | **une ligne** |
-
-Le seul cas qui perd quelque chose est donc l'éditeur : quelqu'un ayant
-délibérément choisi « éditeur par défaut du système » se retrouverait sur VS
-Code sans rien voir. Une ligne dans `normalise()` qui lit `systemDark` et
-écrit `system` pour ce champ suffit, et elle peut partir dès la version
-suivante — une migration qui ne protège qu'un réglage n'a pas besoin de
-vivre longtemps.
-
-Reste à ne pas oublier, parce que ce sont des endroits que le compilateur ne
-relie pas : `fonts.ts` affiche encore `name: 'Système'` à côté de la clé, et
-`Recorder.vue` a une variable locale `systemDark` qui désigne en fait le son
-du système. Celle de `MermaidBlock.vue`, elle, est juste — elle parle bien du
-thème sombre du système.
-
-**Deux clés de traduction** ont déjà été corrigées au passage le 28/10, et
-elles disent combien l'accident s'est propagé : ni `editeur.systemDark` ni
-`theme.systemDark` n'existaient dans les catalogues, si bien que le troisième
-choix d'éditeur **et** le quatrième choix de thème s'affichaient bruts à
-l'écran. Elles sont devenues `editor.system` et `theme.system` — une clé est
-du code, elle se renomme ; la valeur stockée, elle, attend ce qui précède.
+La troisième est bornée par le **domaine** et non par la syntaxe : une chaîne
+en forme de clé n'est exigée que si le catalogue possède déjà son premier
+segment. Ça attrape la faute à l'intérieur d'une famille connue, qui est
+celle qui revient ; ça ne dit rien d'un espace de noms entièrement faux,
+comme `editeur.` l'était. Cette dernière faille reste ouverte, et elle est
+peut-être sans remède raisonnable.
 
 ### Exécuter du code et avoir des variables en Aperçu
 
@@ -511,6 +487,54 @@ panneau se rend tout seul.
 L'aperçu plie et déplie par titre. Milkdown ne le fait pas : il faudrait un
 décorateur ProseMirror par titre et un état de pliage dans la vue. Même famille
 que les correctifs de `ui/milkdown/`, mais plus gros.
+
+### Les propriétés à la manière d'Anytype
+
+Repéré au panorama d'ADR-0016. Anytype n'est pas un candidat — pas de
+Markdown, licence non libre — mais c'est l'outil dont le modèle ressemble le
+plus à celui de Cairn, et son **ergonomie des propriétés** est meilleure que
+la nôtre : une note y montre d'abord les quelques champs qui définissent son
+type, juste sous le titre, et un champ vide reste visible comme une place à
+remplir au lieu de disparaître.
+
+Ce que ça donnerait ici, dans `Properties.vue` :
+
+- **les champs structurants en tête**, par type — statut et échéance d'une
+  action, participants d'une réunion — et le reste replié ;
+- **un champ vide qui se voit**. C'est le point qui sert le pari du produit :
+  « actions sans échéance » est un indicateur du tableau de bord, mais
+  l'action elle-même ne dit rien de ce qui lui manque. Le manque doit se voir
+  là où il se corrige, pas seulement là où il se compte.
+
+Ce que ça ne veut **pas** dire : des types déclarés par l'utilisateur. Anytype
+les permet, et c'est l'option C de « Autre chose que des sujets », qu'ADR-0014
+tient à distance. On reprend la présentation, pas le modèle ouvert.
+
+Coût faible, aucun changement de format.
+
+### Des expressions en ligne, à la manière de SilverBullet
+
+Repéré au panorama d'ADR-0016. SilverBullet insère une valeur calculée **au
+milieu d'une phrase** (`${…}`), là où Cairn n'a que des blocs. Un bloc `hub`
+`vue: compteur` occupe un paragraphe pour afficher un nombre ; une note de
+sujet voudrait plutôt écrire « il reste 4 actions ouvertes, dont 1 en
+retard ».
+
+La forme qui tiendrait les règles existantes :
+
+- le critère reste un **`Criterion`**, jamais du code ni du SQL (ADR-0006) —
+  une expression en ligne est un `compteur` sans cadre, pas un langage ;
+- **ce qu'Obsidian affiche doit rester lisible** : la syntaxe retenue doit se
+  dégrader en texte compréhensible, pas en ponctuation cassée. C'est la
+  première contrainte à instruire, avant le rendu ;
+- l'éditeur par blocs doit la préserver à l'aller-retour, et c'est
+  `milkdown.test.ts` qui le dira — comme pour `==surligné==`.
+
+SilverBullet sert aussi de **point de comparaison pour le plafond de
+`Criterion`**. ADR-0006 prévoit qu'au-delà, on passe en cellule TypeScript.
+SilverBullet montre une voie intermédiaire — un langage de requête dans la
+page. À regarder le jour où une demande bute sur `Criterion` sans justifier
+une cellule, pas avant.
 
 ### Recherche sémantique
 

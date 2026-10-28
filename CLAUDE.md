@@ -317,7 +317,12 @@ Fait :
   moitié du code `.vue` échappait au linteur comme au formateur. 183
   diagnostics d'accessibilité en sont sortis, tous traités — `biome check`
   est vert ;
-- 724 tests.
+- **`systemDark` redevient `system`** : le passage à l'anglais avait collé un
+  mot de thème sur la police, la langue et l'éditeur « du système ». Une seule
+  ligne de migration a suffi — `normalise()` fait retomber toute valeur
+  inconnue sur le défaut, et pour trois champs sur quatre ce défaut *est* la
+  bonne valeur ;
+- 726 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.
