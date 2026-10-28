@@ -262,3 +262,46 @@ describe('embeddings', () => {
     expect(Object.keys(await i.etatEmbeddings())).toEqual(['a.md'])
   })
 })
+
+describe('writing from two places at once', () => {
+  /**
+   * The defect that showed up the day the index was first allowed to write.
+   *
+   * Saving a note writes the file; the vault watcher sees the file change and
+   * asks for the index to be updated — while the save's own update is still
+   * inside its `BEGIN`. One connection, one transaction: the second `BEGIN`
+   * fails with « cannot start a transaction within a transaction », its
+   * `COMMIT` never runs, and the connection is left inside an open
+   * transaction so **every later write fails too**.
+   */
+  it('does not nest its transactions', async () => {
+    const i = new SqliteIndex()
+    await i.utiliser('test')
+    await i.rebuild([])
+
+    await expect(
+      Promise.all([
+        i.majEntite(note('a.md', 'type: note\ntitre: A')),
+        i.majEntite(note('b.md', 'type: note\ntitre: B')),
+        i.rebuild([note('c.md', 'type: note\ntitre: C')]),
+        i.without('a.md'),
+      ]),
+    ).resolves.toBeDefined()
+  })
+
+  /** A write that throws must not wedge the queue behind it. */
+  it('keeps going after one of them fails', async () => {
+    const i = new SqliteIndex()
+    await i.utiliser('test')
+    await i.rebuild([])
+
+    const cassee = i.majEntite({
+      ...note('x.md', 'type: note\ntitre: X'),
+      tags: null as never,
+    })
+    await expect(cassee).rejects.toBeDefined()
+
+    await i.majEntite(note('y.md', 'type: note\ntitre: Y'))
+    expect((await i.chercher({ text: 'Y' })).map((r) => r.entity.id)).toEqual(['y.md'])
+  })
+})

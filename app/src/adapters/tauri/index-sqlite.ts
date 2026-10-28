@@ -105,6 +105,25 @@ export class SqliteIndex implements IndexPort {
   #key = ''
 
   /**
+   * One write at a time.
+   *
+   * `tauri-plugin-sql` hands out one connection per database URL, and SQLite
+   * allows one transaction per connection. Two writes in flight is not an
+   * exotic case here — it is the ordinary one: saving a note writes the file,
+   * the vault watcher sees the file change and asks for the index to be
+   * updated, and that update can start while the first is still inside its
+   * `BEGIN`. The second one then fails with « cannot start a transaction
+   * within a transaction », and because its `COMMIT` never runs, the
+   * connection is left inside an open transaction and **every later write
+   * fails too**.
+   *
+   * Same shape as the queue in `DenoRunner`, and for the same reason: a
+   * resource that cannot be shared is serialised rather than guarded by
+   * hoping no one else shows up.
+   */
+  #writes: Promise<unknown> = Promise.resolve()
+
+  /**
    * Switches to another vault's index.
    *
    * The current database is closed: leaving two indexes open would let writes
@@ -141,21 +160,50 @@ export class SqliteIndex implements IndexPort {
     return db
   }
 
-  async rebuild(entities: Entity[]) {
-    const db = await this.#base()
+  /**
+   * Queues a write behind the ones already in flight.
+   *
+   * The work runs whether the previous one succeeded or failed: a write that
+   * throws must not wedge the queue behind it.
+   */
+  #serialise<T>(work: () => Promise<T>): Promise<T> {
+    const next = this.#writes.then(work, work)
+    this.#writes = next.catch(() => undefined)
+    return next
+  }
+
+  /**
+   * Runs `work` inside a transaction, and never leaves one open.
+   *
+   * A failing `ROLLBACK` is swallowed on purpose: it would replace the error
+   * that actually matters with one about cleaning up after it.
+   */
+  async #inTransaction<T>(db: Database, work: () => Promise<T>): Promise<T> {
     await db.execute('BEGIN')
     try {
+      const out = await work()
+      await db.execute('COMMIT')
+      return out
+    } catch (e) {
+      await db.execute('ROLLBACK').catch(() => undefined)
+      throw e
+    }
+  }
+
+  rebuild(entities: Entity[]) {
+    return this.#serialise(() => this.#rebuild(entities))
+  }
+
+  async #rebuild(entities: Entity[]) {
+    const db = await this.#base()
+    await this.#inTransaction(db, async () => {
       await db.execute('DELETE FROM entites')
       await db.execute('DELETE FROM entites_fts')
       await db.execute('DELETE FROM liens')
       for (let i = 0; i < entities.length; i += LOT) {
         await this.#insererLot(db, entities.slice(i, i + LOT))
       }
-      await db.execute('COMMIT')
-    } catch (e) {
-      await db.execute('ROLLBACK')
-      throw e
-    }
+    })
     // Embeddings survive a rebuild: only orphans are purged, since recomputing
     // a whole transcript is expensive.
     await db.execute('DELETE FROM embeddings WHERE id NOT IN (SELECT id FROM entites)')
@@ -213,22 +261,21 @@ export class SqliteIndex implements IndexPort {
     }
   }
 
-  async majEntite(entity: Entity) {
-    const db = await this.#base()
-    await db.execute('BEGIN')
-    try {
-      await this.#without(db, entity.id)
-      await this.#insererLot(db, [entity])
-      await db.execute('COMMIT')
-    } catch (e) {
-      await db.execute('ROLLBACK')
-      throw e
-    }
+  majEntite(entity: Entity) {
+    return this.#serialise(async () => {
+      const db = await this.#base()
+      await this.#inTransaction(db, async () => {
+        await this.#without(db, entity.id)
+        await this.#insererLot(db, [entity])
+      })
+    })
   }
 
-  async without(id: string) {
-    const db = await this.#base()
-    await this.#without(db, id)
+  without(id: string) {
+    return this.#serialise(async () => {
+      const db = await this.#base()
+      await this.#without(db, id)
+    })
   }
 
   async #without(db: Database, id: string) {
