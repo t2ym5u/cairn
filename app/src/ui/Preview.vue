@@ -13,7 +13,7 @@ import HubBlock from '../features/hub/ui/HubBlock.vue'
 import BlocMermaid from '../features/diagrams/ui/MermaidBlock.vue'
 import CelluleCode from '../features/cells/ui/CodeCell.vue'
 import type { Variables } from '../features/cells/domain/preamble'
-import { clickIntent } from '../domain/preview-click'
+import { clickIntent, leavesTheVault } from '../domain/preview-click'
 import { useT } from './i18n-context'
 import { useSettings } from './settings-context'
 
@@ -28,6 +28,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   choose: [target: string]
+  /** A link leaving the vault, for the system to open rather than the webview. */
+  openUrl: [url: string]
   output: [end: number, text: string]
   /** A checkbox was clicked, at this **absolute** line in the note. */
   task: [line: number]
@@ -121,6 +123,7 @@ function onClick(e: MouseEvent) {
 
   const box = html.closest<HTMLInputElement>('input.tache[data-ligne]')
   const link = html.closest<HTMLElement>('[data-lien]')
+  const outward = html.closest<HTMLAnchorElement>('a[href]')
   const item = html.closest<HTMLElement>('li.tache-item')
   // This item's own box, not a subtask's: `closest` has already returned
   // the innermost `li`.
@@ -130,6 +133,7 @@ function onClick(e: MouseEvent) {
     clickIntent({
       onBox: !!box,
       onLink: !!link,
+      onExternal: leavesTheVault(outward?.getAttribute('href')),
       inTask: !!ownBox,
       selecting: !!window.getSelection()?.toString(),
     })
@@ -143,6 +147,11 @@ function onClick(e: MouseEvent) {
     case 'link':
       e.preventDefault()
       emit('choose', link!.dataset.link!)
+      return
+    case 'external':
+      // Never let the webview follow it: it would replace Cairn with the page.
+      e.preventDefault()
+      emit('openUrl', outward!.getAttribute('href')!)
       return
     case 'task':
       e.preventDefault()

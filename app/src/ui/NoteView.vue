@@ -517,6 +517,7 @@ const apports = computed(() =>
         :blocks="blocks"
         @update="onInput"
         @choose="emit('choose', $event)"
+        @open-url="platform.shell.ouvrirUrl($event)"
       />
       <Editor
         v-else-if="mode === 'source'"
@@ -534,6 +535,7 @@ const apports = computed(() =>
         :base="base"
         @task="toggleOneTask"
         @choose="emit('choose', $event)"
+        @open-url="platform.shell.ouvrirUrl($event)"
         @output="onOutput"
       />
     </div>

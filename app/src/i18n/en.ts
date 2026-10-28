@@ -244,6 +244,7 @@ const en: Messages = {
   'token.lien': 'Links',
   'editor.vscode': 'Visual Studio Code',
   'editor.cursor': 'Cursor',
+  'editor.system': 'System default editor',
   'sidebar.dashboard': 'Dashboard',
   'sidebar.agenda': 'Agenda',
   'sidebar.gantt': 'Gantt',

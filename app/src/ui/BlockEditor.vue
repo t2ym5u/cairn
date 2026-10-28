@@ -15,6 +15,7 @@ import { commonmark } from '@milkdown/preset-commonmark'
 import { TextSelection } from '@milkdown/prose/state'
 import { gfm } from '@milkdown/preset-gfm'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { leavesTheVault } from '../domain/preview-click'
 import { blockShortcuts } from './milkdown/block-commands'
 import { fidelity } from './milkdown/fidelity'
 import { preserveCallouts } from './milkdown/callout'
@@ -35,7 +36,12 @@ const props = defineProps<{
   noteId: string
   blocks?: { id: string; name: string; content: string }[]
 }>()
-const emit = defineEmits<{ update: [content: string]; choose: [target: string] }>()
+const emit = defineEmits<{
+  update: [content: string]
+  choose: [target: string]
+  /** A link leaving the vault, for the system to open rather than the webview. */
+  openUrl: [url: string]
+}>()
 
 const settings = useSettings()
 const host = ref<HTMLElement>()
@@ -201,9 +207,19 @@ function onClick(e: MouseEvent) {
   }
 
   const target = html.closest<HTMLElement>('[data-lien]')
-  if (!target) return
-  e.preventDefault()
-  emit('choose', target.dataset.link!)
+  if (target) {
+    e.preventDefault()
+    emit('choose', target.dataset.link!)
+    return
+  }
+
+  // Same rule as in the preview: a link out of the vault goes to the system,
+  // never to this webview, which has no way back.
+  const outward = html.closest<HTMLAnchorElement>('a[href]')
+  if (outward && leavesTheVault(outward.getAttribute('href'))) {
+    e.preventDefault()
+    emit('openUrl', outward.getAttribute('href')!)
+  }
 }
 
 /** Flips a task item's `checked` attribute, through ProseMirror. */

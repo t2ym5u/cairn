@@ -13,7 +13,10 @@ export type CodeEditor = (typeof EDITORS)[number]
 export const EDITOR_LABEL: Record<CodeEditor, string> = {
   vscode: 'editor.vscode',
   cursor: 'editor.cursor',
-  systemDark: 'editeur.systemDark',
+  // The stored value stays `systemDark` — a rename accident of the English
+  // pass, but it is what sits in people's settings, and data does not get
+  // renamed (ADR-0015). The translation key is code, and does.
+  systemDark: 'editor.system',
 }
 
 /** The editor's URL scheme, or `null` to let the system decide. */
