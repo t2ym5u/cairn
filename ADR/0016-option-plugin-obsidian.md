@@ -128,6 +128,66 @@ Dans Obsidian, ce risque est structurel : un gestionnaire de plugins à portée
 de clic, un thème à changer, un CSS à retoucher. Rien de cela ne se désactive
 depuis un plugin.
 
+## Autres outils examinés
+
+La question suivante est naturelle : si ce n'est pas Obsidian, un autre outil
+existant ? Le panorama a été fait le 28/10/2026, et il se résume en une
+tension : **les outils qui typent vraiment quittent le Markdown, ceux qui
+gardent le Markdown ne typent pas.** Cairn se tient exactement entre les deux.
+
+| Outil | Licence | Stockage | Entités typées | Refus possible |
+|---|---|---|---|---|
+| SilverBullet | MIT | Markdown + frontmatter | via tags, objets et Space Lua | par script, côté interface |
+| Anytype | applications « Any Source Available License », protocoles MIT | base propre, export Markdown | **natif** (Types et Relations) | non |
+| Logseq | AGPL | Markdown (« OG », en maintenance) ou base (« DB », bêta) | oui dans la version DB | non |
+| SiYuan | AGPL | JSON propre | vues de base, SQL sur les blocs | non |
+| Trilium | AGPL | SQLite | modèles, attributs, relations, scripts | par script |
+| Org-mode (Emacs) | GPL | texte brut `.org` | propriétés, TODO, agenda | non |
+| AppFlowy, AFFiNE | libres | bases propres | bases à la Notion | non |
+| Foam (VS Code) | MIT | Markdown | non | non |
+| Tana, Capacities | propriétaires, cloud | — | excellentes | non |
+
+État vérifié en ligne pour les trois outils les plus mouvants :
+
+- **Logseq** s'est scindé en deux produits : la version Markdown d'origine,
+  passée en maintenance, et la version base de données, en bêta publique
+  depuis juillet 2026 (2.0.1), avec un avertissement de perte de données.
+  Le Markdown n'est donc plus la direction du projet.
+- **Anytype** n'est pas libre au sens de l'OSI : seuls ses protocoles
+  (`any-sync`, `any-block`) sont sous MIT, les applications sont sous une
+  licence restreignant l'usage commercial.
+- **SilverBullet** est en v2, ligne active (2.11 en septembre 2026), dont les
+  fonctionnalités sont reconstruites sur son dialecte Lua.
+
+Les autres lignes reposent sur l'état connu à mi-2026 et sont à revérifier
+si l'un de ces outils redevient candidat.
+
+Deux méritaient un examen plus serré :
+
+- **SilverBullet** est le plus proche par l'esprit : un coffre de fichiers
+  Markdown, des requêtes sur les objets du coffre, du code dans les pages.
+  Mais c'est une application web servie localement, sans capture audio, et
+  son refus ne tiendrait que dans son interface — l'obstacle 1, à l'identique.
+- **Anytype** est le plus proche par le modèle : un Type « Projet » avec ses
+  Relations, c'est le tableau d'entités du README. Mais le coffre n'est plus
+  du Markdown (ADR-0001 tombe), la licence n'est pas libre, et le modèle type
+  sans refuser.
+
+**Ce qu'aucun ne fait** : refuser (limite d'en-cours, inbox à vider, revue
+exigée), fermer la boucle réunion → transcription → entités → indicateurs, et
+calculer d'origine les indicateurs d'éparpillement. Le panorama ne fait pas
+apparaître de remplaçant ; il confirme que la niche de Cairn existe.
+
+Il fait en revanche apparaître deux idées à reprendre, notées dans la
+ROADMAP : l'ergonomie des propriétés d'Anytype, et les expressions en ligne
+de SilverBullet.
+
+Sources : [Logseq DB 2.0 bêta](https://kompozy.io/news/logseq-2-0-db-version-beta),
+[Anytype, licence](https://isitreallyfoss.com/projects/anytype),
+[Anytype, philosophie ouverte](https://blog.anytype.io/our-open-philosophy/),
+[SilverBullet v2](https://community.silverbullet.md/t/silverbullet-v2-released/3100),
+[documentation SilverBullet](https://silverbullet.md).
+
 ## Décision
 
 **On ne migre pas. ADR-0014 tient.**
