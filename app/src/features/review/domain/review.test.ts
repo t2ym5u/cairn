@@ -6,6 +6,7 @@ import {
   stalledActions,
   languishingCaptures,
   isCapture,
+  workingDaysSince,
   daysSince,
   projectsBeyond,
   review,
@@ -177,5 +178,61 @@ describe('languishingCaptures', () => {
     expect(languishingCaptures(vault, 3, NOW).map((e) => e.id)).not.toContain(
       'notes/triee.md',
     )
+  })
+})
+
+describe('workingDaysSince', () => {
+  // 2026-10-26 is a Monday.
+  const at = (iso: string) => Date.parse(`${iso}T09:00:00`)
+
+  it('counts the weekdays after the last review', () => {
+    expect(workingDaysSince('2026-10-26', at('2026-10-29'))).toBe(3)
+  })
+
+  it('steps over the weekend', () => {
+    // Thursday to the following Monday is two working days, not four.
+    expect(workingDaysSince('2026-10-29', at('2026-11-02'))).toBe(2)
+  })
+
+  it('does not advance across a Saturday or a Sunday', () => {
+    // Reviewed on Friday: Saturday and Sunday add nothing.
+    expect(workingDaysSince('2026-10-30', at('2026-10-31'))).toBe(0)
+    expect(workingDaysSince('2026-10-30', at('2026-11-01'))).toBe(0)
+    expect(workingDaysSince('2026-10-30', at('2026-11-02'))).toBe(1)
+  })
+
+  it('answers zero for today, and for a date in the future', () => {
+    expect(workingDaysSince('2026-10-29', at('2026-10-29'))).toBe(0)
+    expect(workingDaysSince('2026-11-30', at('2026-10-29'))).toBe(0)
+  })
+
+  it('answers null for a date it cannot read', () => {
+    expect(workingDaysSince('pas une date')).toBeNull()
+  })
+})
+
+describe('reviewDue, counted in working days', () => {
+  const at = (iso: string) => Date.parse(`${iso}T09:00:00`)
+
+  /*
+   * The point of the option. Reviewed on Monday with a cadence of three, the
+   * calendar count falls due on Thursday, then Sunday, then Wednesday — and a
+   * reminder waiting on a Sunday is one met on Monday already late.
+   */
+  it('pins « every three days » to the week', () => {
+    expect(reviewDue('2026-10-26', 3, at('2026-10-28'), 'working')).toBe(false)
+    expect(reviewDue('2026-10-26', 3, at('2026-10-29'), 'working')).toBe(true)
+    // Reviewed again on Thursday: due the following Tuesday, never a Sunday.
+    expect(reviewDue('2026-10-29', 3, at('2026-11-01'), 'working')).toBe(false)
+    expect(reviewDue('2026-10-29', 3, at('2026-11-03'), 'working')).toBe(true)
+  })
+
+  it('leaves the calendar count exactly as it was', () => {
+    expect(reviewDue('2026-10-26', 3, at('2026-10-29'))).toBe(true)
+    expect(reviewDue('2026-10-26', 3, at('2026-10-28'))).toBe(false)
+  })
+
+  it('still calls a vault that has never been reviewed due', () => {
+    expect(reviewDue('', 3, at('2026-10-28'), 'working')).toBe(true)
   })
 })

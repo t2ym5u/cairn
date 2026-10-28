@@ -300,3 +300,14 @@ describe('openingMode', () => {
     expect(openingMode('apercu', false)).toBe('apercu')
   })
 })
+
+describe('the review cadence', () => {
+  it('counts calendar days by default', () => {
+    expect(normalise({}).cadenceRevueUnite).toBe('calendar')
+  })
+
+  it('accepts working days, and nothing else', () => {
+    expect(normalise({ cadenceRevueUnite: 'working' }).cadenceRevueUnite).toBe('working')
+    expect(normalise({ cadenceRevueUnite: 'ouvres' }).cadenceRevueUnite).toBe('calendar')
+  })
+})

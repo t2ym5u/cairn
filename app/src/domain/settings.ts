@@ -14,6 +14,7 @@ import { CHOICES, CUSTOM, stackOf, type FontRole } from './fonts'
 import { calloutCss, resolveCallouts, TYPE_VALIDE, type Callout } from './callouts'
 import { DEFAULT_RULES, type FormatRules } from '../features/formatting/domain/format'
 import { UI_LANGUAGES, type UiLanguage } from './i18n'
+import { CADENCE_UNITS, type CadenceUnit } from '../features/review/domain/review'
 import { VIEW_KEYS } from './views'
 
 export { CHOICES as POLICES, CUSTOM, type FontRole } from './fonts'
@@ -227,6 +228,15 @@ export interface Settings {
   projectLimitMode: LimitMode
   /** Days between two reviews. */
   cadenceRevue: number
+  /**
+   * How that cadence counts its days.
+   *
+   * `working` skips Saturdays and Sundays, which is what pins a cadence that
+   * is not a multiple of seven to the week: three calendar days from a Monday
+   * review falls on Thursday, then Sunday, then Wednesday — and a reminder
+   * waiting on a Sunday is one met on Monday already a day late.
+   */
+  cadenceRevueUnite: CadenceUnit
   /** Days after which an untriaged capture becomes an alert. */
   seuilInbox: number
   /** ISO day of the last review. Empty while there has never been one. */
@@ -290,6 +300,7 @@ export const DEFAULTS: Settings = {
   projectLimit: 5,
   projectLimitMode: 'block',
   cadenceRevue: 7,
+  cadenceRevueUnite: 'calendar',
   seuilInbox: 3,
   derniereRevue: '',
   variables: {},
@@ -436,6 +447,11 @@ export function normalise(raw: unknown): Settings {
     projectLimit: integer(o.projectLimit, DEFAULTS.projectLimit, 1, 100),
     projectLimitMode: oneOf(LIMIT_MODES, o.projectLimitMode, DEFAULTS.projectLimitMode),
     cadenceRevue: integer(o.cadenceRevue, DEFAULTS.cadenceRevue, 1, 90),
+    cadenceRevueUnite: oneOf(
+      CADENCE_UNITS,
+      o.cadenceRevueUnite,
+      DEFAULTS.cadenceRevueUnite,
+    ),
     seuilInbox: integer(o.seuilInbox, DEFAULTS.seuilInbox, 1, 90),
     derniereRevue: typeof o.derniereRevue === 'string' ? o.derniereRevue : '',
     variables: variables(o.variables),

@@ -126,14 +126,58 @@ export function daysSince(last: string, now = Date.now()): number | null {
 }
 
 /**
+ * Working days since the last review — Saturdays and Sundays skipped.
+ *
+ * Counts the days **after** the last review up to today, which is what makes
+ * « every three working days » mean what one expects: reviewed on Monday,
+ * due again on Thursday, and still Thursday whether one opens the
+ * application on Saturday or not.
+ *
+ * Walked day by day rather than computed from whole weeks. The arithmetic
+ * version is four lines and wrong at both ends, and nobody ever remembers
+ * which end.
+ */
+export function workingDaysSince(last: string, now = Date.now()): number | null {
+  const start = new Date(`${last.slice(0, 10)}T12:00:00`)
+  if (Number.isNaN(start.getTime())) return null
+  const today = new Date(now)
+  today.setHours(12, 0, 0, 0)
+  if (start >= today) return 0
+
+  let n = 0
+  const d = new Date(start)
+  while (d < today) {
+    d.setDate(d.getDate() + 1)
+    const jour = d.getDay()
+    if (jour !== 0 && jour !== 6) n++
+  }
+  return n
+}
+
+/** How a cadence counts its days. */
+export const CADENCE_UNITS = ['calendar', 'working'] as const
+export type CadenceUnit = (typeof CADENCE_UNITS)[number]
+
+/**
  * Whether the review is due.
  *
  * A vault that has never been reviewed is due: the first review is the one
  * that matters most, and waiting a week to suggest it wastes that week.
+ *
+ * `working` exists because a cadence that is not a multiple of seven walks
+ * across the week: reviewed on Monday with a cadence of three, the next one
+ * falls on Thursday, then Sunday, then Wednesday — and a reminder waiting on
+ * a Sunday is a reminder one meets on Monday already a day late. Counting
+ * working days pins it to the week instead.
  */
-export function reviewDue(last: string, cadence = 7, now = Date.now()): boolean {
+export function reviewDue(
+  last: string,
+  cadence = 7,
+  now = Date.now(),
+  unit: CadenceUnit = 'calendar',
+): boolean {
   if (!last) return true
-  const dayCount = daysSince(last, now)
+  const dayCount = unit === 'working' ? workingDaysSince(last, now) : daysSince(last, now)
   return dayCount === null || dayCount >= cadence
 }
 

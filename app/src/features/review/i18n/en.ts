@@ -73,6 +73,9 @@ const en: Messages = {
   'review.limit.modeWarn': 'Warn only',
   'review.limit.modeHint':
     'Refusing is the product’s bet: a limit one can ignore will be ignored. Warning stays honest as long as this setting is visible.',
+  'review.limit.workingDays': 'working days',
+  'review.limit.unitHint':
+    'Counted in working days, the review never falls on a Saturday or a Sunday: a cadence that is not a multiple of seven otherwise walks across the week.',
 }
 
 export default en

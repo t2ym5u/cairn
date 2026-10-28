@@ -17,6 +17,7 @@ import {
   type FontRole,
   type LimitMode,
 } from '../domain/settings'
+import type { CadenceUnit } from '../features/review/domain/review'
 import type { Callout } from '../domain/callouts'
 import type { FormatRules } from '../features/formatting/domain/format'
 import { UI_LANGUAGES, type UiLanguage } from '../domain/i18n'
@@ -643,7 +644,20 @@ const field =
                         )
                       "
                     >
-                    <span class="text-sm text-doux">{{ t('review.limit.days') }}</span>
+                    <select
+                      :class="`${field} shrink-0`"
+                      :value="settings.cadenceRevueUnite"
+                      :title="t('review.limit.unitHint')"
+                      @change="
+                        set(
+                          'cadenceRevueUnite',
+                          ($event.target as HTMLSelectElement).value as CadenceUnit,
+                        )
+                      "
+                    >
+                      <option value="calendar">{{ t('review.limit.days') }}</option>
+                      <option value="working">{{ t('review.limit.workingDays') }}</option>
+                    </select>
                   </div>
                 </div>
               </div>

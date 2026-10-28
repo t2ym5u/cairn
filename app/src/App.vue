@@ -36,6 +36,8 @@ import {
 import type { VaultEvent, Platform } from './ports'
 import { provideI18n } from './ui/i18n-context'
 import { provideSettings } from './ui/settings-context'
+import { provideToday } from './ui/today-context'
+import { isoDay } from './domain/agenda'
 import Enregistreur from './features/audio/ui/Recorder.vue'
 import GestionTags from './ui/TagManager.vue'
 import ReglagesPanneau from './ui/Settings.vue'
@@ -1128,7 +1130,19 @@ async function refreshCalendars() {
  * second matters more in practice — one comes back to the application after a
  * meeting was moved, and the agenda should already know.
  */
+/**
+ * Today, re-read by the tick below.
+ *
+ * Without it, an application left open for a week keeps answering the
+ * question it was asked on the first day: `Date.now()` read inside a
+ * `computed` is not a dependency, so nothing ever invalidates it.
+ */
+const today = ref(isoDay(new Date()))
+provideToday(today)
+
 function mayNeedRefresh() {
+  const jour = isoDay(new Date())
+  if (jour !== today.value) today.value = jour
   if (needsRefresh(calendarLoaded.value, Date.now(), settings.value.calendrierMinutes)) {
     void refreshCalendars()
   }

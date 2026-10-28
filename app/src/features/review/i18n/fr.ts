@@ -79,6 +79,9 @@ const fr: Messages = {
   'review.limit.modeWarn': 'Avertir seulement',
   'review.limit.modeHint':
     'Refuser est le pari du produit : une limite qu’on peut ignorer sera ignorée. Avertir reste honnête tant que ce réglage se voit.',
+  'review.limit.workingDays': 'jours ouvrés',
+  'review.limit.unitHint':
+    'En jours ouvrés, la revue ne tombe jamais un samedi ni un dimanche : une cadence qui n’est pas un multiple de sept se décale sinon dans la semaine.',
 }
 
 export default fr

@@ -12,6 +12,7 @@ import {
 import type { Entity } from '../domain/types'
 import Liste from './List.vue'
 import { useSettings } from './settings-context'
+import { useToday } from './today-context'
 import Tuile from './Tile.vue'
 import { daysSince, reviewDue } from '../features/review/domain/review'
 import { useT } from './i18n-context'
@@ -22,15 +23,28 @@ const props = defineProps<{ entities: Entity[] }>()
 
 const attentes = computed(() => enAttente(props.entities))
 
-const reviewToDo = computed(() =>
-  reviewDue(settings.value.derniereRevue, settings.value.cadenceRevue),
-)
+/*
+ * `today` is read on purpose, and it is the only reason these recompute.
+ * `Date.now()` is not a dependency: left open, the board kept answering the
+ * question it was asked the day it was opened.
+ */
+const reviewToDo = computed(() => {
+  void today.value
+  return reviewDue(
+    settings.value.derniereRevue,
+    settings.value.cadenceRevue,
+    Date.now(),
+    settings.value.cadenceRevueUnite,
+  )
+})
 const emit = defineEmits<{ choose: [id: string]; review: [] }>()
 
 const settings = useSettings()
-const kpi = computed(() =>
-  board(props.entities, Date.now(), settings.value.dormantThreshold),
-)
+const today = useToday()
+const kpi = computed(() => {
+  void today.value
+  return board(props.entities, Date.now(), settings.value.dormantThreshold)
+})
 const progress = computed(() =>
   progressByProject(props.entities).filter((a) => a.project.status === 'actif'),
 )
