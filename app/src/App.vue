@@ -55,6 +55,19 @@ import Onglets from './ui/Tabs.vue'
 import Sidebar from './ui/Sidebar.vue'
 import Palette from './ui/Palette.vue'
 import type { MainView } from './domain/views'
+import {
+  at,
+  back,
+  canGoBack,
+  canGoForward,
+  forget,
+  forward,
+  go,
+  renameIn,
+  start,
+  type Place,
+  type Trail,
+} from './domain/history'
 import TableauDeBord from './ui/Dashboard.vue'
 import { useT } from './ui/i18n-context'
 import { bcp47Tag, resolveLocale, translator } from './domain/i18n'
@@ -142,12 +155,53 @@ const visibleEntities = computed(() => {
 
 const mainView = ref<MainView>('tableau')
 
-function navigate(v: MainView) {
+/**
+ * Where one has been — one trail for the window, views and notes together.
+ *
+ * Deliberately **not** one trail per tab, as a browser would. Here a tab
+ * holds a note and nothing else, while « Tableau de bord → une action →
+ * Revue » is one continuous movement; splitting it would leave the views,
+ * which are half the journey, with no history at all.
+ */
+const trail = ref<Trail>(start({ kind: 'view', view: 'tableau' }))
+
+const atStart = computed(() => !canGoBack(trail.value))
+const atEnd = computed(() => !canGoForward(trail.value))
+
+/** Applies a place **without** recording it — which is all back and forward do. */
+function land(p: Place) {
+  if (p.kind === 'view') showView(p.view)
+  else openNote(p.id)
+}
+
+function goBack() {
+  if (atStart.value) return
+  trail.value = back(trail.value)
+  land(at(trail.value))
+}
+
+function goForward() {
+  if (atEnd.value) return
+  trail.value = forward(trail.value)
+  land(at(trail.value))
+}
+
+/** Records a place one has arrived at by any other means than the two buttons. */
+function record(p: Place) {
+  trail.value = go(trail.value, p)
+}
+
+function showView(v: MainView) {
   mainView.value = v
   active.value = undefined
   // Surveying the orphans walks the whole vault: we only do it on arriving
   // at the view that shows them.
   if (v === 'entretien') void surveyOrphans()
+}
+
+function navigate(v: MainView) {
+  showView(v)
+  record({ kind: 'view', view: v })
 }
 const sidebar = ref<InstanceType<typeof Sidebar>>()
 
@@ -237,6 +291,8 @@ async function openVault(id: string) {
     openIds.value = []
     active.value = undefined
     activeArea.value = ''
+    // Another vault, another trail: its places name notes that are not here.
+    trail.value = start({ kind: 'view', view: mainView.value })
     await reload()
   } catch (e) {
     report(e)
@@ -279,18 +335,29 @@ function resolve(target: string): string | undefined {
   )
 }
 
+/**
+ * Opens a note by identifier, reopening its tab when it has been closed.
+ *
+ * Reopening is what makes « back » mean what it says: a closed tab is not a
+ * reason to refuse to go back there, any more than it is in a browser.
+ */
+function openNote(id: string) {
+  justCreated.value = undefined
+  if (!openIds.value.includes(id)) openIds.value = [...openIds.value, id]
+  active.value = id
+  error.value = undefined
+}
+
 function choose(target: string) {
   // Opening anything else ends the « just created » state: coming back to a
   // note later is not creating it again.
-  justCreated.value = undefined
   const id = resolve(target)
   if (!id) {
     report(t('app.noNoteMatches', { target }))
     return
   }
-  if (!openIds.value.includes(id)) openIds.value = [...openIds.value, id]
-  active.value = id
-  error.value = undefined
+  openNote(id)
+  record({ kind: 'note', id })
 }
 
 /** Opens a note that has just been written, which opens where one can type. */
@@ -302,10 +369,16 @@ function chooseNew(id: string) {
 function close(id: string) {
   const i = openIds.value.indexOf(id)
   openIds.value = openIds.value.filter((x) => x !== id)
-  if (active.value === id) {
-    // Activate the left neighbour, else the right one, else the dashboard.
-    active.value = openIds.value[i - 1] ?? openIds.value[i] ?? undefined
-  }
+  if (active.value !== id) return
+  // Activate the left neighbour, else the right one, else the view behind.
+  active.value = openIds.value[i - 1] ?? openIds.value[i] ?? undefined
+  // Recorded, so the trail's head keeps matching what is on screen. Going
+  // back from here reopens the tab, as ⌘⇧T does elsewhere.
+  record(
+    active.value
+      ? { kind: 'note', id: active.value }
+      : { kind: 'view', view: mainView.value },
+  )
 }
 
 async function save(entity: Entity) {
@@ -442,6 +515,13 @@ function onShortcut(e: KeyboardEvent) {
   } else if (e.key === 'k' || e.key === 'o') {
     e.preventDefault()
     paletteOpen.value = !paletteOpen.value
+  } else if (e.key === '[' || e.key === 'ArrowLeft') {
+    // Both pairs: ⌘[ is the editor's, ⌘← the one a Mac hand reaches for.
+    e.preventDefault()
+    goBack()
+  } else if (e.key === ']' || e.key === 'ArrowRight') {
+    e.preventDefault()
+    goForward()
   }
 }
 
@@ -963,6 +1043,7 @@ async function deleteNote(id: string) {
     await platform.value!.index.without(id)
     entities.value = without(entities.value, id)
     close(id)
+    trail.value = forget(trail.value, id)
     void platform.value!.journal.consigner({
       kind: 'delete',
       id,
@@ -1004,6 +1085,7 @@ async function renameNote(entity: Entity, title: string, folder?: string) {
     await plat.index.without(entity.id)
     await plat.index.majEntite(written)
     entities.value = merge(without(entities.value, entity.id), written)
+    trail.value = renameIn(trail.value, entity.id, newId)
 
     /*
      * Both halves of a reference, gathered before anything is written.
@@ -1218,6 +1300,24 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
       <header class="flex shrink-0 items-center gap-3 border-b border-bordure px-4 py-2">
         <button
           type="button"
+          class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte disabled:opacity-30 disabled:hover:bg-transparent"
+          :disabled="atStart"
+          :title="t('app.goBack')"
+          @click="goBack"
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte disabled:opacity-30 disabled:hover:bg-transparent"
+          :disabled="atEnd"
+          :title="t('app.goForward')"
+          @click="goForward"
+        >
+          ›
+        </button>
+        <button
+          type="button"
           class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
           :title="t(settings.sidebarPliee ? 'app.showSidebar' : 'app.hideSidebar')"
           @click="updateSettings({ sidebarPliee: !settings.sidebarPliee })"
@@ -1284,7 +1384,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         >
       </header>
 
-      <Onglets :tabs="tabs" :active="active" @activate="active = $event" @close="close" />
+      <Onglets :tabs="tabs" :active="active" @activate="choose" @close="close" />
 
       <p
         v-if="error"

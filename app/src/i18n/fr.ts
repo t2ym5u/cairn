@@ -22,6 +22,8 @@ const fr: Messages = {
   'agenda.empty': "Rien à l'horizon — aucune action ouverte ni réunion à venir.",
   'app.revealCurrentNote': 'Afficher la note courante dans le panneau latéral',
   'app.showSidebar': 'Afficher le panneau latéral (⌘\\)',
+  'app.goBack': 'Précédent (⌘[)',
+  'app.goForward': 'Suivant (⌘])',
   'app.hideSidebar': 'Masquer le panneau latéral (⌘\\)',
   'app.noVaultOpen': 'aucun coffre ouvert',
   'app.noNoteMatches': 'Aucune note ne correspond à « {target} ».',

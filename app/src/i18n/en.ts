@@ -23,6 +23,8 @@ const en: Messages = {
   'agenda.empty': 'Nothing on the horizon — no open action, no upcoming meeting.',
   'app.revealCurrentNote': 'Reveal the current note in the sidebar',
   'app.showSidebar': 'Show the sidebar (⌘\\)',
+  'app.goBack': 'Back (⌘[)',
+  'app.goForward': 'Forward (⌘])',
   'app.hideSidebar': 'Hide the sidebar (⌘\\)',
   'app.noVaultOpen': 'no vault open',
   'app.noNoteMatches': 'No note matches « {target} ».',
