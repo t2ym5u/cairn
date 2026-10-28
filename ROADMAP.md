@@ -39,6 +39,284 @@ bloc, rarement.
 
 ---
 
+## Demandé le 28/10/2026
+
+Huit demandes, plus ce qu'elles ont fait apparaître en chemin. Elles sont
+classées ici par ce qu'elles coûtent et par ce qu'elles ouvrent, pas par
+l'ordre où elles ont été dites.
+
+**Un préalable, dit une fois.** « La dérive à surveiller » pose le critère :
+*répond-elle à une question qu'on se pose devant ses notes ?* Quatre de ces
+demandes sont du travail d'éditeur ou de fenêtre — du « devenir un meilleur
+Obsidian ». Ce n'est pas une raison de les refuser : une application qu'on
+n'a pas envie d'ouvrir ne porte aucune structure. C'est une raison de ne pas
+les faire toutes, et de les faire après celles qui ouvrent le modèle.
+
+| Demande | Coût | Verdict |
+|---|---|---|
+| « Aller à » — une palette | faible | à faire en premier |
+| Une note créée s'ouvre en Édition | très faible | à faire |
+| Autre chose que des sujets | nul à élevé selon l'option | **la plus importante** |
+| Variables de note éditables | faible | trou réel, à boucher |
+| Un panneau de droite | moyen | à faire, son contenu est déjà écrit |
+| Deux notes côte à côte | moyen | après le panneau de droite |
+| Milkdown à jour, et quatre greffons | faible | à faire ; « tous les greffons », non |
+| Une mise en page à la Trilium | élevé | à découper en trois, deux sont faciles |
+
+### « Aller à » : une palette
+
+Le bouton de Trilium, le sélecteur rapide d'Obsidian, le ⌘P de VS Code. La
+même idée : on tape trois lettres, on arrive.
+
+Ce qui existe déjà : la barre latérale a un champ de filtre, et `Recherche`
+est une vue complète avec recherche sémantique. Les deux demandent d'aller
+quelque part avant de chercher. `IndexPort.chercher` fait déjà le plein texte
+en ~11 ms sur 5 000 notes — la vitesse n'est pas le sujet.
+
+Ce qui manque : une fenêtre modale par-dessus tout, ouverte au clavier, qui
+filtre sur le titre **et sur le chemin** à mesure qu'on tape, se pilote aux
+flèches, ouvre sur Entrée et dans un nouvel onglet sur ⇧Entrée.
+
+Deux décisions à prendre avant d'écrire :
+
+- **approximatif ou non.** `domain/search.ts` fait 831 octets : c'est une
+  sous-chaîne. Trilium et VS Code font de l'approximatif — `fmex` trouve
+  `formatting-examples`. C'est une trentaine de lignes de domaine pur avec
+  ses tests, et c'est ce qui rend la chose utilisable sans finir ses mots.
+- **les notes seules, ou les commandes aussi.** La barre latérale a sept
+  vues, l'en-tête cinq boutons, le menu d'une note une douzaine d'entrées.
+  Une palette qui n'atteint que les notes se fera demander les commandes dans
+  le mois. Les déclarer dans le registre des fonctionnalités — qui porte déjà
+  libellé, description et permissions — est le même geste que
+  `noteContributions` : la palette ne nommerait aucune commande.
+
+Les notes d'abord ; les commandes quand le registre portera un emplacement
+« commandes ». Ce serait un quatrième type d'emplacement, et « Isolation des
+fonctionnalités » dit qu'un emplacement se paie quand il a plusieurs
+prétendants. Une palette en a quinze.
+
+### Une note créée s'ouvre en Édition
+
+`modeNoteDefaut` existe (`domain/settings.ts`, `apercu` par défaut) et vaut
+pour toute note ouverte. Ce qui manque, c'est que la création est un autre
+moment : une note vide en Aperçu ne montre rien, et le premier geste est
+toujours le même — changer de mode.
+
+Coût : un mode initial passé par `App.vue` à la création (le `:key` de
+`NoteVue` force déjà le remontage, donc le `ref` reprendra la valeur), ou un
+réglage `modeNoteNouvelle` à côté de l'autre. Une ligne de domaine, une
+d'interface, un test.
+
+Une nuance qui ne change pas la règle : avec un modèle, une note créée n'est
+pas vide — le modèle Sujet la remplit. La formulation qui tient dans les deux
+cas : **une note qu'on vient de créer s'ouvre là où on peut taper.**
+
+### Autre chose que des sujets : documentation, et le reste
+
+C'est la demande importante, et sa prémisse est à moitié fausse — ce qui est
+une bonne nouvelle.
+
+**Ce qui marche déjà.** Une note se range où l'on veut : `newEntity()` prend
+un dossier, `normaliseFolder()` le nettoie, et la fenêtre « Nouvelle note »
+propose les dossiers déjà présents. `documentation/ors/api-commandes.md`
+s'écrit aujourd'hui. Et `domaine:` — le champ `area` — nomme déjà
+l'application : c'est la clé que la conversion du coffre pro a posée sur
+320 notes, et le filtre d'en-tête la lit. *Une documentation de l'application
+ORS*, c'est donc une note, dans `documentation/ors/`, avec `domaine: ors`.
+Rien à construire.
+
+**Ce qui manque vraiment.** La barre latérale groupe par **type**, jamais par
+dossier. Les 254 notes non rattachées du coffre pro et tous les documents
+atterrissent dans le même tas « Notes ». Le blocage n'est pas dans le format,
+il est dans la navigation.
+
+| Option | Ce que ça change | Coût | Risque |
+|---|---|---|---|
+| A. Dossier + `domaine:` | rien, c'est l'existant | nul | la barre latérale ne le montre pas |
+| B. Navigation par dossier | un arbre de dossiers dans la barre latérale, à côté des types | faible | aucun — le format ne bouge pas |
+| C. Types déclarés par le coffre | `TYPES` cesse d'être fermé | élevé | celui d'ADR-0014 |
+
+**B est à faire.** `existingFolders()` est déjà écrit et testé ; il manque un
+arbre et une sélection. Le format ne bouge pas, Obsidian ouvre toujours le
+coffre, et « où est ma documentation ORS ? » se répond d'un clic.
+
+**C est à instruire, pas à décider sur un coup de tête.** Ouvrir `TYPES`,
+c'est : `Project`, `Action`, `Meeting` et `Decision` cessent d'être des
+interfaces TypeScript pour devenir des formes déclarées ; `fields.ts` devient
+une donnée ; `frontmatter.ts` ne peut plus traduire par table fixe ; la barre
+latérale, les modèles et le coffre de démonstration suivent. Quelques jours.
+Mais le coût n'est pas la vraie question : **un système de types que
+l'utilisateur entretient lui-même est exactement le fourre-tout qu'ADR-0014 a
+fui.** Obsidian ne refuse rien parce que tout y est possible. Le jour où
+Cairn laisse déclarer douze types, il cesse de refuser aussi.
+
+Un compromis qui tient sans rouvrir ADR-0014 : **un septième type fermé,
+`document`**, avec son dossier `documentation/`, son `domaine` mis en avant
+et aucun statut. Une journée, et la promesse est intacte — six types fermés
+ou sept, le modèle refuse toujours. À ne prendre que si B ne suffit pas : si
+une deuxième demande du même genre arrive (« et les comptes rendus de
+veille ? »), alors c'est C qu'il faut instruire, avec son ADR.
+
+### Exécuter du code et avoir des variables en Aperçu
+
+La moitié de cette demande marche déjà, et il vaut mieux le dire
+précisément : `Preview.vue` rend bien `CodeCell.vue`, bouton « Exécuter »
+compris, et lui passe les variables du coffre **et** celles de la note — la
+cellule affiche son badge `vars:`. Les cellules sont actives par défaut. Si
+une cellule ne s'exécute pas depuis l'Aperçu sur un coffre réel, c'est un
+bogue à regarder, pas une fonctionnalité à écrire.
+
+**Le vrai trou est à côté, et il est net : les variables d'une note ne
+s'éditent nulle part dans l'application.** `Settings.vue` édite celles du
+coffre. `fields.ts` ne liste pas `variables` parmi les champs éditables, donc
+`Properties.vue` ne les montre pas. Pour donner une variable à une note, il
+faut ouvrir le fichier dans un autre éditeur et taper le YAML à la main. Sur
+un produit dont le pari est que la structure est l'affaire de l'outil, c'est
+un trou.
+
+Ce qu'il faut : un contrôle `variables` — des lignes clé/valeur, le même
+geste que dans les réglages, avec le même refus (un nom qu'on ne peut pas
+écrire dans le code est un piège). Une demi-journée avec ses tests.
+
+Deux suites possibles, plus chères :
+
+- **modifier le code d'une cellule sans quitter l'Aperçu.** La cellule y est
+  un `<pre>` en lecture seule. La mécanique d'écriture à la bonne position
+  existe pourtant déjà : `@output` réinjecte la sortie à un décalage absolu,
+  section comprise. Un petit CodeMirror en place réutiliserait ce chemin.
+- **le partage d'état entre cellules**, déjà dans « Plus tard ».
+
+### Un panneau de droite
+
+La question n'est pas le panneau, c'est ce qu'on y met. Trois choses existent
+déjà et sont mal placées :
+
+- **le plan de la note.** `domain/outline.ts` découpe déjà la note en
+  sections et connaît ses titres — c'est lui qui porte le pliage. Rien ne
+  l'affiche comme un sommaire navigable.
+- **les rétroliens.** Rendus en bas de `NoteView.vue`, après le corps. Sur
+  une note longue, personne ne descend jusqu'à eux. Leur place est à côté.
+- **ce qui ressemble à cette note.** La recherche sémantique est câblée
+  (cosinus sur 5 000 vecteurs, ~9 ms) et ne sert que la vue Recherche. « Cinq
+  notes proches de celle-ci », calculé à l'ouverture, est la seule chose du
+  produit qui trouve ce qu'on ne cherchait pas.
+
+Et les propriétés, qui occupent aujourd'hui toute la largeur du texte en
+Aperçu alors qu'elles se consultent du coin de l'œil.
+
+Coût : une troisième colonne dans `App.vue` — la mise en page est déjà un
+`flex h-full` —, un réglage de pliage symétrique de `sidebarPliee`, et un
+raccourci. Attention à la tentation du registre : le panneau a quatre
+prétendants, dont trois sont du noyau. Un emplacement de plus n'est pas
+évident ici, contrairement à la palette.
+
+### Deux notes en même temps
+
+Les onglets existent (`Tabs.vue`, `reconcileTabs`). Partager l'écran, c'est
+**deux panneaux ayant chacun sa barre d'onglets et son onglet actif**, pas
+deux notes collées.
+
+Ce que ça touche : `active` devient un état par panneau, `choose()` doit
+savoir **quel** panneau reçoit, un onglet doit pouvoir passer d'un panneau à
+l'autre, et le bouton « ◎ » doit savoir ce que « la note courante » veut
+dire.
+
+Le vrai risque est ailleurs : **deux panneaux sur la même note.** Chaque
+`NoteVue` tient son brouillon ; deux brouillons sur un fichier, et le dernier
+enregistrement gagne sans rien dire. Soit on l'interdit — le second panneau
+suit le premier —, soit on partage le brouillon. À trancher avant d'écrire,
+pas pendant.
+
+### Milkdown à jour, et ses greffons
+
+Installé : 7.22.3. Publié : **7.23.0**. Une mineure d'écart, à passer sans
+cérémonie — mais c'est `milkdown.test.ts` qui dit si la montée est sans
+risque, pas le numéro de version : il garantit qu'ouvrir et enregistrer une
+note sans y toucher ne salit pas l'historique Git du coffre.
+
+« Ajouter tous les greffons » : non, et pas par principe.
+
+| Greffon | Version | Ce qu'il apporte | Verdict |
+|---|---|---|---|
+| `plugin-clipboard` | 7.23.0 | coller du Markdown en gardant sa structure | **oui** — c'est le geste fréquent qu'on fait mal |
+| `plugin-cursor` | 7.23.0 | curseur de dépôt, sélection d'un bloc entier | **oui** — faible coût, gain direct sur les poignées |
+| `plugin-trailing` | 7.23.0 | un paragraphe vide en fin de document | **oui** — sans lui on ne peut pas écrire après un tableau final |
+| `plugin-indent` | 7.23.0 | Tab indente dans les listes | **oui** |
+| `plugin-slash`, `plugin-tooltip` | 7.23.0 | menu « / », barre de sélection | **non** — nous avons les nôtres (`ui/milkdown/slash.ts`) ; les remplacer serait une régression |
+| `plugin-emoji` | 7.23.0 | `:tada:` | cosmétique, à voir |
+| `plugin-math` | **7.5.9** | KaTeX | **pas en l'état** — dix-huit mineures de retard sur le cœur |
+| `plugin-diagram` | **7.7.0** | mermaid dans l'éditeur | **non** — `features/diagrams` le rend déjà, et le greffon est en retard |
+| `plugin-upload` | 7.23.0 | dépôt d'image | **non** — `NoteView.vue` gère déjà le dépôt et l'attachement |
+| `crepe` | 7.23.0 | éditeur clés en main | **non** — c'est un éditeur entier, il remplacerait le nôtre |
+
+La règle qui sort de ce tableau : **un greffon qui double une de nos
+fonctionnalités est une dette, pas un gain.** Quatre à prendre, le reste à
+laisser.
+
+Quant à « corriger les problèmes liés à ce greffon » : les trois connus sont
+déjà écrits ailleurs dans ce document — le marqueur d'encadré visible en
+Édition, `preserverEncadres` qui est un correctif de chaîne, et le pliage des
+sections absent de l'Édition. Aucun ne se règle par une montée de version :
+chacun demande son décorateur ProseMirror.
+
+### Une mise en page à la Trilium
+
+La capture montre trois choses distinctes, et c'est de les confondre que la
+demande paraît chère.
+
+1. **Des encadrés colorés avec titre et icône** — déjà là. Le bloc vert de la
+   capture est un encadré ; `features/formatting` et `domain/callouts.ts` les
+   rendent, à la syntaxe d'Obsidian (`> [!tip]`). Rien à faire.
+2. **Du texte surligné et des formules** — deux greffons markdown-it
+   (`==surligné==`, KaTeX). Faible coût côté Aperçu. **Le travail est côté
+   Édition** : ce que Milkdown ne modélise pas, il le détruit à
+   l'enregistrement. `==x==` est de la syntaxe Obsidian et doit le rester
+   (ADR-0001), donc c'est `milkdown.test.ts` qui dira si le format survit à
+   l'aller-retour. C'est là que passe le temps, pas dans le rendu.
+3. **La grille de cartes** — la vraie demande, et la plus chère.
+
+Sur le point 3, Trilium fait quelque chose que Cairn ne peut pas imiter
+directement : ses notes forment un arbre, et une note parente se rend comme
+une collection de ses enfants — Grille, Liste, Calendrier, Tableau,
+Présentation. Cairn n'a pas d'arbre : il a un index et des requêtes.
+L'équivalent n'est donc pas une vue de dossier, c'est **une vue de bloc `hub`
+de plus** :
+
+```
+vue: cartes
+```
+
+Une carte par note trouvée, titre en tête, début du corps dessous, en grille
+responsive. C'est la neuvième vue après `table`, `liste`, `compteur`,
+`barres`, `gantt`, `calendrier`, `kanban` et `chronologie` ; elle coûte ce
+que coûte une vue, c'est-à-dire sa requête partagée et son rendu à elle — la
+dette d'affichage déjà notée plus haut.
+
+Ce que `vue: cartes` ne donnera **pas** : la capture montre des cartes au
+contenu libre (« Code blocks », « Math », « Checkbox lists »), chacune étant
+une note à part entière. Ça, c'est une mise en page faite à la main, pas le
+résultat d'une requête. Si on la veut, c'est une clôture de plus — des
+colonnes déclarées, du Markdown dedans — et c'est un autre chantier, à
+instruire séparément. Le rendre lisible par Obsidian serait d'ailleurs sa
+première contrainte.
+
+### Et deux choses que personne n'a demandées
+
+- **Un bloc `hub` ne sait pas filtrer sur `domaine`.** `CRITERION_KEYS`
+  connaît `texte`, `types`, `projet`, `statuts`, `tags`, `depuis`, `jusqu`,
+  `trier`, `limite` — pas `contexte`. On peut donc *grouper* par domaine mais
+  pas *filtrer* dessus. Sur un coffre où 320 notes portent `domaine:`, c'est
+  la clé qu'on veut écrire en premier, et il manque une ligne dans un `Set`.
+  C'est aussi ce qui rendrait `vue: cartes` utile le jour où elle existera.
+- **Rien ne rattache en masse.** Le coffre pro converti compte 254 notes
+  non rattachées et 102 actions sans échéance. Les reprendre une par une
+  depuis l'interface, c'est deux cents allers-retours. Une sélection dans la
+  barre latérale et un geste — rattacher à ce sujet, poser cette échéance —
+  est ce qui manque *après* un import, c'est-à-dire exactement au moment où
+  on décide si l'outil tient.
+
+---
+
 ## Plus tard
 
 ### Autres vues de bloc `hub`
@@ -48,6 +326,7 @@ Le bloc `hub` rend `table`, `liste`, `compteur`, `barres`, `gantt`,
 
 | Vue | Ce qu'elle montre | Coût |
 |---|---|---|
+| `cartes` | Une carte par note : titre, début du corps, en grille | Moyen — demandée le 28/10, voir « Une mise en page à la Trilium » |
 | `jauge` | Un ratio : actions terminées sur total, jalons franchis | Très faible, mais `compteur` + `barres` couvrent déjà presque tout |
 | `tendance` | Un compteur dans le temps, par semaine | Moyen — exige d'agréger sur une date, pas seulement de grouper |
 | `matrice` | Croiser deux champs : domaine × statut | Moyen — `agreger` ne groupe que sur un champ |
@@ -182,10 +461,11 @@ Ce qui reste du chantier, et qui a de la valeur sans aller jusqu'aux greffons :
   les capacités Tauri. Ouvrir le plugin HTTP à tout le web annulerait la
   protection qui empêche une dépendance compromise d'exfiltrer la clé d'API.
   Un autre fournisseur demande donc une recompilation — c'est le prix assumé.
-- **Aucun test sur les adaptateurs Tauri.** `SqliteIndex` et `TauriVault` ne
-  sont pas testés : ils exigent un contexte Tauri. Le domaine, lui, est couvert.
-- **Pas de tests d'interface.** Seuls le domaine et les correctifs Milkdown le
-  sont.
+- **Pas de tests d'interface.** Le domaine, les correctifs Milkdown et les
+  adaptateurs Tauri sont couverts — `SqliteIndex` sur du vrai SQLite par
+  `node:sqlite`, `TauriVault` sur un système de fichiers en mémoire. Les
+  composants Vue, eux, ne le sont pas : `architecture.test.ts` et
+  `templates.test.ts` lisent leur texte, personne ne les monte.
 - **Transcriptions et exécutions sérialisées.** Le chemin de fichier étant figé
   pour verrouiller les arguments, deux opérations ne peuvent pas tourner en
   parallèle. Acceptable en mono-utilisateur.
