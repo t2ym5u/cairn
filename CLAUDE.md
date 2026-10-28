@@ -298,7 +298,15 @@ Fait :
   le passage à l'anglais avait laissé cinq `ref="…"` en français, l'éditeur
   par blocs et l'éditeur de source plantaient en accusant Milkdown, et la
   capture rapide ne donnait plus le focus à son champ ;
-- 671 tests.
+- **les variables d'une note s'éditent depuis l'application** : `variables`
+  était le seul champ du modèle qu'aucun contrôle ne couvrait, et il fallait
+  ouvrir le fichier ailleurs pour en poser une ;
+- **une cellule passe une valeur à la suivante** : `vars` s'écrit, la valeur
+  voyage par la sortie standard préfixée d'un séparateur ASCII, et rien n'est
+  enregistré dans le coffre — ces valeurs vivent le temps où la note reste
+  ouverte (la ROADMAP laissait le choix ouvert ; c'est la sérialisation
+  explicite, pas un processus persistant) ;
+- 688 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.

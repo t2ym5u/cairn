@@ -57,7 +57,8 @@ les faire toutes, et de les faire après celles qui ouvrent le modèle.
 | « Aller à » — une palette | faible | à faire en premier |
 | Une note créée s'ouvre en Édition | très faible | à faire |
 | Autre chose que des sujets | nul à élevé selon l'option | **la plus importante** |
-| Variables de note éditables | faible | trou réel, à boucher |
+| ~~Variables de note éditables~~ | faible | **fait** le 28/10 |
+| ~~Variables partagées entre cellules~~ | moyen | **fait** le 28/10 |
 | Un panneau de droite | moyen | à faire, son contenu est déjà écrit |
 | Deux notes côte à côte | moyen | après le panneau de droite |
 | Milkdown à jour, et quatre greffons | faible | à faire ; « tous les greffons », non |
@@ -178,13 +179,25 @@ Ce qu'il faut : un contrôle `variables` — des lignes clé/valeur, le même
 geste que dans les réglages, avec le même refus (un nom qu'on ne peut pas
 écrire dans le code est un piège). Une demi-journée avec ses tests.
 
-Deux suites possibles, plus chères :
+**Fait le 28/10.** Un contrôle « variables » dans `Properties.vue`, avec deux
+refus — un nom qu'on ne peut pas écrire dans le code, un renommage sur un nom
+déjà pris — et une lecture de valeur qui n'est volontairement pas un parse
+YAML.
 
-- **modifier le code d'une cellule sans quitter l'Aperçu.** La cellule y est
-  un `<pre>` en lecture seule. La mécanique d'écriture à la bonne position
-  existe pourtant déjà : `@output` réinjecte la sortie à un décalage absolu,
-  section comprise. Un petit CodeMirror en place réutiliserait ce chemin.
-- **le partage d'état entre cellules**, déjà dans « Plus tard ».
+**Le partage d'état entre cellules aussi**, et la ROADMAP laissait le choix
+ouvert entre un processus persistant par note et une sérialisation explicite.
+C'est la seconde : un processus qui survit à sa cellule défait le verrou qui
+rend l'exécution sûre — le chemin fixe est la seule chose que l'application
+puisse faire exécuter. `vars` est devenu un proxy dont le `set` imprime sur la
+sortie standard, préfixé d'un séparateur ASCII ; `readEmitted` reprend ces
+lignes avant tout affichage. Rien n'est écrit dans le coffre : ces valeurs
+vivent le temps où la note reste ouverte.
+
+Reste, plus cher : **modifier le code d'une cellule sans quitter l'Aperçu.**
+La cellule y est un `<pre>` en lecture seule. La mécanique d'écriture à la
+bonne position existe pourtant déjà — `@output` réinjecte la sortie à un
+décalage absolu, section comprise. Un petit CodeMirror en place réutiliserait
+ce chemin.
 
 ### Un panneau de droite
 
@@ -358,14 +371,6 @@ permissions ; il lui manque le schéma de ses réglages propres (modèles, langu
 seuils). Le jour où il le portera, le `v-if` par identifiant disparaît et le
 panneau se rend tout seul.
 
-### Partage d'état entre cellules d'une note
-
-Chaque cellule tourne dans un processus Deno neuf : une constante déclarée dans
-l'une est invisible dans la suivante. `vars` couvre la configuration ; il ne
-couvre pas « calculer ici, réutiliser plus bas ». Un état partagé suppose soit
-un processus persistant par note, soit une sérialisation explicite entre
-cellules — deux conceptions, à trancher avant d'écrire.
-
 ### Pliage des sections en mode Édition
 
 L'aperçu plie et déplie par titre. Milkdown ne le fait pas : il faudrait un
@@ -437,6 +442,14 @@ Ce qui reste du chantier, et qui a de la valeur sans aller jusqu'aux greffons :
   `<script>`, soit la moitié du code `.vue`. Les deux règles qui attrapaient de
   vrais défauts sont reprises dans `templates.test.ts` ; le formatage, lui, n'a
   pas d'équivalent.
+
+- **`biome check` n'est pas vert, et on ne le voyait pas.** Huit fichiers
+  dérivent du formateur et deux règles se plaignent (`print.ts`,
+  `resolve.ts`) — tous antérieurs au 28/10. Le piège : l'outil imprime
+  « Lint: No issues found » puis la section du formateur, et une sortie
+  tronquée ne montre que la première ligne. Un passage de `biome format
+  --write` solderait la dérive ; il faut le faire seul, pas au milieu d'un
+  autre chantier.
 
 - **Le linteur de notes ne tourne que sur la note ouverte.** Un rapport sur
   tout le coffre — « 23 liens morts, dont 11 vers la même note disparue » —
