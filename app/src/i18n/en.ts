@@ -190,6 +190,7 @@ const en: Messages = {
   'sidebar.review': 'Review',
   'sidebar.views': 'Views',
   'sidebar.chooseViews': 'Choose which views are shown',
+  'sidebar.resize': 'Panel width — drag, or left and right arrows',
   'sidebar.byType': 'By type',
   'sidebar.byFolder': 'By folder',
   'sidebar.results': '{n} result | {n} results',

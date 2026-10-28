@@ -190,6 +190,7 @@ const fr: Messages = {
   'sidebar.review': 'Revue',
   'sidebar.views': 'Vues',
   'sidebar.chooseViews': 'Choisir les vues affichées',
+  'sidebar.resize': 'Largeur du panneau — glisser, ou flèches gauche et droite',
   'sidebar.byType': 'Par type',
   'sidebar.byFolder': 'Par dossier',
   'sidebar.results': '{n} résultat | {n} résultats',

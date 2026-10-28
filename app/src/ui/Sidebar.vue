@@ -3,7 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { ancestorsOf, folderRows } from '../domain/folders'
 import type { Entity, EntityType } from '../domain/types'
 import { MAIN_VIEWS, type MainView } from '../domain/views'
-import type { Settings } from '../domain/settings'
+import { SIDEBAR_WIDTH, type Settings } from '../domain/settings'
 import type { IndexPort } from '../ports'
 import { useSettings } from './settings-context'
 import { useT } from './i18n-context'
@@ -43,6 +43,50 @@ const ICONS: Record<string, string> = {
 }
 
 const viewsMenu = ref(false)
+
+const aside = ref<HTMLElement>()
+
+/**
+ * Dragging the panel's edge.
+ *
+ * The width being dragged is held **locally** and only committed on release:
+ * emitting on every pointer move would write the settings file a hundred
+ * times across one gesture.
+ */
+const dragged = ref<number | null>(null)
+const width = computed(() => `${dragged.value ?? settings.value.largeurSidebar}px`)
+
+/** A step the keyboard can take, for a gesture the pointer owns otherwise. */
+const STEP = 16
+
+const clamp = (px: number) =>
+  Math.round(Math.min(Math.max(px, SIDEBAR_WIDTH.min), SIDEBAR_WIDTH.max))
+
+function startResize(e: PointerEvent) {
+  ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+  dragged.value = settings.value.largeurSidebar
+}
+
+function onResize(e: PointerEvent) {
+  if (dragged.value === null) return
+  // Measured from the panel's own left edge, not from the window's: the panel
+  // is the leftmost thing today, and this does not depend on it staying so.
+  const left = aside.value?.getBoundingClientRect().left ?? 0
+  dragged.value = clamp(e.clientX - left)
+}
+
+function endResize(e: PointerEvent) {
+  if (dragged.value === null) return
+  ;(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
+  emit('updateSettings', { largeurSidebar: dragged.value })
+  dragged.value = null
+}
+
+function nudge(by: number) {
+  emit('updateSettings', {
+    largeurSidebar: clamp(settings.value.largeurSidebar + by),
+  })
+}
 
 const visibleViews = computed(() =>
   MAIN_VIEWS.filter((v) => !settings.value.sidebarViewsHidden.includes(v.key)),
@@ -196,7 +240,11 @@ const toggle = (key: string) => {
 </script>
 
 <template>
-  <aside class="flex h-full w-72 shrink-0 flex-col border-r border-bordure bg-surface">
+  <aside
+    ref="aside"
+    class="relative flex h-full shrink-0 flex-col border-r border-bordure bg-surface"
+    :style="{ width }"
+  >
     <div class="border-b border-bordure p-3">
       <div class="mb-1 flex items-center gap-1">
         <button
@@ -213,36 +261,48 @@ const toggle = (key: string) => {
           }}</span>
           <span class="truncate">{{ t('sidebar.views') }}</span>
         </button>
-        <button
-          type="button"
-          class="shrink-0 rounded px-1 py-0.5 text-xs text-faible hover:bg-survol hover:text-texte"
-          :class="viewsMenu ? 'bg-survol text-texte' : ''"
-          :title="t('sidebar.chooseViews')"
-          @click="viewsMenu = !viewsMenu"
-        >
-          ⋯
-        </button>
-      </div>
-
-      <!--
-        Which views to show. Hidden, not removed: the one that is open stays
-        open, and nothing about the application changes.
-      -->
-      <ul v-if="viewsMenu" class="mb-2 rounded-md border border-bordure p-1">
-        <li v-for="v in MAIN_VIEWS" :key="v.key">
+        <!--
+          The chooser floats **over** the list it governs. In the flow it
+          pushed the views down and showed the same seven labels twice, one
+          set above the other — read as a duplicate, which is exactly what it
+          looked like.
+        -->
+        <div class="relative shrink-0">
           <button
             type="button"
-            class="flex w-full items-center gap-2 rounded px-1.5 py-1 text-left text-xs hover:bg-survol"
-            @click="toggleView(v.key)"
+            class="rounded px-1 py-0.5 text-xs text-faible hover:bg-survol hover:text-texte"
+            :class="viewsMenu ? 'bg-survol text-texte' : ''"
+            :title="t('sidebar.chooseViews')"
+            @click="viewsMenu = !viewsMenu"
           >
-            <span class="w-3 shrink-0 text-faible">{{
-              settings.sidebarViewsHidden.includes(v.key) ? '☐' : '☑'
-            }}</span>
-            <span class="w-4 shrink-0 text-faible">{{ ICONS[v.key] }}</span>
-            <span class="min-w-0 flex-1 truncate">{{ t(v.label) }}</span>
+            ⋯
           </button>
-        </li>
-      </ul>
+
+          <!--
+            Which views to show. Hidden, not removed: the one that is open
+            stays open, and nothing about the application changes.
+          -->
+          <ul
+            v-if="viewsMenu"
+            class="absolute right-0 z-30 mt-1 w-56 rounded-md border border-bordure bg-surface p-1 shadow-lg"
+            @keydown.esc="viewsMenu = false"
+          >
+            <li v-for="v in MAIN_VIEWS" :key="v.key">
+              <button
+                type="button"
+                class="flex w-full items-center gap-2 rounded px-1.5 py-1 text-left text-xs hover:bg-survol"
+                @click="toggleView(v.key)"
+              >
+                <span class="w-3 shrink-0 text-faible">{{
+                  settings.sidebarViewsHidden.includes(v.key) ? '☐' : '☑'
+                }}</span>
+                <span class="w-4 shrink-0 text-faible">{{ ICONS[v.key] }}</span>
+                <span class="min-w-0 flex-1 truncate">{{ t(v.label) }}</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
 
       <template v-if="!settings.sidebarViewsFolded">
         <button
@@ -367,5 +427,23 @@ const toggle = (key: string) => {
         </section>
       </template>
     </nav>
+    <!--
+      The edge is the handle. A button and not a bare `div`: the gesture has a
+      keyboard equivalent — the arrows move it a step at a time — and the panel
+      cannot be dragged shut, `SIDEBAR_WIDTH` holding both ends.
+    -->
+    <button
+      type="button"
+      class="absolute inset-y-0 -right-1 z-40 w-2 cursor-col-resize bg-transparent hover:bg-accent/30"
+      :class="dragged !== null ? 'bg-accent/40' : ''"
+      :aria-label="t('sidebar.resize')"
+      :title="t('sidebar.resize')"
+      @pointerdown.prevent="startResize"
+      @pointermove="onResize"
+      @pointerup="endResize"
+      @pointercancel="endResize"
+      @keydown.left.prevent="nudge(-STEP)"
+      @keydown.right.prevent="nudge(STEP)"
+    />
   </aside>
 </template>

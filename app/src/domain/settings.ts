@@ -111,6 +111,8 @@ export interface Settings {
   tailleTexte: number
   /** Maximum width of a note body, in pixels. `0` means full width. */
   largeurTexte: number
+  /** Width of the side panel, in pixels. */
+  largeurSidebar: number
 
   /** Font per role: a catalogue key, or `perso` for a hand-typed one. */
   polices: Record<FontRole, string>
@@ -250,6 +252,15 @@ export interface Settings {
   variables: Record<string, string>
 }
 
+/**
+ * What the side panel may be dragged to.
+ *
+ * Exported because two places need the same figures: `normalise()`, which
+ * guards what is read back from disk, and the drag handle, which must clamp
+ * live — a panel one can drag to zero is a panel one cannot get back.
+ */
+export const SIDEBAR_WIDTH = { min: 180, max: 560 } as const
+
 export const DEFAULTS: Settings = {
   theme: 'system',
   baseCustom: 'clair',
@@ -257,6 +268,7 @@ export const DEFAULTS: Settings = {
   accent: '#2a78d6',
   tailleTexte: 16,
   largeurTexte: 720,
+  largeurSidebar: 288,
   polices: { interface: 'system', notes: 'system', code: 'system' },
   policesPerso: { interface: '', notes: '', code: '' },
 
@@ -391,6 +403,13 @@ export function normalise(raw: unknown): Settings {
       Number(o.largeurTexte) === 0
         ? 0
         : integer(o.largeurTexte, DEFAULTS.largeurTexte, 480, 1600),
+
+    largeurSidebar: integer(
+      o.largeurSidebar,
+      DEFAULTS.largeurSidebar,
+      SIDEBAR_WIDTH.min,
+      SIDEBAR_WIDTH.max,
+    ),
 
     sidebarPliee: boolean(o.sidebarPliee, DEFAULTS.sidebarPliee),
     sidebarViewsFolded: boolean(o.sidebarViewsFolded, DEFAULTS.sidebarViewsFolded),
