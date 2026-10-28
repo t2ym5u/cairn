@@ -61,6 +61,7 @@ les faire toutes, et de les faire après celles qui ouvrent le modèle.
 | ~~« Aller à » — une palette~~ | faible | **fait** le 28/10 |
 | ~~Navigation par dossier, en arbre~~ | faible | **fait** le 28/10 |
 | Point d'entrée vers les applications dédiées | faible à moyen | ouvert ; voir plus bas |
+| `systemDark` à renommer en `system` | faible | ouvert — demande une migration des réglages |
 | Un panneau de droite | moyen | à faire, son contenu est déjà écrit |
 | Deux notes côte à côte | moyen | après le panneau de droite |
 | Milkdown à jour, et quatre greffons | faible | à faire ; « tous les greffons », non |
@@ -228,6 +229,46 @@ aujourd'hui (`default-src 'self'`) et c'est une bonne chose : le jour où
 Cairn affiche Jira, il devient un navigateur mal écrit, et le pari du produit
 — la structure portée par le modèle de données — est remplacé par la course à
 l'intégration. Le point d'entrée *lance* ; il n'absorbe pas.
+
+### `systemDark` veut dire « système », et ce n'est pas un thème
+
+Le passage à l'anglais a renommé la valeur `systeme` en **`systemDark`**
+partout où elle apparaissait, sans voir qu'elle ne parlait pas toujours d'un
+thème :
+
+| Où | Ce qui est stocké | Ce que ça veut dire |
+|---|---|---|
+| `theme` | `systemDark` | suivre le thème du système — passe encore |
+| `polices.*` | `systemDark` | **la police du système** |
+| `langueUI` | `systemDark` | **la langue du système** |
+| `EDITORS` | `systemDark` | **l'éditeur par défaut du système** |
+
+La preuve est restée sur place : `fonts.ts` affiche toujours
+`name: 'Système'` à côté de la clé `systemDark`.
+
+**C'est une donnée, pas un identifiant**, et c'est ce qui rend la correction
+moins triviale qu'elle n'en a l'air : ces valeurs sont écrites dans les
+réglages de l'utilisateur, et ADR-0015 pose qu'une donnée ne se renomme pas.
+Sauf que celle-ci est fausse — ce n'est pas un nom choisi, c'est un accident
+de remplacement, et `langueUI: 'systemDark'` restera incompréhensible tant
+qu'il sera là.
+
+La correction tient en une migration, et `normalise()` est l'endroit prévu
+pour ça : il valide déjà tout au chargement, champ par champ. Une ligne qui
+lit l'ancienne valeur et écrit la nouvelle, pour chacun des quatre champs, et
+la bascule est faite au premier démarrage sans que personne ne perde ses
+réglages. Ce qu'il faut décider avant d'écrire :
+
+- **le nouveau nom** — `system`, qui est ce que les trois autres choix de
+  `THEMES` auraient dû avoir comme voisin ;
+- **combien de temps la migration reste**. Une migration sans date de
+  péremption devient une ligne que plus personne n'ose retirer. Celle-ci peut
+  partir à la première version où le coffre de démonstration est recréé.
+
+Une clé de traduction a déjà été corrigée au passage le 28/10 :
+`editeur.systemDark` n'existait dans aucun catalogue, donc le troisième choix
+d'éditeur s'affichait brut. La clé est devenue `editor.system` — une clé est
+du code, elle se renomme ; la valeur stockée, elle, attend cette migration.
 
 ### Exécuter du code et avoir des variables en Aperçu
 
