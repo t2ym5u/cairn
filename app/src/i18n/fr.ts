@@ -183,6 +183,7 @@ const fr: Messages = {
   'dashboard.noDueDate': 'Sans échéance',
   'dashboard.everythingDated': 'Tout est daté.',
   'dashboard.everyNoteAttached': 'Toutes les notes sont rattachées.',
+  'sidebar.review': 'Revue',
   'sidebar.results': '{n} résultat | {n} résultats',
   'agenda.calendarsAt': 'calendriers à {heure}',
   'gantt.empty':

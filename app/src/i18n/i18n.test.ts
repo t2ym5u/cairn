@@ -118,6 +118,19 @@ describe('the catalogues', () => {
       if (/\.test\.ts$/.test(chemin)) continue
       for (const m of texte.matchAll(/(?<![\w$.])t\('([^'\n]+)'/g))
         if (!(m[1] in tout)) absentes.add(`${chemin}: ${m[1]}`)
+      /*
+       * And the second shape, which is how `sidebar.review` got onto the
+       * screen as itself: a key does not always reach `t` as a literal. The
+       * tables that drive the sidebar, the buckets and the editable fields
+       * declare it as `label:`, and `t(v.label)` tells this net nothing.
+       *
+       * Still narrow — a `label` whose value is key-shaped, and nothing else —
+       * because a net that cries wolf gets switched off.
+       */
+      for (const m of texte.matchAll(
+        /\b(?:label|labelKey)\??:\s*'([a-z][\w-]*(?:\.[\w-]+)+)'/g,
+      ))
+        if (!(m[1] in tout)) absentes.add(`${chemin}: ${m[1]}`)
     }
     expect([...absentes]).toEqual([])
   })
