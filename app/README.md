@@ -338,7 +338,9 @@ Dans une note, un bloc s'écrit ainsi :
     trier: [{champ: echeance, sens: asc}]
     ```
 
-`vue` vaut `table`, `liste`, `compteur` ou `barres`. La vue `barres` exige
+Les filtres sont `texte`, `contexte`, `types`, `projet`, `statuts`, `tags`,
+`depuis`, `jusqu`, `trier` et `limite` — `contexte` lisant le `domaine:` d'une
+note. `vue` vaut `table`, `liste`, `compteur` ou `barres`. La vue `barres` exige
 `grouperPar` et produit une agrégation calculée en SQL. Une clé inconnue, un
 type inexistant ou un champ hors liste **lèvent une erreur affichée dans la
 note** plutôt que de produire un résultat silencieusement faux.

@@ -64,6 +64,7 @@ export const COLUMN_ORDER: Record<string, readonly string[]> = {
 
 const CRITERION_KEYS = new Set([
   'texte',
+  'contexte',
   'types',
   'projet',
   'statuts',
@@ -170,7 +171,13 @@ export function parseBlock(yaml: string): HubBlock {
 
 function buildCriterion(o: Record<string, unknown>): Criterion | AggregateCriterion {
   const criterion: Record<string, unknown> = {}
-  if (o.textOf !== undefined) criterion.text = String(o.textOf)
+  // `texte`, not `textOf`: the key is written inside notes, so it is vault
+  // data and stays French (ADR-0012). The English pass renamed it here and
+  // nowhere else, so `CRITERION_KEYS` kept accepting `texte` while this line
+  // looked for a key no block has ever contained — the filter was accepted
+  // and quietly did nothing.
+  if (o.texte !== undefined) criterion.text = String(o.texte)
+  if (o.contexte !== undefined) criterion.context = String(o.contexte)
   if (o.projet !== undefined) criterion.project = String(o.projet)
   if (o.statuts !== undefined) criterion.statuts = textList(o.statuts, 'statuts')
   if (o.tags !== undefined) criterion.tags = textList(o.tags, 'tags')

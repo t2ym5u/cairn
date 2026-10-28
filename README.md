@@ -321,6 +321,18 @@ trier: [{champ: echeance, sens: asc}]
 ```
 ````
 
+Les clés de filtre sont `texte`, `contexte`, `types`, `projet`, `statuts`,
+`tags`, `depuis`, `jusqu`, `trier` et `limite`. `contexte` lit le `domaine:`
+d'une note, ce qui permet d'écrire un tableau de bord par application :
+
+````markdown
+```hub
+titre: Documentation ORS
+vue: liste
+contexte: ors
+```
+````
+
 Une clé inconnue affiche une erreur dans la note plutôt que de produire un
 résultat faux. `vue` vaut :
 

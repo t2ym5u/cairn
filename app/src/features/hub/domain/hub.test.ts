@@ -108,3 +108,30 @@ describe('the layout views', () => {
     expect(parseBlock('vue: table\ntypes: [action]').colonnesPar).toBeUndefined()
   })
 })
+
+describe('the filters that read a plain field', () => {
+  /**
+   * The defect that made a `hub` block lie.
+   *
+   * `CRITERION_KEYS` accepted `texte`, so the block parsed without a word of
+   * protest — and `buildCriterion` looked for `textOf`, a key no block has
+   * ever contained. The filter was taken in and thrown away.
+   */
+  it('read « texte », which is what one writes in a block', () => {
+    expect(parseBlock('texte: réunion')).toMatchObject({
+      criterion: { text: 'réunion' },
+    })
+  })
+
+  it('read « contexte », so a block can ask about one application', () => {
+    // 320 notes of the work vault carry `domaine:`; until now a block could
+    // group by it but not filter on it.
+    expect(parseBlock('contexte: ors')).toMatchObject({
+      criterion: { context: 'ors' },
+    })
+  })
+
+  it('still refuse a key nobody defined', () => {
+    expect(() => parseBlock('domaine: ors')).toThrow(/domaine/)
+  })
+})
