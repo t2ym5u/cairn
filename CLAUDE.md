@@ -322,7 +322,11 @@ Fait :
   ligne de migration a suffi — `normalise()` fait retomber toute valeur
   inconnue sur le défaut, et pour trois champs sur quatre ce défaut *est* la
   bonne valeur ;
-- 726 tests.
+- **le filet de traduction attrape le français sans accent** : cinq phrases
+  s'affichaient en français dans l'interface anglaise, dont une planquée dans
+  un ternaire d'attribut lié. Les mots outils remplacent l'accent comme
+  indice de « c'est de la prose » ;
+- 727 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.
