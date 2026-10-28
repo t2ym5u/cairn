@@ -595,6 +595,88 @@ Ce qui reste du chantier, et qui a de la valeur sans aller jusqu'aux greffons :
   pour un unique demandeur coûte plus qu'il ne rapporte — le registre paie
   quand un emplacement a plusieurs prétendants, pas avant.
 
+---
+
+## Avant toute ouverture au public
+
+**Retirer toute mention d'un client — de l'arbre de travail et de tout
+l'historique Git.** Condition de publication, pas une tâche de la file : rien
+ne sort tant qu'elle n'est pas remplie. Le dépôt est privé aujourd'hui, et
+c'est ce qui rend l'inventaire tenable — il se fait une fois, froidement,
+avant de décider quoi que ce soit.
+
+Ce qu'il y a, relevé le 28/10/2026 : **neuf mentions dans six fichiers**, et
+elles ne se valent pas.
+
+- **Trois dans ce fichier**, en prose. Les plus faciles : un coffre nommé sert
+  d'exemple, un coffre anonyme sert aussi bien.
+- **Deux commentaires de code**, dans `features/hub/domain/hub.test.ts` et
+  `ui/Areas.vue`. Même traitement, même coût.
+- **Trois dans des données de test**, dans `features/journal/domain/` — et
+  celles-là mordent. Ce ne sont pas des commentaires mais des valeurs de
+  domaine, et `journal.test.ts` compare une **chaîne attendue** qui les
+  contient. Renommer la donnée sans renommer l'attendu casse le test ; renommer
+  l'attendu sans la donnée aussi. Les deux ensemble, ou rien.
+
+À part, et plus lourd que les neuf : **`fr.t2ym5u.cairn`**, l'identifiant
+du paquet dans `tauri.conf.json`. C'est l'employeur, pas un client, mais il
+part dans l'application livrée. Le changer n'est pas cosmétique — macOS range
+les préférences et la portée du Trousseau sous cet identifiant, donc une
+installation existante perd ses réglages. `CLAUDE.md` note déjà la même
+contrainte pour la clé `personal-hub`, et pour la même raison.
+
+### L'historique, qui est le vrai sujet
+
+Nettoyer l'arbre ne sert à rien tant que l'historique parle : un dépôt public
+livre ses cent vingt-huit commits avec le reste.
+
+Ce qu'il y a dedans :
+
+- **Six commits nomment un client dans leur corps** ; aucun dans son objet.
+  C'est la prose des messages qui porte le détail — un coffre, son nombre de
+  notes, ce qui y a cassé.
+- **Deux identités d'auteur**, et c'est ce qu'on ne voit pas en lisant les
+  messages : sept commits sont signés d'une adresse professionnelle qui nomme
+  l'employeur. Elle n'est écrite nulle part dans le texte, elle est dans
+  l'en-tête de chaque commit concerné.
+
+La réécriture se fait avec `git filter-repo` — présent sur la machine ;
+`filter-branch` est abandonné en amont et n'a pas à servir. Deux passes, une
+par problème : `--replace-text` pour les noms dans les messages,
+`--mailmap` pour ramener les sept commits sur l'identité de publication. Les
+cent vingt-huit SHA changent, donc `push --force`.
+
+**Et c'est là que GitHub pose son piège.** Une force-poussée ne supprime pas
+les anciens objets : ils restent joignables par leur SHA — par l'API, par les
+vues en cache, par un fork — jusqu'à un ramasse-miettes qu'on ne déclenche pas
+soi-même. La seule manière fiable de les faire disparaître est de **supprimer
+le dépôt et d'en pousser un neuf**.
+
+Ce qui tombe bien : le dépôt a été créé le 28/10/2026, poussé une fois, zéro
+fork, et il est privé. Le supprimer et le recréer ne coûte rien **aujourd'hui**
+— et ce coût ne fera qu'augmenter. À faire avant que quiconque clone.
+
+**L'ordre compte.** Arbre d'abord, historique ensuite : l'inverse oblige à
+réécrire deux fois. Et le commit qui nettoie l'arbre sera lui-même dans
+l'historique réécrit, donc son propre message ne doit nommer personne.
+
+### Le filet, et pourquoi il est tordu
+
+Une fois l'arbre et l'historique propres, un filet éviterait la rechute. Il en
+faut **deux**, et c'est l'inventaire ci-dessus qui le dit : un crochet
+`pre-commit` pour l'arbre, un crochet `commit-msg` pour le message — puisque
+les six fuites de l'historique sont dans des corps de commit, pas dans du code.
+Un filet qui ne regarde que les fichiers aurait laissé passer les six.
+
+Avec une tension à voir en face : **la liste des noms interdits réintroduit ce
+qu'elle protège** si elle vit dans le dépôt. Elle devrait tenir hors de
+l'arbre — un fichier non suivi, pointé par une variable d'environnement — ce
+qui en fait un filet que personne n'hérite en clonant. C'est peut-être le prix,
+c'est peut-être la preuve qu'un filet n'est pas le bon outil ici et qu'une
+relecture avant publication suffit.
+
+---
+
 ## Dettes à surveiller
 
 - ~~**Les gabarits Vue ne sont plus formatés.**~~ Soldé le 28/10 :
