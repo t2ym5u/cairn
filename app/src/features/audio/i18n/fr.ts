@@ -10,6 +10,8 @@ import type { Messages } from '../../../domain/i18n'
 const fr: Messages = {
   'audio.noInput': 'Aucune entrée audio détectée.',
   'audio.startRecording': "Démarrer l'enregistrement",
+  'audio.record': 'Enregistrer',
+  'audio.stop': 'Arrêter {duration}',
   'audio.inputLevel': "niveau d'entrée",
   'audio.deviceHint':
     'Sélectionne le micro et, pour capter une visio, le périphérique qui porte le son système (BlackHole).',

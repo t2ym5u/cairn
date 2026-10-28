@@ -223,11 +223,7 @@ const field =
 
     <template v-else>
       <p class="mt-4 text-xs text-doux">
-        {{
-          search
-            ? 'Recherche…'
-            : `${results.length} résultat${results.length > 1 ? 's' : ''}`
-        }}
+        {{ search ? t('search.searching') : t('search.results', { n: results.length }) }}
       </p>
 
       <ul class="mt-2 divide-y divide-douce rounded-lg border border-bordure">

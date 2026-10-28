@@ -6,6 +6,7 @@ import { MAIN_VIEWS, type MainView } from '../domain/views'
 import { SIDEBAR_WIDTH, type Settings } from '../domain/settings'
 import type { IndexPort } from '../ports'
 import { useSettings } from './settings-context'
+import { useDismiss } from './dismiss'
 import { useT } from './i18n-context'
 import { messageOf } from '../domain/errors'
 
@@ -16,7 +17,7 @@ const props = defineProps<{
   entities: Entity[]
   index: IndexPort
   selected?: string
-  vueActive?: MainView
+  viewActive?: MainView
 }>()
 const emit = defineEmits<{
   choose: [id: string]
@@ -43,6 +44,8 @@ const ICONS: Record<string, string> = {
 }
 
 const viewsMenu = ref(false)
+const menu = ref<HTMLElement>()
+useDismiss(menu, viewsMenu, () => (viewsMenu.value = false))
 
 const aside = ref<HTMLElement>()
 
@@ -267,7 +270,7 @@ const toggle = (key: string) => {
           set above the other — read as a duplicate, which is exactly what it
           looked like.
         -->
-        <div class="relative shrink-0">
+        <div ref="menu" class="relative shrink-0">
           <button
             type="button"
             class="rounded px-1 py-0.5 text-xs text-faible hover:bg-survol hover:text-texte"
@@ -285,7 +288,6 @@ const toggle = (key: string) => {
           <ul
             v-if="viewsMenu"
             class="absolute right-0 z-30 mt-1 w-56 rounded-md border border-bordure bg-surface p-1 shadow-lg"
-            @keydown.esc="viewsMenu = false"
           >
             <li v-for="v in MAIN_VIEWS" :key="v.key">
               <button
@@ -310,7 +312,7 @@ const toggle = (key: string) => {
           v-for="v in visibleViews"
           :key="v.key"
           class="mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-survol"
-          :class="!selected && vueActive === v.key ? 'bg-survol font-medium' : ''"
+          :class="!selected && viewActive === v.key ? 'bg-survol font-medium' : ''"
           @click="emit('navigate', v.key)"
         >
           <span class="w-4 shrink-0 text-center text-faible">{{ ICONS[v.key] }}</span>

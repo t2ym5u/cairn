@@ -30,6 +30,9 @@ const en: Messages = {
   'app.noNoteMatches': 'No note matches « {target} ».',
   'app.cairn': 'Cairn',
   'app.settings': 'Settings',
+  'app.mockAdapter': 'mock adapter',
+  'app.mockAdapterHint':
+    'No real vault: the notes live in memory and nothing is written to disk.',
   'areas.areas': 'Areas',
   'areas.subtitle': 'Rename, merge or split an area across the whole vault',
   'areas.hint':
@@ -54,6 +57,7 @@ const en: Messages = {
   'dashboard.overdueActions': 'Overdue actions',
   'dashboard.actionsWithoutDue': 'Actions with no due date',
   'dashboard.noActiveProject': 'No active topic.',
+  'dashboard.noAction': 'no action',
   'dashboard.activeProjectProgress': 'Progress of active topics',
   'dashboard.orphanNotes': 'Orphan notes',
   'dashboard.dormantProjects': 'Dormant topics',
@@ -118,6 +122,8 @@ const en: Messages = {
   'search.and': 'and',
   'search.modifiedBetween': 'modified between',
   'search.search': 'Search',
+  'search.searching': 'Searching…',
+  'search.results': '{n} result | {n} results',
   'search.hint': 'Type a term, or pick a filter.',
   'search.tag': 'Tag',
   'search.allProjects': 'All topics',
@@ -184,9 +190,12 @@ const en: Messages = {
   'tagManager.delete': 'Delete',
   'tagManager.tags': 'Tags',
   'tagManager.subtitle': 'Unify the vault’s tags',
+  'tagManager.rename': 'Rename',
+  'tagManager.merge': 'Merge',
   'tags.remove': 'Remove',
   'tags.tag': '+ tag',
   'vaults.switch': 'Switch vault',
+  'vaults.untitled': 'Vault',
   'vaults.scopeNote':
     'Indicators cover the open vault. What lives in another vault is not counted here.',
   'vaults.openAnother': '+ Open another vault…',
@@ -321,6 +330,8 @@ const en: Messages = {
   'theme.light': 'Light',
   'theme.dark': 'Dark',
   'theme.custom': 'Custom',
+  'settings.paletteLight': 'Light',
+  'settings.paletteDark': 'Dark',
   'error.demoFolderNotEmpty':
     'This folder already holds notes. A demonstration vault can only be created in an empty folder: its data is invented, and mixing it into yours could not be undone.',
   'error.invalidLanguageCode': 'Invalid language code: {langue}',

@@ -100,7 +100,7 @@ function create() {
         :disabled="busy || !engines.length"
         @click="extract"
       >
-        {{ busy ? 'Extraction…' : 'Extraire' }}
+        {{ busy ? t('extraction.extracting') : t('extraction.extract') }}
       </button>
     </div>
 

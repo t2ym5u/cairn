@@ -9,6 +9,10 @@
  * Hence one target field and two scopes: the whole domain, or the notes
  * ticked. The filter above the list is what makes the second one tractable —
  * typing « nova » over two hundred notes, selecting what shows, moving it.
+ *
+ * `inline` renders it as a section of the Entretien page rather than as a
+ * popover: splitting a domain is a sitting-down job, and the toolbar it hung
+ * from was full. See `TagManager.vue`, which carries the same pair of shapes.
  */
 import { computed, ref } from 'vue'
 import { areaInventory, normaliseArea } from '../domain/fields'
@@ -17,7 +21,7 @@ import { useT } from './i18n-context'
 
 const t = useT()
 
-const props = defineProps<{ entities: Entity[] }>()
+const props = defineProps<{ entities: Entity[]; inline?: boolean }>()
 const emit = defineEmits<{
   /** `ids` absent means « every note of this domain ». */
   apply: [from: string, to: string, ids?: string[]]
@@ -108,9 +112,12 @@ function remove() {
 </script>
 
 <template>
-  <div class="relative">
+  <section :class="inline ? 'mb-6 rounded-lg border border-bordure p-4' : 'relative'">
+    <h2 v-if="inline" class="mb-1 text-sm font-medium">{{ t('areas.areas') }}</h2>
+
     <button
       type="button"
+      v-else
       class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
       :title="t('areas.subtitle')"
       @click="togglePanel"
@@ -119,8 +126,12 @@ function remove() {
     </button>
 
     <div
-      v-if="isOpen"
-      class="absolute right-0 z-20 mt-1 max-h-[32rem] w-96 overflow-y-auto rounded-lg border border-bordure bg-surface p-3 shadow-lg"
+      v-if="inline || isOpen"
+      :class="
+        inline
+          ? ''
+          : 'absolute right-0 z-20 mt-1 max-h-[32rem] w-96 overflow-y-auto rounded-lg border border-bordure bg-surface p-3 shadow-lg'
+      "
     >
       <p class="mb-2 text-xs text-doux">{{ t('areas.hint') }}</p>
 
@@ -220,5 +231,5 @@ function remove() {
         </div>
       </div>
     </div>
-  </div>
+  </section>
 </template>

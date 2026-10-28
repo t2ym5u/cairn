@@ -93,6 +93,105 @@ describe('the layers', () => {
     expect(offenders).toEqual([])
   })
 
+  /**
+   * A prop binds **by name** too, and just as silently as a template ref.
+   *
+   * `:view-active="mainView"` on a component that declares `vueActive` is not
+   * an error anywhere: Vue hands the unclaimed attribute to the root element
+   * as a fallthrough, `vue-tsc` allows it for exactly that reason, and the
+   * prop simply stays `undefined`. The feature then does nothing, in silence.
+   *
+   * Three were found this way, all of them left behind by the English pass:
+   * the sidebar never marked the open view, the dashboard never wrote the
+   * « d » after an age in days, and the Gantt's « closed projects » tick box
+   * drew nothing.
+   *
+   * A component that declares no prop at all is left alone: everything on it
+   * is fallthrough by design.
+   */
+  it('binds every prop to one the component declares', () => {
+    /** Resolves `../ui/Tile.vue` against the file that imports it. */
+    const resolve = (from: string, spec: string): string => {
+      const parts = from.split('/').slice(0, -1)
+      for (const step of spec.split('/')) {
+        if (step === '.') continue
+        else if (step === '..') parts.pop()
+        else parts.push(step)
+      }
+      return parts.join('/')
+    }
+
+    /** The prop names of a `defineProps<{ … }>()`, nested types ignored. */
+    const propsOf = (textOf: string): Set<string> => {
+      const start = textOf.indexOf('defineProps<{')
+      const names = new Set<string>()
+      if (start < 0) return names
+      let depth = 0
+      let i = start + 'defineProps<'.length
+      let corps = ''
+      for (; i < textOf.length; i++) {
+        if (textOf[i] === '{') depth++
+        else if (textOf[i] === '}') {
+          if (--depth === 0) break
+        }
+        // A nested type — `echelle: { weeks: number }` — is blanked to a
+        // newline, so `weeks` never reads as a prop of its own.
+        corps += depth === 1 && textOf[i] !== '{' ? textOf[i] : '\n'
+      }
+      for (const m of corps.matchAll(/(?:^|[;,\n])\s*(\w+)\??\s*:/g)) names.add(m[1])
+      return names
+    }
+
+    /** The opening tag of `<Name …>`, read past quoted values. */
+    const openings = (template: string, name: string): string[] => {
+      const found: string[] = []
+      const re = new RegExp(`<${name}(?=[\\s/>])`, 'g')
+      for (const m of template.matchAll(re)) {
+        let quote: string | null = null
+        let i = m.index + m[0].length
+        for (; i < template.length; i++) {
+          const c = template[i]
+          if (quote) {
+            if (c === quote) quote = null
+          } else if (c === '"' || c === "'") quote = c
+          else if (c === '>') break
+        }
+        found.push(template.slice(m.index, i))
+      }
+      return found
+    }
+
+    const camel = (a: string) => a.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
+
+    /** What a root element legitimately accepts without declaring it. */
+    const FALLTHROUGH = new Set(['class', 'style', 'key', 'ref', 'is', 'id', 'title'])
+
+    const declared = new Map(ALL.map((f) => [f.rel, propsOf(f.textOf)]))
+
+    const offenders: string[] = []
+    for (const f of ALL) {
+      if (!f.rel.endsWith('.vue')) continue
+      const cut = f.textOf.indexOf('<template>')
+      if (cut < 0) continue
+      const template = f.textOf.slice(cut)
+      for (const i of f.textOf
+        .slice(0, cut)
+        .matchAll(/import\s+(\w+)\s+from\s+['"](\.[^'"]+\.vue)['"]/g)) {
+        const props = declared.get(resolve(f.rel, i[2]))
+        // Unknown, or declaring nothing: everything on it is fallthrough.
+        if (!props?.size) continue
+        for (const tag of openings(template, i[1])) {
+          for (const a of tag.matchAll(/(?:^|\s)(?::|v-bind:)([a-zA-Z0-9-]+)=/g)) {
+            const nom = camel(a[1])
+            if (FALLTHROUGH.has(nom) || props.has(nom)) continue
+            offenders.push(`${f.rel}: <${i[1]} :${a[1]}> — ${[...props].join(', ')}`)
+          }
+        }
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
   it('gives every feature in the registry a manifest', async () => {
     const { FEATURES } = await import('./features')
     const folders = new Set(

@@ -274,4 +274,75 @@ describe('the templates', () => {
     }
     expect(fautifs).toEqual([])
   })
+
+  /*
+   * The third hiding place, and the one that held the most: inside the
+   * moustaches.
+   *
+   * The two tests above strip `{{ … }}` wholesale as « Vue expressions are
+   * code, not displayed text ». Half of that is true — it is code — and the
+   * other half is exactly backwards: a moustache is the one place whose value
+   * **is** the displayed text. Seven labels lived there, from « Enregistrer »
+   * to « adaptateur factice », and « Fusionner » sat two files away from the
+   * twin panel that had been translated properly.
+   *
+   * So the rule is not « no French in a moustache » — « Extraire » and
+   * « Claire » carry no accent and no function word — but the stronger and
+   * simpler one: **a moustache renders no prose**. What it renders comes from
+   * `t()`, from the data, or from a token with no word in it. Comparison
+   * operands (`x === 'clair'`) and the arguments of `t()` are code and are
+   * removed first; a run of four letters in what is left is a label.
+   */
+  it('render no label of their own', () => {
+    /**
+     * Removes every `t( … )`, parentheses balanced, so the keys it carries do
+     * not read as labels. Balanced and not a regular expression because the
+     * arguments nest: `t('audio.stop', { duration: mmss(d) })`.
+     */
+    const sansT = (source: string): string => {
+      let outputs = ''
+      for (let i = 0; i < source.length; i++) {
+        const appel = source.startsWith('t(', i) && !/[\w$.]/.test(source[i - 1] ?? '')
+        if (!appel) {
+          outputs += source[i]
+          continue
+        }
+        let depth = 0
+        let j = i + 1
+        for (; j < source.length; j++) {
+          if (source[j] === '(') depth++
+          else if (source[j] === ')' && --depth === 0) break
+        }
+        i = j
+      }
+      return outputs
+    }
+
+    const MOT = /[A-Za-zÀ-ÿ]{4}/
+
+    const fautifs: string[] = []
+    for (const [chemin, brut] of Object.entries(SOURCES)) {
+      if (!chemin.endsWith('.vue')) continue
+      const i = brut.indexOf('<template>')
+      const j = brut.lastIndexOf('</template>')
+      if (i < 0 || j <= i) continue
+      const tpl = brut.slice(i + 10, j).replace(/<!--[\s\S]*?-->/g, '')
+      for (const m of tpl.matchAll(/\{\{([\s\S]*?)\}\}/g)) {
+        const code = sansT(m[1])
+          // `x === 'clair'` compares, it does not display.
+          .replace(/(?:===|!==|==|!=)\s*(['"`])(?:[^'"`\\]|\\.)*\1/g, '')
+          .replace(/(['"`])(?:[^'"`\\]|\\.)*\1\s*(?:===|!==|==|!=)/g, '')
+        for (const litteral of [
+          ...code.matchAll(/'((?:[^'\\\n]|\\.)*)'/g),
+          ...code.matchAll(/`((?:[^`\\]|\\.)*)`/g),
+        ]) {
+          // `${…}` holds an expression, not prose: only what is typed
+          // between the holes counts — `${a.done}/${a.total}` writes no word.
+          const ecrit = litteral[1].replace(/\$\{[^}]*\}/g, '')
+          if (MOT.test(ecrit)) fautifs.push(`${chemin}: ${litteral[1].slice(0, 60)}`)
+        }
+      }
+    }
+    expect(fautifs).toEqual([])
+  })
 })

@@ -219,6 +219,12 @@ jamais emporté en silence.
 être cité hors du coffre, ou gardé exprès — et une pièce jointe supprimée par
 erreur ne se retrouve pas depuis la note qui ne la mentionne plus.
 
+**Les tags et les domaines s'entretiennent ici aussi.** Renommer un tag partout,
+fusionner deux domaines, répartir un domaine en trois : ce sont des réécritures
+sur tout le coffre, du même ordre que l'archivage. Les deux panneaux pendaient à
+la barre d'outils, entre « Nouvelle note » et l'enregistreur — un registre qui
+n'est pas le leur.
+
 ### Annuler
 
 Git reste le filet pour tout ce qui est ancien. Mais revenir sur un commit
@@ -248,6 +254,21 @@ annulation qui détruit est pire que pas d'annulation.
 Trois indicateurs visent directement l'éparpillement : **actions sans
 échéance**, **projets sans activité depuis N jours**, **notes rattachées à
 rien**.
+
+### La barre du haut
+
+Trois zones, et une règle pour chacune : à gauche ce qui déplace — précédent,
+suivant, le panneau latéral, « révéler la note », « Aller à » ; au milieu où
+l'on est — le coffre ouvert et le filtre par domaine ; à droite ce qu'on fait —
+nouvelle note, enregistrement, réglages.
+
+Deux choses n'y figurent que lorsqu'elles disent quelque chose : le chemin du
+coffre, quand aucun sélecteur ne porte déjà son nom, et la pastille
+« adaptateur factice », qui signale qu'aucun coffre réel n'est ouvert et que
+rien n'est écrit sur le disque.
+
+Les panneaux qui en pendent — nouvelle note, coffres, enregistrement — se
+ferment par Échap ou par un clic à côté, comme « Aller à ».
 
 ### Réunions
 
@@ -439,11 +460,20 @@ par fonctionnalité (modèles, moteur d'extraction, éditeur de code, seuils).
 |---|---|
 | `⌘⇧Espace` | capture rapide (global) |
 | `⌘\` | plier / déplier le panneau latéral |
+| `⌘K` `⌘O` | « Aller à » |
+| `⌘[` `⌘]` · `⌘←` `⌘→` | précédent, suivant — **sauf en train d'écrire** |
 | `/` | menu d'insertion, dans l'éditeur par blocs |
 | `⌥↑` `⌥↓` | déplacer la ligne (Source) ou le bloc (Édition) |
 | `⇧⌥↑` `⇧⌥↓` | dupliquer |
 | `⌘⇧K` | supprimer la ligne ou le bloc |
 | `⌘D` `⌘L` `⌘/` `⌘F` | occurrence suivante, ligne, commenter, rechercher (Source) |
+
+Les quatre touches de navigation sont **partagées** : `⌘[` et `⌘]` sortent et
+rentrent un élément de liste dans l'éditeur par blocs, indentent dans l'éditeur
+de source, et `⌘←` `⌘→` sont celles du système pour aller au début et à la fin
+de la ligne. Le curseur dans un champ ou une note, elles appartiennent à
+l'éditeur ; partout ailleurs, à la fenêtre. `⌘\`, `⌘K` et `⌘O`, que personne
+d'autre ne réclame, marchent partout.
 
 ---
 
@@ -466,6 +496,7 @@ vivre où tu veux.
 
 ## Pour aller plus loin
 
+- `CHANGELOG.md` — ce qui a changé, version par version.
 - `app/README.md` — organisation du code, règles de contribution, sécurité.
 - `ADR/` — onze décisions d'architecture, avec leurs raisons et ce qu'elles
   ferment.

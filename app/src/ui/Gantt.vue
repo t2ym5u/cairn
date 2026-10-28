@@ -79,7 +79,7 @@ function move(sens: -1 | 1) {
       :entities="entities"
       :echelle="echelle"
       :anchor="anchor"
-      :tout="whole"
+      :whole="whole"
       @choose="emit('choose', $event)"
     />
   </div>

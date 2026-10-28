@@ -74,7 +74,7 @@ function onKey(e: KeyboardEvent) {
 
     <div class="mt-2 flex items-center gap-2">
       <span class="text-xs text-faible">
-        {{ error ? '' : `Rangé dans ${FOLDER}/ et marqué « capture »` }}
+        {{ error ? '' : t('quickCapture.filed', { folder: FOLDER }) }}
       </span>
       <span v-if="error" class="min-w-0 flex-1 truncate text-xs text-erreur">{{
         error

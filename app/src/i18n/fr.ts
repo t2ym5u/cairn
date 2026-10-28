@@ -29,6 +29,9 @@ const fr: Messages = {
   'app.noNoteMatches': 'Aucune note ne correspond à « {target} ».',
   'app.cairn': 'Cairn',
   'app.settings': 'Réglages',
+  'app.mockAdapter': 'adaptateur factice',
+  'app.mockAdapterHint':
+    'Aucun coffre réel : les notes vivent en mémoire et rien n’est écrit sur le disque.',
   'areas.areas': 'Domaines',
   'areas.subtitle': 'Renommer, fusionner ou répartir un domaine sur tout le coffre',
   'areas.hint':
@@ -53,6 +56,7 @@ const fr: Messages = {
   'dashboard.overdueActions': 'Actions en retard',
   'dashboard.actionsWithoutDue': 'Actions sans échéance',
   'dashboard.noActiveProject': 'Aucun sujet actif.',
+  'dashboard.noAction': 'aucune action',
   'dashboard.activeProjectProgress': 'Avancement des sujets actifs',
   'dashboard.orphanNotes': 'Notes orphelines',
   'dashboard.dormantProjects': 'Sujets dormants',
@@ -116,6 +120,8 @@ const fr: Messages = {
   'search.and': 'et',
   'search.modifiedBetween': 'modifié entre',
   'search.search': 'Recherche',
+  'search.searching': 'Recherche…',
+  'search.results': '{n} résultat | {n} résultats',
   'search.hint': 'Saisis un terme ou choisis un filtre.',
   'search.tag': 'Tag',
   'search.allProjects': 'Tous les sujets',
@@ -184,9 +190,12 @@ const fr: Messages = {
   'tagManager.delete': 'Supprimer',
   'tagManager.tags': 'Tags',
   'tagManager.subtitle': 'Unifier les tags du coffre',
+  'tagManager.rename': 'Renommer',
+  'tagManager.merge': 'Fusionner',
   'tags.remove': 'Retirer',
   'tags.tag': '+ tag',
   'vaults.switch': 'Changer de coffre',
+  'vaults.untitled': 'Coffre',
   'vaults.scopeNote':
     "Les indicateurs portent sur le coffre ouvert. Ce qui vit dans un autre coffre n'y est pas compté.",
   'vaults.openAnother': '+ Ouvrir un autre coffre…',
@@ -321,6 +330,8 @@ const fr: Messages = {
   'theme.light': 'Clair',
   'theme.dark': 'Sombre',
   'theme.custom': 'Perso',
+  'settings.paletteLight': 'Claire',
+  'settings.paletteDark': 'Sombre',
   'error.demoFolderNotEmpty':
     'Ce dossier contient déjà des notes. Un coffre de démonstration ne peut être créé que dans un dossier vide : ses données sont inventées, et les mêler aux tiennes serait irréparable.',
   'error.invalidLanguageCode': 'Code langue invalide : {langue}',

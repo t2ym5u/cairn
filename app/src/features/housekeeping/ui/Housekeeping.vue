@@ -157,5 +157,12 @@ const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)
         </button>
       </template>
     </section>
+
+    <!--
+      Whatever else is vault-wide curation. The feature owns archiving and the
+      orphaned attachments; the host fills this in with the tag and domain
+      panels, which belong to the same page without belonging to this feature.
+    -->
+    <slot />
   </div>
 </template>

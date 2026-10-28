@@ -6,7 +6,16 @@ import { useT } from './i18n-context'
 
 const t = useT()
 
-const props = defineProps<{ entities: Entity[] }>()
+/**
+ * Two shapes, one body.
+ *
+ * `inline` renders the panel as a section of the Entretien page instead of a
+ * popover hanging off a toolbar button. Renaming, merging and deleting across
+ * the whole vault is curation — the same register as archiving dormant notes
+ * — not something one reaches for while writing a note, and the toolbar it
+ * used to sit in had run out of room.
+ */
+const props = defineProps<{ entities: Entity[]; inline?: boolean }>()
 const emit = defineEmits<{ rename: [depuis: string, vers: string] }>()
 
 const isOpen = ref(false)
@@ -43,9 +52,12 @@ function remove(tag: string) {
 </script>
 
 <template>
-  <div class="relative">
+  <section :class="inline ? 'mb-6 rounded-lg border border-bordure p-4' : 'relative'">
+    <h2 v-if="inline" class="mb-1 text-sm font-medium">{{ t('tagManager.tags') }}</h2>
+
     <button
       type="button"
+      v-else
       class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
       :title="t('tagManager.subtitle')"
       @click="isOpen = !isOpen"
@@ -54,8 +66,12 @@ function remove(tag: string) {
     </button>
 
     <div
-      v-if="isOpen"
-      class="absolute right-0 z-20 mt-1 max-h-96 w-80 overflow-y-auto rounded-lg border border-bordure bg-surface p-3 shadow-lg"
+      v-if="inline || isOpen"
+      :class="
+        inline
+          ? ''
+          : 'absolute right-0 z-20 mt-1 max-h-96 w-80 overflow-y-auto rounded-lg border border-bordure bg-surface p-3 shadow-lg'
+      "
     >
       <p class="mb-2 text-xs text-doux">
         {{ t('tagManager.mergeWarning') }}
@@ -83,7 +99,7 @@ function remove(tag: string) {
             class="rounded px-1.5 py-1 text-xs hover:bg-survol"
             @click="commit"
           >
-            {{ merged ? 'Fusionner' : 'Renommer' }}
+            {{ merged ? t('tagManager.merge') : t('tagManager.rename') }}
           </button>
           <button
             type="button"
@@ -106,5 +122,5 @@ function remove(tag: string) {
         </button>
       </div>
     </div>
-  </div>
+  </section>
 </template>

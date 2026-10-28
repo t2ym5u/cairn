@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { LABEL } from '../domain/creation'
 import { noteTemplates, type Template } from '../domain/templates'
 import { TYPES, type EntityType } from '../domain/types'
+import { useDismiss } from './dismiss'
 import { useT } from './i18n-context'
 
 const t = useT()
@@ -19,6 +20,8 @@ const title = ref('')
 const folder = ref('')
 const template = ref('')
 const field = ref<HTMLInputElement>()
+const host = ref<HTMLElement>()
+useDismiss(host, isOpen, () => (isOpen.value = false))
 
 const availableOnes = computed(() => noteTemplates(props.templates, type.value))
 
@@ -46,7 +49,7 @@ function commit() {
 </script>
 
 <template>
-  <div class="relative">
+  <div ref="host" class="relative">
     <button
       type="button"
       class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"

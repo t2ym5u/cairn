@@ -348,7 +348,49 @@ Fait :
 - hors paquet `.app` — donc en développement — macOS nomme l'application
   d'après son fichier exécutable, et celui-ci s'appelait « app », comme le
   paquet Cargo. Une cible `[[bin]]` le nomme `Cairn` ;
-- 789 tests.
+- **la barre d'outils tenait quinze contrôles et ne tenait pas dans la
+  fenêtre** : `minWidth` vaut 720 px, presque tout y était `shrink-0` et rien
+  ne passait à la ligne — à cette largeur le bouton des réglages et la pastille
+  sortaient par la droite, hors d'atteinte. Trois zones désormais (se
+  déplacer · où l'on est · ce qu'on fait), un `flex-wrap` comme filet, et deux
+  choses qui ne disaient rien de moins en disparaissant : la pastille
+  « Tauri », affichée à chaque lancement, et le chemin du coffre imprimé à
+  côté du sélecteur qui porte déjà son nom ;
+- **tags et domaines passent dans « Entretien »** : renommer un tag partout ou
+  répartir un domaine en trois sont des réécritures sur tout le coffre, pas des
+  gestes qu'on fait en écrivant une note. La vue qui archive et liste les
+  pièces jointes orphelines est leur place ; la fonctionnalité expose un
+  `<slot />`, le host le remplit ;
+- **trois props ne se liaient à rien** : `:view-active` sur un composant qui
+  déclare `vueActive`, `:unite` sur `unit`, `:tout` sur `whole`. Vue remet
+  l'attribut non réclamé à l'élément racine, `vue-tsc` l'autorise pour cette
+  raison même, et la prop reste `undefined` — la barre latérale ne marquait
+  jamais la vue ouverte, le tableau de bord n'écrivait pas le « j » après un
+  âge, et la case « sujets clos » du Gantt ne dessinait rien. Un test les lie
+  désormais, comme il lie déjà les `ref=""` ;
+- **treize libellés vivaient dans une moustache**, répartis sur huit écrans,
+  donc en français dans l'interface anglaise : « Enregistrer », « Extraire »,
+  « Fusionner », « Recherche… », « {n} résultats », « Claire », « adaptateur
+  factice », « aucune action », et la phrase entière de la capture rapide. Les deux filets d'i18n écartaient
+  `{{ … }}` comme « du code, pas du texte affiché » — moitié vrai, et l'autre
+  moitié exactement à l'envers. Le troisième filet dit la règle plus simple :
+  **une moustache n'affiche pas de prose** ;
+- **un panneau se ferme comme tous les panneaux** : Échap, ou un clic à côté.
+  « Aller à » le faisait depuis toujours ; les quatre panneaux de la barre ne
+  se fermaient qu'en repressant leur propre bouton, donc deux pouvaient se
+  superposer et rester posés sur la page ;
+- **⌘[ et ⌘← étaient pris, pas partagés** : un raccourci de fenêtre est posé
+  sur `window`, donc il se déclenche *après* celui qui avait le focus — et ni
+  CodeMirror ni ProseMirror n'arrêtent l'événement, ils se contentent d'un
+  `preventDefault()`. Milkdown lie `Mod-[` et `Mod-]` à sortir et rentrer un
+  élément de liste, donc dans l'éditeur par blocs — le mode par défaut —
+  indenter une liste remontait aussi l'historique. ⌘← et ⌘→ étaient pires :
+  rien dans l'application ne les réclame, ce sont ceux du système, et le
+  `preventDefault()` de la navigation annulait le déplacement du curseur dans
+  **tous** les champs. Les quatre reviennent à qui tient le curseur ; ⌘\ et
+  ⌘K restent à la fenêtre, parce qu'aucun éditeur ne les demande et que la
+  palette se veut justement depuis une note ;
+- 804 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.

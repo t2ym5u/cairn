@@ -92,7 +92,7 @@ const dormantOnes = computed(() =>
       <Tuile
         :label="t('dashboard.averageAge')"
         :value="kpi.meanAgeOfOpenActions"
-        :unite="t('dashboard.dayUnit')"
+        :unit="t('dashboard.dayUnit')"
       />
       <Tuile :label="t('dashboard.decisions')" :value="kpi.decisions" />
       <Tuile
@@ -135,7 +135,7 @@ const dormantOnes = computed(() =>
               {{ a.project.title }}
             </button>
             <span class="text-xs tabular-nums text-doux">
-              {{ a.ratio === null ? 'aucune action' : `${a.done}/${a.total}` }}
+              {{ a.ratio === null ? t('dashboard.noAction') : `${a.done}/${a.total}` }}
             </span>
           </div>
           <div

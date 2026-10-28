@@ -5,6 +5,8 @@ import type { Messages } from '../../../domain/i18n'
 
 const en: Messages = {
   'audio.noInput': 'No audio input detected.',
+  'audio.record': 'Record',
+  'audio.stop': 'Stop {duration}',
   'audio.startRecording': 'Start recording',
   'audio.inputLevel': 'input level',
   'audio.deviceHint':

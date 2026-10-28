@@ -271,7 +271,7 @@ const field =
                 :class="settings.baseCustom === b ? 'bg-actif' : 'hover:bg-survol'"
                 @click="set('baseCustom', b)"
               >
-                {{ b === 'clair' ? 'Claire' : 'Sombre' }}
+                {{ t(b === 'clair' ? 'settings.paletteLight' : 'settings.paletteDark') }}
               </button>
             </div>
           </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
 import type { AudioPort, CaptureState, Device } from '../../../ports'
+import { useDismiss } from '../../../ui/dismiss'
 import { useT } from '../../../ui/i18n-context'
 
 const t = useT()
@@ -9,6 +10,8 @@ const props = defineProps<{ audio: AudioPort }>()
 const emit = defineEmits<{ finished: [path: string] }>()
 
 const isOpen = ref(false)
+const host = ref<HTMLElement>()
+useDismiss(host, isOpen, () => (isOpen.value = false))
 const devices = ref<Device[]>([])
 const chosen = ref<string[]>([])
 const state = ref<CaptureState>({ enCours: false, duration: 0, level: 0 })
@@ -66,7 +69,7 @@ onBeforeUnmount(() => clearInterval(pulse))
 </script>
 
 <template>
-  <div class="relative">
+  <div ref="host" class="relative">
     <button
       type="button"
       class="flex items-center gap-1.5 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
@@ -77,7 +80,11 @@ onBeforeUnmount(() => clearInterval(pulse))
         class="inline-block h-2 w-2 rounded-full"
         :class="state.enCours ? 'animate-pulse bg-erreur-plein' : 'bg-faible'"
       />
-      {{ state.enCours ? `Arrêter ${mmss(state.duration)}` : 'Enregistrer' }}
+      {{
+        state.enCours
+          ? t('audio.stop', { duration: mmss(state.duration) })
+          : t('audio.record')
+      }}
     </button>
 
     <div

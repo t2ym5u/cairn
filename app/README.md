@@ -62,6 +62,8 @@ src/
 │   ├── index.ts        le registre
 │   └── transcription/  feature.ts + domain/ + adapters/ + ui/
 └── ui/          composants Vue du host
+    ├── dismiss.ts      fermer un panneau : Échap, ou un clic à côté
+    └── typing.ts       le curseur est-il dans un champ — voir « Raccourcis »
 ```
 
 **Deux découpages, pas un.** Le noyau — coffre, index, frontmatter, vues —
@@ -173,11 +175,11 @@ irréversible une fois commité.
 
 ## Réglages
 
-`domain/reglages.ts` porte le schéma, les défauts et la validation champ par
+`domain/settings.ts` porte le schéma, les défauts et la validation champ par
 champ : une configuration partielle est complétée, une valeur hors liste
 retombe sur son défaut, une configuration corrompue ne bloque jamais le
 démarrage. Les composants les reçoivent par injection
-(`ui/reglages-contexte.ts`), et les adaptateurs y lisent les chemins de modèles
+(`ui/settings-context.ts`), et les adaptateurs y lisent les chemins de modèles
 plutôt que d'entretenir leurs propres clés.
 
 Le thème a **quatre états** : « système » ne pose aucun attribut et laisse
@@ -210,14 +212,27 @@ Calqués sur Visual Studio Code, désactivables dans les réglages.
 | `⌘D`          | occurrence suivante   | —                    |
 | `⌘L`          | sélectionner la ligne | —                    |
 | `⌘/`          | commenter             | —                    |
-| `⌘]` / `⌘[`   | indenter              | —                    |
+| `⌘]` / `⌘[`   | indenter              | sortir / rentrer     |
 | `⌘F`          | rechercher            | —                    |
 
 La transposition est volontaire : VS Code déplace des **lignes**, l'éditeur par
-blocs manipule des **blocs** (`ui/milkdown/commandes-blocs.ts`). Déplacer une
+blocs manipule des **blocs** (`ui/milkdown/block-commands.ts`). Déplacer une
 ligne au milieu d'une liste n'aurait pas de sens dans un document structuré.
 Les commandes sont inertes aux extrémités du document plutôt que d'avaler la
 touche — c'est testé.
+
+### Ce que la fenêtre garde, et ce qu'elle rend
+
+Un raccourci de fenêtre est posé sur `window` : il se déclenche **après** celui
+qui avait le focus, et ni CodeMirror ni ProseMirror n'arrêtent l'événement en
+remontant — ils se contentent d'un `preventDefault()`. Une touche que les deux
+réclament s'exécutait donc deux fois.
+
+`ui/typing.ts` tranche. `⌘[` `⌘]` `⌘←` `⌘→` reviennent à qui tient le curseur :
+les deux premières sont dans le tableau ci-dessus **et** liées par Milkdown,
+les deux autres sont celles du système pour aller au début et à la fin de la
+ligne. `⌘\`, `⌘K` et `⌘O` restent à la fenêtre, parce qu'aucun éditeur ne les
+demande et que « Aller à » se veut justement depuis une note.
 
 ## Fidélité de l'éditeur par blocs
 
@@ -227,7 +242,7 @@ clôtures ` ```hub ` et ` ```ts run `, wikilinks, cases à cocher, et surtout la
 **stabilité** — un second aller-retour ne doit plus rien modifier.
 
 Deux correctifs, séparés selon leur espérance de vie (ADR-0009) :
-`milkdown/cloture-meta.ts` est une rustine appelée à disparaître,
+`milkdown/fence-meta.ts` est une rustine appelée à disparaître,
 `milkdown/wikilink.ts` est une fonctionnalité durable.
 
 **Toute construction nouvelle doit entrer dans le document du test avant

@@ -11,6 +11,8 @@ const fr: Messages = {
   'extraction.actionsAndDecisions': 'Actions et décisions',
   'extraction.alreadyCreated': '· déjà créée',
   'extraction.dismiss': 'Ignorer',
+  'extraction.extract': 'Extraire',
+  'extraction.extracting': 'Extraction…',
   'extraction.reviewHint':
     'Relis avant de créer. Les entités créées entrent dans les indicateurs et pointent vers cette réunion.',
   'extraction.createEntities': 'Créer {n} entité | Créer {n} entités',

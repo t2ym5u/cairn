@@ -6,6 +6,8 @@ import type { Messages } from '../../../domain/i18n'
 const en: Messages = {
   'extraction.actionsAndDecisions': 'Actions and decisions',
   'extraction.alreadyCreated': '· already created',
+  'extraction.extract': 'Extract',
+  'extraction.extracting': 'Extracting…',
   'extraction.dismiss': 'Dismiss',
   'extraction.reviewHint':
     'Review before creating. Created entities enter the indicators and point back to this meeting.',

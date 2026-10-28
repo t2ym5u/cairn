@@ -5,6 +5,7 @@ import type { Messages } from '../../../domain/i18n'
 
 const en: Messages = {
   'quickCapture.capture': 'Capture',
+  'quickCapture.filed': 'Filed under {folder}/ and tagged “capture”',
   'quickCapture.placeholder':
     'Jot something down… (Enter to capture, Shift+Enter for a new line)',
   'quickCapture.label': 'Quick capture',

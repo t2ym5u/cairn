@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { Vault } from '../domain/settings'
+import { useDismiss } from './dismiss'
 import { useT } from './i18n-context'
 
 const t = useT()
@@ -9,6 +10,8 @@ const props = defineProps<{ vaults: Vault[]; active: string }>()
 const emit = defineEmits<{ open: [id: string]; add: [] }>()
 
 const deplie = ref(false)
+const host = ref<HTMLElement>()
+useDismiss(host, deplie, () => (deplie.value = false))
 
 /* The menu closes at the same time as it acts: naming both gestures avoids
  * a multi-statement expression in the template. */
@@ -26,14 +29,14 @@ const current = computed(() => props.vaults.find((c) => c.id === props.active))
 </script>
 
 <template>
-  <div class="relative shrink-0">
+  <div ref="host" class="relative shrink-0">
     <button
       type="button"
       class="flex items-center gap-1.5 rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol"
       :title="t('vaults.switch')"
       @click="deplie = !deplie"
     >
-      <span class="max-w-32 truncate">{{ current?.name ?? 'Vault' }}</span>
+      <span class="max-w-32 truncate">{{ current?.name ?? t('vaults.untitled') }}</span>
       <span class="text-faible">⌄</span>
     </button>
 
