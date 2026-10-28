@@ -54,20 +54,34 @@ les faire toutes, et de les faire après celles qui ouvrent le modèle.
 
 | Demande | Coût | Verdict |
 |---|---|---|
-| « Aller à » — une palette | faible | à faire en premier |
 | Une note créée s'ouvre en Édition | très faible | à faire |
 | Autre chose que des sujets | nul à élevé selon l'option | **la plus importante** |
 | ~~Variables de note éditables~~ | faible | **fait** le 28/10 |
 | ~~Variables partagées entre cellules~~ | moyen | **fait** le 28/10 |
+| ~~« Aller à » — une palette~~ | faible | **fait** le 28/10 |
+| ~~Navigation par dossier, en arbre~~ | faible | **fait** le 28/10 |
+| Point d'entrée vers les applications dédiées | faible à moyen | ouvert ; voir plus bas |
 | Un panneau de droite | moyen | à faire, son contenu est déjà écrit |
 | Deux notes côte à côte | moyen | après le panneau de droite |
 | Milkdown à jour, et quatre greffons | faible | à faire ; « tous les greffons », non |
 | Une mise en page à la Trilium | élevé | à découper en trois, deux sont faciles |
 
-### « Aller à » : une palette
+### « Aller à » : une palette — fait le 28/10
 
 Le bouton de Trilium, le sélecteur rapide d'Obsidian, le ⌘P de VS Code. La
-même idée : on tape trois lettres, on arrive.
+même idée : on tape trois lettres, on arrive. ⌘K ou ⌘O, plus le bouton « ⌕ »
+de l'en-tête.
+
+Ce que l'écriture a appris : le classement **est** la fonctionnalité, parce
+qu'une sous-suite correspond à beaucoup trop de choses. Deux parcours
+gloutons, l'un par la gauche et l'autre par la droite, tous deux notés, le
+meilleur gardé — le cas qui l'a imposé est `ors` contre « Refonte ORS », où
+le parcours par la gauche prend le `o` de « Refonte » et se disperse. Pas de
+recherche exhaustive : plusieurs millions de cases par frappe sur cinq mille
+notes, pour un classement indiscernable.
+
+Reste ouvert : **les commandes**. Elles attendent que le registre porte un
+emplacement pour elles.
 
 Ce qui existe déjà : la barre latérale a un champ de filtre, et `Recherche`
 est une vue complète avec recherche sémantique. Les deux demandent d'aller
@@ -137,9 +151,13 @@ il est dans la navigation.
 | B. Navigation par dossier | un arbre de dossiers dans la barre latérale, à côté des types | faible | aucun — le format ne bouge pas |
 | C. Types déclarés par le coffre | `TYPES` cesse d'être fermé | élevé | celui d'ADR-0014 |
 
-**B est à faire.** `existingFolders()` est déjà écrit et testé ; il manque un
-arbre et une sélection. Le format ne bouge pas, Obsidian ouvre toujours le
-coffre, et « où est ma documentation ORS ? » se répond d'un clic.
+**B : fait le 28/10** — et la prémisse était plus fausse encore que dit ici.
+Le groupement par dossier **existait** ; il était seulement plat, si bien que
+`documentation/ors` et `documentation/crm` se suivaient comme deux titres
+sans rapport et que `documentation` n'était rien qu'on puisse plier. C'est
+maintenant un arbre, le compte d'un titre étant ce qu'il y a dessous. Le
+format ne bouge pas, Obsidian ouvre toujours le coffre, et « où est ma
+documentation ORS ? » se répond d'un clic.
 
 **C est à instruire, pas à décider sur un coup de tête.** Ouvrir `TYPES`,
 c'est : `Project`, `Action`, `Meeting` et `Decision` cessent d'être des
@@ -157,6 +175,59 @@ et aucun statut. Une journée, et la promesse est intacte — six types fermés
 ou sept, le modèle refuse toujours. À ne prendre que si B ne suffit pas : si
 une deuxième demande du même genre arrive (« et les comptes rendus de
 veille ? »), alors c'est C qu'il faut instruire, avec son ADR.
+
+### Cairn comme point d'entrée vers les applications dédiées
+
+Demandé le 28/10 : *Cairn peut-il devenir le point d'entrée de toutes mes
+actions — analyses de PO, suivi, dépôts d'une autre équipe, documents,
+graphiques, schémas ?*
+
+Oui, et c'est exactement ce qu'ADR-0014 a décidé. Mais « point d'entrée » veut
+dire trois choses différentes, qui ne coûtent pas la même chose.
+
+**1. Ouvrir un fichier dans son application native — fait.** Le chemin sous le
+titre d'une note l'ouvre, « Finder » le révèle, et la convention des schémas
+est déjà écrite : garder la source à côté de son export, afficher l'export,
+ouvrir la source d'un clic. Un `.drawio`, un `.xlsx`, un `.sketch` s'ouvrent
+là où ils s'éditent.
+
+**2. Ouvrir une adresse — réparé le 28/10, et c'était cassé.** `ouvrirUrl`
+existait sans aucun appelant ; un lien vers un ticket quittait Cairn au lieu
+de l'ouvrir. Il reste une limite nommée : la portée Tauri autorise `http`,
+`https`, `mailto`, `tel`, plus `vscode` et `cursor` ajoutés explicitement. Un
+schéma d'application de plus — `slack://`, `obsidian://`, `figma://` — demande
+une ligne dans les capacités et une recompilation. C'est le prix assumé, le
+même que pour les hôtes de calendrier : une liste nommée vaut mieux qu'une
+ouverture au tout-venant.
+
+**3. Faire pendre ces liens à une note typée — c'est là qu'est le produit.**
+Un lien dans le corps d'une note marche déjà. Ce qui manque, c'est qu'il soit
+une *propriété*, donc interrogeable : aujourd'hui `repo:` est le seul champ de
+ce genre, réservé aux sujets, et limité à un dépôt de code.
+
+| Option | Ce que ça donne | Coût | Risque |
+|---|---|---|---|
+| A. Des liens dans le corps | marche aujourd'hui | nul | rien n'est interrogeable, rien n'est au même endroit d'une note à l'autre |
+| B. Un champ `liens:` sur toute note | une liste nom → adresse, affichée en haut, filtrable par un bloc `hub` | faible | le fourre-tout, si on n'en nomme pas les entrées |
+| C. Des cibles déclarées par le coffre | `jira: ORS-128` se résout en adresse par un gabarit réglé une fois | moyen | il faut une syntaxe et un endroit pour la régler |
+
+**B est la bonne marche suivante**, et elle est petite : un contrôle de plus
+dans `Properties.vue`, de la même famille que celui des variables — des
+lignes nom/valeur, le nom étant un libellé et la valeur une adresse. Ça rend
+possible « tous mes tableaux de bord », « le Confluence de ce sujet », et ça
+se range dans le frontmatter, donc Obsidian le lit.
+
+**C est ce qui rend l'ensemble supportable** le jour où il y a quarante
+notes : on ne recopie pas `https://jira.example.com/browse/` quarante fois,
+on écrit `jira: ORS-128` et un gabarit de coffre fait le reste. Mais C sans
+B n'a pas de sens, et B seul rend déjà service. À faire dans cet ordre.
+
+**Ce qu'il ne faut pas faire : afficher ces applications dans Cairn.** Ni
+iframe, ni vue web intégrée, ni client Jira maison. La CSP les interdit
+aujourd'hui (`default-src 'self'`) et c'est une bonne chose : le jour où
+Cairn affiche Jira, il devient un navigateur mal écrit, et le pari du produit
+— la structure portée par le modèle de données — est remplacé par la course à
+l'intégration. Le point d'entrée *lance* ; il n'absorbe pas.
 
 ### Exécuter du code et avoir des variables en Aperçu
 

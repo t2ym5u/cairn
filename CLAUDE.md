@@ -306,7 +306,14 @@ Fait :
   enregistré dans le coffre — ces valeurs vivent le temps où la note reste
   ouverte (la ROADMAP laissait le choix ouvert ; c'est la sérialisation
   explicite, pas un processus persistant) ;
-- 688 tests.
+- **« Aller à »** (⌘K) : une palette qui classe le coffre sur une sous-suite,
+  deux parcours gloutons notés et le meilleur gardé ;
+- **barre latérale navigable** : les dossiers forment un arbre et non plus une
+  liste plate, les vues portent une icône, se plient et se cachent une à une ;
+- **un lien vers l'extérieur est remis au système**, jamais suivi par la vue
+  web — il remplaçait Cairn par la page, sans retour ; `ouvrirUrl` existait
+  depuis toujours sans aucun appelant ;
+- 724 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.
