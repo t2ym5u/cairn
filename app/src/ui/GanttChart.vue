@@ -98,7 +98,8 @@ const tooltip = (l: (typeof diagramme.value.rows)[number]) => {
         <div class="flex border-b border-bordure bg-surface">
           <div class="w-56 shrink-0 border-r border-bordure px-3 py-1.5">
             <span class="font-mono text-xs text-faible">
-              {{ diagramme.rows.length }} ligne{{ diagramme.rows.length > 1 ? 's' : '' }}
+              {{ diagramme.rows.length }}
+              ligne{{ diagramme.rows.length > 1 ? 's' : '' }}
             </span>
           </div>
           <div class="flex" :style="{ width: totalWidth }">
@@ -135,7 +136,9 @@ const tooltip = (l: (typeof diagramme.value.rows)[number]) => {
                 l.level === 0 ? 'font-medium' : 'text-doux',
                 l.finished ? 'line-through opacity-60' : '',
               ]"
-              >{{ l.entity.title }}</span
+              >{{
+                l.entity.title
+              }}</span
             >
           </button>
 
@@ -247,7 +250,8 @@ const tooltip = (l: (typeof diagramme.value.rows)[number]) => {
       </span>
       <span class="flex items-center gap-1.5">
         <span class="font-mono"
-          >{{ dateOf(0) }} → {{ dateOf(diagramme.dayCount - 1) }}</span
+          >{{ dateOf(0) }}
+          → {{ dateOf(diagramme.dayCount - 1) }}</span
         >
       </span>
     </p>

@@ -15,8 +15,7 @@ const fr: Messages = {
   'transcription.french': 'français',
   'transcription.identifyingSpeakers': 'Identification des intervenants…',
   'transcription.speakers': 'intervenants',
-  'transcription.openRecording':
-    "Ouvrir l'enregistrement dans l'application par défaut",
+  'transcription.openRecording': "Ouvrir l'enregistrement dans l'application par défaut",
   'transcription.transcribe': 'Transcrire',
   'transcription.transcribeAgain': 'Retranscrire',
   'transcription.voicesIdentified':

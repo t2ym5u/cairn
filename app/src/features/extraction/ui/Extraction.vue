@@ -112,7 +112,7 @@ function create() {
     <pre
       v-if="error"
       class="mt-3 whitespace-pre-wrap rounded-md bg-alerte-fond p-3 font-sans text-xs text-alerte"
-      >{{ error }}</pre>
+    >{{ error }}</pre>
 
     <div v-if="drafts.length" class="mt-4 border-t border-bordure pt-3">
       <p class="mb-2 text-xs text-doux">
@@ -129,7 +129,7 @@ function create() {
               class="mt-1 shrink-0"
               :checked="selected.has(i)"
               @change="toggle(i)"
-            />
+            >
             <span class="min-w-0 flex-1">
               <span class="block text-sm">{{ e.title }}</span>
               <span class="block text-xs text-faible">
@@ -143,7 +143,8 @@ function create() {
                 <template v-if="e.genre === 'decision' && e.choice">
                   · {{ e.choice }}
                 </template>
-                <template v-if="e.already"> {{ t('extraction.alreadyCreated') }}</template>
+                <template v-if="e.already">
+                {{ t('extraction.alreadyCreated') }}</template>
               </span>
             </span>
           </label>

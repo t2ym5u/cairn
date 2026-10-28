@@ -137,9 +137,7 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
                 </button>
               </template>
 
-              <template
-                v-if="current.step === 'orphans' || current.step === 'inbox'"
-              >
+              <template v-if="current.step === 'orphans' || current.step === 'inbox'">
                 <select
                   :class="champ"
                   value=""
@@ -163,10 +161,7 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
                 >
                   {{ t('review.today') }}
                 </button>
-                <button
-                  :class="button"
-                  @click="emit('regler', e.id, { due: inAWeek() })"
-                >
+                <button :class="button" @click="emit('regler', e.id, { due: inAWeek() })">
                   {{ t('review.thisWeek') }}
                 </button>
                 <input
@@ -177,7 +172,7 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
                       due: ($event.target as HTMLInputElement).value,
                     })
                   "
-                />
+                >
                 <button
                   :class="button"
                   @click="emit('regler', e.id, { status: 'annule' })"

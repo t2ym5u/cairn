@@ -259,7 +259,7 @@ const toggle = (key: string) => {
         type="search"
         :placeholder="t('sidebar.filter')"
         class="w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
-      />
+      >
 
       <div class="mt-2 flex rounded-md border border-forte">
         <button
@@ -349,7 +349,9 @@ const toggle = (key: string) => {
             <span
               v-if="tri !== 'titre'"
               class="shrink-0 font-mono text-[10px] text-faible"
-              >{{ String((e as never)[tri] ?? '—').slice(0, 10) }}</span
+              >{{
+                String((e as never)[tri] ?? '—').slice(0, 10)
+              }}</span
             >
           </button>
         </section>

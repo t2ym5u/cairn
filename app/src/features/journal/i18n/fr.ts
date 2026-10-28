@@ -14,8 +14,7 @@ const fr: Messages = {
   'journal.openInFinder': 'Ouvrir le fichier dans le Finder',
   'journal.reload': 'Recharger',
   'journal.revealFile': 'Révéler le fichier',
-  'journal.empty':
-    "Rien encore. Aucune opération de ce genre n'a été faite.",
+  'journal.empty': "Rien encore. Aucune opération de ce genre n'a été faite.",
   'journal.label': 'Journal des opérations',
   'journal.description':
     'Consigne ce que Cairn écrit au-delà de la note éditée : renommages, fusions de tags, créations en lot.',

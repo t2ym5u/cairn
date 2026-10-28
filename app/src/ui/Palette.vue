@@ -72,7 +72,7 @@ function onKey(e: KeyboardEvent) {
         type="text"
         class="shrink-0 border-b border-bordure bg-transparent px-4 py-3 text-sm outline-none"
         :placeholder="t('palette.placeholder')"
-      />
+      >
 
       <p v-if="!hits.length" class="px-4 py-6 text-center text-sm text-doux">
         {{ t('palette.nothing') }}
@@ -96,7 +96,9 @@ function onKey(e: KeyboardEvent) {
                   v-for="(m, k) in h.chunks"
                   :key="k"
                   :class="m.trouve ? 'font-semibold text-lien' : ''"
-                  >{{ m.text }}</span
+                  >{{
+                    m.text
+                  }}</span
                 >
               </template>
               <template v-else>{{ h.entity.title }}</template>
@@ -108,7 +110,9 @@ function onKey(e: KeyboardEvent) {
                   v-for="(m, k) in h.chunks"
                   :key="k"
                   :class="m.trouve ? 'font-semibold text-lien' : ''"
-                  >{{ m.text }}</span
+                  >{{
+                    m.text
+                  }}</span
                 >
               </template>
               <template v-else>{{ folderOf(h.entity.id) }}</template>

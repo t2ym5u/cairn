@@ -79,7 +79,7 @@ const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)
               class="shrink-0"
               :checked="keptIds.has(e.id)"
               @change="keptIds = toggle(keptIds, e.id)"
-            />
+            >
             <span class="min-w-0 flex-1 truncate text-sm">{{ e.title }}</span>
             <span class="shrink-0 font-mono text-xs text-faible">
               {{ e.modified.slice(0, 10) }}
@@ -139,7 +139,7 @@ const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)
                 class="shrink-0"
                 :checked="keptOrphans.has(f)"
                 @change="keptOrphans = toggle(keptOrphans, f)"
-              />
+              >
               <span class="min-w-0 flex-1 truncate font-mono text-xs">{{ f }}</span>
             </label>
           </li>

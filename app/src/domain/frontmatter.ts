@@ -146,7 +146,6 @@ function build(
   content: string,
   timestamp: string,
 ): Entity {
-
   const rawType = String(d.type ?? 'note')
   const type: EntityType = (TYPES as readonly string[]).includes(rawType)
     ? (rawType as EntityType)

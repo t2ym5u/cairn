@@ -81,7 +81,7 @@ function commit() {
         class="w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
         @keydown.enter="commit"
         @keydown.esc="isOpen = false"
-      />
+      >
 
       <input
         v-model="folder"
@@ -91,7 +91,7 @@ function commit() {
         class="mt-2 w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-faible focus:border-focus"
         @keydown.enter="commit"
         @keydown.esc="isOpen = false"
-      />
+      >
       <datalist id="dossiers-coffre">
         <option v-for="d in folders" :key="d" :value="d" />
       </datalist>

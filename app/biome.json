@@ -8,7 +8,8 @@
       "!!**/dist",
       "!!**/src-tauri/target",
       "!!**/src-tauri/gen",
-      "!**/style.css"
+      "!**/style.css",
+      "!**/*.svg"
     ]
   },
   "formatter": {
@@ -60,5 +61,11 @@
         }
       }
     }
-  ]
+  ],
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": {
+      "enabled": true
+    }
+  }
 }

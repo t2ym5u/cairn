@@ -128,6 +128,6 @@ async function startIndexing() {
     <pre
       v-if="error"
       class="mt-2 whitespace-pre-wrap rounded-md bg-alerte-fond p-2 font-sans text-xs text-alerte"
-      >{{ error }}</pre>
+    >{{ error }}</pre>
   </div>
 </template>

@@ -61,7 +61,7 @@ function onEnter() {
         @keydown.enter.prevent="add(typed)"
         @keydown.delete="onEnter"
         @keydown.esc="typed = ''"
-      />
+      >
       <ul
         v-if="suggestions.length"
         class="absolute z-30 mt-1 w-40 rounded-md border border-bordure bg-surface py-1 shadow-lg"

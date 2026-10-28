@@ -140,7 +140,11 @@ export function banner(e: Entity, ctx: BannerContext): Mention[] {
 
   if (isDecision(e)) {
     if (e.meeting) {
-      out.push({ cle: 'banner.fromMeeting', params: { reunion: e.meeting }, ton: 'calme' })
+      out.push({
+        cle: 'banner.fromMeeting',
+        params: { reunion: e.meeting },
+        ton: 'calme',
+      })
     }
     if (!e.consequences?.trim()) {
       out.push({ cle: 'banner.noConsequences', params: {}, ton: 'information' })

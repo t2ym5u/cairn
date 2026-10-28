@@ -133,7 +133,7 @@ async function run() {
       <pre
         v-if="result.stderr.trim()"
         class="overflow-x-auto p-3 font-mono text-xs text-erreur"
-        >{{ result.stderr.trim() }}</pre>
+      >{{ result.stderr.trim() }}</pre>
       <p class="px-3 pb-2 text-xs text-faible">
         code {{ result.code }} · {{ result.duration }} ms
       </p>

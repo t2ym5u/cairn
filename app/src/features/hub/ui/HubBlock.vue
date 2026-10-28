@@ -154,7 +154,9 @@ const part = (v: number): number => {
           v-for="(n, i) in JOURS"
           :key="n"
           class="px-1 text-xs font-medium uppercase text-doux"
-          >{{ t(`day.${i}`) }}</span
+          >{{
+            t(`day.${i}`)
+          }}</span
         >
       </div>
       <div class="grid grid-cols-7 gap-1">
@@ -194,9 +196,7 @@ const part = (v: number): number => {
           <h4
             class="mb-1.5 flex items-baseline gap-1.5 text-xs font-semibold uppercase tracking-wide text-doux"
           >
-            <span class="min-w-0 flex-1 truncate">{{
-              c.value || t('hub.noValue')
-            }}</span>
+            <span class="min-w-0 flex-1 truncate">{{ c.value || t('hub.noValue') }}</span>
             <span class="font-normal tabular-nums text-faible">{{
               c.entities.length
             }}</span>

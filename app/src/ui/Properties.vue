@@ -219,7 +219,7 @@ const fieldClass =
           :value="text(c.key).slice(0, 10)"
           :class="fieldClass"
           @change="set(c.key, ($event.target as HTMLInputElement).value)"
-        />
+        >
 
         <select
           v-else-if="c.controle === 'reference'"
@@ -254,7 +254,9 @@ const fieldClass =
           >
             <option value="">{{ t('properties.add') }}</option>
             <option
-              v-for="e in candidates(c.target!).filter((x) => !list(c.key).includes(x.id))"
+              v-for="e in candidates(c.target!).filter(
+                (x) => !list(c.key).includes(x.id),
+              )"
               :key="e.id"
               :value="e.id"
             >
@@ -265,14 +267,18 @@ const fieldClass =
 
         <div v-else-if="c.controle === 'jalons'" class="py-0.5">
           <ul v-if="milestoneRows.length" class="mb-1 space-y-1">
-            <li v-for="(j, i) in milestoneRows" :key="i" class="flex items-center gap-1.5">
+            <li
+              v-for="(j, i) in milestoneRows"
+              :key="i"
+              class="flex items-center gap-1.5"
+            >
               <input
                 type="checkbox"
                 class="shrink-0"
                 :checked="j.reached"
                 :title="t(j.reached ? 'properties.reached' : 'properties.notReached')"
                 @change="toggleMilestone(i, $event)"
-              />
+              >
               <input
                 type="text"
                 :value="j.title"
@@ -283,13 +289,13 @@ const fieldClass =
                   enterMilestone(i, { title: ($event.target as HTMLInputElement).value })
                 "
                 @change="commitMilestones"
-              />
+              >
               <input
                 type="date"
                 :value="j.due ?? ''"
                 :class="`${fieldClass} w-32 shrink-0`"
                 @change="enterDue(i, $event)"
-              />
+              >
               <button
                 class="shrink-0 rounded px-1 py-0.5 text-xs text-faible hover:bg-erreur-fond hover:text-erreur"
                 :title="t('properties.removeMilestone')"
@@ -320,7 +326,7 @@ const fieldClass =
                 :placeholder="t('properties.variableName')"
                 :class="`${fieldClass} w-28 shrink-0 font-mono`"
                 @change="enterVariableName(String(name), $event)"
-              />
+              >
               <span class="shrink-0 text-xs text-faible">=</span>
               <input
                 type="text"
@@ -328,7 +334,7 @@ const fieldClass =
                 :placeholder="t('properties.variableValue')"
                 :class="`${fieldClass} min-w-0 flex-1 font-mono`"
                 @change="enterVariableValue(String(name), $event)"
-              />
+              >
               <button
                 class="shrink-0 rounded px-1 py-0.5 text-xs text-faible hover:bg-erreur-fond hover:text-erreur"
                 :title="t('properties.removeVariable')"
@@ -356,7 +362,7 @@ const fieldClass =
           :class="fieldClass"
           placeholder="—"
           @change="set(c.key, ($event.target as HTMLInputElement).value)"
-        />
+        >
       </dd>
     </template>
 
@@ -373,7 +379,9 @@ const fieldClass =
               v-if="l.reached !== undefined"
               class="shrink-0 text-xs"
               :class="l.reached ? 'text-succes' : 'text-faible'"
-              >{{ l.reached ? '☑' : '☐' }}</span
+              >{{
+                l.reached ? '☑' : '☐'
+              }}</span
             >
             <span :class="l.reached ? 'text-doux line-through' : ''">{{ l.text }}</span>
           </li>

@@ -1237,7 +1237,9 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         <span
           class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
           :class="natif ? 'bg-succes-fond text-succes' : 'bg-actif text-texte'"
-          >{{ natif ? 'Tauri' : 'adaptateur factice' }}</span
+          >{{
+            natif ? 'Tauri' : 'adaptateur factice'
+          }}</span
         >
       </header>
 

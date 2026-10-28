@@ -97,12 +97,14 @@ onBeforeUnmount(() => clearInterval(pulse))
         :key="p.id"
         class="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-survol"
       >
-        <input type="checkbox" :checked="chosen.includes(p.id)" @change="toggle(p.id)" />
+        <input type="checkbox" :checked="chosen.includes(p.id)" @change="toggle(p.id)">
         <span class="min-w-0 flex-1 truncate">{{ p.name }}</span>
         <span
           v-if="p.sonSysteme"
           class="shrink-0 rounded bg-actif px-1.5 py-0.5 text-xs text-doux"
-          >{{ t('audio.systemAudio') }}</span
+          >{{
+            t('audio.systemAudio')
+          }}</span
         >
       </label>
 

@@ -10,8 +10,7 @@ const en: Messages = {
   'journal.openInFinder': 'Open the file in Finder',
   'journal.reload': 'Reload',
   'journal.revealFile': 'Reveal the file',
-  'journal.empty':
-    'Nothing yet. No operation of this kind has been performed.',
+  'journal.empty': 'Nothing yet. No operation of this kind has been performed.',
   'journal.label': 'Operation log',
   'journal.description':
     'Records what Cairn writes beyond the note being edited: renames, tag merges, bulk creations.',

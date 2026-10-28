@@ -92,22 +92,24 @@ const champ =
 
 <template>
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-voile p-8">
-    <div class="w-[30rem] max-w-full rounded-xl border border-bordure bg-surface p-5 shadow-xl">
+    <div
+      class="w-[30rem] max-w-full rounded-xl border border-bordure bg-surface p-5 shadow-xl"
+    >
       <h2 class="mb-1 text-sm font-semibold">{{ t('export.title') }}</h2>
       <p class="mb-4 text-xs text-doux">
         {{ t('export.count', { n: notes.length }) }}
       </p>
 
       <label class="mb-1 block text-xs text-doux">{{ t('export.documentTitle') }}</label>
-      <input v-model="titre" type="text" :class="`${champ} mb-3 w-full`" />
+      <input v-model="titre" type="text" :class="`${champ} mb-3 w-full`">
 
       <label v-if="several" class="mb-2 flex cursor-pointer items-center gap-2 text-sm">
-        <input v-model="groupBy" type="checkbox" />
+        <input v-model="groupBy" type="checkbox">
         {{ t('export.groupBy') }}
       </label>
 
       <label class="mb-4 flex cursor-pointer items-start gap-2 text-sm">
-        <input v-model="withResults" type="checkbox" class="mt-1" />
+        <input v-model="withResults" type="checkbox" class="mt-1">
         <span class="min-w-0">
           <span class="block">{{ t('export.resolveBlocks') }}</span>
           <span class="block text-xs text-doux">{{ t('export.resolveBlocksHelp') }}</span>
@@ -142,8 +144,7 @@ const champ =
       <pre
         v-if="error"
         class="mt-3 whitespace-pre-wrap rounded-md bg-alerte-fond p-2 font-sans text-xs text-alerte"
-        >{{ error }}</pre
-      >
+      >{{ error }}</pre>
     </div>
   </div>
 </template>

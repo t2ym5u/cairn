@@ -265,14 +265,18 @@ const hour = (e: CalendarEvent) =>
               <span
                 class="w-24 shrink-0 text-xs tabular-nums"
                 :class="g.key === 'retard' ? 'text-alerte' : 'text-doux'"
-                >{{ shortDay(l.date) }}</span
+                >{{
+                  shortDay(l.date)
+                }}</span
               >
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-sm">{{ l.entity.title }}</span>
                 <span
                   v-if="!isMeeting(l.entity) && projectTitle(l.entity.project)"
                   class="block truncate text-xs text-faible"
-                  >{{ projectTitle(l.entity.project) }}</span
+                  >{{
+                    projectTitle(l.entity.project)
+                  }}</span
                 >
               </span>
               <span class="shrink-0 text-xs text-faible">
@@ -331,7 +335,9 @@ const hour = (e: CalendarEvent) =>
           v-for="n in WEEKDAYS"
           :key="n"
           class="px-1 text-xs font-medium uppercase text-doux"
-          >{{ dayName(n) }}</span
+          >{{
+            dayName(n)
+          }}</span
         >
       </div>
 
@@ -348,7 +354,9 @@ const hour = (e: CalendarEvent) =>
           <span
             class="mb-0.5 block text-xs tabular-nums"
             :class="j.date === aujourdhui ? 'font-semibold text-lien' : 'text-doux'"
-            >{{ dayNumber(j.date) }}</span
+            >{{
+              dayNumber(j.date)
+            }}</span
           >
 
           <p

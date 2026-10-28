@@ -287,7 +287,7 @@ const field =
                 :value="tokenColour(j)"
                 class="h-7 w-10 cursor-pointer rounded border border-forte bg-transparent"
                 @input="setToken(j, ($event.target as HTMLInputElement).value)"
-              />
+              >
               <button
                 class="w-12 text-right text-xs text-doux underline-offset-2 hover:underline disabled:opacity-0"
                 :disabled="!settings.palette[j]"
@@ -310,7 +310,7 @@ const field =
               :value="settings.accent"
               class="h-8 w-12 cursor-pointer rounded border border-forte bg-transparent"
               @input="set('accent', ($event.target as HTMLInputElement).value)"
-            />
+            >
             <button
               class="text-xs text-doux underline-offset-2 hover:underline"
               @click="set('accent', DEFAULTS.accent)"
@@ -334,8 +334,10 @@ const field =
               :value="e.type"
               placeholder="rituel"
               :class="`${field} w-32 font-mono text-xs`"
-              @change="updateCallout(i, { type: ($event.target as HTMLInputElement).value })"
-            />
+              @change="
+                updateCallout(i, { type: ($event.target as HTMLInputElement).value })
+              "
+            >
             <input
               type="color"
               :value="readableColour(e.couleur)"
@@ -343,7 +345,7 @@ const field =
               @input="
                 updateCallout(i, { couleur: ($event.target as HTMLInputElement).value })
               "
-            />
+            >
             <input
               type="text"
               :value="e.icone"
@@ -353,7 +355,7 @@ const field =
               @change="
                 updateCallout(i, { icone: ($event.target as HTMLInputElement).value })
               "
-            />
+            >
             <span class="min-w-0 flex-1 truncate font-mono text-xs text-faible">
               &gt; [!{{ e.type || '…' }}]
             </span>
@@ -403,7 +405,7 @@ const field =
               :placeholder="t('settings.fontNameHint')"
               :value="settings.policesPerso[r.key]"
               @change="setCustomFont(r.key, ($event.target as HTMLInputElement).value)"
-            />
+            >
           </div>
         </div>
 
@@ -418,7 +420,7 @@ const field =
               @input="
                 set('tailleTexte', Number(($event.target as HTMLInputElement).value))
               "
-            />
+            >
             <span class="w-14 text-right text-sm tabular-nums text-doux">
               {{ settings.tailleTexte }}px
             </span>
@@ -442,7 +444,7 @@ const field =
               @input="
                 set('largeurTexte', Number(($event.target as HTMLInputElement).value))
               "
-            />
+            >
             <button
               class="rounded-md border border-forte px-2 py-0.5 text-xs"
               :class="!settings.largeurTexte ? 'bg-actif' : 'hover:bg-survol'"
@@ -499,7 +501,7 @@ const field =
               :title="t('settings.enable')"
               :checked="settings[f.reglage] !== false"
               @change="set(f.reglage, ($event.target as HTMLInputElement).checked)"
-            />
+            >
             <span
               v-else
               class="mt-0.5 shrink-0 text-xs text-faible"
@@ -532,7 +534,7 @@ const field =
                     @change="
                       updateFormatRule(r, ($event.target as HTMLInputElement).checked)
                     "
-                  />
+                  >
                 </label>
 
                 <label
@@ -551,7 +553,7 @@ const field =
                     @change="
                       set('lintNotes', ($event.target as HTMLInputElement).checked)
                     "
-                  />
+                  >
                 </label>
               </div>
             </template>
@@ -575,7 +577,7 @@ const field =
                         Number(($event.target as HTMLInputElement).value),
                       )
                     "
-                  />
+                  >
                 </div>
 
                 <div class="flex items-center justify-between gap-4">
@@ -593,7 +595,7 @@ const field =
                           Number(($event.target as HTMLInputElement).value),
                         )
                       "
-                    />
+                    >
                     <span class="text-sm text-doux">{{ t('review.limit.days') }}</span>
                   </div>
                 </div>
@@ -620,15 +622,18 @@ const field =
                         ($event.target as HTMLInputElement).value,
                       )
                     "
-                  />
+                  >
                   <input
                     type="text"
                     :value="v"
                     :class="`${field} min-w-0 flex-1 font-mono text-xs`"
                     @change="
-                      updateVariable(String(name), ($event.target as HTMLInputElement).value)
+                      updateVariable(
+                        String(name),
+                        ($event.target as HTMLInputElement).value,
+                      )
                     "
-                  />
+                  >
                   <button
                     class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
                     :title="t('settings.remove')"
@@ -666,9 +671,7 @@ const field =
                     </option>
                   </select>
                 </div>
-                <label class="mb-1 block text-sm">{{
-                  t('settings.whisperModel')
-                }}</label>
+                <label class="mb-1 block text-sm">{{ t('settings.whisperModel') }}</label>
                 <input
                   type="text"
                   :class="`${field} w-full font-mono text-xs`"
@@ -677,7 +680,7 @@ const field =
                   @change="
                     set('modeleWhisper', ($event.target as HTMLInputElement).value)
                   "
-                />
+                >
                 <p class="mt-1 text-xs text-doux">
                   Vide : <code>~/.cache/whisper/ggml-tiny.bin</code>
                 </p>
@@ -702,7 +705,7 @@ const field =
                     @change="
                       set('diarisation', ($event.target as HTMLInputElement).checked)
                     "
-                  />
+                  >
                 </label>
 
                 <div v-if="settings.diarisation" class="mt-2 space-y-2">
@@ -721,7 +724,7 @@ const field =
                           ($event.target as HTMLInputElement).value,
                         )
                       "
-                    />
+                    >
                   </div>
                   <div>
                     <label class="block text-xs text-doux">{{
@@ -735,7 +738,7 @@ const field =
                       @change="
                         set('modeleEmpreinte', ($event.target as HTMLInputElement).value)
                       "
-                    />
+                    >
                   </div>
                 </div>
               </div>
@@ -766,7 +769,7 @@ const field =
                     @change="
                       set('ollamaModel', ($event.target as HTMLInputElement).value)
                     "
-                  />
+                  >
                 </div>
                 <!-- v-html : message du catalogue : notre texte, jamais une saisie -->
                 <p class="mt-2 text-xs text-doux" v-html="t('settings.claudeApiKey')" />
@@ -791,7 +794,7 @@ const field =
                   @change="
                     set('raccourciCapture', ($event.target as HTMLInputElement).value)
                   "
-                />
+                >
               </div>
             </template>
 
@@ -811,7 +814,7 @@ const field =
                         active: ($event.target as HTMLInputElement).checked,
                       })
                     "
-                  />
+                  >
                   <input
                     type="text"
                     :value="c.name"
@@ -822,7 +825,7 @@ const field =
                         name: ($event.target as HTMLInputElement).value,
                       })
                     "
-                  />
+                  >
                   <button
                     class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
                     :title="t('settings.remove')"
@@ -841,7 +844,7 @@ const field =
                       url: ($event.target as HTMLInputElement).value,
                     })
                   "
-                />
+                >
               </div>
 
               <button
@@ -895,7 +898,7 @@ const field =
               @change="
                 set('rechercheSemantique', ($event.target as HTMLInputElement).checked)
               "
-            />
+            >
           </label>
 
           <div v-if="settings.rechercheSemantique">
@@ -905,7 +908,7 @@ const field =
               :class="`${field} w-full font-mono text-xs`"
               :value="settings.modeleEmbedding"
               @change="set('modeleEmbedding', ($event.target as HTMLInputElement).value)"
-            />
+            >
             <Embeddings :entities="entities" :index="index" :embedder="embedder" />
           </div>
         </div>
@@ -928,7 +931,7 @@ const field =
               @change="
                 set('vscodeShortcuts', ($event.target as HTMLInputElement).checked)
               "
-            />
+            >
           </label>
         </div>
       </section>
@@ -1001,7 +1004,7 @@ const field =
               @change="
                 set('dormantThreshold', Number(($event.target as HTMLInputElement).value))
               "
-            />
+            >
             <span class="text-sm text-doux">{{ t('settings.days') }}</span>
           </div>
         </div>

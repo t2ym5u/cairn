@@ -33,7 +33,7 @@ function move(sens: -1 | 1) {
       <h1 class="text-xl font-semibold">{{ t('gantt.gantt') }}</h1>
 
       <label class="flex items-center gap-1.5 text-xs text-doux">
-        <input v-model="whole" type="checkbox" />
+        <input v-model="whole" type="checkbox">
         {{ t('gantt.closedProjects') }}
       </label>
 

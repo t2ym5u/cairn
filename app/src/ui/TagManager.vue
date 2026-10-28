@@ -76,7 +76,7 @@ function remove(tag: string) {
             class="min-w-0 flex-1 rounded border border-forte bg-transparent px-1.5 py-1 text-sm outline-none focus:border-focus"
             @keydown.enter="commit"
             @keydown.esc="edited = undefined"
-          />
+          >
           <button class="rounded px-1.5 py-1 text-xs hover:bg-survol" @click="commit">
             {{ merged ? 'Fusionner' : 'Renommer' }}
           </button>

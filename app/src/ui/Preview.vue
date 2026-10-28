@@ -198,7 +198,13 @@ function onClick(e: MouseEvent) {
           <button
             class="shrink-0 rounded px-0.5 text-xs text-faible opacity-0 transition-opacity hover:bg-survol group-hover:opacity-100"
             :class="foldedIds.has(r.section.id) ? 'opacity-100' : ''"
-            :title="t(foldedIds.has(r.section.id) ? 'preview.expandSection' : 'preview.collapseSection')"
+            :title="
+              t(
+                foldedIds.has(r.section.id)
+                  ? 'preview.expandSection'
+                  : 'preview.collapseSection',
+              )
+            "
             :aria-expanded="!foldedIds.has(r.section.id)"
             @click="toggle(r.section.id)"
           >
@@ -220,7 +226,7 @@ function onClick(e: MouseEvent) {
             <pre
               v-else-if="s.genre === 'hub' && !settings.blocsHub"
               class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
-              >{{ raw(JSON.stringify(s.block.criterion, null, 2)) }}</pre>
+            >{{ raw(JSON.stringify(s.block.criterion, null, 2)) }}</pre>
             <HubBlock
               v-else-if="s.genre === 'hub'"
               :block="s.block"
@@ -234,11 +240,11 @@ function onClick(e: MouseEvent) {
             <pre
               v-else-if="s.genre === 'mermaid'"
               class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
-              >{{ s.source.trim() }}</pre>
+            >{{ s.source.trim() }}</pre>
             <pre
               v-else-if="s.genre === 'cellule' && !settings.cells"
               class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
-              >{{ s.cell.code.trim() }}</pre>
+            >{{ s.cell.code.trim() }}</pre>
             <CelluleCode
               v-else-if="s.genre === 'cellule'"
               :cell="s.cell"

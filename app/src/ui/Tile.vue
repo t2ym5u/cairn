@@ -20,7 +20,9 @@ defineProps<{
       <span
         class="text-2xl font-semibold tabular-nums"
         :class="warning ? 'text-alerte' : ''"
-        >{{ value ?? '—' }}</span
+        >{{
+          value ?? '—'
+        }}</span
       >
       <span v-if="unit && value !== null" class="text-xs text-doux">{{ unit }}</span>
     </div>

@@ -121,7 +121,7 @@ async function transcribe() {
         class="flex items-center gap-1.5 text-xs text-doux"
         :title="t('transcription.attributeToSpeaker')"
       >
-        <input v-model="separateSpeakers" type="checkbox" :disabled="busy" />
+        <input v-model="separateSpeakers" type="checkbox" :disabled="busy">
         {{ t('transcription.speakers') }}
       </label>
 
@@ -176,6 +176,6 @@ async function transcribe() {
     <pre
       v-if="error"
       class="mt-3 whitespace-pre-wrap rounded-md bg-alerte-fond p-3 font-sans text-xs text-alerte"
-      >{{ error }}</pre>
+    >{{ error }}</pre>
   </section>
 </template>

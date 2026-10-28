@@ -127,7 +127,7 @@ const field =
         type="search"
         :placeholder="t('search.placeholder')"
         class="min-w-0 flex-1 rounded-lg border border-forte bg-transparent px-3 py-2 outline-none placeholder:text-faible focus:border-focus"
-      />
+      >
       <!-- The toggle only appears when search by meaning is usable. -->
       <div v-if="embedder" class="flex shrink-0 rounded-md border border-forte">
         <button
@@ -195,9 +195,9 @@ const field =
           <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.title }}</option>
         </select>
         <span class="text-xs text-doux">{{ t('search.modifiedBetween') }}</span>
-        <input v-model="depuis" type="date" :class="field" />
+        <input v-model="depuis" type="date" :class="field">
         <span class="text-xs text-doux">{{ t('search.and') }}</span>
-        <input v-model="jusqu" type="date" :class="field" />
+        <input v-model="jusqu" type="date" :class="field">
         <button
           v-if="active"
           class="ml-auto text-xs text-doux underline-offset-2 hover:underline"
@@ -247,8 +247,7 @@ const field =
               <template v-for="(m, i) in cutExcerpt(r.extracted)" :key="i"
                 ><mark v-if="m.trouve" class="rounded bg-lien-fond px-0.5 text-lien">{{
                   m.text
-                }}</mark
-                ><span v-else>{{ m.text }}</span></template
+                }}</mark><span v-else>{{ m.text }}</span></template
               >
             </span>
             <span v-if="r.entity.tags.length" class="mt-1 flex flex-wrap gap-1">
@@ -256,7 +255,9 @@ const field =
                 v-for="tag in r.entity.tags"
                 :key="tag"
                 class="rounded bg-survol px-1.5 py-0.5 text-xs text-doux"
-                >{{ tag }}</span
+                >{{
+                  tag
+                }}</span
               >
             </span>
           </button>

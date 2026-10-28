@@ -387,7 +387,7 @@ const apports = computed(() =>
         class="mb-2 w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none focus:border-focus"
         @keydown.enter="commitRename"
         @keydown.esc="renaming = false"
-      />
+      >
       <label class="mb-1 block text-xs text-doux">{{ t('noteView.folder') }}</label>
       <input
         v-model="newFolder"
@@ -395,7 +395,7 @@ const apports = computed(() =>
         class="w-full rounded-md border border-forte bg-transparent px-2 py-1.5 font-mono text-xs outline-none focus:border-focus"
         @keydown.enter="commitRename"
         @keydown.esc="renaming = false"
-      />
+      >
       <p class="mt-1.5 text-xs text-doux">
         {{ t('noteView.renameWarning') }}
       </p>

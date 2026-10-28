@@ -71,10 +71,7 @@ const dormantOnes = computed(() =>
         « Actionnables » comes first, deliberately: it is the only tile that
         answers a question — what can I do now — where the others count.
       -->
-      <Tuile
-        :label="t('dashboard.actionableActions')"
-        :value="kpi.actionableActions"
-      />
+      <Tuile :label="t('dashboard.actionableActions')" :value="kpi.actionableActions" />
       <Tuile :label="t('dashboard.activeProjects')" :value="kpi.projetsActifs" />
       <Tuile :label="t('dashboard.openActions')" :value="kpi.actionsOuvertes" />
       <Tuile

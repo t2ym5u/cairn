@@ -97,7 +97,10 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
       <h1 class="text-2xl font-semibold">{{ t('onboarding.title') }}</h1>
       <p class="mt-2 max-w-prose text-sm text-doux">{{ t('onboarding.intro') }}</p>
 
-      <div v-if="!native" class="mt-6 rounded-lg border border-warning-bordure bg-warning-fond p-4">
+      <div
+        v-if="!native"
+        class="mt-6 rounded-lg border border-warning-bordure bg-warning-fond p-4"
+      >
         <p class="text-sm text-warning">{{ t('onboarding.browser') }}</p>
       </div>
 
@@ -114,7 +117,9 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
           @click="emit('createNew')"
         >
           <span class="block text-sm font-medium">{{ t('onboarding.create') }}</span>
-          <span class="mt-1 block text-xs text-doux">{{ t('onboarding.createHint') }}</span>
+          <span class="mt-1 block text-xs text-doux">{{
+            t('onboarding.createHint')
+          }}</span>
         </button>
       </div>
 
@@ -127,7 +132,9 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
         class="mt-4 self-start text-left text-xs text-doux hover:text-texte"
         @click="emit('createDemo')"
       >
-        <span class="font-medium underline underline-offset-2">{{ t('onboarding.demo') }}</span>
+        <span class="font-medium underline underline-offset-2">{{
+          t('onboarding.demo')
+        }}</span>
         <span class="mt-0.5 block max-w-prose">{{ t('onboarding.demoHint') }}</span>
       </button>
 
@@ -139,7 +146,10 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
         {{ details ? t('onboarding.hide') : t('onboarding.whatWillBeWritten') }}
       </button>
 
-      <div v-if="details && native" class="mt-3 rounded-lg border border-bordure p-4 text-sm">
+      <div
+        v-if="details && native"
+        class="mt-3 rounded-lg border border-bordure p-4 text-sm"
+      >
         <p class="text-doux">{{ t('onboarding.writesIntro') }}</p>
         <ul class="mt-2 space-y-1 text-xs text-doux">
           <li>{{ t('onboarding.write1') }}</li>
@@ -178,7 +188,12 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
             {{ t('onboarding.folders') }}
           </p>
           <p class="text-sm text-doux">
-            {{ releve.folders.slice(0, 8).map((d) => `${d.name} (${d.notes})`).join(' · ') }}
+            {{
+              releve.folders
+                .slice(0, 8)
+                .map((d) => `${d.name} (${d.notes})`)
+                .join(' · ')
+            }}
           </p>
         </div>
 
@@ -187,7 +202,12 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
             {{ t('onboarding.tags') }}
           </p>
           <p class="text-sm text-doux">
-            {{ releve.tags.slice(0, 10).map((t_) => `#${t_.tag}`).join(' · ') }}
+            {{
+              releve.tags
+                .slice(0, 10)
+                .map((t_) => `#${t_.tag}`)
+                .join(' · ')
+            }}
           </p>
         </div>
 
@@ -205,19 +225,24 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
       <h1 class="text-2xl font-semibold">{{ t('onboarding.typing') }}</h1>
       <p class="mt-2 max-w-prose text-sm text-doux">{{ t('onboarding.typingHint') }}</p>
 
-      <ul class="mt-5 max-h-80 divide-y divide-douce overflow-y-auto rounded-lg border border-bordure">
+      <ul
+        class="mt-5 max-h-80 divide-y divide-douce overflow-y-auto rounded-lg border border-bordure"
+      >
         <li v-for="p in propositions" :key="p.id">
-          <label class="flex cursor-pointer items-baseline gap-2 px-3 py-2 hover:bg-survol">
+          <label
+            class="flex cursor-pointer items-baseline gap-2 px-3 py-2 hover:bg-survol"
+          >
             <input
               type="checkbox"
               class="mt-1 shrink-0"
               :checked="isKept(p)"
               @change="toggle(p)"
-            />
+            >
             <span class="min-w-0 flex-1">
               <span class="block truncate text-sm">{{ name(p.id) }}</span>
               <span class="block truncate text-xs text-faible">
-                {{ t(`type.${p.type}`) }} — {{ t(p.pattern, { n: p.nombre ?? 0 }) }}
+                {{ t(`type.${p.type}`) }}
+                — {{ t(p.pattern, { n: p.nombre ?? 0 }) }}
               </span>
             </span>
           </label>
@@ -244,7 +269,11 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
           <div class="min-w-0">
             <label class="text-sm">{{ t('onboarding.projectLimit') }}</label>
             <p class="text-xs text-doux">
-              {{ projets ? t('onboarding.limitContext', { n: projets }) : t('onboarding.limitEmpty') }}
+              {{
+                projets
+                  ? t('onboarding.limitContext', { n: projets })
+                  : t('onboarding.limitEmpty')
+              }}
             </p>
           </div>
           <input
@@ -253,7 +282,7 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
             min="1"
             max="50"
             class="w-20 shrink-0 rounded-md border border-forte bg-transparent px-2 py-1 text-sm outline-none focus:border-focus"
-          />
+          >
         </div>
 
         <div class="flex items-center justify-between gap-4">
@@ -265,7 +294,7 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
               min="1"
               max="90"
               class="w-20 rounded-md border border-forte bg-transparent px-2 py-1 text-sm outline-none focus:border-focus"
-            />
+            >
             <span class="text-sm text-doux">{{ t('onboarding.days') }}</span>
           </div>
         </div>

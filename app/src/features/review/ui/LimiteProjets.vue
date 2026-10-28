@@ -43,7 +43,10 @@ const acrossAreas = computed(() => {
       <h2 class="text-sm font-semibold">{{ t('review.limit.title') }}</h2>
       <p class="mt-1 text-sm text-doux">
         {{
-          t('review.limit.explanation', { actifs: refusal.actifs, limite: refusal.limite })
+          t('review.limit.explanation', {
+            actifs: refusal.actifs,
+            limite: refusal.limite,
+          })
         }}
       </p>
       <p v-if="acrossAreas" class="mt-2 text-xs text-doux">

@@ -263,7 +263,7 @@ onBeforeUnmount(() => {
     <pre
       v-if="error"
       class="mb-3 overflow-x-auto whitespace-pre-wrap rounded-md border border-erreur-bordure bg-erreur-fond p-3 text-xs text-erreur"
-      >{{ t('blockEditor.startFailed') }}
+    >{{ t('blockEditor.startFailed') }}
 
 {{ error }}</pre>
 
