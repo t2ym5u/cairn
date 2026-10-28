@@ -1,39 +1,61 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import { ancestorsOf, folderRows } from '../domain/folders'
 import type { Entity, EntityType } from '../domain/types'
+import { MAIN_VIEWS, type MainView } from '../domain/views'
+import type { Settings } from '../domain/settings'
 import type { IndexPort } from '../ports'
+import { useSettings } from './settings-context'
 import { useT } from './i18n-context'
 import { messageOf } from '../domain/errors'
 
 const t = useT()
+const settings = useSettings()
 
 const props = defineProps<{
   entities: Entity[]
   index: IndexPort
   selected?: string
-  vueActive?: View
+  vueActive?: MainView
 }>()
-const emit = defineEmits<{ choose: [id: string]; navigate: [view: View] }>()
+const emit = defineEmits<{
+  choose: [id: string]
+  navigate: [view: MainView]
+  updateSettings: [patch: Partial<Settings>]
+}>()
 
-type View =
-  | 'tableau'
-  | 'review'
-  | 'agenda'
-  | 'gantt'
-  | 'decisions'
-  | 'recherche'
-  | 'reglages'
-  | 'entretien'
+/**
+ * A glyph per view, kept here rather than in `MAIN_VIEWS`.
+ *
+ * The domain names which view it is; how to draw it is the interface's
+ * business — the same split that keeps the label a translation key there.
+ * Geometric shapes on purpose, and no emoji: those render differently on
+ * every platform, and in colour, which this sidebar is not.
+ */
+const ICONS: Record<string, string> = {
+  tableau: '▦',
+  review: '◉',
+  agenda: '▤',
+  gantt: '▬',
+  decisions: '◈',
+  recherche: '⌕',
+  entretien: '⌗',
+}
 
-const VIEWS: { key: View; label: string }[] = [
-  { key: 'tableau', label: 'sidebar.dashboard' },
-  { key: 'review', label: 'sidebar.review' },
-  { key: 'agenda', label: 'sidebar.agenda' },
-  { key: 'gantt', label: 'sidebar.gantt' },
-  { key: 'decisions', label: 'sidebar.decisions' },
-  { key: 'recherche', label: 'sidebar.search' },
-  { key: 'entretien', label: 'sidebar.housekeeping' },
-]
+const viewsMenu = ref(false)
+
+const visibleViews = computed(() =>
+  MAIN_VIEWS.filter((v) => !settings.value.sidebarViewsHidden.includes(v.key)),
+)
+
+function toggleView(key: string) {
+  const hidden = settings.value.sidebarViewsHidden
+  emit('updateSettings', {
+    sidebarViewsHidden: hidden.includes(key)
+      ? hidden.filter((k) => k !== key)
+      : [...hidden, key],
+  })
+}
 
 const SECTIONS: { type: EntityType; label: string }[] = [
   { type: 'projet', label: 'sidebar.projects' },
@@ -105,6 +127,10 @@ interface Group {
   key: string
   label: string
   entities: Entity[]
+  /** Nesting depth, for the indent. Always 0 when grouping by type. */
+  depth?: number
+  /** Notes at and below this heading; defaults to the ones listed under it. */
+  total?: number
 }
 
 // `label` carries text ready to show: sections are translated here, folders
@@ -113,20 +139,28 @@ const byType = (): Group[] =>
   SECTIONS.map((s) => ({
     key: s.type,
     label: t(s.label),
+    depth: 0,
     entities: sort(props.entities.filter((e) => e.type === s.type)),
-  })).filter((g) => g.entities.length > 0)
+  }))
+    .map((g) => ({ ...g, total: g.entities.length }))
+    .filter((g) => g.entities.length > 0)
 
-/** Groups by parent folder. A note at the root falls under « / ». */
-const byFolder = (): Group[] => {
-  const buckets = new Map<string, Entity[]>()
-  for (const e of props.entities) {
-    const d = e.id.split('/').slice(0, -1).join('/') || '/'
-    buckets.set(d, [...(buckets.get(d) ?? []), e])
-  }
-  return [...buckets]
-    .sort(([a], [b]) => a.localeCompare(b, 'fr'))
-    .map(([key, list]) => ({ key, label: key, entities: sort(list) }))
-}
+/**
+ * Groups by folder, as a tree.
+ *
+ * It used to be flat: `documentation/ors` and `documentation/crm` sat side by
+ * side as two unrelated headings, and `documentation` was not a thing one
+ * could fold. `folderRows` does the nesting; the count on a heading is what
+ * lies under it, not only what is filed directly in it.
+ */
+const byFolder = (): Group[] =>
+  folderRows(props.entities, replies.value).map((r) => ({
+    key: r.path,
+    label: r.name,
+    depth: r.depth,
+    total: r.total,
+    entities: sort(r.entities),
+  }))
 
 const groupes = computed(() => (view.value === 'type' ? byType() : byFolder()))
 
@@ -138,10 +172,11 @@ async function reveal(id: string) {
   search.value = ''
   const entity = props.entities.find((e) => e.id === id)
   if (!entity) return
-  const key =
-    view.value === 'type' ? entity.type : id.split('/').slice(0, -1).join('/') || '/'
+  // Unfolding the note's own folder is not enough: with an ancestor folded,
+  // its row is not on screen to scroll to.
+  const keys = view.value === 'type' ? [entity.type] : ancestorsOf(id)
   const s = new Set(replies.value)
-  s.delete(key)
+  for (const k of keys) s.delete(k)
   replies.value = s
   // Wait for the render: the element does not exist while the section is folded.
   await nextTick()
@@ -163,15 +198,61 @@ const toggle = (key: string) => {
 <template>
   <aside class="flex h-full w-72 shrink-0 flex-col border-r border-bordure bg-surface">
     <div class="border-b border-bordure p-3">
-      <button
-        v-for="v in VIEWS"
-        :key="v.key"
-        class="mb-0.5 w-full rounded-md px-2 py-1 text-left text-sm hover:bg-survol"
-        :class="!selected && vueActive === v.key ? 'bg-survol font-medium' : ''"
-        @click="emit('navigate', v.key)"
-      >
-        {{ t(v.label) }}
-      </button>
+      <div class="mb-1 flex items-center gap-1">
+        <button
+          class="flex min-w-0 flex-1 items-center gap-1 rounded px-1 py-0.5 text-left text-xs font-semibold text-doux hover:bg-survol"
+          @click="
+            emit('updateSettings', {
+              sidebarViewsFolded: !settings.sidebarViewsFolded,
+            })
+          "
+        >
+          <span class="inline-block w-3 shrink-0">{{
+            settings.sidebarViewsFolded ? '›' : '⌄'
+          }}</span>
+          <span class="truncate">{{ t('sidebar.views') }}</span>
+        </button>
+        <button
+          class="shrink-0 rounded px-1 py-0.5 text-xs text-faible hover:bg-survol hover:text-texte"
+          :class="viewsMenu ? 'bg-survol text-texte' : ''"
+          :title="t('sidebar.chooseViews')"
+          @click="viewsMenu = !viewsMenu"
+        >
+          ⋯
+        </button>
+      </div>
+
+      <!--
+        Which views to show. Hidden, not removed: the one that is open stays
+        open, and nothing about the application changes.
+      -->
+      <ul v-if="viewsMenu" class="mb-2 rounded-md border border-bordure p-1">
+        <li v-for="v in MAIN_VIEWS" :key="v.key">
+          <button
+            class="flex w-full items-center gap-2 rounded px-1.5 py-1 text-left text-xs hover:bg-survol"
+            @click="toggleView(v.key)"
+          >
+            <span class="w-3 shrink-0 text-faible">{{
+              settings.sidebarViewsHidden.includes(v.key) ? '☐' : '☑'
+            }}</span>
+            <span class="w-4 shrink-0 text-faible">{{ ICONS[v.key] }}</span>
+            <span class="min-w-0 flex-1 truncate">{{ t(v.label) }}</span>
+          </button>
+        </li>
+      </ul>
+
+      <template v-if="!settings.sidebarViewsFolded">
+        <button
+          v-for="v in visibleViews"
+          :key="v.key"
+          class="mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-survol"
+          :class="!selected && vueActive === v.key ? 'bg-survol font-medium' : ''"
+          @click="emit('navigate', v.key)"
+        >
+          <span class="w-4 shrink-0 text-center text-faible">{{ ICONS[v.key] }}</span>
+          <span class="min-w-0 flex-1 truncate">{{ t(v.label) }}</span>
+        </button>
+      </template>
       <div class="mb-2" />
       <input
         v-model="search"
@@ -188,7 +269,7 @@ const toggle = (key: string) => {
           :class="view === v ? 'bg-actif' : 'hover:bg-survol'"
           @click="view = v"
         >
-          {{ v === 'type' ? 'Par type' : 'Par dossier' }}
+          {{ t(v === 'type' ? 'sidebar.byType' : 'sidebar.byFolder') }}
         </button>
       </div>
 
@@ -241,22 +322,26 @@ const toggle = (key: string) => {
       </template>
 
       <template v-else>
-        <section v-for="g in groupes" :key="g.key" class="mb-1">
+        <section v-for="g in groupes" :key="g.key" class="mb-0.5">
           <button
             class="flex w-full items-center gap-1 rounded px-2 py-1 text-left text-xs font-semibold text-doux hover:bg-survol"
+            :style="{ paddingLeft: `${0.5 + (g.depth ?? 0) * 0.75}rem` }"
             @click="toggle(g.key)"
           >
             <span class="inline-block w-3 shrink-0">{{
               replies.has(g.key) ? '›' : '⌄'
             }}</span>
             <span class="min-w-0 flex-1 truncate font-mono">{{ g.label }}</span>
-            <span class="shrink-0 tabular-nums text-faible">{{ g.entities.length }}</span>
+            <span class="shrink-0 tabular-nums text-faible">{{
+              g.total ?? g.entities.length
+            }}</span>
           </button>
           <button
             v-for="e in replies.has(g.key) ? [] : g.entities"
             :key="e.id"
             :data-id="e.id"
-            class="flex w-full items-baseline gap-2 rounded py-1 pl-6 pr-2 text-left text-sm hover:bg-survol"
+            class="flex w-full items-baseline gap-2 rounded py-1 pr-2 text-left text-sm hover:bg-survol"
+            :style="{ paddingLeft: `${1.5 + (g.depth ?? 0) * 0.75}rem` }"
             :class="e.id === selected ? 'bg-survol' : ''"
             @click="emit('choose', e.id)"
           >

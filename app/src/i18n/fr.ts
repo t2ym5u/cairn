@@ -19,8 +19,7 @@ const fr: Messages = {
   'agenda.nextPeriod': 'Période suivante',
   'agenda.refreshCalendars': 'Rafraîchir les calendriers',
   'agenda.retry': 'Réessayer',
-  'agenda.empty':
-    "Rien à l'horizon — aucune action ouverte ni réunion à venir.",
+  'agenda.empty': "Rien à l'horizon — aucune action ouverte ni réunion à venir.",
   'app.revealCurrentNote': 'Afficher la note courante dans le panneau latéral',
   'app.cairn': 'Cairn',
   'app.settings': 'Réglages',
@@ -51,8 +50,7 @@ const fr: Messages = {
   'gantt.milestoneReached': 'jalon franchi',
   'gantt.project': 'sujet',
   'gantt.closedProjects': 'sujets clos',
-  'newNote.hint':
-    'Champs obligatoires pré-remplis. Un dossier inexistant est créé.',
+  'newNote.hint': 'Champs obligatoires pré-remplis. Un dossier inexistant est créé.',
   'newNote.create': 'Créer',
   'newNote.new': '+ Nouvelle',
   'newNote.newNote': 'Nouvelle note',
@@ -116,8 +114,7 @@ const fr: Messages = {
   'settings.features': 'Fonctionnalités',
   'settings.full': 'full',
   'settings.general': 'Général',
-  'settings.calendarUrlSample':
-    'https://calendar.google.com/calendar/ical/…/basic.ics',
+  'settings.calendarUrlSample': 'https://calendar.google.com/calendar/ical/…/basic.ics',
   'settings.identifySpeakers': 'Identifier les intervenants',
   'settings.days': 'jours',
   'settings.language': 'Langue',
@@ -184,6 +181,10 @@ const fr: Messages = {
   'dashboard.everythingDated': 'Tout est daté.',
   'dashboard.everyNoteAttached': 'Toutes les notes sont rattachées.',
   'sidebar.review': 'Revue',
+  'sidebar.views': 'Vues',
+  'sidebar.chooseViews': 'Choisir les vues affichées',
+  'sidebar.byType': 'Par type',
+  'sidebar.byFolder': 'Par dossier',
   'sidebar.results': '{n} résultat | {n} résultats',
   'agenda.calendarsAt': 'calendriers à {heure}',
   'gantt.empty':
@@ -420,8 +421,7 @@ const fr: Messages = {
     'Cairn écrit dans ton coffre. C’est volontaire — c’est ce qui évite d’avoir deux copies qui divergent — mais tu dois savoir quoi :',
   'onboarding.write1': '— le frontmatter des notes que tu édites ;',
   'onboarding.write2': '— les liens entrants d’une note que tu renommes ou déplaces ;',
-  'onboarding.write3':
-    '— toutes les notes portant un tag que tu renommes ou fusionnes ;',
+  'onboarding.write3': '— toutes les notes portant un tag que tu renommes ou fusionnes ;',
   'onboarding.write4': '— `.gitignore`, `_fichiers/`, `_audio/` et `_exports/`.',
   'onboarding.git':
     '<strong>Garde ton coffre sous Git.</strong> C’est ce qui rend ces opérations réversibles — et le bouton « annuler » du journal couvre la dernière, sans quitter l’application.',
@@ -437,8 +437,7 @@ const fr: Messages = {
   'onboarding.typing': 'Ce que je propose de typer',
   'onboarding.typingHint':
     'Tes notes arrivent sans type, et sans type elles n’entrent dans aucun indicateur. Voici ce que la forme du coffre suggère — chaque proposition dit pourquoi, pour que tu puisses la juger. Rien n’est appliqué avant que tu valides, et tu peux tout décocher.',
-  'onboarding.typeSelected':
-    'Typer {n} note et continuer | Typer {n} notes et continuer',
+  'onboarding.typeSelected': 'Typer {n} note et continuer | Typer {n} notes et continuer',
   'onboarding.untickAll': 'Tout décocher',
   'onboarding.limits': 'Tes limites',
   'onboarding.limitsHint':

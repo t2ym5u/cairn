@@ -209,3 +209,28 @@ describe('normalise, the callouts', () => {
     expect(r.callouts.map((e) => e.type)).toEqual(['bon'])
   })
 })
+
+describe('the sidebar views', () => {
+  it('start all shown, and unfolded', () => {
+    expect(normalise({}).sidebarViewsHidden).toEqual([])
+    expect(normalise({}).sidebarViewsFolded).toBe(false)
+  })
+
+  it('keep only views that exist', () => {
+    // A view dropped from the application must not stay hidden in a stored
+    // setting: the day it comes back, it would come back invisible.
+    expect(
+      normalise({ sidebarViewsHidden: ['gantt', 'disparue', 42] }).sidebarViewsHidden,
+    ).toEqual(['gantt'])
+  })
+
+  it('do not keep the same view twice', () => {
+    expect(
+      normalise({ sidebarViewsHidden: ['gantt', 'gantt'] }).sidebarViewsHidden,
+    ).toEqual(['gantt'])
+  })
+
+  it('fall back on nothing hidden when the stored value is not a list', () => {
+    expect(normalise({ sidebarViewsHidden: 'gantt' }).sidebarViewsHidden).toEqual([])
+  })
+})

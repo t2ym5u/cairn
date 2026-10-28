@@ -14,6 +14,7 @@ import { CHOICES, CUSTOM, stackOf, type FontRole } from './fonts'
 import { calloutCss, resolveCallouts, TYPE_VALIDE, type Callout } from './callouts'
 import { DEFAULT_RULES, type FormatRules } from '../features/formatting/domain/format'
 import { UI_LANGUAGES, type UiLanguage } from './i18n'
+import { VIEW_KEYS } from './views'
 
 export { CHOICES as POLICES, CUSTOM, type FontRole } from './fonts'
 
@@ -98,6 +99,15 @@ export interface Settings {
 
   // Interface state, persisted so it survives a restart
   sidebarPliee: boolean
+  /** Whether the list of views at the top of the sidebar is folded away. */
+  sidebarViewsFolded: boolean
+  /**
+   * Views hidden from that list.
+   *
+   * Hidden, not removed: the view still exists and the one that is open stays
+   * open. Seven entries is a lot for someone who uses three.
+   */
+  sidebarViewsHidden: string[]
 
   // Features
   audio: boolean
@@ -209,6 +219,8 @@ export const DEFAULTS: Settings = {
   policesPerso: { interface: '', notes: '', code: '' },
 
   sidebarPliee: false,
+  sidebarViewsFolded: false,
+  sidebarViewsHidden: [],
 
   audio: true,
   transcription: true,
@@ -264,6 +276,16 @@ const integer = (v: unknown, defaut: number, min: number, max: number): number =
 const boolean = (v: unknown, defaut: boolean): boolean =>
   typeof v === 'boolean' ? v : defaut
 
+/**
+ * Hidden views, kept to the ones that exist.
+ *
+ * A view dropped from the application must not stay hidden in a stored
+ * setting: it would be a name nothing answers to, and the day it comes back
+ * it would come back invisible.
+ */
+const hiddenViews = (v: unknown): string[] =>
+  Array.isArray(v) ? [...new Set(v.filter((x) => VIEW_KEYS.includes(x as string)))] : []
+
 /** Validates any object into complete settings, field by field. */
 export function normalise(raw: unknown): Settings {
   const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<
@@ -308,6 +330,8 @@ export function normalise(raw: unknown): Settings {
         : integer(o.largeurTexte, DEFAULTS.largeurTexte, 480, 1600),
 
     sidebarPliee: boolean(o.sidebarPliee, DEFAULTS.sidebarPliee),
+    sidebarViewsFolded: boolean(o.sidebarViewsFolded, DEFAULTS.sidebarViewsFolded),
+    sidebarViewsHidden: hiddenViews(o.sidebarViewsHidden),
 
     audio: boolean(o.audio, DEFAULTS.audio),
     transcription: boolean(o.transcription, DEFAULTS.transcription),

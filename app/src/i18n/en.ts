@@ -20,8 +20,7 @@ const en: Messages = {
   'agenda.nextPeriod': 'Next period',
   'agenda.refreshCalendars': 'Refresh calendars',
   'agenda.retry': 'Retry',
-  'agenda.empty':
-    'Nothing on the horizon — no open action, no upcoming meeting.',
+  'agenda.empty': 'Nothing on the horizon — no open action, no upcoming meeting.',
   'app.revealCurrentNote': 'Reveal the current note in the sidebar',
   'app.cairn': 'Cairn',
   'app.settings': 'Settings',
@@ -116,14 +115,12 @@ const en: Messages = {
   'settings.features': 'Features',
   'settings.full': 'full',
   'settings.general': 'General',
-  'settings.calendarUrlSample':
-    'https://calendar.google.com/calendar/ical/…/basic.ics',
+  'settings.calendarUrlSample': 'https://calendar.google.com/calendar/ical/…/basic.ics',
   'settings.identifySpeakers': 'Identify speakers',
   'settings.days': 'days',
   'settings.language': 'Language',
   'settings.noteWidth': 'Note width',
-  'settings.paletteBaseHint':
-    'Colours not redefined below come from this base.',
+  'settings.paletteBaseHint': 'Colours not redefined below come from this base.',
   'settings.noteOpenMode': 'How a note opens',
   'settings.embeddingModel': 'Speaker-embedding model',
   'settings.segmentationModel': 'Segmentation model',
@@ -184,6 +181,10 @@ const en: Messages = {
   'dashboard.everythingDated': 'Everything is dated.',
   'dashboard.everyNoteAttached': 'Every note is attached.',
   'sidebar.review': 'Review',
+  'sidebar.views': 'Views',
+  'sidebar.chooseViews': 'Choose which views are shown',
+  'sidebar.byType': 'By type',
+  'sidebar.byFolder': 'By folder',
   'sidebar.results': '{n} result | {n} results',
   'agenda.calendarsAt': 'calendars at {heure}',
   'gantt.empty':
@@ -291,8 +292,7 @@ const en: Messages = {
   'error.demoFolderNotEmpty':
     'This folder already holds notes. A demonstration vault can only be created in an empty folder: its data is invented, and mixing it into yours could not be undone.',
   'error.invalidLanguageCode': 'Invalid language code: {langue}',
-  'error.mediaRecorderUnavailable':
-    'MediaRecorder is not available in this environment.',
+  'error.mediaRecorderUnavailable': 'MediaRecorder is not available in this environment.',
   'error.noAudioFormat': 'No recording format supported by this webview.',
   'error.recordingAlreadyRunning': 'A recording is already running.',
   'error.noDevice': 'No device selected.',
@@ -338,8 +338,7 @@ const en: Messages = {
     '{quoi}: not available in the fake adapter. Run the Tauri application.',
   'error.binaryWriteInFake':
     'Binary write ({chemin}): not available in the fake adapter. Run the Tauri application.',
-  'error.binaryReadInFake':
-    'Binary read ({chemin}): not available in the fake adapter.',
+  'error.binaryReadInFake': 'Binary read ({chemin}): not available in the fake adapter.',
   'error.emptyTranscript': 'Empty transcript.',
   'settings.expand': 'Expand',
   'settings.collapse': 'Collapse',

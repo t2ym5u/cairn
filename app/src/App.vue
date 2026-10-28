@@ -52,6 +52,7 @@ import Recherche from './ui/Search.vue'
 import Onglets from './ui/Tabs.vue'
 import Sidebar from './ui/Sidebar.vue'
 import Palette from './ui/Palette.vue'
+import type { MainView } from './domain/views'
 import TableauDeBord from './ui/Dashboard.vue'
 import { useT } from './ui/i18n-context'
 import { bcp47Tag, resolveLocale, translator } from './domain/i18n'
@@ -135,15 +136,6 @@ const visibleEntities = computed(() => {
   return entities.value.filter((e) => e.area === activeArea.value)
 })
 
-type MainView =
-  | 'tableau'
-  | 'review'
-  | 'agenda'
-  | 'gantt'
-  | 'decisions'
-  | 'recherche'
-  | 'reglages'
-  | 'entretien'
 const mainView = ref<MainView>('tableau')
 
 function navigate(v: MainView) {
@@ -1182,6 +1174,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
       :view-active="mainView"
       @choose="choose"
       @navigate="navigate"
+      @update-settings="updateSettings"
     />
 
     <div class="flex min-w-0 flex-1 flex-col">
