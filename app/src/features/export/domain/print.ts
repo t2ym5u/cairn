@@ -96,7 +96,8 @@ section:first-of-type h1.groupe { break-before: auto; }
 .corps .wikilink { border-bottom: .5pt dotted #999; }
 `
 
-const escape = (s: string): string =>
+/** Renamed off `escape`, the deprecated global it was shadowing. */
+const escapeHtml = (s: string): string =>
   s.replace(
     /[&<>"]/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c,
@@ -114,14 +115,15 @@ export function toHtml(doc: ExportDocument, base?: string): string {
   const summary =
     entryList.length >= 2
       ? `<nav class="summary"><h2>Sommaire</h2><ol>${entryList
-          .map((s) => `<li>${escape(s.titre)}</li>`)
+          .map((s) => `<li>${escapeHtml(s.titre)}</li>`)
           .join('')}</ol></nav>`
       : ''
 
   const corps = doc.sections
     .map((s) => {
-      if (!s.id) return `<section><h1 class="groupe">${escape(s.titre)}</h1></section>`
-      const titre = `<h${s.level} class="note">${escape(s.titre)}</h${s.level}>`
+      if (!s.id)
+        return `<section><h1 class="groupe">${escapeHtml(s.titre)}</h1></section>`
+      const titre = `<h${s.level} class="note">${escapeHtml(s.titre)}</h${s.level}>`
       const rendered = s.corps.trim()
         ? `<div class="corps">${render(s.corps, base)}</div>`
         : ''
@@ -131,12 +133,12 @@ export function toHtml(doc: ExportDocument, base?: string): string {
 
   return `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<title>${escape(doc.titre)}</title>
+<title>${escapeHtml(doc.titre)}</title>
 <style>${STYLE}</style>
 </head><body>
 <header class="couverture">
-  <h1>${escape(doc.titre)}</h1>
-  <p>${escape(doc.provenance)}</p>
+  <h1>${escapeHtml(doc.titre)}</h1>
+  <p>${escapeHtml(doc.provenance)}</p>
 </header>
 ${summary}
 ${corps}

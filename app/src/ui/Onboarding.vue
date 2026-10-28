@@ -273,7 +273,9 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
       <div class="mt-5 space-y-4 rounded-lg border border-bordure p-4">
         <div class="flex items-start justify-between gap-4">
           <div class="min-w-0">
-            <label class="text-sm">{{ t('onboarding.projectLimit') }}</label>
+            <label for="onboarding-projectLimit" class="text-sm">{{
+              t('onboarding.projectLimit')
+            }}</label>
             <p class="text-xs text-doux">
               {{
                 projets
@@ -283,6 +285,7 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
             </p>
           </div>
           <input
+            id="onboarding-projectLimit"
             v-model.number="limite"
             type="number"
             min="1"
@@ -292,9 +295,12 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
         </div>
 
         <div class="flex items-center justify-between gap-4">
-          <label class="text-sm">{{ t('onboarding.cadence') }}</label>
+          <label for="onboarding-cadence" class="text-sm">{{
+            t('onboarding.cadence')
+          }}</label>
           <div class="flex items-center gap-2">
             <input
+              id="onboarding-cadence"
               v-model.number="cadence"
               type="number"
               min="1"

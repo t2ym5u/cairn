@@ -387,16 +387,22 @@ const apports = computed(() =>
 
     <div v-if="renaming" class="mb-5 rounded-lg border border-bordure bg-surface p-4">
       <p class="mb-2 text-sm font-medium">{{ t('noteView.renameOrMove') }}</p>
-      <label class="mb-1 block text-xs text-doux">{{ t('noteView.title') }}</label>
+      <label for="noteView-title" class="mb-1 block text-xs text-doux">{{
+        t('noteView.title')
+      }}</label>
       <input
+        id="noteView-title"
         v-model="newTitle"
         type="text"
         class="mb-2 w-full rounded-md border border-forte bg-transparent px-2 py-1.5 text-sm outline-none focus:border-focus"
         @keydown.enter="commitRename"
         @keydown.esc="renaming = false"
       >
-      <label class="mb-1 block text-xs text-doux">{{ t('noteView.folder') }}</label>
+      <label for="noteView-folder" class="mb-1 block text-xs text-doux">{{
+        t('noteView.folder')
+      }}</label>
       <input
+        id="noteView-folder"
         v-model="newFolder"
         type="text"
         class="w-full rounded-md border border-forte bg-transparent px-2 py-1.5 font-mono text-xs outline-none focus:border-focus"
@@ -506,6 +512,10 @@ const apports = computed(() =>
       @update="emit('save', { ...entity, ...$event } as Entity)"
     />
 
+    <!-- biome-ignore lint/a11y/noStaticElementInteractions: this is the note's
+      body, not a control. It listens for a released selection, a paste and a
+      file drop — three gestures that have no keyboard equivalent by nature,
+      and `@keyup` is already bound for the selection made with the arrows. -->
     <div
       ref="corps"
       class="relative rounded-lg"

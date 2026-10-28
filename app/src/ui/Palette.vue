@@ -59,8 +59,15 @@ function onKey(e: KeyboardEvent) {
 </script>
 
 <template>
+  <!-- biome-ignore lint/a11y/noStaticElementInteractions: this element *is* the
+    keyboard path — arrows, Enter and Escape are handled here for the whole
+    palette, whose focus sits in the field below. -->
   <div class="fixed inset-0 z-50 flex items-start justify-center" @keydown="onKey">
     <!-- The backdrop. Clicking beside the panel closes, as every palette does. -->
+    <!-- biome-ignore lint/a11y/noStaticElementInteractions: closing by clicking
+      beside the panel is the mouse shortcut for Escape, which the parent
+      already handles. -->
+    <!-- biome-ignore lint/a11y/useKeyWithClickEvents: Escape is the keyboard equivalent -->
     <div class="absolute inset-0 bg-black/30" @click="emit('close')" />
 
     <div

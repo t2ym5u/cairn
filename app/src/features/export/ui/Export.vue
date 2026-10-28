@@ -100,8 +100,15 @@ const champ =
         {{ t('export.count', { n: notes.length }) }}
       </p>
 
-      <label class="mb-1 block text-xs text-doux">{{ t('export.documentTitle') }}</label>
-      <input v-model="titre" type="text" :class="`${champ} mb-3 w-full`">
+      <label for="export-documentTitle" class="mb-1 block text-xs text-doux">{{
+        t('export.documentTitle')
+      }}</label>
+      <input
+        id="export-documentTitle"
+        v-model="titre"
+        type="text"
+        :class="`${champ} mb-3 w-full`"
+      >
 
       <label v-if="several" class="mb-2 flex cursor-pointer items-center gap-2 text-sm">
         <input v-model="groupBy" type="checkbox">

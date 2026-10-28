@@ -164,6 +164,14 @@ function onClick(e: MouseEvent) {
 </script>
 
 <template>
+  <!--
+    This root carries no behaviour of its own: `clickIntent` routes the click
+    to what it actually landed on — a checkbox, a wikilink, a link out of the
+    vault — each of which is a focusable, keyboard-operable element. Giving
+    the container a role would announce a control that does not exist.
+  -->
+  <!-- biome-ignore lint/a11y/noStaticElementInteractions: delegation, see above -->
+  <!-- biome-ignore lint/a11y/useKeyWithClickEvents: delegation, see above -->
   <div @click="onClick">
     <div
       v-if="foldable(sections).length || Object.keys(computedVars).length"
@@ -213,7 +221,14 @@ function onClick(e: MouseEvent) {
           >
             {{ foldedIds.has(r.section.id) ? '▸' : '▾' }}
           </button>
+          <!--
+            Folding by clicking the heading is a convenience on top of the
+            button sitting right beside it, which is focusable and carries
+            `aria-expanded`. The keyboard path exists; this is the wide target.
+          -->
           <!-- v-html : markdown-it, `html: false` -->
+          <!-- biome-ignore lint/a11y/noStaticElementInteractions: duplicates the adjacent button -->
+          <!-- biome-ignore lint/a11y/useKeyWithClickEvents: duplicates the adjacent button -->
           <div
             class="prose-note min-w-0 flex-1 cursor-pointer"
             :title="labelOf(r.section)"

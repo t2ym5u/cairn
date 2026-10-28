@@ -35,7 +35,8 @@ export function toTable(bloc: HubBlock, entities: Entity[]): string {
 export function toList(bloc: HubBlock, groupes: Group[]): string {
   const titre = bloc.title ? `**${bloc.title}**\n\n` : ''
   if (!groupes.length) return `${titre}_—_\n`
-  return titre + groupes.map((g) => `- ${g.key ?? '—'} : ${g.value}`).join('\n') + '\n'
+  const lignes = groupes.map((g) => `- ${g.key ?? '—'} : ${g.value}`).join('\n')
+  return `${titre}${lignes}\n`
 }
 
 export interface Resolver {

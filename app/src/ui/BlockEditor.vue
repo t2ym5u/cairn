@@ -259,6 +259,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <!-- biome-ignore lint/a11y/noStaticElementInteractions: delegation — the click
+    is routed to the checkbox, wikilink or outward link it landed on, each of
+    them focusable. The keyboard is served by `@keydown.capture` on this same
+    element, which drives the insertion menu. -->
   <div class="relative" @keydown.capture="onKey" @click="onClick">
     <pre
       v-if="error"

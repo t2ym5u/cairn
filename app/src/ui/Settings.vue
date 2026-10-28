@@ -239,7 +239,7 @@ const field =
         </h3>
 
         <div class="mb-3 flex items-center justify-between gap-4">
-          <label class="text-sm">{{ t('settings.theme') }}</label>
+          <span class="text-sm">{{ t('settings.theme') }}</span>
           <div class="flex rounded-md border border-forte">
             <button
               type="button"
@@ -259,7 +259,7 @@ const field =
           class="mb-3 rounded-lg border border-bordure p-3"
         >
           <div class="mb-2 flex items-center justify-between gap-4">
-            <label class="text-sm">{{ t('settings.startingPalette') }}</label>
+            <span class="text-sm">{{ t('settings.startingPalette') }}</span>
             <div class="flex rounded-md border border-forte">
               <button
                 type="button"
@@ -304,11 +304,14 @@ const field =
 
         <div class="mb-3 flex items-center justify-between gap-4">
           <div>
-            <label class="text-sm">{{ t('settings.accentColour') }}</label>
+            <label for="settings-accentColour" class="text-sm">{{
+              t('settings.accentColour')
+            }}</label>
             <p class="text-xs text-doux">{{ t('settings.accentHint') }}</p>
           </div>
           <div class="flex items-center gap-2">
             <input
+              id="settings-accentColour"
               type="color"
               :value="settings.accent"
               class="h-8 w-12 cursor-pointer rounded border border-forte bg-transparent"
@@ -416,9 +419,12 @@ const field =
         </div>
 
         <div class="mb-3 flex items-center justify-between gap-4">
-          <label class="text-sm">{{ t('settings.textSize') }}</label>
+          <label for="settings-textSize" class="text-sm">{{
+            t('settings.textSize')
+          }}</label>
           <div class="flex items-center gap-2">
             <input
+              id="settings-textSize"
               type="range"
               min="11"
               max="24"
@@ -435,11 +441,14 @@ const field =
 
         <div class="flex items-center justify-between gap-4">
           <div>
-            <label class="text-sm">{{ t('settings.noteWidth') }}</label>
+            <label for="settings-noteWidth" class="text-sm">{{
+              t('settings.noteWidth')
+            }}</label>
             <p class="text-xs text-doux">{{ t('settings.noteWidthHint') }}</p>
           </div>
           <div class="flex items-center gap-2">
             <input
+              id="settings-noteWidth"
               type="range"
               min="480"
               max="1600"
@@ -570,10 +579,13 @@ const field =
               <div class="mt-3 space-y-3 border-t border-bordure pt-3">
                 <div class="flex items-start justify-between gap-4">
                   <div class="min-w-0">
-                    <label class="text-sm">{{ t('review.limit.setting') }}</label>
+                    <label for="review-limit-setting" class="text-sm">{{
+                      t('review.limit.setting')
+                    }}</label>
                     <p class="text-xs text-doux">{{ t('review.limit.settingHint') }}</p>
                   </div>
                   <input
+                    id="review-limit-setting"
                     type="number"
                     min="1"
                     max="50"
@@ -589,9 +601,12 @@ const field =
                 </div>
 
                 <div class="flex items-center justify-between gap-4">
-                  <label class="text-sm">{{ t('review.limit.cadence') }}</label>
+                  <label for="review-limit-cadence" class="text-sm">{{
+                    t('review.limit.cadence')
+                  }}</label>
                   <div class="flex items-center gap-2">
                     <input
+                      id="review-limit-cadence"
                       type="number"
                       min="1"
                       max="90"
@@ -612,7 +627,9 @@ const field =
 
             <template v-if="f.id === 'cells'">
               <div class="mt-3 border-t border-bordure pt-3">
-                <label class="block text-sm">{{ t('settings.variables') }}</label>
+                <label for="settings-variables" class="block text-sm">{{
+                  t('settings.variables')
+                }}</label>
                 <p class="mb-2 text-xs text-doux">{{ t('settings.variablesHint') }}</p>
 
                 <div
@@ -621,6 +638,7 @@ const field =
                   class="mb-1 flex gap-2"
                 >
                   <input
+                    id="settings-variables"
                     type="text"
                     :value="name"
                     :class="`${field} w-40 font-mono text-xs`"
@@ -665,8 +683,11 @@ const field =
             <template v-if="f.id === 'transcription'">
               <div class="mt-3 border-t border-bordure pt-3">
                 <div class="mb-2 flex items-center justify-between gap-4">
-                  <label class="text-sm">{{ t('settings.language') }}</label>
+                  <label for="settings-language" class="text-sm">{{
+                    t('settings.language')
+                  }}</label>
                   <select
+                    id="settings-language"
                     :class="field"
                     :value="settings.langueTranscription"
                     @change="
@@ -681,8 +702,11 @@ const field =
                     </option>
                   </select>
                 </div>
-                <label class="mb-1 block text-sm">{{ t('settings.whisperModel') }}</label>
+                <label for="settings-whisperModel" class="mb-1 block text-sm">{{
+                  t('settings.whisperModel')
+                }}</label>
                 <input
+                  id="settings-whisperModel"
                   type="text"
                   :class="`${field} w-full font-mono text-xs`"
                   :value="settings.modeleWhisper"
@@ -720,10 +744,15 @@ const field =
 
                 <div v-if="settings.diarisation" class="mt-2 space-y-2">
                   <div>
-                    <label class="block text-xs text-doux">{{
-                      t('settings.segmentationModel')
-                    }}</label>
+                    <label
+                      for="settings-segmentationModel"
+                      class="block text-xs text-doux"
+                      >{{
+                        t('settings.segmentationModel')
+                      }}</label
+                    >
                     <input
+                      id="settings-segmentationModel"
                       type="text"
                       :class="`${field} w-full font-mono text-xs`"
                       :value="settings.modeleSegmentation"
@@ -737,10 +766,15 @@ const field =
                     >
                   </div>
                   <div>
-                    <label class="block text-xs text-doux">{{
-                      t('settings.embeddingModel')
-                    }}</label>
+                    <label
+                      for="settings-embeddingModel"
+                      class="block text-xs text-doux"
+                      >{{
+                        t('settings.embeddingModel')
+                      }}</label
+                    >
                     <input
+                      id="settings-embeddingModel"
                       type="text"
                       :class="`${field} w-full font-mono text-xs`"
                       :value="settings.modeleEmpreinte"
@@ -757,8 +791,11 @@ const field =
             <template v-if="f.id === 'extraction'">
               <div class="mt-3 border-t border-bordure pt-3">
                 <div class="mb-2 flex items-center justify-between gap-4">
-                  <label class="text-sm">{{ t('settings.defaultEngine') }}</label>
+                  <label for="settings-defaultEngine" class="text-sm">{{
+                    t('settings.defaultEngine')
+                  }}</label>
                   <select
+                    id="settings-defaultEngine"
                     :class="field"
                     :value="settings.moteurExtraction"
                     @change="
@@ -771,8 +808,11 @@ const field =
                   </select>
                 </div>
                 <div class="flex items-center justify-between gap-4">
-                  <label class="text-sm">{{ t('settings.ollamaModel') }}</label>
+                  <label for="settings-ollamaModel" class="text-sm">{{
+                    t('settings.ollamaModel')
+                  }}</label>
                   <input
+                    id="settings-ollamaModel"
                     type="text"
                     :class="`${field} w-44 font-mono text-xs`"
                     :value="settings.ollamaModel"
@@ -792,12 +832,15 @@ const field =
                 class="mt-3 flex items-center justify-between gap-4 border-t border-bordure pt-3"
               >
                 <div>
-                  <label class="text-sm">{{ t('settings.shortcut') }}</label>
+                  <label for="settings-shortcut" class="text-sm">{{
+                    t('settings.shortcut')
+                  }}</label>
                   <p class="text-xs text-doux">
                     Format Tauri, par exemple <code>Alt+Space</code>.
                   </p>
                 </div>
                 <input
+                  id="settings-shortcut"
                   type="text"
                   :class="`${field} w-56 font-mono text-xs`"
                   :value="settings.raccourciCapture"
@@ -914,8 +957,11 @@ const field =
           </label>
 
           <div v-if="settings.rechercheSemantique">
-            <label class="mt-3 mb-1 block text-sm">{{ t('semantic.model') }}</label>
+            <label for="semantic-model" class="mt-3 mb-1 block text-sm">{{
+              t('semantic.model')
+            }}</label>
             <input
+              id="semantic-model"
               type="text"
               :class="`${field} w-full font-mono text-xs`"
               :value="settings.modeleEmbedding"
@@ -956,12 +1002,15 @@ const field =
 
         <div class="mb-3 flex items-center justify-between gap-4">
           <div>
-            <label class="text-sm">{{ t('settings.uiLanguage') }}</label>
+            <label for="settings-uiLanguage" class="text-sm">{{
+              t('settings.uiLanguage')
+            }}</label>
             <p class="text-xs text-doux">
               {{ t('settings.uiLanguageHint') }}
             </p>
           </div>
           <select
+            id="settings-uiLanguage"
             :class="field"
             :value="settings.langueUI"
             @change="set('langueUI', ($event.target as HTMLSelectElement).value)"
@@ -973,8 +1022,11 @@ const field =
         </div>
 
         <div class="mb-3 flex items-center justify-between gap-4">
-          <label class="text-sm">{{ t('settings.noteOpenMode') }}</label>
+          <label for="settings-noteOpenMode" class="text-sm">{{
+            t('settings.noteOpenMode')
+          }}</label>
           <select
+            id="settings-noteOpenMode"
             :class="field"
             :value="settings.modeNoteDefaut"
             @change="set('modeNoteDefaut', ($event.target as HTMLSelectElement).value)"
@@ -987,10 +1039,13 @@ const field =
 
         <div class="mb-3 flex items-center justify-between gap-4">
           <div>
-            <label class="text-sm">{{ t('settings.codeEditor') }}</label>
+            <label for="settings-codeEditor" class="text-sm">{{
+              t('settings.codeEditor')
+            }}</label>
             <p class="text-xs text-doux">{{ t('settings.repoEditorHint') }}</p>
           </div>
           <select
+            id="settings-codeEditor"
             :class="field"
             :value="settings.editeurCode"
             @change="set('editeurCode', ($event.target as HTMLSelectElement).value)"
@@ -1003,11 +1058,14 @@ const field =
 
         <div class="flex items-center justify-between gap-4">
           <div>
-            <label class="text-sm">{{ t('settings.dormantAfter') }}</label>
+            <label for="settings-dormantAfter" class="text-sm">{{
+              t('settings.dormantAfter')
+            }}</label>
             <p class="text-xs text-doux">{{ t('settings.thresholdHint') }}</p>
           </div>
           <div class="flex items-center gap-2">
             <input
+              id="settings-dormantAfter"
               type="number"
               min="1"
               max="365"
