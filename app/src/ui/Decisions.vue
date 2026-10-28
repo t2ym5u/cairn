@@ -63,6 +63,7 @@ const projectTitle = (id?: string) =>
       >
         <div class="flex items-baseline justify-between gap-3">
           <button
+            type="button"
             class="min-w-0 flex-1 text-left text-sm font-medium hover:underline"
             @click="emit('choose', d.id)"
           >

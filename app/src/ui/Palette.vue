@@ -81,6 +81,7 @@ function onKey(e: KeyboardEvent) {
       <ul v-else ref="listing" class="min-h-0 flex-1 overflow-y-auto py-1">
         <li v-for="(h, i) in hits" :key="h.entity.id">
           <button
+            type="button"
             class="flex w-full items-baseline gap-2 px-4 py-1.5 text-left"
             :class="i === highlight ? 'bg-actif' : 'hover:bg-survol'"
             @mousemove="highlight = i"

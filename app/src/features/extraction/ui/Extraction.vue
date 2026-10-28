@@ -95,6 +95,7 @@ function create() {
       </select>
 
       <button
+        type="button"
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol disabled:opacity-50"
         :disabled="busy || !engines.length"
         @click="extract"
@@ -144,7 +145,8 @@ function create() {
                   · {{ e.choice }}
                 </template>
                 <template v-if="e.already">
-                {{ t('extraction.alreadyCreated') }}</template>
+                  {{ t('extraction.alreadyCreated') }}</template
+                >
               </span>
             </span>
           </label>
@@ -153,6 +155,7 @@ function create() {
 
       <div class="flex items-center gap-2">
         <button
+          type="button"
           class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
           :disabled="!keptCount"
           @click="create"
@@ -160,6 +163,7 @@ function create() {
           {{ t('extraction.createEntities', { n: keptCount }) }}
         </button>
         <button
+          type="button"
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
           @click="drafts = []"
         >

@@ -242,6 +242,7 @@ const field =
           <label class="text-sm">{{ t('settings.theme') }}</label>
           <div class="flex rounded-md border border-forte">
             <button
+              type="button"
               v-for="th in THEMES"
               :key="th"
               class="px-3 py-1 text-sm first:rounded-l-md last:rounded-r-md"
@@ -261,6 +262,7 @@ const field =
             <label class="text-sm">{{ t('settings.startingPalette') }}</label>
             <div class="flex rounded-md border border-forte">
               <button
+                type="button"
                 v-for="b in ['clair', 'sombre'] as const"
                 :key="b"
                 class="px-3 py-1 text-sm first:rounded-l-md last:rounded-r-md"
@@ -289,6 +291,7 @@ const field =
                 @input="setToken(j, ($event.target as HTMLInputElement).value)"
               >
               <button
+                type="button"
                 class="w-12 text-right text-xs text-doux underline-offset-2 hover:underline disabled:opacity-0"
                 :disabled="!settings.palette[j]"
                 @click="removeToken(j)"
@@ -312,6 +315,7 @@ const field =
               @input="set('accent', ($event.target as HTMLInputElement).value)"
             >
             <button
+              type="button"
               class="text-xs text-doux underline-offset-2 hover:underline"
               @click="set('accent', DEFAULTS.accent)"
             >
@@ -360,6 +364,7 @@ const field =
               &gt; [!{{ e.type || '…' }}]
             </span>
             <button
+              type="button"
               class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
               :title="t('settings.remove')"
               @click="removeCallout(i)"
@@ -369,6 +374,7 @@ const field =
           </div>
 
           <button
+            type="button"
             class="mb-4 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
             @click="addCallout"
           >
@@ -446,6 +452,7 @@ const field =
               "
             >
             <button
+              type="button"
               class="rounded-md border border-forte px-2 py-0.5 text-xs"
               :class="!settings.largeurTexte ? 'bg-actif' : 'hover:bg-survol'"
               :title="t('settings.fullWidth')"
@@ -481,6 +488,7 @@ const field =
         >
           <div class="flex items-start gap-3 p-3">
             <button
+              type="button"
               class="mt-0.5 shrink-0 rounded px-1 text-xs text-faible hover:bg-survol"
               :title="t(deplie.has(f.id) ? 'settings.collapse' : 'settings.expand')"
               :aria-expanded="deplie.has(f.id)"
@@ -489,7 +497,7 @@ const field =
               {{ deplie.has(f.id) ? '▾' : '▸' }}
             </button>
 
-            <button class="min-w-0 flex-1 text-left" @click="toggle(f.id)">
+            <button type="button" class="min-w-0 flex-1 text-left" @click="toggle(f.id)">
               <span class="block text-sm font-medium">{{ t(f.label) }}</span>
               <span class="block text-xs text-doux">{{ t(f.description) }}</span>
             </button>
@@ -635,6 +643,7 @@ const field =
                     "
                   >
                   <button
+                    type="button"
                     class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
                     :title="t('settings.remove')"
                     @click="removeVariable(String(name))"
@@ -644,6 +653,7 @@ const field =
                 </div>
 
                 <button
+                  type="button"
                   class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
                   @click="addVariable"
                 >
@@ -827,6 +837,7 @@ const field =
                     "
                   >
                   <button
+                    type="button"
                     class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
                     :title="t('settings.remove')"
                     @click="removeCalendar(c.id)"
@@ -848,6 +859,7 @@ const field =
               </div>
 
               <button
+                type="button"
                 class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
                 @click="addCalendar"
               >
@@ -1018,6 +1030,7 @@ const field =
 
       <footer class="mt-4 pt-3">
         <button
+          type="button"
           class="text-sm text-doux underline-offset-2 hover:underline"
           @click="emit('reset')"
         >

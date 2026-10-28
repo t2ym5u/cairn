@@ -80,6 +80,7 @@ function onKey(e: KeyboardEvent) {
         error
       }}</span>
       <button
+        type="button"
         class="ml-auto rounded-md bg-inverse px-3 py-1 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
         :disabled="!text.trim() || busy"
         @click="capture"

@@ -125,6 +125,7 @@ const tooltip = (l: (typeof diagramme.value.rows)[number]) => {
           class="flex border-b border-douce last:border-b-0 hover:bg-survol"
         >
           <button
+            type="button"
             class="w-56 shrink-0 truncate border-r border-bordure px-3 py-1 text-left"
             :class="l.level === 1 ? 'pl-6' : ''"
             :title="l.entity.title"

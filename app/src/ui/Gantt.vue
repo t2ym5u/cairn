@@ -38,13 +38,22 @@ function move(sens: -1 | 1) {
       </label>
 
       <div class="ml-auto flex items-center gap-2">
-        <button class="rounded px-2 py-1 text-sm hover:bg-survol" @click="move(-1)">
+        <button
+          type="button"
+          class="rounded px-2 py-1 text-sm hover:bg-survol"
+          @click="move(-1)"
+        >
           ‹
         </button>
-        <button class="rounded px-2 py-1 text-sm hover:bg-survol" @click="move(1)">
+        <button
+          type="button"
+          class="rounded px-2 py-1 text-sm hover:bg-survol"
+          @click="move(1)"
+        >
           ›
         </button>
         <button
+          type="button"
           class="rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
           @click="anchor = new Date()"
         >
@@ -53,6 +62,7 @@ function move(sens: -1 | 1) {
 
         <div class="flex rounded-md border border-forte">
           <button
+            type="button"
             v-for="e in SCALES"
             :key="e.key"
             class="px-2.5 py-1 text-sm first:rounded-l-md last:rounded-r-md"

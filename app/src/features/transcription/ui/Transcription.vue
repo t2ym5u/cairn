@@ -98,6 +98,7 @@ async function transcribe() {
   <section class="mb-6 rounded-lg border border-bordure p-4">
     <div class="flex flex-wrap items-center gap-3">
       <button
+        type="button"
         class="font-mono text-xs text-doux underline-offset-2 hover:underline"
         :title="t('transcription.openRecording')"
         @click="shell.ouvrirChemin(meeting.audio!)"
@@ -126,6 +127,7 @@ async function transcribe() {
       </label>
 
       <button
+        type="button"
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol disabled:opacity-50"
         :disabled="busy"
         @click="transcribe"

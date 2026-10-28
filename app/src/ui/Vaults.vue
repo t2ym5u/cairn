@@ -28,6 +28,7 @@ const current = computed(() => props.vaults.find((c) => c.id === props.active))
 <template>
   <div class="relative shrink-0">
     <button
+      type="button"
       class="flex items-center gap-1.5 rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol"
       :title="t('vaults.switch')"
       @click="deplie = !deplie"
@@ -41,6 +42,7 @@ const current = computed(() => props.vaults.find((c) => c.id === props.active))
       class="absolute left-0 z-30 mt-1 w-72 rounded-lg border border-bordure bg-surface p-2 shadow-lg"
     >
       <button
+        type="button"
         v-for="c in vaults"
         :key="c.id"
         class="block w-full rounded px-2 py-1.5 text-left hover:bg-survol"
@@ -59,6 +61,7 @@ const current = computed(() => props.vaults.find((c) => c.id === props.active))
       </p>
 
       <button
+        type="button"
         class="mt-2 w-full rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol"
         @click="add"
       >

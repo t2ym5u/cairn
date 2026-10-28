@@ -49,6 +49,7 @@ const dormantOnes = computed(() =>
       with nobody noticing.
     -->
     <button
+      type="button"
       v-if="reviewToDo"
       class="mb-4 flex w-full items-baseline gap-3 rounded-lg border border-lien bg-lien-fond px-4 py-2.5 text-left hover:opacity-90"
       @click="emit('review')"
@@ -113,6 +114,7 @@ const dormantOnes = computed(() =>
         <li v-for="a in progress" :key="a.project.id" class="px-4 py-3">
           <div class="flex items-baseline justify-between gap-4">
             <button
+              type="button"
               class="text-left text-sm hover:underline"
               @click="emit('choose', a.project.id)"
             >
@@ -156,6 +158,7 @@ const dormantOnes = computed(() =>
             <span class="text-xs tabular-nums text-faible">{{ g.actions.length }}</span>
           </p>
           <button
+            type="button"
             v-for="a in g.actions"
             :key="a.id"
             class="block w-full truncate rounded px-1 py-0.5 text-left text-sm text-doux hover:bg-survol"

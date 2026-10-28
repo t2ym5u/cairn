@@ -200,6 +200,7 @@ const toggle = (key: string) => {
     <div class="border-b border-bordure p-3">
       <div class="mb-1 flex items-center gap-1">
         <button
+          type="button"
           class="flex min-w-0 flex-1 items-center gap-1 rounded px-1 py-0.5 text-left text-xs font-semibold text-doux hover:bg-survol"
           @click="
             emit('updateSettings', {
@@ -213,6 +214,7 @@ const toggle = (key: string) => {
           <span class="truncate">{{ t('sidebar.views') }}</span>
         </button>
         <button
+          type="button"
           class="shrink-0 rounded px-1 py-0.5 text-xs text-faible hover:bg-survol hover:text-texte"
           :class="viewsMenu ? 'bg-survol text-texte' : ''"
           :title="t('sidebar.chooseViews')"
@@ -229,6 +231,7 @@ const toggle = (key: string) => {
       <ul v-if="viewsMenu" class="mb-2 rounded-md border border-bordure p-1">
         <li v-for="v in MAIN_VIEWS" :key="v.key">
           <button
+            type="button"
             class="flex w-full items-center gap-2 rounded px-1.5 py-1 text-left text-xs hover:bg-survol"
             @click="toggleView(v.key)"
           >
@@ -243,6 +246,7 @@ const toggle = (key: string) => {
 
       <template v-if="!settings.sidebarViewsFolded">
         <button
+          type="button"
           v-for="v in visibleViews"
           :key="v.key"
           class="mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-survol"
@@ -263,6 +267,7 @@ const toggle = (key: string) => {
 
       <div class="mt-2 flex rounded-md border border-forte">
         <button
+          type="button"
           v-for="v in ['type', 'dossier'] as const"
           :key="v"
           class="flex-1 py-1 text-xs first:rounded-l-md last:rounded-r-md"
@@ -282,6 +287,7 @@ const toggle = (key: string) => {
           <option v-for="o in SORTS" :key="o.key" :value="o.key">{{ t(o.label) }}</option>
         </select>
         <button
+          type="button"
           class="rounded-md border border-forte px-2 py-1 text-xs hover:bg-survol disabled:opacity-40"
           :disabled="tri === 'titre'"
           :title="t(descendant ? 'sidebar.newestFirst' : 'sidebar.oldestFirst')"
@@ -303,6 +309,7 @@ const toggle = (key: string) => {
             {{ t('sidebar.results', { n: results.length }) }}
           </p>
           <button
+            type="button"
             class="text-xs text-lien underline-offset-2 hover:underline"
             @click="emit('navigate', 'recherche')"
           >
@@ -310,6 +317,7 @@ const toggle = (key: string) => {
           </button>
         </div>
         <button
+          type="button"
           v-for="e in results"
           :key="e.id"
           class="block w-full truncate rounded px-2 py-1 text-left text-sm hover:bg-survol"
@@ -324,6 +332,7 @@ const toggle = (key: string) => {
       <template v-else>
         <section v-for="g in groupes" :key="g.key" class="mb-0.5">
           <button
+            type="button"
             class="flex w-full items-center gap-1 rounded px-2 py-1 text-left text-xs font-semibold text-doux hover:bg-survol"
             :style="{ paddingLeft: `${0.5 + (g.depth ?? 0) * 0.75}rem` }"
             @click="toggle(g.key)"
@@ -337,6 +346,7 @@ const toggle = (key: string) => {
             }}</span>
           </button>
           <button
+            type="button"
             v-for="e in replies.has(g.key) ? [] : g.entities"
             :key="e.id"
             :data-id="e.id"

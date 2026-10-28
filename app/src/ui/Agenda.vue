@@ -160,6 +160,7 @@ const hour = (e: CalendarEvent) =>
       <h1 class="text-xl font-semibold">{{ t('agenda.agenda') }}</h1>
 
       <button
+        type="button"
         v-if="majLe"
         class="ml-auto text-xs text-faible hover:text-doux"
         :title="t('agenda.refreshCalendars')"
@@ -170,6 +171,7 @@ const hour = (e: CalendarEvent) =>
 
       <div class="flex rounded-md border border-forte" :class="majLe ? '' : 'ml-auto'">
         <button
+          type="button"
           v-for="v in VIEWS"
           :key="v.key"
           class="px-2.5 py-1 text-sm first:rounded-l-md last:rounded-r-md"
@@ -183,6 +185,7 @@ const hour = (e: CalendarEvent) =>
 
     <div v-if="view !== 'liste'" class="mb-4 flex items-center gap-2">
       <button
+        type="button"
         class="rounded px-2 py-1 text-sm hover:bg-survol"
         :title="t('agenda.previousPeriod')"
         @click="move(-1)"
@@ -190,6 +193,7 @@ const hour = (e: CalendarEvent) =>
         ‹
       </button>
       <button
+        type="button"
         class="rounded px-2 py-1 text-sm hover:bg-survol"
         :title="t('agenda.nextPeriod')"
         @click="move(1)"
@@ -198,6 +202,7 @@ const hour = (e: CalendarEvent) =>
       </button>
       <span class="text-sm font-medium first-letter:uppercase">{{ period }}</span>
       <button
+        type="button"
         class="ml-2 rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
         @click="anchor = new Date()"
       >
@@ -211,6 +216,7 @@ const hour = (e: CalendarEvent) =>
     >
       <p v-for="(e, i) in errors" :key="i" class="text-xs text-alerte">{{ e }}</p>
       <button
+        type="button"
         class="mt-2 rounded-md border border-forte px-2 py-0.5 text-xs hover:bg-survol"
         @click="emit('refresh')"
       >
@@ -259,6 +265,7 @@ const hour = (e: CalendarEvent) =>
           </li>
           <li v-for="l in linesOf(g.key)" :key="l.entity.id">
             <button
+              type="button"
               class="flex w-full items-baseline gap-3 px-4 py-2 text-left hover:bg-survol"
               @click="emit('choose', l.entity.id)"
             >
@@ -316,6 +323,7 @@ const hour = (e: CalendarEvent) =>
         </p>
 
         <button
+          type="button"
           v-for="l in j.rows"
           :key="l.entity.id"
           class="mb-1 block w-full truncate rounded px-1.5 py-0.5 text-left text-xs hover:bg-survol"
@@ -369,6 +377,7 @@ const hour = (e: CalendarEvent) =>
           </p>
 
           <button
+            type="button"
             v-for="l in j.rows.slice(0, 3)"
             :key="l.entity.id"
             class="block w-full truncate rounded px-1 text-left text-xs hover:bg-survol"

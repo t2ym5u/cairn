@@ -1180,6 +1180,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="flex shrink-0 items-center gap-3 border-b border-bordure px-4 py-2">
         <button
+          type="button"
           class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
           :title="`${settings.sidebarPliee ? 'Afficher' : 'Masquer'} le panneau latéral (⌘\\)`"
           @click="updateSettings({ sidebarPliee: !settings.sidebarPliee })"
@@ -1187,6 +1188,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           {{ settings.sidebarPliee ? '▸' : '◂' }}
         </button>
         <button
+          type="button"
           v-if="active"
           class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
           :title="t('app.revealCurrentNote')"
@@ -1195,6 +1197,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           ◎
         </button>
         <button
+          type="button"
           class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
           :title="t('palette.open')"
           @click="paletteOpen = true"
@@ -1227,6 +1230,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
             @finished="onRecorded"
           />
           <button
+            type="button"
             class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
             :title="t('app.settings')"
             @click="navigate('reglages')"
@@ -1253,6 +1257,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
       </p>
 
       <button
+        type="button"
         v-else-if="message"
         class="shrink-0 border-b border-bordure px-4 py-2 text-left text-sm text-doux hover:bg-survol"
         @click="message = undefined"

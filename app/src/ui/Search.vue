@@ -131,6 +131,7 @@ const field =
       <!-- The toggle only appears when search by meaning is usable. -->
       <div v-if="embedder" class="flex shrink-0 rounded-md border border-forte">
         <button
+          type="button"
           class="rounded-l-md px-2.5 py-1 text-sm"
           :class="byDirection ? 'hover:bg-survol' : 'bg-actif'"
           @click="byDirection = false"
@@ -138,6 +139,7 @@ const field =
           {{ t('search.words') }}
         </button>
         <button
+          type="button"
           class="rounded-r-md px-2.5 py-1 text-sm"
           :class="byDirection ? 'bg-actif' : 'hover:bg-survol'"
           :title="t('semantic.modeHint')"
@@ -158,6 +160,7 @@ const field =
       <div class="mb-2 flex flex-wrap items-center gap-1">
         <span class="mr-1 text-xs text-doux">{{ t('search.type') }}</span>
         <button
+          type="button"
           v-for="ty in TYPES"
           :key="ty"
           class="rounded px-2 py-0.5 text-xs"
@@ -175,6 +178,7 @@ const field =
       <div v-if="allTags.length" class="mb-2 flex flex-wrap items-center gap-1">
         <span class="mr-1 text-xs text-doux">{{ t('search.tag') }}</span>
         <button
+          type="button"
           v-for="e in allTags.slice(0, 20)"
           :key="e.tag"
           class="rounded px-2 py-0.5 text-xs"
@@ -199,6 +203,7 @@ const field =
         <span class="text-xs text-doux">{{ t('search.and') }}</span>
         <input v-model="jusqu" type="date" :class="field">
         <button
+          type="button"
           v-if="active"
           class="ml-auto text-xs text-doux underline-offset-2 hover:underline"
           @click="reset"
@@ -231,6 +236,7 @@ const field =
         </li>
         <li v-for="r in results" :key="r.entity.id">
           <button
+            type="button"
             class="block w-full px-4 py-2.5 text-left hover:bg-survol"
             @click="emit('choose', r.entity.id)"
           >

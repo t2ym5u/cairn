@@ -62,6 +62,7 @@ const acrossAreas = computed(() => {
       >
         <li v-for="p in refusal.aLiberer" :key="p.id">
           <button
+            type="button"
             class="flex w-full items-baseline gap-3 px-3 py-2 text-left hover:bg-survol"
             @click="emit('liberer', p.id)"
           >
@@ -80,6 +81,7 @@ const acrossAreas = computed(() => {
       </ul>
 
       <button
+        type="button"
         class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
         @click="emit('cancel')"
       >

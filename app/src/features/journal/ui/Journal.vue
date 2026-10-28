@@ -82,6 +82,7 @@ const hour = (at: string) =>
     <div class="flex items-center gap-2">
       <p class="text-sm font-medium">{{ t('journal.title') }}</p>
       <button
+        type="button"
         class="ml-auto rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol disabled:opacity-50"
         :disabled="cancellation || !entryList.length"
         @click="cancel"
@@ -89,12 +90,14 @@ const hour = (at: string) =>
         {{ t('journal.undoLast') }}
       </button>
       <button
+        type="button"
         class="rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
         @click="reload"
       >
         {{ t('journal.reload') }}
       </button>
       <button
+        type="button"
         class="rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
         :title="t('journal.openInFinder')"
         @click="journal.reveal()"

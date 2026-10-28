@@ -48,6 +48,7 @@ function commit() {
 <template>
   <div class="relative">
     <button
+      type="button"
       class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
       :title="t('newNote.newNote')"
       @click="isOpen ? (isOpen = false) : open()"
@@ -63,6 +64,7 @@ function commit() {
         <button
           v-for="ty in TYPES"
           :key="ty"
+          type="button"
           class="rounded px-2 py-0.5 text-xs"
           :class="
             type === ty ? 'bg-inverse text-sur-inverse' : 'bg-survol hover:bg-actif'
@@ -110,6 +112,7 @@ function commit() {
       </p>
 
       <button
+        type="button"
         class="mt-2 w-full rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
         :disabled="!title.trim()"
         @click="commit"

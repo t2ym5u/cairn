@@ -20,6 +20,7 @@ const emit = defineEmits<{ activate: [id: string]; close: [id: string] }>()
       :class="o.id === active ? 'bg-surface' : 'bg-survol hover:bg-survol'"
     >
       <button
+        type="button"
         class="min-w-0 flex-1 truncate py-1.5 pl-3 text-left text-sm"
         :title="o.id"
         @click="emit('activate', o.id)"
@@ -27,6 +28,7 @@ const emit = defineEmits<{ activate: [id: string]; close: [id: string] }>()
         {{ o.title }}
       </button>
       <button
+        type="button"
         class="mr-1.5 rounded px-1 text-xs text-faible opacity-0 hover:bg-actif hover:text-texte focus:opacity-100 group-hover:opacity-100"
         :class="o.id === active ? 'opacity-100' : ''"
         :title="t('tabs.close')"

@@ -15,6 +15,7 @@ const emit = defineEmits<{ choose: [id: string] }>()
     <ul v-else class="divide-y divide-douce">
       <li v-for="e in entities" :key="e.id">
         <button
+          type="button"
           class="block w-full px-4 py-2 text-left hover:bg-survol"
           @click="emit('choose', e.id)"
         >

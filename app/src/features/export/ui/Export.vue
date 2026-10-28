@@ -118,6 +118,7 @@ const champ =
 
       <div class="flex flex-wrap items-center gap-2">
         <button
+          type="button"
           class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
           :disabled="busy"
           @click="enPdf"
@@ -125,6 +126,7 @@ const champ =
           {{ t('export.pdf') }}
         </button>
         <button
+          type="button"
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol disabled:opacity-50"
           :disabled="busy"
           @click="enDocx"
@@ -132,6 +134,7 @@ const champ =
           {{ t('export.docx') }}
         </button>
         <button
+          type="button"
           class="ml-auto rounded-md px-2 py-1 text-sm text-doux hover:bg-survol"
           @click="emit('close')"
         >

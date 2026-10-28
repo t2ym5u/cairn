@@ -110,6 +110,7 @@ async function startIndexing() {
 
     <div class="flex items-center gap-2">
       <button
+        type="button"
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol disabled:opacity-50"
         :disabled="busy || !available || !compte.restant"
         @click="startIndexing"
@@ -117,6 +118,7 @@ async function startIndexing() {
         {{ t('semantic.startIndexing', { n: compte.restant }) }}
       </button>
       <button
+        type="button"
         v-if="busy"
         class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
         @click="stop = true"

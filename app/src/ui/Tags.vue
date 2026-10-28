@@ -44,6 +44,7 @@ function onEnter() {
     >
       {{ tag }}
       <button
+        type="button"
         class="text-faible hover:text-texte"
         :title="t('tags.remove')"
         @click="without(tag)"
@@ -68,6 +69,7 @@ function onEnter() {
       >
         <li v-for="s in suggestions" :key="s">
           <button
+            type="button"
             class="block w-full px-2 py-1 text-left text-xs hover:bg-survol"
             @click="add(s)"
           >

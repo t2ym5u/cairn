@@ -29,6 +29,7 @@ const signals = computed(() =>
     <div class="mb-2 flex items-baseline justify-between gap-4">
       <h2 class="text-sm font-semibold">{{ t('digest.today') }}</h2>
       <button
+        type="button"
         class="text-xs text-lien underline-offset-2 hover:underline"
         @click="emit('agenda')"
       >

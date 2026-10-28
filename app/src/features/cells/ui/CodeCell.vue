@@ -107,6 +107,7 @@ async function run() {
         >↻ {{ Object.keys(runVariables ?? {}).join(', ') }}</span
       >
       <button
+        type="button"
         class="ml-auto rounded border border-forte px-2 py-0.5 text-xs hover:bg-survol disabled:opacity-50"
         :disabled="busy"
         @click="run"

@@ -283,6 +283,7 @@ onBeforeUnmount(() => {
       data-poignee-bloc
     >
       <button
+        type="button"
         class="rounded px-1 text-sm leading-none hover:bg-survol hover:text-texte"
         :title="t('blockEditor.insertBlockBelow')"
         @click="addAfter"
@@ -304,6 +305,7 @@ onBeforeUnmount(() => {
     >
       <li v-for="(p, i) in propositions" :key="p.key">
         <button
+          type="button"
           class="block w-full px-3 py-1.5 text-left text-sm"
           :class="i === highlight ? 'bg-survol' : 'hover:bg-survol'"
           @mouseenter="highlight = i"

@@ -170,6 +170,7 @@ const part = (v: number): number => {
             {{ dayNumber(j.date) }}
           </span>
           <button
+            type="button"
             v-for="e in j.entities"
             :key="e.id"
             class="block w-full truncate rounded px-1 text-left text-xs hover:bg-survol"
@@ -202,6 +203,7 @@ const part = (v: number): number => {
             }}</span>
           </h4>
           <button
+            type="button"
             v-for="e in c.entities"
             :key="e.id"
             class="mb-1 block w-full truncate rounded bg-survol px-1.5 py-1 text-left text-xs hover:bg-actif"
@@ -228,6 +230,7 @@ const part = (v: number): number => {
         <ul class="border-l border-bordure pl-3">
           <li v-for="e in m.entities" :key="e.id">
             <button
+              type="button"
               class="block w-full truncate rounded px-1 py-0.5 text-left text-sm hover:bg-survol"
               :title="e.title"
               @click="emit('choose', e.id)"
@@ -260,6 +263,7 @@ const part = (v: number): number => {
       </li>
       <li v-for="e in entities" :key="e.id">
         <button
+          type="button"
           class="block w-full px-4 py-1.5 text-left text-sm hover:bg-survol"
           @click="emit('choose', e.id)"
         >

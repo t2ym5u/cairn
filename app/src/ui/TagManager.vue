@@ -45,6 +45,7 @@ function remove(tag: string) {
 <template>
   <div class="relative">
     <button
+      type="button"
       class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
       :title="t('tagManager.subtitle')"
       @click="isOpen = !isOpen"
@@ -77,10 +78,15 @@ function remove(tag: string) {
             @keydown.enter="commit"
             @keydown.esc="edited = undefined"
           >
-          <button class="rounded px-1.5 py-1 text-xs hover:bg-survol" @click="commit">
+          <button
+            type="button"
+            class="rounded px-1.5 py-1 text-xs hover:bg-survol"
+            @click="commit"
+          >
             {{ merged ? 'Fusionner' : 'Renommer' }}
           </button>
           <button
+            type="button"
             class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
             :title="t('tagManager.removeFromAll')"
             @click="remove(e.tag)"
@@ -90,6 +96,7 @@ function remove(tag: string) {
         </div>
 
         <button
+          type="button"
           v-else
           class="flex w-full items-baseline gap-2 rounded px-1 py-1 text-left hover:bg-survol"
           @click="start(e.tag)"

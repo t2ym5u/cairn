@@ -106,6 +106,7 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
 
       <div v-else class="mt-8 grid gap-4 sm:grid-cols-2">
         <button
+          type="button"
           class="rounded-lg border border-bordure bg-surface p-5 text-left hover:bg-survol"
           @click="emit('openExisting')"
         >
@@ -113,6 +114,7 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
           <span class="mt-1 block text-xs text-doux">{{ t('onboarding.openHint') }}</span>
         </button>
         <button
+          type="button"
           class="rounded-lg border border-bordure bg-surface p-5 text-left hover:bg-survol"
           @click="emit('createNew')"
         >
@@ -129,6 +131,7 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
         into it, which would then have to be untangled from the fake ones.
       -->
       <button
+        type="button"
         class="mt-4 self-start text-left text-xs text-doux hover:text-texte"
         @click="emit('createDemo')"
       >
@@ -139,6 +142,7 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
       </button>
 
       <button
+        type="button"
         v-if="native"
         class="mt-6 self-start text-xs text-doux underline-offset-2 hover:underline"
         @click="details = !details"
@@ -212,8 +216,10 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
         </div>
 
         <div class="mt-6 flex items-center gap-2">
-          <button :class="button" @click="next">{{ t('onboarding.next') }}</button>
-          <button :class="secondary" @click="emit('cancel')">
+          <button type="button" :class="button" @click="next">
+            {{ t('onboarding.next') }}
+          </button>
+          <button type="button" :class="secondary" @click="emit('cancel')">
             {{ t('onboarding.chooseAnother') }}
           </button>
         </div>
@@ -250,10 +256,10 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
       </ul>
 
       <div class="mt-5 flex items-center gap-2">
-        <button :class="button" @click="next">
+        <button type="button" :class="button" @click="next">
           {{ t('onboarding.typeSelected', { n: acceptees.length }) }}
         </button>
-        <button :class="secondary" @click="keptOnes = new Set()">
+        <button type="button" :class="secondary" @click="keptOnes = new Set()">
           {{ t('onboarding.untickAll') }}
         </button>
       </div>
@@ -301,6 +307,7 @@ const secondary = 'rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-s
       </div>
 
       <button
+        type="button"
         :class="`${button} mt-6 self-start`"
         @click="emit('terminer', acceptees, limite, cadence)"
       >

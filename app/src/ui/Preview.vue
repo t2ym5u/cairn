@@ -175,6 +175,7 @@ function onClick(e: MouseEvent) {
         one cannot find anywhere.
       -->
       <button
+        type="button"
         v-if="Object.keys(computedVars).length"
         class="rounded px-1.5 py-0.5 font-mono text-xs text-lien hover:bg-survol"
         :title="t('preview.forgetComputedHint')"
@@ -183,6 +184,7 @@ function onClick(e: MouseEvent) {
         ↻ {{ t('preview.forgetComputed', { n: Object.keys(computedVars).length }) }}
       </button>
       <button
+        type="button"
         v-if="foldable(sections).length"
         class="rounded px-1.5 py-0.5 text-xs text-faible hover:bg-survol hover:text-doux"
         @click="toggleAll"
@@ -196,6 +198,7 @@ function onClick(e: MouseEvent) {
         <!-- The heading, clickable across its full width. -->
         <div v-if="r.section.level" class="group flex items-baseline gap-1">
           <button
+            type="button"
             class="shrink-0 rounded px-0.5 text-xs text-faible opacity-0 transition-opacity hover:bg-survol group-hover:opacity-100"
             :class="foldedIds.has(r.section.id) ? 'opacity-100' : ''"
             :title="

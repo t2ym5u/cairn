@@ -312,6 +312,7 @@ const apports = computed(() =>
           </span>
           <h1 class="mt-0.5 truncate text-2xl font-semibold">{{ entity.title }}</h1>
           <button
+            type="button"
             class="mt-1 font-mono text-xs text-faible underline-offset-2 hover:underline"
             :title="t('noteView.openInDefaultApp')"
             @click="platform.shell.ouvrirChemin(entity.id)"
@@ -326,6 +327,7 @@ const apports = computed(() =>
           }}</span>
           <div class="relative">
             <button
+              type="button"
               class="rounded px-2 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
               :title="t('noteView.noteActions')"
               @click="menu = !menu"
@@ -337,24 +339,28 @@ const apports = computed(() =>
               class="absolute right-0 z-20 mt-1 w-56 rounded-lg border border-bordure bg-surface py-1 shadow-lg"
             >
               <button
+                type="button"
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
                 @click="openRename"
               >
                 {{ t('noteView.renameOrMoveMenu') }}
               </button>
               <button
+                type="button"
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
                 @click="askExport"
               >
                 {{ t('export.export') }}
               </button>
               <button
+                type="button"
                 class="block w-full px-3 py-1.5 text-left text-sm hover:bg-survol"
                 @click="revealInFinder"
               >
                 {{ t('noteView.revealInFinder') }}
               </button>
               <button
+                type="button"
                 class="block w-full px-3 py-1.5 text-left text-sm text-erreur hover:bg-erreur-fond"
                 @click="askDeletion"
               >
@@ -365,6 +371,7 @@ const apports = computed(() =>
 
           <div class="flex rounded-md border border-forte">
             <button
+              type="button"
               v-for="m in MODES"
               :key="m.key"
               class="px-2.5 py-1 text-sm first:rounded-l-md last:rounded-r-md"
@@ -401,6 +408,7 @@ const apports = computed(() =>
       </p>
       <div class="mt-3 flex gap-2">
         <button
+          type="button"
           class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
           :disabled="!newTitle.trim()"
           @click="commitRename"
@@ -408,6 +416,7 @@ const apports = computed(() =>
           {{ t('noteView.apply') }}
         </button>
         <button
+          type="button"
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
           @click="renaming = false"
         >
@@ -428,12 +437,14 @@ const apports = computed(() =>
       </p>
       <div class="mt-3 flex gap-2">
         <button
+          type="button"
           class="rounded-md bg-erreur-plein px-3 py-1.5 text-sm font-medium text-sur-plein hover:opacity-90"
           @click="confirmDeletion"
         >
           {{ t('noteView.delete') }}
         </button>
         <button
+          type="button"
           class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
           @click="confirmation = false"
         >
@@ -450,12 +461,14 @@ const apports = computed(() =>
         {{ projectWithRepo.repo }}
       </span>
       <button
+        type="button"
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
         @click="platform.shell.ouvrirProjet(projectWithRepo!.repo!, settings.editeurCode)"
       >
         {{ t('noteView.openRepo') }}
       </button>
       <button
+        type="button"
         class="shrink-0 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
         @click="platform.shell.reveal(projectWithRepo!.repo!)"
       >
@@ -477,6 +490,7 @@ const apports = computed(() =>
       :style="{ top: `${selected.haut}px`, left: `${selected.gauche}px` }"
     >
       <button
+        type="button"
         class="rounded-md border border-bordure bg-surface px-2.5 py-1 text-xs shadow-lg hover:bg-survol"
         @click="createAction"
       >
@@ -553,6 +567,7 @@ const apports = computed(() =>
       <ul v-else class="space-y-1">
         <li v-for="r in backlinks" :key="r.id">
           <button
+            type="button"
             class="text-sm text-lien underline underline-offset-2"
             @click="emit('choose', r.id)"
           >

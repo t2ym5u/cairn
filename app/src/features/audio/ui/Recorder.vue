@@ -68,6 +68,7 @@ onBeforeUnmount(() => clearInterval(pulse))
 <template>
   <div class="relative">
     <button
+      type="button"
       class="flex items-center gap-1.5 rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
       :class="state.enCours ? 'border-erreur-bordure text-erreur' : ''"
       @click="state.enCours ? stop() : isOpen ? (isOpen = false) : open()"
@@ -109,6 +110,7 @@ onBeforeUnmount(() => clearInterval(pulse))
       </label>
 
       <button
+        type="button"
         class="mt-3 w-full rounded-md bg-erreur-plein px-3 py-1.5 text-sm font-medium text-sur-plein hover:opacity-90 disabled:opacity-50"
         :disabled="!chosen.length"
         @click="start"

@@ -21,6 +21,7 @@ const alertes = computed(() => props.diagnostics.filter((d) => d.gravite === 'al
 <template>
   <section v-if="diagnostics.length" class="mb-6">
     <button
+      type="button"
       class="flex items-center gap-2 rounded px-1 py-0.5 text-xs hover:bg-survol"
       :class="alertes.length ? 'text-alerte' : 'text-doux'"
       @click="isOpen = !isOpen"

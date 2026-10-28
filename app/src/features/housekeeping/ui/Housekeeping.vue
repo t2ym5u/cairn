@@ -54,6 +54,7 @@ const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)
       <div class="mb-2 flex items-baseline gap-2">
         <h2 class="text-sm font-medium">{{ t('housekeeping.toArchive') }}</h2>
         <button
+          type="button"
           v-if="candidates.length"
           class="ml-auto rounded px-1.5 py-0.5 text-xs text-doux hover:bg-survol"
           @click="keepAll"
@@ -100,6 +101,7 @@ const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)
           {{ t('housekeeping.leftBehind', { n: enPlan.length }) }}
         </p>
         <button
+          type="button"
           v-for="a in enPlan"
           :key="a.id"
           class="block w-full truncate rounded px-1 text-left text-xs text-alerte hover:bg-survol"
@@ -110,6 +112,7 @@ const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)
       </div>
 
       <button
+        type="button"
         v-if="candidates.length"
         class="rounded-md bg-inverse px-3 py-1.5 text-sm font-medium text-sur-inverse hover:opacity-90 disabled:opacity-50"
         :disabled="!keptIds.size"
@@ -145,6 +148,7 @@ const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)
           </li>
         </ul>
         <button
+          type="button"
           class="rounded-md bg-erreur-plein px-3 py-1.5 text-sm font-medium text-sur-plein hover:opacity-90 disabled:opacity-50"
           :disabled="!keptOrphans.size"
           @click="emit('deleteFiles', [...keptOrphans])"

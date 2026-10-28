@@ -243,7 +243,11 @@ const fieldClass =
             class="inline-flex items-center gap-1 rounded bg-survol px-1.5 py-0.5 text-xs"
           >
             {{ headingOf(id) }}
-            <button class="text-faible hover:text-texte" @click="removeReference(c, id)">
+            <button
+              type="button"
+              class="text-faible hover:text-texte"
+              @click="removeReference(c, id)"
+            >
               ✕
             </button>
           </span>
@@ -297,6 +301,7 @@ const fieldClass =
                 @change="enterDue(i, $event)"
               >
               <button
+                type="button"
                 class="shrink-0 rounded px-1 py-0.5 text-xs text-faible hover:bg-erreur-fond hover:text-erreur"
                 :title="t('properties.removeMilestone')"
                 @click="deleteMilestone(i)"
@@ -306,6 +311,7 @@ const fieldClass =
             </li>
           </ul>
           <button
+            type="button"
             class="rounded px-1 py-0.5 text-xs text-doux hover:bg-survol"
             @click="milestoneDraft = addMilestone(milestoneRows)"
           >
@@ -336,6 +342,7 @@ const fieldClass =
                 @change="enterVariableValue(String(name), $event)"
               >
               <button
+                type="button"
                 class="shrink-0 rounded px-1 py-0.5 text-xs text-faible hover:bg-erreur-fond hover:text-erreur"
                 :title="t('properties.removeVariable')"
                 @click="writeVariables(removeVariable(variables, String(name)))"
@@ -345,6 +352,7 @@ const fieldClass =
             </li>
           </ul>
           <button
+            type="button"
             class="rounded px-1 py-0.5 text-xs text-doux hover:bg-survol"
             @click="writeVariables(addVariable(variables))"
           >
