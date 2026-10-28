@@ -265,16 +265,19 @@ describe('embeddings', () => {
 
 describe('writing from two places at once', () => {
   /**
-   * The defect that showed up the day the index was first allowed to write.
-   *
    * Saving a note writes the file; the vault watcher sees the file change and
    * asks for the index to be updated — while the save's own update is still
-   * inside its `BEGIN`. One connection, one transaction: the second `BEGIN`
-   * fails with « cannot start a transaction within a transaction », its
-   * `COMMIT` never runs, and the connection is left inside an open
-   * transaction so **every later write fails too**.
+   * running. Without the queue, the two interleave: `majEntite` deletes a
+   * note's rows and re-inserts them, so two of them crossing leave a
+   * duplicated row or none at all.
+   *
+   * **What this cannot test** is the reason the transactions were removed.
+   * The mock above drives one `node:sqlite` connection; the real plugin runs
+   * each statement on a connection taken from a pool of ten. That difference
+   * is invisible here by construction, and it is what the comment at the top
+   * of `index-sqlite.ts` is for.
    */
-  it('does not nest its transactions', async () => {
+  it('serialises writes that arrive together', async () => {
     const i = new SqliteIndex()
     await i.utiliser('test')
     await i.rebuild([])

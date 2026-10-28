@@ -100,6 +100,28 @@ const field = (e: Entity, champ: QueryField): string | null => {
 const linkTargets = (link: string): string[] =>
   link.endsWith('.md') ? [link, link.slice(0, -3)] : [link, `${link}.md`]
 
+/**
+ * **No transactions, and it is not an oversight.**
+ *
+ * `tauri-plugin-sql` runs every statement through `pool.execute()`, which
+ * takes a connection from an sqlx pool — ten of them by default — and gives
+ * it back when the statement ends. A `BEGIN` and its `COMMIT` therefore land
+ * on whichever connections happen to be free, and not necessarily the same
+ * one. The two failures that followed from it say exactly that: « cannot
+ * start a transaction within a transaction » when two `BEGIN`s meet on one
+ * connection, « cannot commit - no transaction is active » when the `COMMIT`
+ * lands on a connection that never saw the `BEGIN`.
+ *
+ * There is no way round it from here: the plugin exposes no transaction API
+ * and no way to pin a connection, and a multi-statement string cannot be
+ * used either, since every one of our writes carries bound parameters and
+ * sqlx prepares those one statement at a time.
+ *
+ * What makes this acceptable rather than merely unavoidable is ADR-0001: the
+ * index is **rebuilt from the vault**, which is the only truth. A write
+ * interrupted halfway leaves the index wrong, not the notes — and the repair
+ * is a rebuild, which already happens when a vault is opened.
+ */
 export class SqliteIndex implements IndexPort {
   #db?: Database
   #key = ''
@@ -120,6 +142,12 @@ export class SqliteIndex implements IndexPort {
    * Same shape as the queue in `DenoRunner`, and for the same reason: a
    * resource that cannot be shared is serialised rather than guarded by
    * hoping no one else shows up.
+   *
+   * **It also carries what a transaction used to.** See the note on
+   * atomicity below: there is none left, so the ordering this queue gives is
+   * the only thing keeping `majEntite`'s delete and insert from interleaving
+   * with another write of the same note — which would leave a duplicated row
+   * or none at all.
    */
   #writes: Promise<unknown> = Promise.resolve()
 
@@ -172,38 +200,18 @@ export class SqliteIndex implements IndexPort {
     return next
   }
 
-  /**
-   * Runs `work` inside a transaction, and never leaves one open.
-   *
-   * A failing `ROLLBACK` is swallowed on purpose: it would replace the error
-   * that actually matters with one about cleaning up after it.
-   */
-  async #inTransaction<T>(db: Database, work: () => Promise<T>): Promise<T> {
-    await db.execute('BEGIN')
-    try {
-      const out = await work()
-      await db.execute('COMMIT')
-      return out
-    } catch (e) {
-      await db.execute('ROLLBACK').catch(() => undefined)
-      throw e
-    }
-  }
-
   rebuild(entities: Entity[]) {
     return this.#serialise(() => this.#rebuild(entities))
   }
 
   async #rebuild(entities: Entity[]) {
     const db = await this.#base()
-    await this.#inTransaction(db, async () => {
-      await db.execute('DELETE FROM entites')
-      await db.execute('DELETE FROM entites_fts')
-      await db.execute('DELETE FROM liens')
-      for (let i = 0; i < entities.length; i += LOT) {
-        await this.#insererLot(db, entities.slice(i, i + LOT))
-      }
-    })
+    await db.execute('DELETE FROM entites')
+    await db.execute('DELETE FROM entites_fts')
+    await db.execute('DELETE FROM liens')
+    for (let i = 0; i < entities.length; i += LOT) {
+      await this.#insererLot(db, entities.slice(i, i + LOT))
+    }
     // Embeddings survive a rebuild: only orphans are purged, since recomputing
     // a whole transcript is expensive.
     await db.execute('DELETE FROM embeddings WHERE id NOT IN (SELECT id FROM entites)')
@@ -264,10 +272,8 @@ export class SqliteIndex implements IndexPort {
   majEntite(entity: Entity) {
     return this.#serialise(async () => {
       const db = await this.#base()
-      await this.#inTransaction(db, async () => {
-        await this.#without(db, entity.id)
-        await this.#insererLot(db, [entity])
-      })
+      await this.#without(db, entity.id)
+      await this.#insererLot(db, [entity])
     })
   }
 

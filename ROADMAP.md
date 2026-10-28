@@ -641,6 +641,24 @@ Ce qui reste du chantier, et qui a de la valeur sans aller jusqu'aux greffons :
   les capacités Tauri. Ouvrir le plugin HTTP à tout le web annulerait la
   protection qui empêche une dépendance compromise d'exfiltrer la clé d'API.
   Un autre fournisseur demande donc une recompilation — c'est le prix assumé.
+- **L'index n'a pas de transactions, et ne peut pas en avoir.**
+  `tauri-plugin-sql` passe chaque requête par `pool.execute()`, qui prend une
+  connexion dans un bac de dix et la rend aussitôt : un `BEGIN` et son
+  `COMMIT` ne tombent pas forcément sur la même. Le greffon n'expose aucune
+  API de transaction ni moyen d'épingler une connexion, et la ruse du
+  multi-instruction ne marche pas non plus — toutes nos écritures portent des
+  paramètres liés, que sqlx prépare une instruction à la fois. ADR-0001 rend
+  la chose tenable : l'index se reconstruit depuis le coffre, qui est la
+  seule vérité. Une écriture interrompue laisse l'index faux, pas les notes.
+
+- **Les tests d'adaptateurs ne modèlent pas ce qui casse.** Celui de
+  `SqliteIndex` pilote **une** connexion `node:sqlite` ; le vrai greffon en
+  utilise dix. La différence est invisible par construction, et c'est
+  exactement elle qui a produit les deux pannes du 28/10. Même famille que la
+  permission `sql:allow-execute` manquante : le test vérifie la requête, pas
+  le droit de l'émettre ni la connexion qui la porte. **Seule l'application
+  compilée dit ces choses-là.**
+
 - **Pas de tests d'interface.** Le domaine, les correctifs Milkdown et les
   adaptateurs Tauri sont couverts — `SqliteIndex` sur du vrai SQLite par
   `node:sqlite`, `TauriVault` sur un système de fichiers en mémoire. Les
