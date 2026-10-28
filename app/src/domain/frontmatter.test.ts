@@ -7,7 +7,7 @@
  * fields alone used to drop the rest on the first save — a silent migration.
  */
 import { describe, expect, it } from 'vitest'
-import { toEntity, toFile, split } from './frontmatter'
+import { carriesDates, toEntity, toFile, split } from './frontmatter'
 
 const read = (raw: string) => toEntity('notes/n.md', raw, '2026-10-27')
 const keys = (raw: string) => Object.keys(split(raw).data)
@@ -54,5 +54,47 @@ Le corps.
 
   it('carries nothing when the note has only known fields', () => {
     expect(read('---\ntype: note\ntitre: T\n---\n').extra).toBeUndefined()
+  })
+})
+
+describe('carriesDates', () => {
+  it('sees the dates the note states', () => {
+    expect(carriesDates('---\ntype: note\ncree: 2024-01-01\n---\n')).toBe(true)
+    expect(carriesDates('---\ntype: note\nmodifie: 2024-01-01\n---\n')).toBe(true)
+  })
+
+  it('does not see any in a note converted from Obsidian', () => {
+    expect(carriesDates('---\ntype: note\ntitre: Thanos\n---\n# Thanos\n')).toBe(false)
+    expect(carriesDates('# Sans frontmatter\n')).toBe(false)
+  })
+
+  /** The body is not the frontmatter: a line of prose must not pass for one. */
+  it('reads the frontmatter only', () => {
+    expect(carriesDates('---\ntype: note\n---\ncree: a la main\n')).toBe(false)
+  })
+})
+
+describe('les dates de repli', () => {
+  it('takes the two it is given, which are different facts', () => {
+    const e = toEntity('notes/x.md', '---\ntype: note\n---\n', {
+      created: '2024-03-01',
+      modified: '2025-06-15',
+    })
+    expect(e.created).toBe('2024-03-01')
+    expect(e.modified).toBe('2025-06-15')
+  })
+
+  it('accepts one instant for both, for a note being born', () => {
+    const e = toEntity('notes/x.md', '---\ntype: note\n---\n', '2026-10-28')
+    expect(e.created).toBe('2026-10-28')
+    expect(e.modified).toBe('2026-10-28')
+  })
+
+  it('never overrides what the note states', () => {
+    const e = toEntity('notes/x.md', '---\ntype: note\ncree: 2020-01-01\n---\n', {
+      created: '2024-03-01',
+      modified: '2025-06-15',
+    })
+    expect(e.created).toBe('2020-01-01')
   })
 })

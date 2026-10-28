@@ -16,8 +16,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 interface Fake {
   fileList: Map<string, string | Uint8Array>
   folders: Set<string>
+  /** Birth and change dates, as a real file system carries them. */
+  dates: Map<string, { birthtime: Date; mtime: Date }>
 }
-const fs: Fake = { fileList: new Map(), folders: new Set() }
+const fs: Fake = { fileList: new Map(), folders: new Set(), dates: new Map() }
 
 const parent = (p: string) => p.split('/').slice(0, -1).join('/')
 
@@ -36,6 +38,11 @@ vi.mock('@tauri-apps/plugin-fs', () => ({
   writeTextFile: async (p: string, c: string) => {
     fs.folders.add(parent(p))
     fs.fileList.set(p, c)
+  },
+  stat: async (p: string) => {
+    const d = fs.dates.get(p)
+    if (!d) throw new Error(`ENOENT: ${p}`)
+    return { ...d, atime: d.mtime, isFile: true, isDirectory: false }
   },
   readFile: async (p: string) => fs.fileList.get(p) as Uint8Array,
   writeFile: async (p: string, o: Uint8Array) => {
@@ -88,6 +95,7 @@ async function vault() {
 beforeEach(() => {
   fs.fileList.clear()
   fs.folders.clear()
+  fs.dates.clear()
   listener = null
   localStorage.clear()
 })
@@ -287,5 +295,58 @@ describe('the watcher', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('les dates d’une note qui n’en porte pas', () => {
+  /**
+   * The bug this guards. On a vault converted from Obsidian most notes carry
+   * no `cree:`, and the fallback was `new Date()` — so every one of them read
+   * as written today, and the first save froze that into the file.
+   */
+  it('takes them from the file system', async () => {
+    const v = await vault()
+    writeFile(`${ROOT}/notes/vieille.md`, '---\ntype: note\n---\nDu texte\n')
+    fs.dates.set(`${ROOT}/notes/vieille.md`, {
+      birthtime: new Date('2024-03-01T10:00:00.000Z'),
+      mtime: new Date('2025-06-15T08:30:00.000Z'),
+    })
+
+    const note = await v.read('notes/vieille.md')
+    expect(note!.created).toBe('2024-03-01T10:00:00.000Z')
+    expect(note!.modified).toBe('2025-06-15T08:30:00.000Z')
+  })
+
+  it('falls back on the change date when the volume has no birth date', async () => {
+    const v = await vault()
+    writeFile(`${ROOT}/notes/sansnaissance.md`, '---\ntype: note\n---\n')
+    fs.dates.set(`${ROOT}/notes/sansnaissance.md`, {
+      birthtime: null as unknown as Date,
+      mtime: new Date('2025-06-15T08:30:00.000Z'),
+    })
+
+    const note = await v.read('notes/sansnaissance.md')
+    expect(note!.created).toBe('2025-06-15T08:30:00.000Z')
+  })
+
+  it('does not ask the file system when the note states its dates', async () => {
+    const v = await vault()
+    // No entry in `fs.dates`: a `stat` would throw, and the read must not care.
+    writeFile(
+      `${ROOT}/notes/datee.md`,
+      '---\ntype: note\ncree: 2023-01-02\nmodifie: 2023-02-03\n---\n',
+    )
+
+    const note = await v.read('notes/datee.md')
+    expect(note!.created).toBe('2023-01-02')
+    expect(note!.modified).toBe('2023-02-03')
+  })
+
+  it('still opens a vault on a volume that refuses stat', async () => {
+    const v = await vault()
+    writeFile(`${ROOT}/notes/muette.md`, '---\ntype: note\n---\n')
+
+    const note = await v.read('notes/muette.md')
+    expect(note!.created).toBeTruthy()
   })
 })

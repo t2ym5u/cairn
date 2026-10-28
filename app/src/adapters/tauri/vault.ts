@@ -9,8 +9,9 @@ import {
   watch,
   writeFile,
   writeTextFile,
+  stat,
 } from '@tauri-apps/plugin-fs'
-import { toEntity, toFile } from '../../domain/frontmatter'
+import { carriesDates, toEntity, toFile } from '../../domain/frontmatter'
 import { complete } from '../../domain/gitignore'
 import type { Entity } from '../../domain/types'
 import type { VaultEvent, VaultPort } from '../../ports'
@@ -106,8 +107,35 @@ export class TauriVault implements VaultPort {
     const absolu = `${root}/${id}`
     if (!(await exists(absolu))) return null
     const raw = await readTextFile(absolu)
-    // Fallback timestamp: the real dates live in the frontmatter.
-    return toEntity(id, raw, new Date().toISOString())
+    return toEntity(id, raw, await this.#dates(absolu, raw))
+  }
+
+  /**
+   * Dates for a note whose frontmatter states none.
+   *
+   * `new Date()` used to answer that, and on a vault converted from Obsidian
+   * it is wrong in the worst way: most notes carry no `cree:`, so every one
+   * of them read as written **today** — the sidebar's sort by date meant
+   * nothing, and the first save froze that lie into the file, since `toFile`
+   * writes the dates it was given.
+   *
+   * The file system knows, so we ask it — but only for the notes that need
+   * it. A vault of several thousand notes would otherwise pay a `stat` per
+   * file on every rebuild for an answer already written in the frontmatter.
+   */
+  async #dates(absolu: string, raw: string) {
+    const now = new Date().toISOString()
+    if (carriesDates(raw)) return { created: now, modified: now }
+    try {
+      const info = await stat(absolu)
+      // `birthtime` is not carried by every file system; `mtime` is the
+      // honest second best — a note never changed before it existed.
+      const modified = info.mtime?.toISOString() ?? now
+      return { created: info.birthtime?.toISOString() ?? modified, modified }
+    } catch {
+      // A vault on a volume that refuses `stat` must still open.
+      return { created: now, modified: now }
+    }
   }
 
   async write(entity: Entity) {

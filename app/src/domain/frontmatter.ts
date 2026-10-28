@@ -114,15 +114,40 @@ const text = (v: unknown): string | undefined =>
   v === undefined || v === null ? undefined : String(v)
 
 /**
+ * Dates to fall back on when the frontmatter carries none.
+ *
+ * Two of them, not one: a note's birth and its last change are different
+ * facts, and the file system knows both. A single instant for both is only
+ * right for a note being created this second.
+ */
+export interface Timestamps {
+  created: string
+  modified: string
+}
+
+/**
+ * Whether the frontmatter already states the dates.
+ *
+ * Read on the raw text, before parsing, because it decides whether the caller
+ * needs to go and ask the file system — a question worth not asking for every
+ * note of a large vault.
+ */
+export function carriesDates(raw: string): boolean {
+  const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+  return !!m && /^(cree|modifie):/m.test(m[1])
+}
+
+/**
  * Builds a typed entity from a vault file.
  *
  * A file with no `type` field becomes a plain note: that is what allows opening
  * an existing Obsidian vault without changing anything in it.
  */
-export function toEntity(id: string, raw: string, timestamp: string): Entity {
+export function toEntity(id: string, raw: string, when: string | Timestamps): Entity {
   const { data: disk, content } = split(raw)
   const d = translate(disk, TO_CODE)
-  const typed = build(id, d, content, timestamp)
+  const fallback = typeof when === 'string' ? { created: when, modified: when } : when
+  const typed = build(id, d, content, fallback)
   return { ...typed, extra: unknownKeys(disk, typed) } as Entity
 }
 
@@ -144,7 +169,7 @@ function build(
   id: string,
   d: Record<string, unknown>,
   content: string,
-  timestamp: string,
+  fallback: Timestamps,
 ): Entity {
   const rawType = String(d.type ?? 'note')
   const type: EntityType = (TYPES as readonly string[]).includes(rawType)
@@ -154,8 +179,8 @@ function build(
   const base = {
     id,
     title: String(d.title ?? fileName(id)),
-    created: String(d.created ?? timestamp),
-    modified: String(d.modified ?? timestamp),
+    created: String(d.created ?? fallback.created),
+    modified: String(d.modified ?? fallback.modified),
     content,
     links: extractLinks(content),
     tags: board(d.tags),
