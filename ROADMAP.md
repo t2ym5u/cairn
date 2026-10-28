@@ -253,22 +253,45 @@ Sauf que celle-ci est fausse — ce n'est pas un nom choisi, c'est un accident
 de remplacement, et `langueUI: 'systemDark'` restera incompréhensible tant
 qu'il sera là.
 
-La correction tient en une migration, et `normalise()` est l'endroit prévu
-pour ça : il valide déjà tout au chargement, champ par champ. Une ligne qui
-lit l'ancienne valeur et écrit la nouvelle, pour chacun des quatre champs, et
-la bascule est faite au premier démarrage sans que personne ne perde ses
-réglages. Ce qu'il faut décider avant d'écrire :
+**Le nom : `system`.** C'est le mot que le remplacement visait ; l'accident
+est le suffixe `Dark`, pas la traduction. La clé `editor.system` et la clé
+`theme.system` l'emploient déjà, donc la valeur et la clé finiraient par
+s'accorder. Et on ne touche **pas** à `clair` et `sombre` : les renommer
+serait une vraie migration, avec une vraie perte possible, pour rien. On
+corrige ce qui est faux, on ne rouvre pas ce qui a seulement l'air
+incohérent.
 
-- **le nouveau nom** — `system`, qui est ce que les trois autres choix de
-  `THEMES` auraient dû avoir comme voisin ;
-- **combien de temps la migration reste**. Une migration sans date de
-  péremption devient une ligne que plus personne n'ose retirer. Celle-ci peut
-  partir à la première version où le coffre de démonstration est recréé.
+**La migration est bien plus petite que ce passage ne le laissait croire —
+elle concerne un champ sur quatre.** `normalise()` valide chaque champ par
+`oneOf(valeurs, stocké, défaut)` : une valeur inconnue retombe sur le défaut.
+Or `systemDark` **est** le défaut de `theme`, de `polices.*` et de `langueUI`.
 
-Une clé de traduction a déjà été corrigée au passage le 28/10 :
-`editeur.systemDark` n'existait dans aucun catalogue, donc le troisième choix
-d'éditeur s'affichait brut. La clé est devenue `editor.system` — une clé est
-du code, elle se renomme ; la valeur stockée, elle, attend cette migration.
+| Champ | Défaut | Ce que fait une valeur `systemDark` stockée | Migration |
+|---|---|---|---|
+| `theme` | `systemDark` | retombe sur le défaut, qui a le même sens | aucune |
+| `polices.*` | `systemDark` | idem | aucune |
+| `langueUI` | `systemDark` | idem | aucune |
+| `editeurCode` | **`vscode`** | retombe sur VS Code — le choix est perdu | **une ligne** |
+
+Le seul cas qui perd quelque chose est donc l'éditeur : quelqu'un ayant
+délibérément choisi « éditeur par défaut du système » se retrouverait sur VS
+Code sans rien voir. Une ligne dans `normalise()` qui lit `systemDark` et
+écrit `system` pour ce champ suffit, et elle peut partir dès la version
+suivante — une migration qui ne protège qu'un réglage n'a pas besoin de
+vivre longtemps.
+
+Reste à ne pas oublier, parce que ce sont des endroits que le compilateur ne
+relie pas : `fonts.ts` affiche encore `name: 'Système'` à côté de la clé, et
+`Recorder.vue` a une variable locale `systemDark` qui désigne en fait le son
+du système. Celle de `MermaidBlock.vue`, elle, est juste — elle parle bien du
+thème sombre du système.
+
+**Deux clés de traduction** ont déjà été corrigées au passage le 28/10, et
+elles disent combien l'accident s'est propagé : ni `editeur.systemDark` ni
+`theme.systemDark` n'existaient dans les catalogues, si bien que le troisième
+choix d'éditeur **et** le quatrième choix de thème s'affichaient bruts à
+l'écran. Elles sont devenues `editor.system` et `theme.system` — une clé est
+du code, elle se renomme ; la valeur stockée, elle, attend ce qui précède.
 
 ### Exécuter du code et avoir des variables en Aperçu
 
