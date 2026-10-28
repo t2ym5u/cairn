@@ -40,6 +40,7 @@ import { provideToday } from './ui/today-context'
 import { isoDay } from './domain/agenda'
 import Enregistreur from './features/audio/ui/Recorder.vue'
 import GestionTags from './ui/TagManager.vue'
+import Domaines from './ui/Areas.vue'
 import ReglagesPanneau from './ui/Settings.vue'
 import NoteVue from './ui/NoteView.vue'
 import logo from './assets/cairn.svg?raw'
@@ -857,6 +858,16 @@ async function undoLast(): Promise<string | null> {
         entities.value = merge(entities.value, written)
         break
       }
+      case 'retablirDomaine': {
+        for (const id of r.notes) {
+          const note = entities.value.find((e) => e.id === id)
+          if (!note) continue
+          const written = await plat.vault.write({ ...note, area: r.area || undefined })
+          await plat.index.majEntite(written)
+          entities.value = merge(entities.value, written)
+        }
+        break
+      }
       case 'retablirTag': {
         for (const id of r.notes) {
           const note = entities.value.find((e) => e.id === id)
@@ -1163,6 +1174,41 @@ async function renameTagEverywhere(depuis: string, vers: string) {
   }
 }
 
+/**
+ * Moves a domain across the vault: rename, merge, split or remove.
+ *
+ * One function for the four, because they are one write. `ids` is what makes
+ * a split possible — without it the only question one can ask is « rename
+ * everything », and « ORS is actually three applications » has no answer.
+ */
+async function setAreaEverywhere(from: string, to: string, ids?: string[]) {
+  try {
+    const touched = entities.value.filter(
+      (e) => (e.area ?? '').trim() === from && (!ids || ids.includes(e.id)),
+    )
+    for (const e of touched) {
+      // `undefined`, never `''`: an empty string would write `domaine:` with
+      // nothing after it, and that is a value, not an absence.
+      const written = await platform.value!.vault.write({ ...e, area: to || undefined })
+      await platform.value!.index.majEntite(written)
+      entities.value = merge(entities.value, written)
+    }
+    if (touched.length) {
+      void platform.value!.journal.consigner({
+        kind: 'area-set',
+        from,
+        to,
+        notes: touched.map((e) => e.id),
+      })
+    }
+    // The filter was pointing at a domain that no longer exists.
+    if (activeArea.value === from && !ids) activeArea.value = to
+    error.value = undefined
+  } catch (e) {
+    report(e)
+  }
+}
+
 const knownTags = computed(() => tagInventory(entities.value).map((t) => t.tag))
 
 const calendarEvents = ref<CalendarEvent[]>([])
@@ -1361,6 +1407,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         <div class="ml-auto flex shrink-0 items-center gap-2">
           <NouvelleNote :folders="folders" :templates="allTemplates" @create="create" />
           <GestionTags :entities="entities" @rename="renameTagEverywhere" />
+          <Domaines :entities="entities" @apply="setAreaEverywhere" />
           <Enregistreur
             v-if="settings.audio"
             :audio="platform.audio"

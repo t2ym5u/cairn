@@ -19,6 +19,8 @@ export type Repair =
   | { kind: 'recreer'; id: string; content: string }
   /** Put a tag back on the notes it was taken from. */
   | { kind: 'retablirTag'; tag: string; retirer?: string; notes: string[] }
+  /** Put a domain back on the notes it was moved off. */
+  | { kind: 'retablirDomaine'; area: string; notes: string[] }
   /** Delete the entities an extraction created. */
   | { kind: 'supprimer'; ids: string[] }
 
@@ -65,6 +67,9 @@ export function repair(
 
     case 'tag-delete':
       return { kind: 'retablirTag', tag: op.from, notes: op.notes }
+
+    case 'area-set':
+      return { kind: 'retablirDomaine', area: op.from, notes: op.notes }
 
     case 'extract': {
       // Only what still exists is removed: a note the user has since edited

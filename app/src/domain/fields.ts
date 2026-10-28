@@ -234,6 +234,16 @@ export function areaInventory(
     .sort((a, b) => b.nombre - a.nombre || a.area.localeCompare(b.area, 'fr'))
 }
 
+/**
+ * Normalises a typed area.
+ *
+ * Same shape as a tag minus the `#`, which an area is never written with.
+ * Normalising on the way in is what keeps `ORS` and `ors` from becoming two
+ * columns in the filter — the one thing that makes a dimension useless.
+ */
+export const normaliseArea = (raw: string): string =>
+  raw.trim().toLowerCase().replace(/\s+/g, '-')
+
 /** Every tag in the vault with its usage count, most frequent first. */
 export function tagInventory(
   entities: { tags: string[] }[],

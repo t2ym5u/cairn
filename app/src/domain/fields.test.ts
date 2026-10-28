@@ -7,6 +7,7 @@ import {
   addMilestone,
   editableFields,
   areaInventory,
+  normaliseArea,
   tagInventory,
   readField,
   updateMilestone,
@@ -233,5 +234,19 @@ describe('variables', () => {
     for (const v of [8080, true, 'staging', ['a'], { a: 1 }]) {
       expect(parseVariableValue(showVariableValue(v))).toEqual(v)
     }
+  })
+})
+
+describe('normaliseArea', () => {
+  it('folds case and spaces, the way a tag is folded', () => {
+    expect(normaliseArea('  BSC GoCC ')).toBe('bsc-gocc')
+  })
+
+  it('keeps a hyphenated name as it is', () => {
+    expect(normaliseArea('bsc-gocc')).toBe('bsc-gocc')
+  })
+
+  it('leaves nothing of an empty input, which means « no area »', () => {
+    expect(normaliseArea('   ')).toBe('')
   })
 })

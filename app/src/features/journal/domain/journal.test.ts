@@ -50,6 +50,22 @@ describe('describe', () => {
   })
 })
 
+describe('un domaine déplacé', () => {
+  it('says where it went, and that it went nowhere', () => {
+    expect(
+      describeOperation({
+        kind: 'area-set',
+        from: 'ors',
+        to: 'nova',
+        notes: ['a.md', 'b.md'],
+      }),
+    ).toBe('Domaine « ors » devenu « nova » dans 2 notes')
+    expect(
+      describeOperation({ kind: 'area-set', from: 'lark', to: '', notes: ['a.md'] }),
+    ).toBe('Domaine « lark » retiré de 1 note')
+  })
+})
+
 describe('touchesSeveralNotes', () => {
   it('tells what overflowed its target — which is what one looks for in a log', () => {
     expect(touchesSeveralNotes({ kind: 'delete', id: 'a.md' })).toBe(false)

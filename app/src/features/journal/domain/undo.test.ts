@@ -89,6 +89,36 @@ describe('tags', () => {
   })
 })
 
+describe('domaines', () => {
+  /**
+   * A split is the dangerous one: it moves part of a domain and leaves the
+   * rest. Undoing it must put back only what moved — which is why the log
+   * carries the identifiers rather than a count.
+   */
+  it('undoes a split: puts the domain back on exactly what moved', () => {
+    const op: Operation = {
+      kind: 'area-set',
+      from: 'ors',
+      to: 'nova',
+      notes: ['a.md', 'b.md'],
+    }
+    expect(repair(e(op), whole)).toEqual({
+      kind: 'retablirDomaine',
+      area: 'ors',
+      notes: ['a.md', 'b.md'],
+    })
+  })
+
+  it('undoes a removal the same way', () => {
+    const op: Operation = { kind: 'area-set', from: 'lark', to: '', notes: ['a.md'] }
+    expect(repair(e(op), whole)).toEqual({
+      kind: 'retablirDomaine',
+      area: 'lark',
+      notes: ['a.md'],
+    })
+  })
+})
+
 describe('extraction', () => {
   const op: Operation = { kind: 'extract', meeting: 'r.md', created: ['a.md', 'b.md'] }
 

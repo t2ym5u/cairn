@@ -33,6 +33,12 @@ export type Operation =
   | { kind: 'delete'; id: string; content?: string }
   | { kind: 'tag-rename'; from: string; to: string; notes: string[] }
   | { kind: 'tag-delete'; from: string; notes: string[] }
+  /**
+   * A domain moved on a set of notes. One kind rather than two, because a
+   * rename, a merge and a split are the same write — only the set of notes
+   * and the target differ. An empty `to` means the domain was taken off.
+   */
+  | { kind: 'area-set'; from: string; to: string; notes: string[] }
   | { kind: 'extract'; meeting: string; created: string[] }
   | { kind: 'vault'; path: string }
   /**
@@ -79,6 +85,10 @@ export function describeOperation(op: Operation): string {
       return `Tag #${op.from} renommé en #${op.to} dans ${notes(op.notes.length)}`
     case 'tag-delete':
       return `Tag #${op.from} retiré de ${notes(op.notes.length)}`
+    case 'area-set':
+      return op.to
+        ? `Domaine « ${op.from} » devenu « ${op.to} » dans ${notes(op.notes.length)}`
+        : `Domaine « ${op.from} » retiré de ${notes(op.notes.length)}`
     case 'extract': {
       const n = op.created.length
       return `${n} entité${n > 1 ? 's' : ''} créée${n > 1 ? 's' : ''} depuis « ${name(
