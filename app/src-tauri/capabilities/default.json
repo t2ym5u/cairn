@@ -31,7 +31,10 @@
         }
       ]
     },
-    "sql:default",
+    "sql:allow-load",
+    "sql:allow-select",
+    "sql:allow-execute",
+    "sql:allow-close",
     {
       "identifier": "shell:allow-execute",
       "allow": [
