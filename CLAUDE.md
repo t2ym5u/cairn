@@ -294,7 +294,11 @@ Fait :
   tait plus que si **rien** n'est typé ;
 - l'interface dit « sujet » là où elle disait « projet », et la limite de
   sujets ouverts monte à 100 — un coffre client en suit cinquante ;
-- 670 tests.
+- une référence de gabarit qui ne désigne aucune variable tombe au test :
+  le passage à l'anglais avait laissé cinq `ref="…"` en français, l'éditeur
+  par blocs et l'éditeur de source plantaient en accusant Milkdown, et la
+  capture rapide ne donnait plus le focus à son champ ;
+- 671 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.

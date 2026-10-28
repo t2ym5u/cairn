@@ -66,6 +66,33 @@ describe('the layers', () => {
     expect(offenders).toEqual([])
   })
 
+  /**
+   * A template ref binds **by name**: `ref="host"` reaches the script's
+   * `host` and nothing else. Nothing checks that — not TypeScript, which sees
+   * a string, and not `vue-tsc`. So a rename that moves the declaration and
+   * leaves the attribute behind compiles, and the ref simply stays
+   * `undefined`; a `!` on it then turns the silence into a crash somewhere
+   * else entirely.
+   *
+   * That is how the English pass took the block editor and the source editor
+   * down at once, each blaming a Milkdown internal.
+   */
+  it('binds every template ref to a variable that exists', () => {
+    const offenders: string[] = []
+    for (const f of ALL) {
+      if (!f.rel.endsWith('.vue')) continue
+      const cut = f.textOf.indexOf('<template>')
+      if (cut < 0) continue
+      const script = f.textOf.slice(0, cut)
+      const template = f.textOf.slice(cut)
+      for (const m of template.matchAll(/\sref="([A-Za-zÀ-ÿ0-9_]+)"/g)) {
+        const declared = new RegExp(`\\b(?:const|let|var)\\s+${m[1]}\\b`)
+        if (!declared.test(script)) offenders.push(`${f.rel}: ref="${m[1]}"`)
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
   it('gives every feature in the registry a manifest', async () => {
     const { FEATURES } = await import('./features')
     const folders = new Set(
