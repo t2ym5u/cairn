@@ -3,13 +3,20 @@ import { computed, ref } from 'vue'
 import { formatField } from '../domain/display'
 import {
   addMilestone,
+  addVariable,
   editableFields,
   updateMilestone,
   cleanMilestones,
   NOT_EDITABLE,
+  parseVariableValue,
   removeMilestone,
+  removeVariable,
+  renameVariable,
+  setVariable,
+  showVariableValue,
   sortMilestones,
   type EditableField,
+  type Variables,
 } from '../domain/fields'
 import type { Entity, EntityType, Milestone } from '../domain/types'
 import Tags from './Tags.vue'
@@ -123,6 +130,42 @@ function commitMilestones() {
   writeMilestones(milestoneDraft.value)
   milestoneDraft.value = null
 }
+
+/* ------------------------------------------------------------- variables */
+
+const variables = computed<Variables>(() => {
+  const v = read('variables')
+  return typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Variables) : {}
+})
+
+/** An emptied list clears the field rather than writing `variables: {}`. */
+const writeVariables = (suivantes: Variables) =>
+  emit('update', {
+    variables: Object.keys(suivantes).length ? suivantes : undefined,
+  })
+
+/**
+ * Renames a row, or puts the typed name back.
+ *
+ * `renameVariable` refuses an invalid or already-taken name by returning the
+ * same object. Showing the refusal by restoring the old name is what keeps a
+ * value from disappearing under a name one cannot read in the code.
+ */
+function enterVariableName(from: string, e: Event) {
+  const input = e.target as HTMLInputElement
+  const suivantes = renameVariable(variables.value, from, input.value)
+  if (suivantes === variables.value) input.value = from
+  else writeVariables(suivantes)
+}
+
+const enterVariableValue = (name: string, e: Event) =>
+  writeVariables(
+    setVariable(
+      variables.value,
+      name,
+      parseVariableValue((e.target as HTMLInputElement).value),
+    ),
+  )
 
 /** Fields present on the entity that no control knows how to edit. */
 const readOnly = computed(() =>
@@ -262,6 +305,48 @@ const fieldClass =
           >
             {{ t('properties.milestone') }}
           </button>
+        </div>
+
+        <div v-else-if="c.controle === 'variables'" class="py-0.5">
+          <ul v-if="Object.keys(variables).length" class="mb-1 space-y-1">
+            <li
+              v-for="(value, name) in variables"
+              :key="name"
+              class="flex items-center gap-1.5"
+            >
+              <input
+                type="text"
+                :value="name"
+                :placeholder="t('properties.variableName')"
+                :class="`${fieldClass} w-28 shrink-0 font-mono`"
+                @change="enterVariableName(String(name), $event)"
+              />
+              <span class="shrink-0 text-xs text-faible">=</span>
+              <input
+                type="text"
+                :value="showVariableValue(value)"
+                :placeholder="t('properties.variableValue')"
+                :class="`${fieldClass} min-w-0 flex-1 font-mono`"
+                @change="enterVariableValue(String(name), $event)"
+              />
+              <button
+                class="shrink-0 rounded px-1 py-0.5 text-xs text-faible hover:bg-erreur-fond hover:text-erreur"
+                :title="t('properties.removeVariable')"
+                @click="writeVariables(removeVariable(variables, String(name)))"
+              >
+                ✕
+              </button>
+            </li>
+          </ul>
+          <button
+            class="rounded px-1 py-0.5 text-xs text-doux hover:bg-survol"
+            @click="writeVariables(addVariable(variables))"
+          >
+            {{ t('properties.variable') }}
+          </button>
+          <p v-if="Object.keys(variables).length" class="px-1 pt-1 text-xs text-faible">
+            {{ t('properties.variablesHint') }}
+          </p>
         </div>
 
         <input

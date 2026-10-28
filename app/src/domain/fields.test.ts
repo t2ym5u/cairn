@@ -15,6 +15,12 @@ import {
   renameTag,
   removeMilestone,
   sortMilestones,
+  addVariable,
+  renameVariable,
+  setVariable,
+  removeVariable,
+  parseVariableValue,
+  showVariableValue,
 } from './fields'
 
 describe('editableFields', () => {
@@ -104,6 +110,7 @@ describe('the keys of the editable fields', () => {
       participants: ['p.md'],
       projects: ['x.md'],
       milestones: [{ title: 'J', due: '2026-01-01', reached: true }],
+      variables: { env: 'staging' },
     }
 
     for (const type of TYPES) {
@@ -173,5 +180,58 @@ describe('FIELD_TO_CODE', () => {
     expect(readField(projet, 'statut')).toBe('actif')
     expect(readField(projet, 'echeance')).toBe('2026-01-01')
     expect(readField(projet, 'contexte')).toBe('dev')
+  })
+})
+
+describe('variables', () => {
+  const V = { env: 'staging', port: 8080 }
+
+  it('adds a row under a free name rather than over an existing one', () => {
+    expect(addVariable({})).toEqual({ variable: '' })
+    expect(Object.keys(addVariable({ variable: '' }))).toEqual(['variable', 'variable2'])
+  })
+
+  it('renames without moving the row', () => {
+    // Rebuilt in order: a row that jumps while being typed is unusable.
+    expect(Object.keys(renameVariable(V, 'env', 'milieu'))).toEqual(['milieu', 'port'])
+  })
+
+  it('refuses a name one could not write in the code', () => {
+    expect(renameVariable(V, 'env', 'mon-env')).toBe(V)
+    expect(renameVariable(V, 'env', '2eme')).toBe(V)
+    expect(renameVariable(V, 'env', '  ')).toBe(V)
+  })
+
+  it('refuses a rename onto a name already taken: it would lose a value', () => {
+    expect(renameVariable(V, 'env', 'port')).toBe(V)
+  })
+
+  it('sets and removes', () => {
+    expect(setVariable(V, 'port', 9000)).toEqual({ env: 'staging', port: 9000 })
+    expect(setVariable(V, 'inconnue', 1)).toBe(V)
+    expect(removeVariable(V, 'env')).toEqual({ port: 8080 })
+  })
+
+  it('reads the three unambiguous cases, and nothing else', () => {
+    expect(parseVariableValue('8080')).toBe(8080)
+    expect(parseVariableValue('-1.5')).toBe(-1.5)
+    expect(parseVariableValue('true')).toBe(true)
+    expect(parseVariableValue('["a","b"]')).toEqual(['a', 'b'])
+    expect(parseVariableValue('{"a":1}')).toEqual({ a: 1 })
+    expect(parseVariableValue('  ')).toBe('')
+  })
+
+  it('leaves a typed string alone, even one YAML would have read', () => {
+    // A YAML parse would turn these into a time and a mapping, with nothing
+    // on screen saying so.
+    expect(parseVariableValue('12:30')).toBe('12:30')
+    expect(parseVariableValue('a: 1')).toBe('a: 1')
+    expect(parseVariableValue('{cassé')).toBe('{cassé')
+  })
+
+  it('shows a value the way the parse would read it back', () => {
+    for (const v of [8080, true, 'staging', ['a'], { a: 1 }]) {
+      expect(parseVariableValue(showVariableValue(v))).toEqual(v)
+    }
   })
 })

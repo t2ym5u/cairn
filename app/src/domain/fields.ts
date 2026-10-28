@@ -24,6 +24,8 @@ export type Control =
   | 'references'
   /** A project's milestones: a list of { title, due, reached }. */
   | 'jalons'
+  /** The values handed to the note's code cells: free name/value rows. */
+  | 'variables'
   /** Displayed, not editable. */
   | 'lecture'
 
@@ -59,6 +61,9 @@ const SHARED: EditableField[] = [
   { key: 'tags', label: 'field.tags', controle: 'tags' },
   { key: 'created', label: 'field.created', controle: 'date' },
   { key: 'modified', label: 'field.modified', controle: 'lecture' },
+  // Last, and on every type: a code cell reads the note it sits in, whatever
+  // that note is. Rarely filled, so it closes the list rather than opening it.
+  { key: 'variables', label: 'field.variables', controle: 'variables' },
 ]
 
 const OWN: Record<EntityType, EditableField[]> = {
@@ -256,3 +261,91 @@ export function renameTag(tags: string[], depuis: string, vers: string): string[
   const output = tags.flatMap((t) => (t === depuis ? (target ? [target] : []) : [t]))
   return [...new Set(output)]
 }
+
+/* ------------------------------------------------------------- variables */
+
+/**
+ * Values a note hands to its code cells, edited as rows.
+ *
+ * Same shape of operations as the milestones, and for the same reason: a
+ * nested structure has no single control, so the interface composes two
+ * inputs per row and the list operations live here, where they are testable
+ * without a DOM.
+ *
+ * Until now these were the one field of the model that no control covered.
+ * The vault-wide ones had their panel in the settings; a note's own could
+ * only be written by opening the file in another editor and typing the YAML
+ * by hand — on a product whose bet is that the structure is the tool's job.
+ */
+export type Variables = Record<string, unknown>
+
+/**
+ * A name one cannot write in the code is a trap.
+ *
+ * The same rule already guarded the vault-wide variables. `vars['mon-nom']`
+ * would work, but nobody reads a cell that way, and a name that only works
+ * one way out of two is a name that will be got wrong.
+ */
+export const VARIABLE_NAME = /^[A-Za-z_$][\w$]*$/
+
+/** Adds a row under a free name — never silently over an existing one. */
+export function addVariable(v: Variables, base = 'variable'): Variables {
+  let name = base
+  let n = 2
+  while (name in v) name = `${base}${n++}`
+  return { ...v, [name]: '' }
+}
+
+/**
+ * Renames a row, or returns the variables untouched.
+ *
+ * Refused on an invalid name, and refused on a name already taken: a rename
+ * that overwrites its neighbour would lose a value without saying so.
+ * Rebuilt in order, so the row being renamed does not jump.
+ */
+export function renameVariable(v: Variables, from: string, to: string): Variables {
+  const clean = to.trim()
+  if (!(from in v) || clean === from) return v
+  if (!VARIABLE_NAME.test(clean) || clean in v) return v
+  const next: Variables = {}
+  for (const [k, val] of Object.entries(v)) next[k === from ? clean : k] = val
+  return next
+}
+
+/** Sets a row's value. An unknown name writes nothing. */
+export const setVariable = (v: Variables, name: string, value: unknown): Variables =>
+  name in v ? { ...v, [name]: value } : v
+
+export const removeVariable = (v: Variables, name: string): Variables => {
+  const { [name]: _removed, ...remainder } = v
+  return remainder
+}
+
+/**
+ * Reads what was typed into a value.
+ *
+ * Deliberately **not** a YAML parse, although the note is a YAML file: typing
+ * `12:30` or `a: 1` into a one-line field would quietly produce a time or a
+ * mapping, and nothing on screen would say so. Only the three unambiguous
+ * cases are converted — a number, a boolean, and anything opening like JSON.
+ * Everything else stays the string that was typed.
+ */
+export function parseVariableValue(raw: string): unknown {
+  const text = raw.trim()
+  if (!text) return ''
+  if (text === 'true') return true
+  if (text === 'false') return false
+  if (/^-?\d+(?:\.\d+)?$/.test(text)) return Number(text)
+  if (/^[[{"]/.test(text)) {
+    try {
+      return JSON.parse(text)
+    } catch {
+      return text
+    }
+  }
+  return text
+}
+
+/** The other direction, for the input's value. Round-trips what the parse reads. */
+export const showVariableValue = (v: unknown): string =>
+  typeof v === 'string' ? v : v === undefined ? '' : JSON.stringify(v)
