@@ -135,7 +135,9 @@ const emit = defineEmits<{
 }>()
 
 const THEME_LABEL: Record<(typeof THEMES)[number], string> = {
-  systemDark: 'theme.systemDark',
+  // The key is code and follows the rename; the stored value does not — it
+  // sits in people's settings, and data does not get renamed (ADR-0015).
+  systemDark: 'theme.system',
   clair: 'theme.light',
   sombre: 'theme.dark',
   custom: 'theme.custom',

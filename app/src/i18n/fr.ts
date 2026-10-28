@@ -287,6 +287,7 @@ const fr: Messages = {
   'agenda.allDay': 'journée',
   'sidebar.newestFirst': "Plus récent d'abord",
   'sidebar.oldestFirst': "Plus ancien d'abord",
+  'theme.system': 'Système',
   'theme.light': 'Clair',
   'theme.dark': 'Sombre',
   'theme.custom': 'Perso',

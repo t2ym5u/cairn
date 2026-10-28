@@ -131,6 +131,27 @@ describe('the catalogues', () => {
         /\b(?:label|labelKey)\??:\s*'([a-z][\w-]*(?:\.[\w-]+)+)'/g,
       ))
         if (!(m[1] in tout)) absentes.add(`${chemin}: ${m[1]}`)
+      /*
+       * And the third shape, which caught `theme.systemDark`: a table of keys
+       * held as plain values — `{ systemDark: 'theme.systemDark', clair:
+       * 'theme.light' }` — reached through `t(THEME_LABEL[x])`.
+       *
+       * Narrowed by the namespace rather than by the syntax: a key-shaped
+       * value is only demanded when the catalogue **already owns** its first
+       * segment. `theme.` exists, so `theme.systemDark` must; `node.fs` or
+       * `window.matchMedia` own no namespace and are never asked about. It is
+       * the typo-inside-a-known-family that this catches, which is the one
+       * that keeps happening.
+       */
+      const namespaces = new Set(
+        Object.keys(tout)
+          .map((c) => c.slice(0, c.indexOf('.') + 1))
+          .filter(Boolean),
+      )
+      for (const m of texte.matchAll(/:\s*'([a-z][\w-]*\.[\w-]+(?:\.[\w-]+)*)'/g)) {
+        const prefixe = `${m[1].slice(0, m[1].indexOf('.'))}.`
+        if (namespaces.has(prefixe) && !(m[1] in tout)) absentes.add(`${chemin}: ${m[1]}`)
+      }
     }
     expect([...absentes]).toEqual([])
   })
