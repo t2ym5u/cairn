@@ -6,6 +6,10 @@
  * A WYSIWYG editor over a Markdown file **rewrites** it on every save:
  * anything it does not model is destroyed. This test is the guarantee that our
  * constructs survive — it must run before any change to the editor.
+ *
+ * It builds its editor from `roundTripPlugins`, the same list `BlockEditor`
+ * uses, and that is the point: it used to build its own and guarantee the
+ * fidelity of an editor nobody ships.
  */
 import { Editor, editorViewOptionsCtx, defaultValueCtx, rootCtx } from '@milkdown/core'
 import { history } from '@milkdown/plugin-history'
@@ -13,7 +17,7 @@ import { commonmark } from '@milkdown/preset-commonmark'
 import { gfm } from '@milkdown/preset-gfm'
 import { getMarkdown } from '@milkdown/utils'
 import { preserveCallouts } from './milkdown/callout'
-import { fidelity } from './milkdown/fidelity'
+import { roundTripPlugins } from './milkdown/plugins'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const SOURCE = [
@@ -51,7 +55,7 @@ async function roundTrip(source: string): Promise<string> {
     .use(commonmark)
     .use(gfm)
     .use(history)
-    .use(fidelity)
+    .use(roundTripPlugins)
     .create()
   // `preserveCallouts` is part of the editor's output contract: it is
   // applied here the way it is in `BlockEditor`.

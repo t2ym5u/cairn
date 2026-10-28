@@ -17,7 +17,7 @@ import { gfm } from '@milkdown/preset-gfm'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { leavesTheVault } from '../domain/preview-click'
 import { blockShortcuts } from './milkdown/block-commands'
-import { fidelity } from './milkdown/fidelity'
+import { roundTripPlugins } from './milkdown/plugins'
 import { preserveCallouts } from './milkdown/callout'
 import { setImageBase, images } from './milkdown/image-base'
 import { insert } from './milkdown/insert'
@@ -113,30 +113,36 @@ async function mount(content: string) {
 }
 
 function create(content: string) {
-  return Editor.make()
-    .config((ctx) => {
-      ctx.set(rootCtx, host.value!)
-      ctx.set(defaultValueCtx, content)
-      ctx.update(editorViewOptionsCtx, (p) => ({
-        ...p,
-        attributes: { class: 'prose-note milkdown-contenu' },
-      }))
-      ctx.get(listenerCtx).markdownUpdated((_c, next, previous) => {
-        // A string fix, not a plugin: see `callout.ts`.
-        if (next !== previous) emit('update', preserveCallouts(next))
+  return (
+    Editor.make()
+      .config((ctx) => {
+        ctx.set(rootCtx, host.value!)
+        ctx.set(defaultValueCtx, content)
+        ctx.update(editorViewOptionsCtx, (p) => ({
+          ...p,
+          attributes: { class: 'prose-note milkdown-contenu' },
+        }))
+        ctx.get(listenerCtx).markdownUpdated((_c, next, previous) => {
+          // A string fix, not a plugin: see `callout.ts`.
+          if (next !== previous) emit('update', preserveCallouts(next))
+        })
       })
-    })
-    .use(commonmark)
-    .use(gfm)
-    .use(history)
-    .use(block)
-    .use(listener)
-    .use(fidelity)
-    .use(images)
-    .use(handleTracking)
-    .use(slash((e) => (slashState.value = e)))
-    .use(settings.value.vscodeShortcuts ? blockShortcuts : [])
-    .create()
+      .use(commonmark)
+      .use(gfm)
+      .use(history)
+      .use(block)
+      .use(listener)
+      /*
+       * Everything that can touch the document, shared with `milkdown.test.ts`
+       * so the round trip is guaranteed for the editor we actually ship.
+       */
+      .use(roundTripPlugins)
+      .use(images)
+      .use(handleTracking)
+      .use(slash((e) => (slashState.value = e)))
+      .use(settings.value.vscodeShortcuts ? blockShortcuts : [])
+      .create()
+  )
 }
 
 function pickInsertion(indice: number) {
