@@ -550,18 +550,26 @@ Ce qui reste du chantier, et qui a de la valeur sans aller jusqu'aux greffons :
 
 ## Dettes à surveiller
 
-- **Les gabarits Vue ne sont plus formatés.** Biome ne lit que le bloc
-  `<script>`, soit la moitié du code `.vue`. Les deux règles qui attrapaient de
-  vrais défauts sont reprises dans `templates.test.ts` ; le formatage, lui, n'a
-  pas d'équivalent.
+- ~~**Les gabarits Vue ne sont plus formatés.**~~ Soldé le 28/10 :
+  `html.experimentalFullSupportEnabled` fait analyser le document complet au
+  lieu d'en extraire le seul bloc `<script>`. C'est **expérimental** au sens
+  de Biome — « les correctifs et les nouveautés peuvent changer le formatage
+  ou les diagnostics » —, donc une montée de version de Biome est désormais
+  un passage à surveiller. Les deux règles de `templates.test.ts` restent :
+  elles disent des choses que Biome ne dit pas.
 
-- **`biome check` n'est pas vert, et on ne le voyait pas.** Huit fichiers
-  dérivent du formateur et deux règles se plaignent (`print.ts`,
-  `resolve.ts`) — tous antérieurs au 28/10. Le piège : l'outil imprime
-  « Lint: No issues found » puis la section du formateur, et une sortie
-  tronquée ne montre que la première ligne. Un passage de `biome format
-  --write` solderait la dérive ; il faut le faire seul, pas au milieu d'un
-  autre chantier.
+  Ce que l'analyse complète a révélé en s'allumant : **183 diagnostics
+  d'accessibilité** invisibles jusque-là. 147 boutons sans `type`, 25
+  étiquettes ne désignant aucun contrôle, 9 éléments non interactifs portant
+  un clic — ces derniers suppressés un par un avec leur raison, parce que la
+  délégation de clic est une conception et non un oubli.
+
+  Et un défaut de méthode, noté parce qu'il s'est produit deux fois le même
+  jour : **une correction scriptée sur les gabarits n'est validée ni par les
+  tests ni par le typecheck.** La suite ne monte aucun composant ;
+  `vue-tsc` a laissé passer un `<div>` sans fermeture. Seul `pnpm build`
+  l'attrape, et il n'est pas dans la boucle habituelle. À lancer après toute
+  réécriture de masse d'un `.vue`.
 
 - **Le linteur de notes ne tourne que sur la note ouverte.** Un rapport sur
   tout le coffre — « 23 liens morts, dont 11 vers la même note disparue » —

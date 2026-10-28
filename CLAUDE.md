@@ -313,6 +313,10 @@ Fait :
 - **un lien vers l'extérieur est remis au système**, jamais suivi par la vue
   web — il remplaçait Cairn par la page, sans retour ; `ouvrirUrl` existait
   depuis toujours sans aucun appelant ;
+- **Biome lit les gabarits Vue** (`html.experimentalFullSupportEnabled`) : la
+  moitié du code `.vue` échappait au linteur comme au formateur. 183
+  diagnostics d'accessibilité en sont sortis, tous traités — `biome check`
+  est vert ;
 - 724 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
