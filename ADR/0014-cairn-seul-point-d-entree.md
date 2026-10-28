@@ -92,3 +92,27 @@ Coûts, et ils sont réels :
 - **Abandonner le Markdown puisqu'Obsidian part.** Ce serait confondre le
   lecteur et le format. Le Markdown est la garantie de survie des notes, pas
   une concession à Obsidian.
+
+## Suite — 28/10/2026 : le refus devient un réglage
+
+Cet ADR a écarté l'avertissement nommément : « un avertissement qu'on peut
+ignorer sera ignoré ». La limite de sujets ouverts porte désormais un mode,
+`block` ou `warn`, et `block` reste le défaut.
+
+Ce n'est pas un reniement, c'est le constat de ce qui se passait sans lui.
+Le plafond du réglage a été porté à cent pour un coffre client qui suit
+cinquante sujets. Quelqu'un qui trouve la limite gênante ne la débat pas : il
+l'élève. À cinquante, à cent — et la règle meurt en silence, sans que rien
+dans l'application ne dise qu'elle est morte.
+
+**Un mode nommé meurt à voix haute.** C'est une ligne dans les réglages, le
+dialogue de refus affiche en toutes lettres qu'il est en mode avertissement,
+et « Continuer quand même » y est délibérément le bouton discret, pas le
+bouton principal. On peut le compter, on peut le voir, on peut revenir
+dessus. Une limite réglée à cent ne se voit nulle part.
+
+Le signal d'ADR-0016 reste donc valable, et se précise : ce qu'il faut
+surveiller n'est pas la valeur de la limite, c'est **le mode**. Un coffre où
+`projectLimitMode` vaut `warn` depuis des mois est un coffre où le modèle ne
+refuse plus — et l'argument principal contre le plugin Obsidian tombe avec
+lui.

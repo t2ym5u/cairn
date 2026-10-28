@@ -65,6 +65,14 @@ const en: Messages = {
     'Beyond that, opening a topic requires pausing one. The number is adjustable; its existence is not.',
   'review.limit.cadence': 'Review every',
   'review.limit.days': 'days',
+  'review.limit.anyway': 'Carry on anyway',
+  'review.limit.anywayHint': 'The limit is set to warn: it reminds, it does not refuse.',
+  'review.limit.warnMode': 'Set to warn — this limit reminds without refusing.',
+  'review.limit.mode': 'When the limit is reached',
+  'review.limit.modeBlock': 'Refuse',
+  'review.limit.modeWarn': 'Warn only',
+  'review.limit.modeHint':
+    'Refusing is the product’s bet: a limit one can ignore will be ignored. Warning stays honest as long as this setting is visible.',
 }
 
 export default en

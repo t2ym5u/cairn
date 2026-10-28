@@ -15,6 +15,7 @@ import {
   type Token,
   type Settings,
   type FontRole,
+  type LimitMode,
 } from '../domain/settings'
 import type { Callout } from '../domain/callouts'
 import type { FormatRules } from '../features/formatting/domain/format'
@@ -588,7 +589,7 @@ const field =
                     id="review-limit-setting"
                     type="number"
                     min="1"
-                    max="50"
+                    max="100"
                     :class="`${field} w-20 shrink-0`"
                     :value="settings.projectLimit"
                     @change="
@@ -598,6 +599,29 @@ const field =
                       )
                     "
                   >
+                </div>
+
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <label for="review-limit-mode" class="text-sm">{{
+                      t('review.limit.mode')
+                    }}</label>
+                    <p class="text-xs text-doux">{{ t('review.limit.modeHint') }}</p>
+                  </div>
+                  <select
+                    id="review-limit-mode"
+                    :class="`${field} shrink-0`"
+                    :value="settings.projectLimitMode"
+                    @change="
+                      set(
+                        'projectLimitMode',
+                        ($event.target as HTMLSelectElement).value as LimitMode,
+                      )
+                    "
+                  >
+                    <option value="block">{{ t('review.limit.modeBlock') }}</option>
+                    <option value="warn">{{ t('review.limit.modeWarn') }}</option>
+                  </select>
                 </div>
 
                 <div class="flex items-center justify-between gap-4">

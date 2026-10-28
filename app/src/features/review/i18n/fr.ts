@@ -69,6 +69,16 @@ const fr: Messages = {
     'Au-delà, ouvrir un sujet exige d’en mettre un en pause. Le nombre se règle ; son existence, non.',
   'review.limit.cadence': 'Revue tous les',
   'review.limit.days': 'jours',
+  'review.limit.anyway': 'Continuer quand même',
+  'review.limit.anywayHint':
+    'La limite est réglée en avertissement : elle prévient, elle ne refuse pas.',
+  'review.limit.warnMode':
+    'Réglée en avertissement — cette limite prévient sans refuser.',
+  'review.limit.mode': 'Quand la limite est atteinte',
+  'review.limit.modeBlock': 'Refuser',
+  'review.limit.modeWarn': 'Avertir seulement',
+  'review.limit.modeHint':
+    'Refuser est le pari du produit : une limite qu’on peut ignorer sera ignorée. Avertir reste honnête tant que ce réglage se voit.',
 }
 
 export default fr

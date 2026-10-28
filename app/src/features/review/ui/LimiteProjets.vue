@@ -11,12 +11,19 @@
  */
 import { computed } from 'vue'
 import type { Refusal } from '../../../domain/creation'
+import type { LimitMode } from '../../../domain/settings'
 import { useT } from '../../../ui/i18n-context'
 
-const props = defineProps<{ refusal: Refusal }>()
+const props = defineProps<{
+  refusal: Refusal
+  /** `warn` leaves a way past; `block` is the decision ADR-0014 took. */
+  mode: LimitMode
+}>()
 const emit = defineEmits<{
   /** Pause this project, then carry on with what was refused. */
   liberer: [id: string]
+  /** Carry on without freeing anything. Only reachable in `warn` mode. */
+  passer: []
   cancel: []
 }>()
 
@@ -53,6 +60,9 @@ const acrossAreas = computed(() => {
         {{ t('review.limit.allAreas') }}
       </p>
       <p class="mt-2 text-xs text-doux">{{ t('review.limit.why') }}</p>
+      <p v-if="mode === 'warn'" class="mt-2 text-xs text-alerte">
+        {{ t('review.limit.warnMode') }}
+      </p>
 
       <p class="mb-1 mt-4 text-xs font-semibold uppercase tracking-wide text-doux">
         {{ t('review.limit.whichToFree') }}
@@ -80,13 +90,29 @@ const acrossAreas = computed(() => {
         </li>
       </ul>
 
-      <button
-        type="button"
-        class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
-        @click="emit('cancel')"
-      >
-        {{ t('review.limit.cancel') }}
-      </button>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="rounded-md border border-forte px-3 py-1.5 text-sm hover:bg-survol"
+          @click="emit('cancel')"
+        >
+          {{ t('review.limit.cancel') }}
+        </button>
+        <!--
+          Deliberately the plain button and not the prominent one: freeing a
+          project is what the dialogue is for, carrying on is the exception
+          one chose to allow.
+        -->
+        <button
+          v-if="mode === 'warn'"
+          type="button"
+          class="rounded-md px-3 py-1.5 text-sm text-doux hover:bg-survol hover:text-texte"
+          :title="t('review.limit.anywayHint')"
+          @click="emit('passer')"
+        >
+          {{ t('review.limit.anyway') }}
+        </button>
+      </div>
     </div>
   </div>
 </template>

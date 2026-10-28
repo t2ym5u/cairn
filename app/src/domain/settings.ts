@@ -19,6 +19,10 @@ import { VIEW_KEYS } from './views'
 export { CHOICES as POLICES, CUSTOM, type FontRole } from './fonts'
 
 export const THEMES = ['system', 'clair', 'sombre', 'custom'] as const
+
+/** What the project limit does when it is reached. */
+export const LIMIT_MODES = ['block', 'warn'] as const
+export type LimitMode = (typeof LIMIT_MODES)[number]
 export type Theme = (typeof THEMES)[number]
 
 /**
@@ -193,6 +197,19 @@ export interface Settings {
    * adjustable is that there is one.
    */
   projectLimit: number
+  /**
+   * What the limit does when it is reached.
+   *
+   * `block` is the decision ADR-0014 took, and the default. `warn` shows the
+   * same refusal, with the same list of projects to free, but leaves a way
+   * past it.
+   *
+   * It exists because the alternative was worse. Someone who finds the limit
+   * in the way raises it — to fifty, to a hundred — and the rule dies
+   * silently, with nothing to say it has. A named mode dies out loud: it is
+   * one line in the settings, and anyone can see which one is on.
+   */
+  projectLimitMode: LimitMode
   /** Days between two reviews. */
   cadenceRevue: number
   /** Days after which an untriaged capture becomes an alert. */
@@ -256,6 +273,7 @@ export const DEFAULTS: Settings = {
   dormantThreshold: 30,
   seuilArchive: 180,
   projectLimit: 5,
+  projectLimitMode: 'block',
   cadenceRevue: 7,
   seuilInbox: 3,
   derniereRevue: '',
@@ -401,6 +419,7 @@ export function normalise(raw: unknown): Settings {
     dormantThreshold: integer(o.dormantThreshold, DEFAULTS.dormantThreshold, 1, 365),
     seuilArchive: integer(o.seuilArchive, DEFAULTS.seuilArchive, 7, 3650),
     projectLimit: integer(o.projectLimit, DEFAULTS.projectLimit, 1, 100),
+    projectLimitMode: oneOf(LIMIT_MODES, o.projectLimitMode, DEFAULTS.projectLimitMode),
     cadenceRevue: integer(o.cadenceRevue, DEFAULTS.cadenceRevue, 1, 90),
     seuilInbox: integer(o.seuilInbox, DEFAULTS.seuilInbox, 1, 90),
     derniereRevue: typeof o.derniereRevue === 'string' ? o.derniereRevue : '',

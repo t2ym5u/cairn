@@ -264,3 +264,20 @@ describe('the old spelling of « system »', () => {
     expect(normalise({ editeurCode: 'nano' }).editeurCode).toBe('vscode')
   })
 })
+
+describe('the project limit', () => {
+  it('refuses by default: that is the decision ADR-0014 took', () => {
+    expect(normalise({}).projectLimitMode).toBe('block')
+  })
+
+  it('accepts « warn », and nothing else', () => {
+    expect(normalise({ projectLimitMode: 'warn' }).projectLimitMode).toBe('warn')
+    expect(normalise({ projectLimitMode: 'ignore' }).projectLimitMode).toBe('block')
+  })
+
+  it('goes up to a hundred, where a real vault needs it', () => {
+    expect(normalise({ projectLimit: 100 }).projectLimit).toBe(100)
+    expect(normalise({ projectLimit: 200 }).projectLimit).toBe(5)
+    expect(normalise({ projectLimit: 0 }).projectLimit).toBe(5)
+  })
+})

@@ -841,6 +841,18 @@ function underLimit(action: () => void, except?: string) {
   projectRefusal.value = { refusal, proceed: action }
 }
 
+/**
+ * Carries on without freeing anything — `warn` mode only.
+ *
+ * The refusal was shown, with its list and its reason; what is refused here
+ * is the finality, not the reminder.
+ */
+function passLimit() {
+  const proceed = projectRefusal.value?.proceed
+  projectRefusal.value = null
+  proceed?.()
+}
+
 /** Pauses a project, then resumes what the limit had interrupted. */
 async function freeProject(id: string) {
   const projet = entities.value.find((e) => e.id === id)
@@ -1374,7 +1386,9 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
     <LimiteProjets
       v-if="projectRefusal"
       :refusal="projectRefusal.refusal"
+      :mode="settings.projectLimitMode"
       @liberer="freeProject"
+      @passer="passLimit"
       @cancel="projectRefusal = null"
     />
 
