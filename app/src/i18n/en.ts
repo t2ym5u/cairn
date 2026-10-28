@@ -348,6 +348,10 @@ const en: Messages = {
   'preview.expandSection': 'Expand section',
   'preview.collapseSection': 'Collapse section',
   'preview.expandAll': 'expand all',
+  'palette.placeholder': 'Go to a note — three letters will do',
+  'palette.nothing': 'No note matches.',
+  'palette.hint': '↑ ↓ to choose · Enter to open · Esc to close',
+  'palette.open': 'Go to (⌘K)',
   'preview.collapseAll': 'collapse all',
   'preview.forgetComputed': 'forget {n} computed variable(s)',
   'preview.forgetComputedHint':

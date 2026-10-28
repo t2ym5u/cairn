@@ -349,6 +349,10 @@ const fr: Messages = {
   'preview.expandSection': 'Déplier la section',
   'preview.collapseSection': 'Replier la section',
   'preview.expandAll': 'tout déplier',
+  'palette.placeholder': 'Aller à une note — trois lettres suffisent',
+  'palette.nothing': 'Aucune note ne correspond.',
+  'palette.hint': '↑ ↓ pour choisir · Entrée pour ouvrir · Échap pour fermer',
+  'palette.open': 'Aller à (⌘K)',
   'preview.collapseAll': 'tout replier',
   'preview.forgetComputed': 'oublier {n} variable(s) calculée(s)',
   'preview.forgetComputedHint':

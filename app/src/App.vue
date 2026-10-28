@@ -51,6 +51,7 @@ import Resume from './ui/Digest.vue'
 import Recherche from './ui/Search.vue'
 import Onglets from './ui/Tabs.vue'
 import Sidebar from './ui/Sidebar.vue'
+import Palette from './ui/Palette.vue'
 import TableauDeBord from './ui/Dashboard.vue'
 import { useT } from './ui/i18n-context'
 import { bcp47Tag, resolveLocale, translator } from './domain/i18n'
@@ -418,11 +419,24 @@ async function onRecorded(path: string) {
   }
 }
 
-/** ⌘\\ folds and unfolds the sidebar, as in most editors. */
+/** Whether « Aller à » is open. ⌘K from anywhere, Escape to leave. */
+const paletteOpen = ref(false)
+
+/**
+ * The shortcuts that belong to the window rather than to a field.
+ *
+ * ⌘\\ folds the sidebar, as in most editors. ⌘K and ⌘O both open « Aller à »
+ * — the first is where a VS Code hand reaches, the second where an Obsidian
+ * one does, and binding both costs nothing.
+ */
 function onShortcut(e: KeyboardEvent) {
-  if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
+  if (!(e.metaKey || e.ctrlKey)) return
+  if (e.key === '\\') {
     e.preventDefault()
     updateSettings({ sidebarPliee: !settings.value.sidebarPliee })
+  } else if (e.key === 'k' || e.key === 'o') {
+    e.preventDefault()
+    paletteOpen.value = !paletteOpen.value
   }
 }
 
@@ -1187,6 +1201,13 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         >
           ◎
         </button>
+        <button
+          class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
+          :title="t('palette.open')"
+          @click="paletteOpen = true"
+        >
+          ⌕
+        </button>
         <!-- v-html: the logo, an SVG of ours, inlined at build time -->
         <span class="shrink-0 text-doux" :title="t('app.cairn')" v-html="logo" />
         <Coffres
@@ -1355,6 +1376,18 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
       :refusal="projectRefusal.refusal"
       @liberer="freeProject"
       @cancel="projectRefusal = null"
+    />
+
+    <!--
+      « Aller à ». Takes the area-filtered vault, like the sidebar: the filter
+      is a lens one chose, and a palette that saw through it would be a way of
+      forgetting it was on.
+    -->
+    <Palette
+      v-if="paletteOpen"
+      :entities="visibleEntities"
+      @choose="choose"
+      @close="paletteOpen = false"
     />
   </div>
 </template>
