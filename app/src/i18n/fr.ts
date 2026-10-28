@@ -350,6 +350,9 @@ const fr: Messages = {
   'preview.collapseSection': 'Replier la section',
   'preview.expandAll': 'tout déplier',
   'preview.collapseAll': 'tout replier',
+  'preview.forgetComputed': 'oublier {n} variable(s) calculée(s)',
+  'preview.forgetComputedHint':
+    'Ces valeurs viennent des cellules de cette note. Elles ne sont pas enregistrées dans le coffre.',
   'preview.invalidHubBlock': 'Bloc hub invalide —',
   'settings.variables': 'Variables du coffre',
   'settings.variablesHint':

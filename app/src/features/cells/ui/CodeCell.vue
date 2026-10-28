@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { isAggregate } from '../../hub/domain/hub'
+import { readEmitted } from '../domain/emitted'
 import { mergeVariables, preamble, type Variables } from '../domain/preamble'
 import type { Cell } from '../../../domain/render'
 import type { IndexPort, RunnerPort, QueryOutput } from '../../../ports'
@@ -15,15 +16,23 @@ const props = defineProps<{
   index: IndexPort
   /** Vault-wide values, from the settings. */
   vaultVariables?: Variables
-  /** The note's own values, from its frontmatter. They win. */
+  /** The note's own values, from its frontmatter. They win over the vault. */
   noteVariables?: Variables
+  /** What the note's earlier cells assigned to `vars`. They win over both. */
+  runVariables?: Variables
 }>()
-const emit = defineEmits<{ output: [end: number, text: string] }>()
+const emit = defineEmits<{
+  output: [end: number, text: string]
+  /** Values this run assigned to `vars`, for the next cell of the note. */
+  variables: [values: Variables]
+}>()
 
 const result = ref<QueryOutput>()
+/** What the cell printed, the emitted values taken back out. */
+const printed = ref('')
 /** What the cell will actually see, for the badge above it. */
 const variables = computed(() =>
-  mergeVariables(props.vaultVariables, props.noteVariables),
+  mergeVariables(props.vaultVariables, props.noteVariables, props.runVariables),
 )
 
 const error = ref<string>()
@@ -38,6 +47,7 @@ async function run() {
   busy.value = true
   error.value = undefined
   result.value = undefined
+  printed.value = ''
   try {
     const data: Record<string, unknown> = {}
     for (const [name, criterion] of Object.entries(props.cell.queries)) {
@@ -46,14 +56,17 @@ async function run() {
         : (await props.index.chercher(criterion)).map((r) => r.entity)
     }
 
-    const prelude = preamble(
-      data,
-      mergeVariables(props.vaultVariables, props.noteVariables),
-    )
+    const prelude = preamble(data, variables.value)
     const r = await props.runner.run(prelude + props.cell.code, props.cell.lang)
     result.value = r
 
-    const text = [r.stdout, r.stderr]
+    // The emitted values travel on standard output, so they are taken out
+    // before anything is shown or written back into the note.
+    const emitted = readEmitted(r.stdout)
+    printed.value = emitted.text
+    if (Object.keys(emitted.variables).length) emit('variables', emitted.variables)
+
+    const text = [emitted.text, r.stderr]
       .filter((x) => x.trim())
       .join('\n')
       .trim()
@@ -83,6 +96,16 @@ async function run() {
         :title="t('cells.availableVariables')"
         >vars: {{ Object.keys(variables).join(', ') }}</span
       >
+      <!--
+        What an earlier cell computed is state one cannot see in the note.
+        Naming it here is what keeps it from being a surprise.
+      -->
+      <span
+        v-if="Object.keys(runVariables ?? {}).length"
+        class="font-mono text-xs text-lien"
+        :title="t('cells.computedVariables')"
+        >↻ {{ Object.keys(runVariables ?? {}).join(', ') }}</span
+      >
       <button
         class="ml-auto rounded border border-forte px-2 py-0.5 text-xs hover:bg-survol disabled:opacity-50"
         :disabled="busy"
@@ -104,8 +127,8 @@ async function run() {
     </div>
 
     <div v-else-if="result" class="border-t border-bordure">
-      <pre v-if="result.stdout.trim()" class="overflow-x-auto p-3 font-mono text-xs">{{
-        result.stdout.trim()
+      <pre v-if="printed.trim()" class="overflow-x-auto p-3 font-mono text-xs">{{
+        printed.trim()
       }}</pre>
       <pre
         v-if="result.stderr.trim()"

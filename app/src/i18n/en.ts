@@ -349,6 +349,9 @@ const en: Messages = {
   'preview.collapseSection': 'Collapse section',
   'preview.expandAll': 'expand all',
   'preview.collapseAll': 'collapse all',
+  'preview.forgetComputed': 'forget {n} computed variable(s)',
+  'preview.forgetComputedHint':
+    'These values come from this note’s cells. They are not stored in the vault.',
   'preview.invalidHubBlock': 'Invalid hub block —',
   'settings.variables': 'Vault variables',
   'settings.variablesHint':

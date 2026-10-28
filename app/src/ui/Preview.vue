@@ -12,6 +12,7 @@ import type { IndexPort, RunnerPort } from '../ports'
 import HubBlock from '../features/hub/ui/HubBlock.vue'
 import BlocMermaid from '../features/diagrams/ui/MermaidBlock.vue'
 import CelluleCode from '../features/cells/ui/CodeCell.vue'
+import type { Variables } from '../features/cells/domain/preamble'
 import { clickIntent } from '../domain/preview-click'
 import { useT } from './i18n-context'
 import { useSettings } from './settings-context'
@@ -79,6 +80,25 @@ function toggleAll() {
 
 const labelOf = (s: NoteSection) => headingOf(s)
 
+/**
+ * What the note's cells have computed so far.
+ *
+ * A cell runs in a process that is gone the moment it ends, so a value one
+ * cell assigns to `vars` is kept here and handed to the next — the whole
+ * point of being able to compute in one place and reuse further down.
+ *
+ * **Deliberately ephemeral.** It lives as long as this view does, and the
+ * view is remounted per note, so closing the note forgets it. Nothing is
+ * written to the vault: a cell that quietly rewrote the note's frontmatter
+ * would be a gesture made on its own, which is precisely what this product
+ * does not do.
+ */
+const computedVars = ref<Variables>({})
+
+const keepComputed = (values: Variables) => {
+  computedVars.value = { ...computedVars.value, ...values }
+}
+
 /** A disabled feature renders the block as it stands, rather than hiding it. */
 const raw = (text: string) => text
 
@@ -136,8 +156,25 @@ function onClick(e: MouseEvent) {
 
 <template>
   <div @click="onClick">
-    <div v-if="foldable(sections).length" class="mb-2 flex justify-end">
+    <div
+      v-if="foldable(sections).length || Object.keys(computedVars).length"
+      class="mb-2 flex items-center justify-end gap-2"
+    >
+      <!--
+        The computed values are state the note does not carry. A way to drop
+        them is what makes them honest: otherwise a cell keeps seeing a value
+        one cannot find anywhere.
+      -->
       <button
+        v-if="Object.keys(computedVars).length"
+        class="rounded px-1.5 py-0.5 font-mono text-xs text-lien hover:bg-survol"
+        :title="t('preview.forgetComputedHint')"
+        @click="computedVars = {}"
+      >
+        ↻ {{ t('preview.forgetComputed', { n: Object.keys(computedVars).length }) }}
+      </button>
+      <button
+        v-if="foldable(sections).length"
         class="rounded px-1.5 py-0.5 text-xs text-faible hover:bg-survol hover:text-doux"
         @click="toggleAll"
       >
@@ -200,6 +237,8 @@ function onClick(e: MouseEvent) {
               :index="index"
               :vault-variables="vaultVariables"
               :note-variables="noteVariables"
+              :run-variables="computedVars"
+              @variables="keepComputed"
               @output="(end, text) => emit('output', end + r.section.offsetBy, text)"
             />
             <div

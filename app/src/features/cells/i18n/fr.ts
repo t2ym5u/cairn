@@ -14,6 +14,8 @@ const fr: Messages = {
   'cells.description':
     'Exécute les blocs ```ts run et ```js run par Deno, permissions refusées par défaut, et réécrit la sortie dans la note.',
   'cells.availableVariables': 'Valeurs disponibles dans `vars`',
+  'cells.computedVariables':
+    'Calculées par une cellule précédente de cette note, et oubliées à sa fermeture',
 }
 
 export default fr

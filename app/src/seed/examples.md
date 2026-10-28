@@ -87,6 +87,23 @@ console.log(`dont ${sansEcheance.length} sans échéance :`)
 for (const a of sansEcheance) console.log(`  - ${a.titre}`)
 ```
 
+`vars` se lit, et **s'écrit** : ce qu'une cellule lui assigne, les suivantes de
+la même note le retrouvent. Le processus, lui, a disparu — la valeur voyage par
+la sortie standard, et l'aperçu la retire avant d'afficher.
+
+```ts run
+vars.ouvertes = hub.ouvertes.length
+console.log('calculé une fois ici')
+```
+
+```ts run
+console.log(`et relu plus bas : ${vars.ouvertes} actions ouvertes`)
+```
+
+Ces valeurs vivent le temps où la note reste ouverte et ne sont **pas**
+enregistrées dans le coffre : un bouton « ↻ » les oublie. Pour une valeur qui
+doit rester, c'est le champ **Variables** de la note qu'il faut remplir.
+
 ## Les encadrés
 
 Un encadré est une **citation** dont la première ligne porte un marqueur —

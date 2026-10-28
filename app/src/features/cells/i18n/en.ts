@@ -10,6 +10,8 @@ const en: Messages = {
   'cells.description':
     'Runs ```ts run and ```js run blocks through Deno, permissions denied by default, and writes the output back into the note.',
   'cells.availableVariables': 'Values available in `vars`',
+  'cells.computedVariables':
+    'Computed by an earlier cell of this note, and forgotten when it closes',
 }
 
 export default en

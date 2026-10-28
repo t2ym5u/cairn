@@ -91,6 +91,23 @@ console.log(`of which ${noDueDate.length} with no due date:`)
 for (const a of noDueDate) console.log(`  - ${a.titre}`)
 ```
 
+`vars` is read **and written**: what one cell assigns to it, the later cells of
+the same note find again. The process itself is gone — the value travels on
+standard output, and the preview takes it back out before displaying anything.
+
+```ts run
+vars.ouvertes = hub.ouvertes.length
+console.log('computed once here')
+```
+
+```ts run
+console.log(`and read further down: ${vars.ouvertes} open actions`)
+```
+
+These values live as long as the note stays open and are **not** written to the
+vault: a « ↻ » button forgets them. For a value meant to stay, fill the note's
+**Variables** field instead.
+
 ## Callouts
 
 A callout is a **blockquote** whose first line carries a marker — Obsidian's
