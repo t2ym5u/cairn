@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, h, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, h, reactive, ref, watch } from 'vue'
 import { isProject, type Entity, type Project, type Meeting } from '../domain/types'
 import type { Draft } from '../features/extraction/domain/entities'
 import { insertOutput } from '../domain/render'
@@ -17,24 +17,55 @@ import Diagnostics from '../features/formatting/ui/Diagnostics.vue'
 
 const t = useT()
 
-// Neither Milkdown nor CodeMirror is needed at startup: loaded on demand.
-// `errorComponent` keeps a failed load from leaving an empty area.
-const echec = (quoi: string) => ({
-  render: () =>
-    h(
-      'p',
-      { class: 'py-4 text-sm text-erreur' },
-      `${quoi} n'a pas pu être chargé. Basculer sur un autre mode.`,
-    ),
-})
-const BlockEditor = defineAsyncComponent({
-  loader: () => import('./BlockEditor.vue'),
-  errorComponent: echec("L'éditeur par blocs"),
-})
-const Editor = defineAsyncComponent({
-  loader: () => import('./SourceEditor.vue'),
-  errorComponent: echec("L'éditeur source"),
-})
+/**
+ * Neither Milkdown nor CodeMirror is needed at startup: both load on demand.
+ *
+ * The failure used to say « it could not be loaded » and nothing else, which
+ * is the same as saying nothing: a missing dependency, a dev server that has
+ * not re-bundled since an install, and a genuine bug in the editor all read
+ * alike. `onError` keeps the reason, and the message carries it.
+ */
+const loadErrors = reactive<Record<string, string>>({})
+
+const lazyEditor = (key: string, labelKey: string, loader: () => Promise<unknown>) =>
+  defineAsyncComponent({
+    loader: loader as never,
+    onError: (e, _retry, fail) => {
+      loadErrors[key] = e instanceof Error ? `${e.message}` : String(e)
+      fail()
+    },
+    errorComponent: {
+      render: () =>
+        h('div', { class: 'py-4 text-sm' }, [
+          h(
+            'p',
+            { class: 'text-erreur' },
+            t('noteView.loadFailed', { quoi: t(labelKey) }),
+          ),
+          loadErrors[key]
+            ? h(
+                'pre',
+                {
+                  class:
+                    'mt-2 overflow-x-auto whitespace-pre-wrap rounded-md border border-erreur-bordure bg-erreur-fond p-3 text-xs text-erreur',
+                },
+                loadErrors[key],
+              )
+            : null,
+        ]),
+    },
+  })
+
+const BlockEditor = lazyEditor(
+  'blocks',
+  'noteView.blockEditor',
+  () => import('./BlockEditor.vue'),
+)
+const Editor = lazyEditor(
+  'source',
+  'noteView.sourceEditor',
+  () => import('./SourceEditor.vue'),
+)
 
 const props = defineProps<{
   entity: Entity

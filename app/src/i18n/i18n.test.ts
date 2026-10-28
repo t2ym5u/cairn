@@ -174,7 +174,17 @@ describe('the scripts', () => {
       const script = (i < 0 ? brut : brut.slice(0, i))
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/\/\/[^\n]*/g, '')
-      for (const m of script.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)) {
+      /*
+       * Single quotes **and** backticks. The net read only the first, so two
+       * sentences lived for months inside template literals: « Aucune note ne
+       * correspond à … » and the message shown when an editor fails to load.
+       * A message built from a value is still a message.
+       */
+      const chaines = [
+        ...script.matchAll(/'((?:[^'\\\n]|\\.)*)'/g),
+        ...script.matchAll(/`((?:[^`\\]|\\.)*)`/g),
+      ]
+      for (const m of chaines) {
         const v = m[1]
         if (!/[àâäçéèêëîïôöùûüÿœæÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸŒÆ]/.test(v)) continue
         if (TOLERE.includes(v)) continue

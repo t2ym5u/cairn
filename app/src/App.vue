@@ -285,7 +285,7 @@ function choose(target: string) {
   justCreated.value = undefined
   const id = resolve(target)
   if (!id) {
-    report(`Aucune note ne correspond à « ${target} ».`)
+    report(t('app.noNoteMatches', { target }))
     return
   }
   if (!openIds.value.includes(id)) openIds.value = [...openIds.value, id]
