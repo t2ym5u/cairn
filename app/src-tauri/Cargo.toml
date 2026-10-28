@@ -14,6 +14,13 @@ edition = "2024"
 name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+# Hors paquet .app — c'est-a-dire en developpement — macOS nomme la fenetre et
+# l'entree du selecteur d'apres le fichier executable. Sans ce bloc il s'appelle
+# « app », comme le paquet Cargo. `mainBinaryName` dit la meme chose au bundler.
+[[bin]]
+name = "Cairn"
+path = "src/main.rs"
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

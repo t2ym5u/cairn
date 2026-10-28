@@ -341,7 +341,14 @@ Fait :
   est un seul mouvement, et le découper laisserait les vues sans histoire ;
 - la largeur du panneau latéral se traîne par son bord, et le menu « ⋯ » des
   vues flotte au lieu de pousser — ouvert, il doublait les sept libellés ;
-- 773 tests.
+- **l'icône tenait toute la toile** : macOS réserve une marge — sur 1024 px,
+  le carré arrondi en occupe 824, centré, de rayon 185,4. Dessinée bord à
+  bord, Cairn se posait un quart plus large que ses voisines dans le Dock et
+  le sélecteur de fenêtres. La source porte désormais la grille d'Apple ;
+- hors paquet `.app` — donc en développement — macOS nomme l'application
+  d'après son fichier exécutable, et celui-ci s'appelait « app », comme le
+  paquet Cargo. Une cible `[[bin]]` le nomme `Cairn` ;
+- 789 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.

@@ -1,11 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Cairn">
   <title>Cairn</title>
-  <!-- Fond plein pour le Dock : une silhouette ajourée s'y perd. -->
-  <rect width="512" height="512" rx="112" fill="#1c1917"/>
-  <g fill="#fafaf9" transform="translate(64 64) scale(6)">
-    <rect x="8"  y="46" width="48" height="13" rx="6.5"/>
-    <rect x="14" y="31" width="37" height="12" rx="6"/>
-    <rect x="21" y="18" width="25" height="10" rx="5"/>
-    <circle cx="31" cy="9" r="5"/>
+  <!--
+    Grille d'icone macOS : sur une toile de 1024, le corps arrondi mesure 824
+    (80,5 %), centre, rayon 185,4 — le reste est une marge transparente. Sans
+    elle, le Dock et le selecteur de fenetres dessinent Cairn plus grande que
+    ses voisines. Ramene a la toile de 512 : corps de 412 pose en (50, 50).
+    Le dessin reste concu en pleine page, puis l'ensemble est reduit d'un bloc.
+  -->
+  <g transform="translate(50 50) scale(0.8047)">
+    <!-- Fond plein pour le Dock : une silhouette ajouree s'y perd. -->
+    <rect width="512" height="512" rx="115.2" fill="#1c1917"/>
+    <g fill="#fafaf9" transform="translate(64 64) scale(6)">
+      <rect x="8"  y="46" width="48" height="13" rx="6.5"/>
+      <rect x="14" y="31" width="37" height="12" rx="6"/>
+      <rect x="21" y="18" width="25" height="10" rx="5"/>
+      <circle cx="31" cy="9" r="5"/>
+    </g>
   </g>
 </svg>
