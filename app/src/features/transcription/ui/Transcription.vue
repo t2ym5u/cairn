@@ -172,7 +172,7 @@ async function transcribe() {
     </div>
 
     <p v-else-if="meeting.transcribedAt" class="mt-2 text-xs text-doux">
-      Transcrit le {{ meeting.transcribedAt.slice(0, 10) }}.
+      {{ t('transcription.transcribedOn', { date: meeting.transcribedAt.slice(0, 10) }) }}
     </p>
 
     <pre

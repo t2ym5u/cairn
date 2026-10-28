@@ -216,4 +216,52 @@ describe('the templates', () => {
     }
     expect(fautifs).toEqual([])
   })
+
+  /**
+   * The same decay, in French that happens to carry no accent.
+   *
+   * Four strings had walked straight through the test above — « aucun coffre
+   * ouvert », « Masquer le panneau latéral », « Format Tauri, par exemple »,
+   * « Transcrit le … » — because none of them needs an accent to be French.
+   * An accent is a proxy for « this is prose someone typed »; function words
+   * are a better one.
+   *
+   * Two zones, because the two defects hid in different places: the text
+   * nodes, and the string literals inside a bound attribute — which the test
+   * above strips wholesale, and where the sidebar's title sat.
+   */
+  it('contain no unaccented French either', () => {
+    const MOTS =
+      /\b(?:aucun|aucune|le|la|les|une|des|dans|pour|par|sans|avec|sur|vers|puis|alors|exemple|afficher|masquer|ouvert|ouverte)\b/i
+
+    const fautifs: string[] = []
+    for (const [chemin, brut] of Object.entries(SOURCES)) {
+      if (!chemin.endsWith('.vue')) continue
+      const i = brut.indexOf('<template>')
+      const j = brut.lastIndexOf('</template>')
+      if (i < 0 || j <= i) continue
+      const tpl = brut
+        .slice(i + 10, j)
+        .replace(/<!--[\s\S]*?-->/g, '')
+        .replace(/<code[\s\S]*?<\/code>/g, '')
+        .replace(/<pre[\s\S]*?<\/pre>/g, '')
+
+      // The text nodes: what sits between a `>` and the next `<`.
+      const sansAttributs = tpl.replace(/\{\{[\s\S]*?\}\}/g, '').replace(/<[^>]*>/g, '\n')
+      for (const ligne of sansAttributs.split('\n')) {
+        if (MOTS.test(ligne)) fautifs.push(`${chemin}: ${ligne.trim().slice(0, 70)}`)
+      }
+
+      // And the literals inside a bound attribute, where a ternary can hide a
+      // whole sentence. Class lists are design tokens, not prose.
+      for (const m of tpl.matchAll(/\s(?::|@|v-)[\w:.-]+="([^"]*)"/g)) {
+        if (/^(?::)?class$/.test(m[0].trim().split('=')[0].replace(/^:/, ''))) continue
+        for (const litteral of m[1].matchAll(/'([^'\n]{4,})'/g)) {
+          if (MOTS.test(litteral[1]))
+            fautifs.push(`${chemin}: ${litteral[1].slice(0, 70)}`)
+        }
+      }
+    }
+    expect(fautifs).toEqual([])
+  })
 })

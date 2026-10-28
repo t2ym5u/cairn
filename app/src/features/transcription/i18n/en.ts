@@ -22,6 +22,7 @@ const en: Messages = {
   'transcription.label': 'Transcription',
   'transcription.description':
     'Transcribes a meeting’s recording with whisper.cpp, locally. Can also identify the speakers.',
+  'transcription.transcribedOn': 'Transcribed on {date}.',
 }
 
 export default en

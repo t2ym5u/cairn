@@ -836,7 +836,7 @@ const field =
                     t('settings.shortcut')
                   }}</label>
                   <p class="text-xs text-doux">
-                    Format Tauri, par exemple <code>Alt+Space</code>.
+                    {{ t('settings.shortcutHint') }} <code>Alt+Space</code>.
                   </p>
                 </div>
                 <input

@@ -22,10 +22,12 @@ const noArea = computed(() => props.entities.filter((e) => !e.area).length)
     :title="t('areaFilter.filter')"
     @change="emit('change', ($event.target as HTMLSelectElement).value)"
   >
-    <option value="">Tous domaines ({{ entities.length }})</option>
+    <option value="">{{ t('areaFilter.all', { n: entities.length }) }}</option>
     <option v-for="d in domaines" :key="d.area" :value="d.area">
       {{ d.area }} ({{ d.nombre }})
     </option>
-    <option v-if="noArea" value="__sans">Sans domaine ({{ noArea }})</option>
+    <option v-if="noArea" value="__sans">
+      {{ t('areaFilter.none', { n: noArea }) }}
+    </option>
   </select>
 </template>

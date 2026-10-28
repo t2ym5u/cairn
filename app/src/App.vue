@@ -1182,7 +1182,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         <button
           type="button"
           class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
-          :title="`${settings.sidebarPliee ? 'Afficher' : 'Masquer'} le panneau latéral (⌘\\)`"
+          :title="t(settings.sidebarPliee ? 'app.showSidebar' : 'app.hideSidebar')"
           @click="updateSettings({ sidebarPliee: !settings.sidebarPliee })"
         >
           {{ settings.sidebarPliee ? '▸' : '◂' }}
@@ -1219,7 +1219,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
           @change="activeArea = $event"
         />
         <p class="truncate font-mono text-xs text-doux">
-          {{ root ?? 'aucun coffre ouvert' }}
+          {{ root ?? t('app.noVaultOpen') }}
         </p>
         <div class="ml-auto flex shrink-0 items-center gap-2">
           <NouvelleNote :folders="folders" :templates="allTemplates" @create="create" />
