@@ -20,6 +20,7 @@ import {
 import { createPlatform } from './adapters'
 import { tagInventory } from './domain/fields'
 import { merge, reconcileTabs, without } from './domain/vault'
+import { resolveAll, resolveReferences } from './domain/references'
 import { type Draft, fromDrafts } from './features/extraction/domain/entities'
 import { attachmentPath, attachmentMarkdown } from './domain/attachments'
 import { applyTemplate, templates as survey, blockTemplates } from './domain/templates'
@@ -222,7 +223,9 @@ const vaultBase = ref('')
 async function reload() {
   if (!platform.value) return
   try {
-    entities.value = await platform.value.vault.lister()
+    // A subject written as a link (`[[refonte]]`) is resolved to its path
+    // before anything reads it — the index included.
+    entities.value = resolveAll(await platform.value.vault.lister())
     root.value = await platform.value.vault.root()
     vaultBase.value = await platform.value.shell.urlCoffre()
     await platform.value.index.rebuild(entities.value)
@@ -249,9 +252,14 @@ async function applyEvents(events: VaultEvent[]) {
         entities.value = without(entities.value, event.id)
         continue
       }
-      const entity = await platform.value.vault.read(event.id)
+      const read = await platform.value.vault.read(event.id)
       // A file gone between the notification and the read: nothing to do.
-      if (!entity) continue
+      if (!read) continue
+      const ids = entities.value.map((e) => e.id)
+      const entity = resolveReferences(
+        read,
+        ids.includes(read.id) ? ids : [...ids, read.id],
+      )
       await platform.value.index.majEntite(entity)
       entities.value = merge(entities.value, entity)
     }

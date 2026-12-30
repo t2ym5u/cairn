@@ -52,6 +52,10 @@ Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
 
 ### Corrigé
 
+- **Un sujet écrit en lien** (`projet: ["[[refonte]]"]`, comme le font le plugin
+  et TaskNotes) **est reconnu** : l'action compte dans son sujet, et le lien est
+  réécrit tel quel. Avant, elle n'était rattachée à rien, et la première
+  sauvegarde transformait la liste en texte.
 - **Dans l'interface anglaise, la barre du haut restait en français** :
   « Précédent », « Suivant », « Aller à », et les messages d'erreur de la
   bannière.

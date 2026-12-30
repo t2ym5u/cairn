@@ -92,8 +92,12 @@ Une entrée par problème qui peut revenir, ajoutée dans le changement qui le c
   `domain/frontmatter.ts`.
 - **Exclure `_modeles/` des gestes de masse.** Un modèle sortait en tête des notes non
   rattachées ; le rattacher rattachait toutes les notes créées depuis lui.
-- **Le plugin et TaskNotes écrivent `projet` comme un lien, l'application le lit comme
-  un chemin.** Un même coffre ouvert par les deux diverge. Voir `ROADMAP.md`.
+- **Lire un champ de référence par sa forme de lien, jamais comme du texte.** Le
+  plugin et TaskNotes écrivent `projet: ["[[refonte]]"]` ; `text()` en faisait la
+  chaîne `[[refonte]]` — rattachée à rien — et la réécrivait en chaîne à la
+  première sauvegarde, jusqu'au 2026-12-30. Parade : `domain/references.ts`, qui
+  lit la cible, la résout contre le coffre et rend la forme d'origine si rien n'a
+  changé. Détecté par : `references.test.ts`.
 
 ## Dépôt public
 

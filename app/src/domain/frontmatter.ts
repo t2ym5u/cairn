@@ -1,5 +1,11 @@
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml'
 import { readBookmarks } from './bookmarks'
+import {
+  REFERENCE_FIELDS,
+  readReference,
+  restoreReferences,
+  type ReadReference,
+} from './references'
 import { TYPES, type Entity, type EntityType } from './types'
 
 /**
@@ -149,8 +155,29 @@ export function toEntity(id: string, raw: string, when: string | Timestamps): En
   const { data: disk, content } = split(raw)
   const d = translate(disk, TO_CODE)
   const fallback = typeof when === 'string' ? { created: when, modified: when } : when
-  const typed = build(id, d, content, fallback)
+  const typed = withLinkReferences(build(id, d, content, fallback), disk)
   return { ...typed, extra: unknownKeys(disk, typed) } as Entity
+}
+
+/**
+ * Reads the references written as links — the form Obsidian and TaskNotes
+ * write — as their targets, and remembers what the disk held. Read as plain
+ * text, `["[[refonte]]"]` became the string `[[refonte]]`: attached to nothing,
+ * and written back as a string on the first save.
+ */
+function withLinkReferences(typed: Entity, disk: Record<string, unknown>): Entity {
+  const record = typed as unknown as Record<string, unknown>
+  const references: Record<string, ReadReference> = {}
+  for (const { field, disk: key, many } of REFERENCE_FIELDS) {
+    if (!(field in record)) continue
+    const value = readReference(disk[key], many)
+    if (value === undefined) continue
+    record[field] = value
+    references[field] = { disk: disk[key], value }
+  }
+  return Object.keys(references).length
+    ? ({ ...record, references } as unknown as Entity)
+    : typed
 }
 
 /**
@@ -264,7 +291,7 @@ function build(
 
 /** Serialises an entity to file format. `content` and derived fields excluded. */
 export function toFile(e: Entity): string {
-  const { id: _id, content, links: _links, extra, ...remainder } = e
+  const { id: _id, content, links: _links, extra, references: _refs, ...remainder } = e
   const disk = translate(remainder, TO_DISK)
   if (Array.isArray(disk.jalons)) {
     disk.jalons = disk.jalons.map((j) => translate(j, MILESTONE_TO_DISK))
@@ -276,7 +303,8 @@ export function toFile(e: Entity): string {
   const owned = Object.fromEntries(
     Object.entries(disk).filter(([, v]) => v !== undefined),
   )
-  return recompose({ ...extra, ...owned }, content)
+  // A reference read as a link and left unchanged goes back as the link.
+  return recompose({ ...extra, ...restoreReferences(e, owned) }, content)
 }
 
 const fileName = (path: string): string =>

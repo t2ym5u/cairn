@@ -12,6 +12,7 @@ import { freeId } from '../../domain/creation'
 import { renameTag } from '../../domain/fields'
 import { toEntity, toFile } from '../../domain/frontmatter'
 import { forget, renameIn, type Trail } from '../../domain/history'
+import { resolveReferences } from '../../domain/references'
 import { replaceLinks, retarget } from '../../domain/rename'
 import type { Entity } from '../../domain/types'
 import { merge, without } from '../../domain/vault'
@@ -264,7 +265,9 @@ export function useVaultGestures(s: VaultState, host: GestureHost) {
           break
         }
         case 'recreer': {
-          await persist(s, toEntity(r.id, r.content, new Date().toISOString()))
+          const back = toEntity(r.id, r.content, new Date().toISOString())
+          const ids = [...s.entities.value.map((e) => e.id), r.id]
+          await persist(s, resolveReferences(back, ids))
           break
         }
         case 'retablirDomaine': {

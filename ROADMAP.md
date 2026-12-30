@@ -29,14 +29,6 @@ est une heure qui ne sert pas ce pari. Le critère en est le garde-fou.
 
 ## Prochain
 
-### Un seul format de coffre pour les deux
-
-L'application lit `projet` comme un chemin ; le plugin et TaskNotes l'écrivent
-comme un lien (`projet: ["[[refonte]]"]`). Un même coffre utilisé par les deux
-diverge déjà. **L'application doit lire le lien**, et le réécrire intact — ce
-que le plugin fait déjà (« résolu à la lecture, réécrit intact »). C'est la
-première condition d'ADR-0019 : ce que l'un écrit, l'autre le lit.
-
 ### Mesurer la lecture du disque
 
 L'index est mesuré (`echelle.bench.test.ts`, 5 000 notes) et le pari

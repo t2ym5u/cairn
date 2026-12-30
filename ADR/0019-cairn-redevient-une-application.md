@@ -78,9 +78,9 @@ question distincte (`docs/TO_DECIDE.md`).
   — une évolution répond à une question qu'on se pose devant ses notes — reste
   le garde-fou contre la dérive « devenir un meilleur Obsidian ».
 - **Deux formes à tenir cohérentes.** Chaque changement de format du coffre
-  doit être lu par les deux. Le premier écart est déjà là : l'application lit
+  doit être lu par les deux. Le premier écart était déjà là : l'application lisait
   `projet` comme un chemin, le plugin et TaskNotes l'écrivent comme un lien
-  (`projet: ["[[refonte]]"]`). L'application doit apprendre à lire le lien.
+  (`projet: ["[[refonte]]"]`). Corrigé le 2026-12-30 (`domain/references.ts`).
 - **Le plugin dépend de l'arbre de l'application** (`../app/src`,
   `../app/node_modules`). Tant que c'est le cas, une refonte de l'application
   peut casser le plugin sans qu'on le voie : ses tests doivent tourner à chaque

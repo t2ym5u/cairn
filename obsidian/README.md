@@ -74,9 +74,9 @@ Deux écarts assumés :
 Un coffre qui a déjà un réglage TaskNotes le garde : `install.mjs` n'écrit
 `data.json` que s'il n'existe pas.
 
-L'application Tauri, elle, lit encore `projet` comme un chemin : un sujet écrit
-en lien par le plugin ou TaskNotes n'y est pas reconnu. C'est un écart à
-corriger côté application (ADR-0019, voir la ROADMAP).
+L'application Tauri lit le sujet écrit en lien de la même façon : résolu à la
+lecture, réécrit intact s'il n'a pas changé. Les deux partagent le même
+analyseur (`app/src/domain/references.ts`).
 
 ## Organisation
 

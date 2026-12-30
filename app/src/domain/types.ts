@@ -76,6 +76,13 @@ export interface Base {
    * to do.
    */
   extra?: Record<string, unknown>
+  /**
+   * References read in their link form (`projet: ["[[refonte]]"]`): what the
+   * disk held, and the value it was read as. Never written as such — it lets
+   * an unchanged reference go back to disk exactly as it came. See
+   * `references.ts`.
+   */
+  references?: Record<string, { disk: unknown; value: unknown }>
 }
 
 /** A dated step inside a project. `reached` is the only state it carries. */

@@ -11,20 +11,10 @@
  * marking an action done must not rewrite its subject from a link into a path
  * behind TaskNotes' back.
  */
-import { type Entity, split } from './core'
+import { type Entity, linkTargets, split } from './core'
 
-/** `[[a/b|alias]]`, `[[b#titre]]` → `a/b`, `b`. `null` when the value is not written as links. */
-export function linkTargets(raw: unknown): string[] | null {
-  const values = Array.isArray(raw) ? raw : [raw]
-  const targets: string[] = []
-  for (const v of values) {
-    const m =
-      typeof v === 'string' ? v.trim().match(/^\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]$/) : null
-    if (!m) return null
-    targets.push(m[1].trim())
-  }
-  return targets.length ? targets : null
-}
+// Read by the application too: one parser for both (ADR-0019).
+export { linkTargets }
 
 /** Disk keys holding references, and the entity field each one feeds. */
 const FIELDS = [

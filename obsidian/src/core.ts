@@ -17,6 +17,7 @@ export {
   type Refusal,
 } from '../../app/src/domain/creation'
 export { split, toEntity, toFile } from '../../app/src/domain/frontmatter'
+export { linkTargets } from '../../app/src/domain/references'
 export { insertOutput } from '../../app/src/domain/render'
 export { type DemoFile, demoVault } from '../../app/src/domain/demo'
 export { decisionLog, resume, type Signal } from '../../app/src/domain/agenda'
