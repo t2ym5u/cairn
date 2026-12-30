@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "typecheck": "vue-tsc --noEmit",
     "lint": "biome check .",
     "format": "biome check --write .",
@@ -60,6 +61,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
+    "@playwright/test": "1.66.1",
     "@tauri-apps/cli": "^2.13.1",
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^26.6.12",

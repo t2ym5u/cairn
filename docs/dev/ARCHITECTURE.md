@@ -156,5 +156,7 @@ système, et se convertit par l'API Web Audio, sans ffmpeg.
 - **Règles produit** : `architecture.test.ts` (couches, références de gabarit, props),
   `templates.test.ts` (`v-html`, gabarits), `i18n.test.ts` (clés mortes ou
   manquantes, prose hors catalogue), `changelog.test.ts` (numéros de version alignés).
-- **Pas de tests d'interface** : aucun composant n'est monté. Ce qui se voit se vérifie
-  dans le navigateur (`AGENTS.md`).
+- **Interface** : Playwright (`app/e2e/`), dans Chromium, contre `pnpm dev` et ses
+  notes d'exemple — naviguer, la palette, créer une note, un geste sur tout le
+  coffre et son annulation, la langue de la barre du haut. Aucun composant n'est
+  monté isolément ; l'apparence se vérifie dans le navigateur (`AGENTS.md`).

@@ -40,13 +40,17 @@ pnpm test        # Vitest ; Node 24 requis (node:sqlite)
 pnpm typecheck   # vue-tsc
 pnpm lint        # Biome ; `pnpm format` corrige
 pnpm build       # attrape ce que vue-tsc laisse passer dans un .vue
+pnpm test:e2e    # Playwright, dans Chromium : les parcours de l'interface
 ```
 
 Si le domaine ou le plugin a changé, aussi depuis `obsidian/` : `pnpm test`,
 `pnpm typecheck`, `pnpm lint`. L'intégration continue lance les mêmes commandes, sauf
 `pnpm build`, à chaque envoi et à chaque pull request.
 
-Ce qui se voit se vérifie à l'écran : aucun test ne monte de composant.
+Les tests d'interface (`app/e2e/*.e2e.ts`) tournent contre `pnpm dev`, sur les
+notes d'exemple ; la première fois, `pnpm exec playwright install chromium`. Ils
+vérifient des parcours (naviguer, créer, annuler), pas l'apparence : ce qui se
+voit se regarde encore à l'écran.
 
 ## Conventions
 

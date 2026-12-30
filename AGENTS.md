@@ -56,6 +56,7 @@ lint, types et tests des deux dossiers à chaque envoi.
   pnpm typecheck   # vue-tsc
   pnpm lint        # Biome, gabarits Vue compris
   pnpm build       # seul à voir une balise mal fermée dans un .vue
+  pnpm test:e2e    # Playwright, si l'interface a changé ; lance pnpm dev
   ```
   Si `app/src/domain`, `app/src/features` ou `obsidian/` a changé, aussi depuis
   `obsidian/` : `pnpm test`, `pnpm typecheck`, `pnpm lint`. Si `Cargo.toml` ou une
@@ -83,7 +84,7 @@ Rust ni coffre réel. La fenêtre « Nouveautés » s'ouvre au premier chargemen
   du navigateur.
 
 Une montée de version qui touche au rendu (Milkdown, Mermaid, CodeMirror) se vérifie
-à l'écran : les tests ne montent aucun composant.
+à l'écran : les tests d'interface (`app/e2e/`) couvrent les parcours, pas le rendu.
 
 ## 3. Commandes
 

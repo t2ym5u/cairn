@@ -273,9 +273,9 @@ ne doit revenir**, ni dans un fichier ni dans un message de commit.
   les capacités Tauri ; un autre fournisseur demande une recompilation. C'est
   le prix assumé pour qu'une dépendance compromise ne puisse pas exfiltrer la
   clé d'API.
-- **Pas de tests d'interface.** Le domaine et les adaptateurs sont couverts ;
-  les vues du plugin et les composants de l'application ne sont montés par
-  aucun test.
+- **Peu de tests d'interface.** Depuis le 2026-12-30, Playwright couvre les
+  parcours principaux de l'application (`app/e2e/`) ; les vues du plugin ne sont
+  montées par aucun test, et l'apparence ne se vérifie qu'à l'écran.
 - **Transcriptions et exécutions sérialisées.** Le chemin de l'exécutable étant
   figé pour verrouiller les arguments, deux opérations ne tournent pas en
   parallèle. Acceptable en mono-utilisateur.

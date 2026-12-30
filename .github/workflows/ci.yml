@@ -67,6 +67,41 @@ jobs:
         working-directory: obsidian
         run: pnpm test
 
+  # Les tests d'interface, dans Chromium, contre `pnpm dev` : l'adaptateur
+  # factice et ses notes d'exemple, sans Rust ni coffre réel.
+  interface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: app/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      - name: Installation
+        working-directory: app
+        run: pnpm install --frozen-lockfile
+      - name: Chromium
+        working-directory: app
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Tests d'interface
+        working-directory: app
+        run: pnpm test:e2e
+      - name: Traces des échecs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-traces
+          path: app/test-results/
+          retention-days: 7
+
   # Séparé de `verifier` : une faille publiée hier ne dit rien du changement
   # en cours, et ne doit pas se confondre avec un test cassé.
   audit:

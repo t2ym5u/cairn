@@ -37,7 +37,7 @@ Une entrée par problème qui peut revenir, ajoutée dans le changement qui le c
 ## Gabarits Vue
 
 - **Lancer `pnpm build` après toute réécriture scriptée d'un `.vue`.** Une balise
-  mal fermée passe les tests (aucun composant n'est monté) et `vue-tsc` ; seul le build
+  mal fermée passe les tests unitaires (aucun composant n'y est monté) et `vue-tsc` ; seul le build
   l'attrape. C'est arrivé deux fois le même jour.
 - **Une prop doit porter le nom que le composant déclare.** `:view-active` sur un
   composant qui déclare `vueActive` ne lie rien : Vue pose l'attribut sur l'élément
