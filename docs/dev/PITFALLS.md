@@ -52,6 +52,13 @@ Une entrée par problème qui peut revenir, ajoutée dans le changement qui le c
   (`html.experimentalFullSupportEnabled`) : une montée de Biome peut changer formatage
   et diagnostics. Relire son diff après chaque montée.
 
+- **Un composant ne relit pas ce qu'il fournit lui-même.** `inject` lit les
+  fournitures du parent ; pour la racine, celles de l'application. `App.vue`
+  fournissait le traducteur puis le relisait par `useT()`, et retombait sur le
+  catalogue français : sa barre du haut restait en français dans l'interface
+  anglaise, jusqu'au 2026-12-30. Parade : la racine lit son propre `computed`.
+  Détecté par : `i18n.test.ts` (« the roots »).
+
 ## Clavier
 
 - **Un raccourci de fenêtre passe après celui de l'éditeur.** Posé sur `window`, il se

@@ -52,6 +52,9 @@ Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
 
 ### Corrigé
 
+- **Dans l'interface anglaise, la barre du haut restait en français** :
+  « Précédent », « Suivant », « Aller à », et les messages d'erreur de la
+  bannière.
 - **Une annulation refusée parce que la note avait changé** affichait
   `journal.refusal.perime` au lieu d'une phrase.
 - Le chemin par défaut du modèle whisper était présenté par « Vide : » même

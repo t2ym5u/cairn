@@ -1,8 +1,16 @@
 <script setup lang="ts">
+/**
+ * The application's root: it owns the state of the open vault and the
+ * write path, and assembles the rest.
+ *
+ * Each block that stands on its own lives in `ui/app/` as a composable —
+ * navigation, palette and shortcuts, gestures across the vault, the welcome
+ * screen, the project limit, the calendars, « What's new ». What stays here is
+ * what they all share: the vault, its tabs, and how a note is written.
+ */
 import {
   computed,
   nextTick,
-  onBeforeUnmount,
   onErrorCaptured,
   onMounted,
   ref,
@@ -10,23 +18,18 @@ import {
   watch,
 } from 'vue'
 import { createPlatform } from './adapters'
-import { tagInventory, renameTag } from './domain/fields'
+import { tagInventory } from './domain/fields'
 import { merge, reconcileTabs, without } from './domain/vault'
-import {
-  parseIcs,
-  needsRefresh,
-  type CalendarEvent,
-} from './features/calendar/domain/calendar'
 import { type Draft, fromDrafts } from './features/extraction/domain/entities'
 import { attachmentPath, attachmentMarkdown } from './domain/attachments'
 import { applyTemplate, templates as survey, blockTemplates } from './domain/templates'
-import { demoVault } from './domain/demo'
-import { DisplayableError } from './domain/errors'
-import { seedFiles, shapeOf } from './domain/onboarding'
-import { actionFromNote, existingFolders, freeId, newEntity } from './domain/creation'
-import { replaceLinks, retarget } from './domain/rename'
+import {
+  actionFromNote,
+  existingFolders,
+  newEntity,
+  canOpenProject,
+} from './domain/creation'
 import type { Entity, Meeting, EntityType } from './domain/types'
-import { describeOperation, folderOf } from './features/journal/domain/journal'
 import {
   apply,
   load,
@@ -36,10 +39,7 @@ import {
 } from './domain/settings'
 import type { VaultEvent, Platform } from './ports'
 import { provideI18n } from './ui/i18n-context'
-import { windowShortcutApplies } from './ui/typing'
 import { provideSettings } from './ui/settings-context'
-import { provideToday } from './ui/today-context'
-import { isoDay } from './domain/agenda'
 import Enregistreur from './features/audio/ui/Recorder.vue'
 import GestionTags from './ui/TagManager.vue'
 import Domaines from './ui/Areas.vue'
@@ -59,46 +59,30 @@ import Onglets from './ui/Tabs.vue'
 import Sidebar from './ui/Sidebar.vue'
 import Palette from './ui/Palette.vue'
 import WhatsNew from './ui/WhatsNew.vue'
-import { type CommandContext, enabled, FEATURES, paperFences } from './features'
-import type { RunnableCommand } from './domain/palette'
-import { RELEASES, VERSION } from './ui/releases'
-import { shouldAnnounce } from './domain/changelog'
-import { MAIN_VIEWS, type MainView } from './domain/views'
-import {
-  at,
-  back,
-  canGoBack,
-  canGoForward,
-  forget,
-  forward,
-  go,
-  renameIn,
-  start,
-  type Place,
-  type Trail,
-} from './domain/history'
+import { FEATURES, paperFences } from './features'
+import type { MainView } from './domain/views'
+import { start, type Place } from './domain/history'
 import TableauDeBord from './ui/Dashboard.vue'
-import { useT } from './ui/i18n-context'
-import { bcp47Tag, resolveLocale, translator } from './domain/i18n'
+import { bcp47Tag, resolveLocale, translator, type Translator } from './domain/i18n'
 import { catalogue } from './i18n'
-import { toEntity, toFile } from './domain/frontmatter'
-import { plan, revert, type BulkField } from './domain/bulk'
 import { formatMarkdown } from './features/formatting/domain/format'
 import fr from './i18n/fr'
 import { messageOf } from './domain/errors'
-import { isRefusal, repair } from './features/journal/domain/undo'
 import { respawn, type Recurring } from './features/recurrence/domain/recurrence'
-import { archivePath, isArchived } from './features/housekeeping/domain/archive'
-import { orphans as chercherOrphelins } from './features/housekeeping/domain/orphans'
 import Entretien from './features/housekeeping/ui/Housekeeping.vue'
 import Revue from './features/review/ui/Review.vue'
-import { canOpenProject, type Refusal } from './domain/creation'
 import LimiteProjets from './features/review/ui/LimiteProjets.vue'
 import ExportPanneau from './features/export/ui/Export.vue'
-import type { RawNote, Proposal } from './domain/import'
 import Accueil from './ui/Onboarding.vue'
-
-const t = useT()
+import { persist, type VaultState } from './ui/app/vault-state'
+import { useNavigation } from './ui/app/navigation'
+import { useCalendars } from './ui/app/calendars'
+import { useProjectLimit } from './ui/app/project-limit'
+import { useOnboarding } from './ui/app/onboarding'
+import { useVaultGestures } from './ui/app/vault-gestures'
+import { usePalette } from './ui/app/palette'
+import { useWhatsNew } from './ui/app/whats-new'
+import { useWindowContributions } from './ui/app/window-contributions'
 
 const settings = ref<Settings>(load())
 provideSettings(settings)
@@ -115,6 +99,13 @@ const i18n = computed(() => {
   return { locale, t: translator(catalogue(locale), fr, locale) }
 })
 provideI18n(i18n)
+
+/**
+ * This component's own translator. Read from `i18n`, **not** from `useT()`:
+ * the root cannot inject what it provides itself, so `useT()` here fell back
+ * to the French catalogue whatever the chosen language.
+ */
+const t: Translator = (key, params) => i18n.value.t(key, params)
 
 // The document language, so the webview hyphenates and spell-checks correctly.
 watch(i18n, ({ locale }) => document.documentElement.setAttribute('lang', locale), {
@@ -144,6 +135,12 @@ const error = ref<string>()
 /** A one-off confirmation — an export written, say. Cleared on the next action. */
 const message = ref<string>()
 
+const report = (e: unknown) => {
+  error.value = messageOf(e, t)
+}
+
+const state: VaultState = { platform, entities, error, message, t, report }
+
 /** Identifiers of the open notes, in tab order. */
 const openIds = ref<string[]>([])
 const active = ref<string>()
@@ -152,7 +149,7 @@ const justCreated = ref<string>()
 /**
  * Area of work filtering the views. `''` means all, `__sans` means unassigned.
  *
- * `entityList` stays **complete**: wikilink resolution and the index must see the
+ * `entities` stays **complete**: wikilink resolution and the index must see the
  * whole vault, otherwise a link to a note in another area would break.
  */
 const activeArea = ref('')
@@ -165,40 +162,14 @@ const visibleEntities = computed(() => {
 
 const mainView = ref<MainView>('tableau')
 
-/**
- * Where one has been — one trail for the window, views and notes together.
- *
- * Deliberately **not** one trail per tab, as a browser would. Here a tab
- * holds a note and nothing else, while « Tableau de bord → une action →
- * Revue » is one continuous movement; splitting it would leave the views,
- * which are half the journey, with no history at all.
- */
-const trail = ref<Trail>(start({ kind: 'view', view: 'tableau' }))
+/* ------------------------------------------------------------- navigation */
 
-const atStart = computed(() => !canGoBack(trail.value))
-const atEnd = computed(() => !canGoForward(trail.value))
+const { trail, atStart, atEnd, goBack, goForward, record } = useNavigation(land)
 
 /** Applies a place **without** recording it — which is all back and forward do. */
 function land(p: Place) {
   if (p.kind === 'view') showView(p.view)
   else openNote(p.id)
-}
-
-function goBack() {
-  if (atStart.value) return
-  trail.value = back(trail.value)
-  land(at(trail.value))
-}
-
-function goForward() {
-  if (atEnd.value) return
-  trail.value = forward(trail.value)
-  land(at(trail.value))
-}
-
-/** Records a place one has arrived at by any other means than the two buttons. */
-function record(p: Place) {
-  trail.value = go(trail.value, p)
 }
 
 function showView(v: MainView) {
@@ -213,6 +184,7 @@ function navigate(v: MainView) {
   showView(v)
   record({ kind: 'view', view: v })
 }
+
 const sidebar = ref<InstanceType<typeof Sidebar>>()
 const noteView = ref<InstanceType<typeof NoteVue>>()
 
@@ -232,10 +204,6 @@ async function revealCurrent() {
   sidebar.value?.reveal(active.value)
 }
 
-const report = (e: unknown) => {
-  error.value = messageOf(e, t)
-}
-
 /*
  * A click handler that returns a rejected promise lands here — Vue hands it to
  * the nearest ancestor. Without this, opening a file that could not be opened
@@ -245,6 +213,10 @@ const report = (e: unknown) => {
 onErrorCaptured((e) => {
   report(e)
 })
+
+/* ---------------------------------------------------------------- the vault */
+
+const vaultBase = ref('')
 
 /** Full re-read of the vault. Reserved for opening one: it is expensive. */
 async function reload() {
@@ -348,6 +320,32 @@ async function enterVault(id: string) {
   await reload()
 }
 
+/** Records the vault in the settings, points the index at it, and loads it. */
+async function adoptVault(path: string) {
+  const plat = platform.value!
+  const known = settings.value.vaults.find((c) => c.path === path)
+  const vault = known ?? {
+    id: `c${Date.now().toString(36)}`,
+    name: path.split('/').pop() || 'Vault',
+    path,
+  }
+  if (!known) {
+    updateSettings({ vaults: [...settings.value.vaults, vault] })
+    void plat.journal.consigner({ kind: 'vault', path })
+  }
+  await plat.index.utiliser(vault.id)
+  await enterVault(vault.id)
+}
+
+/**
+ * No vault chosen yet. A normal first-run state, never an error — so the
+ * welcome screen replaces the whole interface rather than a red banner
+ * appearing over an empty dashboard.
+ */
+const noVault = computed(() => natif.value && !root.value)
+
+/* ----------------------------------------------------------------- the tabs */
+
 /**
  * Resolves a wikilink target. A link may name a path with or without `.md`,
  * or simply a title — that is the Obsidian convention.
@@ -407,6 +405,21 @@ function close(id: string) {
   )
 }
 
+const tabs = computed(() =>
+  openIds.value
+    .map((id) => entities.value.find((e) => e.id === id))
+    .filter((e): e is Entity => e !== undefined),
+)
+const currentNote = computed(() => entities.value.find((e) => e.id === active.value))
+
+/* ----------------------------------------------------------- the write path */
+
+const { projectRefusal, underLimit, passLimit, freeProject } = useProjectLimit(
+  entities,
+  settings,
+  save,
+)
+
 async function save(entity: Entity) {
   /*
    * Reopening a project is opening a project: the limit applies to a status
@@ -445,17 +458,22 @@ async function write(entity: Entity) {
      * effect.
      */
     const tail = respawn(cleaned as unknown as Recurring)
-    const written = await platform.value!.vault.write(
-      tail ? ({ ...cleaned, ...tail } as Entity) : cleaned,
-    )
-    await platform.value!.index.majEntite(written)
     // Local update rather than a full re-read: the vault watcher is about to
     // fire, so there is no point reloading twice.
-    entities.value = merge(entities.value, written)
+    await persist(state, tail ? ({ ...cleaned, ...tail } as Entity) : cleaned)
     error.value = undefined
   } catch (e) {
     report(e)
   }
+}
+
+/** Writes a new note, logs its creation, and opens it where one can type. */
+async function createAndOpen(entity: Entity, from?: string) {
+  const written = await persist(state, entity)
+  void platform.value!.journal.consigner(
+    from ? { kind: 'create', id: written.id, from } : { kind: 'create', id: written.id },
+  )
+  chooseNew(written.id)
 }
 
 function create(type: EntityType, title: string, folder?: string, templateId?: string) {
@@ -483,14 +501,9 @@ async function reallyCreate(
     const template = templateId
       ? entities.value.find((e) => e.id === templateId)
       : undefined
-    const entity = template
-      ? { ...base, content: applyTemplate(template.content, { title }) }
-      : base
-    const written = await platform.value!.vault.write(entity)
-    await platform.value!.index.majEntite(written)
-    entities.value = merge(entities.value, written)
-    void platform.value!.journal.consigner({ kind: 'create', id: written.id })
-    chooseNew(written.id)
+    await createAndOpen(
+      template ? { ...base, content: applyTemplate(template.content, { title }) } : base,
+    )
   } catch (e) {
     report(e)
   }
@@ -504,7 +517,7 @@ async function onRecorded(path: string) {
   try {
     // A default title is prose, not format: it follows the interface language.
     // The frontmatter's `type: reunion`, on the other hand, never moves.
-    const title = i18n.value.t('app.meetingOf', {
+    const title = t('app.meetingOf', {
       date: new Date().toLocaleDateString(bcp47Tag(i18n.value.locale)),
     })
     const base = newEntity(
@@ -512,189 +525,11 @@ async function onRecorded(path: string) {
       title,
       entities.value.map((e) => e.id),
     )
-    const entity: Entity = { ...base, type: 'reunion', audio: path } as Entity
-    const written = await platform.value!.vault.write(entity)
-    await platform.value!.index.majEntite(written)
-    entities.value = merge(entities.value, written)
-    void platform.value!.journal.consigner({ kind: 'create', id: written.id })
-    chooseNew(written.id)
+    await createAndOpen({ ...base, type: 'reunion', audio: path } as Entity)
   } catch (e) {
     report(e)
   }
 }
-
-/**
- * « Aller à », or `null` while closed: what the field starts with — empty for
- * the notes, `>` for the commands. ⌘K and ⇧⌘P from anywhere, Escape to leave.
- */
-const paletteOpen = ref<string | null>(null)
-const togglePalette = (start: string) =>
-  (paletteOpen.value = paletteOpen.value === null ? start : null)
-
-/** The verbs a feature's command may use — few, and all of them the host's. */
-const commandContext = (): CommandContext => ({
-  platform: platform.value!,
-  settings: settings.value,
-  note: currentNote.value,
-  openView: navigate,
-  updateSettings,
-  rewrite: (note, content) => save({ ...note, content }),
-  undo: undoLast,
-  notify: (key, params) => (message.value = i18n.value.t(key, params)),
-})
-
-/**
- * The palette's commands: the application's own, then each feature's, then a
- * switch per feature that has one — generated from the registry, so a new
- * feature is reachable from the keyboard without this list changing.
- */
-const paletteCommands = computed<RunnableCommand[]>(() => {
-  const t = i18n.value.t
-  const c = commandContext()
-  const out: RunnableCommand[] = [
-    ...MAIN_VIEWS.map((v) => ({
-      id: `goto:${v.key}`,
-      text: t('command.goto', { view: t(v.label) }),
-      run: () => navigate(v.key),
-    })),
-    { id: 'settings', text: t('command.settings'), run: () => navigate('reglages') },
-    {
-      id: 'whatsNew',
-      text: t('command.whatsNew'),
-      run: () => (whatsNewSince.value = ''),
-    },
-    {
-      id: 'sidebar',
-      text: t('command.toggleSidebar'),
-      run: () => updateSettings({ sidebarPliee: !settings.value.sidebarPliee }),
-    },
-    { id: 'rightPanel', text: t('command.toggleRightPanel'), run: toggleRightPanel },
-  ]
-  if (active.value) {
-    out.push({
-      id: 'reveal',
-      text: t('command.revealNote'),
-      run: () => void revealCurrent(),
-    })
-  }
-  for (const f of FEATURES) {
-    if (!enabled(f, settings.value)) continue
-    for (const k of f.commands ?? []) {
-      if (k.when && !k.when(c)) continue
-      out.push({
-        id: k.id,
-        text: t(k.label),
-        run: () => void Promise.resolve(k.run(commandContext())).catch(report),
-      })
-    }
-  }
-  for (const f of FEATURES) {
-    if (!f.reglage) continue
-    const key = f.reglage
-    const on = enabled(f, settings.value)
-    out.push({
-      id: `toggle:${f.id}`,
-      text: t(on ? 'command.disable' : 'command.enable', { name: t(f.label) }),
-      run: () => updateSettings({ [key]: !on } as Partial<Settings>),
-    })
-  }
-  return out
-})
-
-/**
- * The shortcuts that belong to the window rather than to a field.
- *
- * ⌘\\ folds the sidebar, as in most editors. ⌘K and ⌘O both open « Aller à »
- * — the first is where a VS Code hand reaches, the second where an Obsidian
- * one does, and binding both costs nothing.
- *
- * ⌘[ ⌘] ⌘← ⌘→ are **shared** with whoever has the caret, and sharing is what
- * broke them: see `windowShortcutApplies`. Where one is typing, they are the
- * editor's.
- */
-function onShortcut(e: KeyboardEvent) {
-  if (!(e.metaKey || e.ctrlKey)) return
-  // ⌥⌘B folds the right-hand panel, as in VS Code. Read on the physical key:
-  // with ⌥ held, macOS hands `e.key` a symbol (« ∫ »), and that symbol moves
-  // with the keyboard layout. No editor claims it, so it applies while typing.
-  if (e.altKey && e.code === 'KeyB') {
-    e.preventDefault()
-    toggleRightPanel()
-    return
-  }
-  // ⇧⌘P, the commands — VS Code's. Read on the physical key too: with ⇧ held,
-  // `e.key` is « P ». No editor claims it.
-  if (e.shiftKey && e.code === 'KeyP') {
-    e.preventDefault()
-    togglePalette('>')
-    return
-  }
-  if (!windowShortcutApplies(e.key, e.target)) return
-  if (e.key === '\\') {
-    e.preventDefault()
-    updateSettings({ sidebarPliee: !settings.value.sidebarPliee })
-  } else if (e.key === 'k' || e.key === 'o') {
-    e.preventDefault()
-    togglePalette('')
-  } else if (e.key === '[' || e.key === 'ArrowLeft') {
-    // Both pairs: ⌘[ is the editor's, ⌘← the one a Mac hand reaches for.
-    e.preventDefault()
-    goBack()
-  } else if (e.key === ']' || e.key === 'ArrowRight') {
-    e.preventDefault()
-    goForward()
-  }
-}
-
-onMounted(async () => {
-  window.addEventListener('keydown', onShortcut)
-  const { platform: p, natif: n } = await createPlatform()
-  platform.value = p
-  natif.value = n
-  const vault = settings.value.vaults.find((c) => c.id === settings.value.coffreActif)
-  if (vault) {
-    await p.vault.open(vault.path).catch(report)
-    await p.index.utiliser(vault.id)
-  }
-  await reload()
-  await p.vault.watch(applyEvents)
-  await applyWindowContributions()
-  void refreshCalendars()
-})
-
-/**
- * What features hold at the window level — the quick-capture shortcut today.
- *
- * Each is applied on its own: a combination already taken by the system is a
- * user mistake, not a crash, so it is reported and the others still apply.
- */
-async function applyWindowContributions() {
-  const p = platform.value
-  if (!p) return
-  for (const f of FEATURES) {
-    if (!f.window) continue
-    try {
-      await f.window.apply({
-        platform: p,
-        settings: settings.value,
-        enabled: enabled(f, settings.value),
-      })
-    } catch (e) {
-      report(e)
-    }
-  }
-}
-
-watch(
-  () =>
-    FEATURES.flatMap((f) =>
-      f.window
-        ? [enabled(f, settings.value), ...f.window.keys.map((k) => settings.value[k])]
-        : [],
-    ),
-  () => void applyWindowContributions(),
-  { deep: true },
-)
 
 /** Turns a selected passage into an action attached to its source. */
 async function createActionFrom(source: Entity, passage: string) {
@@ -717,187 +552,10 @@ async function createActionFrom(source: Entity, passage: string) {
       project: draft.project,
       content: draft.content,
     } as Entity
-    const written = await platform.value!.vault.write(entity)
-    await platform.value!.index.majEntite(written)
-    entities.value = merge(entities.value, written)
-    void platform.value!.journal.consigner({
-      kind: 'create',
-      id: written.id,
-      from: source.id,
-    })
-    chooseNew(written.id)
+    await createAndOpen(entity, source.id)
   } catch (e) {
     report(e)
   }
-}
-
-const vaultBase = ref('')
-
-/**
- * No vault chosen yet. A normal first-run state, never an error — so the
- * welcome screen replaces the whole interface rather than a red banner
- * appearing over an empty dashboard.
- */
-const noVault = computed(() => natif.value && !root.value)
-
-/**
- * « What's new ». Holds the version to show releases after — empty for all of
- * them — or `null` while closed.
- *
- * Opens by itself once per version, and never over the welcome screen: the
- * first thing a new user meets is their vault, not a list of changes. Closing
- * it is what marks the version as seen, so a crash before reading it shows it
- * again.
- */
-const whatsNewSince = ref<string | null>(null)
-
-let announced = false
-watch(
-  () => platform.value && !noVault.value,
-  (ready) => {
-    if (!ready || announced) return
-    announced = true
-    const seen = settings.value.lastSeenVersion
-    if (shouldAnnounce(RELEASES, seen, VERSION)) whatsNewSince.value = seen
-  },
-  { immediate: true },
-)
-
-function closeWhatsNew() {
-  whatsNewSince.value = null
-  if (settings.value.lastSeenVersion !== VERSION)
-    updateSettings({ lastSeenVersion: VERSION })
-}
-
-/* ---------------------------------------------------------- l'accueil */
-
-/** The vault being examined, before anything is written to it. */
-const candidateVault = ref('')
-const candidateNotes = ref<RawNote[]>([])
-const reading = ref(false)
-
-/**
- * Opens an existing vault — but **reads it before adopting it**.
- *
- * Nothing is written at this point, not even the `.gitignore`: the user is
- * about to be shown what is in there and asked what to make of it, and they
- * can still walk away. Writing first would make « choose another vault » a
- * lie.
- */
-async function openExisting() {
-  try {
-    const path = await platform.value!.vault.open()
-    if (!path) return
-    candidateVault.value = path
-    reading.value = true
-    candidateNotes.value = await platform.value!.vault.inspecterNotes(path)
-  } catch (e) {
-    report(e)
-  } finally {
-    reading.value = false
-  }
-}
-
-/** Applies the accepted proposals, then the chosen limits, then opens. */
-async function finishOnboarding(
-  propositions: Proposal[],
-  projectLimit: number,
-  cadenceRevue: number,
-) {
-  try {
-    updateSettings({ projectLimit, cadenceRevue })
-    await adoptVault(candidateVault.value)
-
-    for (const p of propositions) {
-      const note = entities.value.find((e) => e.id === p.id)
-      if (!note) continue
-      // An imported project starts **paused**: adopting it active would cross
-      // the limit in the first second, and the discipline
-      // commencerait par un refusal.
-      const champs =
-        p.type === 'projet'
-          ? { type: 'projet', status: 'en-pause', milestones: [] }
-          : { type: 'reunion', date: note.created, participants: [], projects: [] }
-      await write({ ...note, ...champs } as Entity)
-    }
-    candidateVault.value = ''
-    candidateNotes.value = []
-  } catch (e) {
-    report(e)
-  }
-}
-
-function cancelOnboarding() {
-  candidateVault.value = ''
-  candidateNotes.value = []
-}
-
-/**
- * Creates a vault in the chosen folder.
- *
- * A folder that already holds notes is opened as it stands: seeding over
- * someone's existing notes would be presumptuous, and the templates would
- * collide with theirs.
- */
-async function createVault() {
-  try {
-    const plat = platform.value!
-    const path = await plat.vault.open()
-    if (!path) return
-    const entries = await plat.vault.inspect(path)
-    if (shapeOf(entries) === 'empty') {
-      for (const f of seedFiles(new Date(), i18n.value.locale)) {
-        await plat.vault.ecrireBinaire(f.path, encoder.encode(f.content))
-      }
-    }
-    await adoptVault(path)
-  } catch (e) {
-    report(e)
-  }
-}
-
-/**
- * Creates a vault full of invented data, for trying the application out.
- *
- * Same guard as `createVault`: an empty folder only. Pouring fake projects
- * over someone's notes is exactly the accident this refusal exists to prevent.
- */
-async function createDemoVault() {
-  try {
-    const plat = platform.value!
-    const path = await plat.vault.open()
-    if (!path) return
-    const entries = await plat.vault.inspect(path)
-    if (shapeOf(entries) !== 'empty') {
-      report(new DisplayableError('error.demoFolderNotEmpty'))
-      return
-    }
-    for (const f of demoVault(new Date(), i18n.value.locale)) {
-      await plat.vault.ecrireBinaire(f.path, encoder.encode(f.content))
-    }
-    await adoptVault(path)
-  } catch (e) {
-    report(e)
-  }
-}
-
-const encoder = new TextEncoder()
-
-/** Records the vault in the settings, points the index at it, and loads it. */
-async function adoptVault(path: string) {
-  const plat = platform.value!
-  const known = settings.value.vaults.find((c) => c.path === path)
-  const vault = known ?? {
-    id: `c${Date.now().toString(36)}`,
-    name: path.split('/').pop() || 'Vault',
-    path,
-  }
-  if (!known) {
-    updateSettings({ vaults: [...settings.value.vaults, vault] })
-    void plat.journal.consigner({ kind: 'vault', path })
-  }
-  await plat.index.utiliser(vault.id)
-  await enterVault(vault.id)
 }
 
 /**
@@ -918,9 +576,7 @@ async function createFromExtraction(meeting: Meeting, drafts: Draft[]) {
       drafts,
       entities.value.map((e) => e.id),
     )) {
-      const written = await plat.vault.write(entity)
-      await plat.index.majEntite(written)
-      entities.value = merge(entities.value, written)
+      const written = await persist(state, entity)
       created.push(written.id)
     }
     if (created.length) {
@@ -958,144 +614,79 @@ async function attachFiles(files: File[], insert: (markdown: string) => void) {
   }
 }
 
-/**
- * Undoes the last logged operation.
- *
- * The decision — what, and whether it still can be — lives in
- * `journal/domain/undo.ts` and is tested there. What is left here is the
- * doing: each repair is the inverse of a path that already exists above.
- */
-async function undoLast(): Promise<string | null> {
-  const plat = platform.value!
-  const entryList = await plat.journal.readEntries()
-  const exists = (id: string) => entities.value.some((e) => e.id === id)
-  const r = repair(entryList, exists)
+/* -------------------------------------------------------------- composables */
 
-  if (isRefusal(r)) return r.reason
+const {
+  renameNote,
+  renameTagEverywhere,
+  setAreaEverywhere,
+  bulkSet,
+  deleteNote,
+  undoLast,
+  orphans,
+  surveyOrphans,
+  archive,
+  deleteFiles,
+} = useVaultGestures(state, { openIds, active, close, trail, activeArea })
 
-  try {
-    switch (r.kind) {
-      case 'renommer': {
-        const note = entities.value.find((e) => e.id === r.de)
-        if (!note) return 'stale'
-        await renameNote(note, fileName(r.vers), folderOf(r.vers) || undefined)
-        break
-      }
-      case 'recreer': {
-        const entity = toEntity(r.id, r.content, new Date().toISOString())
-        const written = await plat.vault.write(entity)
-        await plat.index.majEntite(written)
-        entities.value = merge(entities.value, written)
-        break
-      }
-      case 'retablirDomaine': {
-        for (const id of r.notes) {
-          const note = entities.value.find((e) => e.id === id)
-          if (!note) continue
-          const written = await plat.vault.write({ ...note, area: r.area || undefined })
-          await plat.index.majEntite(written)
-          entities.value = merge(entities.value, written)
-        }
-        break
-      }
-      case 'restaurer': {
-        for (const change of r.changes) {
-          const note = entities.value.find((e) => e.id === change.id)
-          const back = note && revert(note, r.field, change)
-          if (!back) continue
-          const written = await plat.vault.write(back)
-          await plat.index.majEntite(written)
-          entities.value = merge(entities.value, written)
-        }
-        break
-      }
-      case 'retablirTag': {
-        for (const id of r.notes) {
-          const note = entities.value.find((e) => e.id === id)
-          if (!note) continue
-          const tags = [...new Set([...note.tags.filter((x) => x !== r.retirer), r.tag])]
-          const written = await plat.vault.write({ ...note, tags })
-          await plat.index.majEntite(written)
-          entities.value = merge(entities.value, written)
-        }
-        break
-      }
-      case 'supprimer': {
-        for (const id of r.ids) {
-          await plat.vault.remove(id)
-          await plat.index.without(id)
-          entities.value = without(entities.value, id)
-          close(id)
-        }
-        break
-      }
-    }
-    void plat.journal.consigner({
-      kind: 'undo',
-      quoi: describeOperation(entryList.at(-1)!.op),
-    })
-    error.value = undefined
-    // « 40 notes changed » would still be on screen, now saying the opposite.
-    message.value = undefined
-    return null
-  } catch (e) {
-    report(e)
-    return 'stale'
+const {
+  candidateVault,
+  candidateNotes,
+  reading,
+  openExisting,
+  finishOnboarding,
+  cancelOnboarding,
+  createVault,
+  createDemoVault,
+} = useOnboarding(state, {
+  updateSettings,
+  adoptVault,
+  write,
+  locale: () => i18n.value.locale,
+})
+
+const { calendarEvents, calendarErrors, calendarLoaded, refreshCalendars } = useCalendars(
+  platform,
+  settings,
+  t,
+)
+
+const { whatsNewSince, closeWhatsNew, openWhatsNew } = useWhatsNew(
+  () => !!platform.value && !noVault.value,
+  settings,
+  updateSettings,
+)
+
+const { paletteOpen, paletteCommands } = usePalette(state, {
+  settings,
+  updateSettings,
+  currentNote,
+  navigate,
+  save,
+  undo: undoLast,
+  openWhatsNew,
+  toggleRightPanel,
+  revealCurrent,
+  goBack,
+  goForward,
+})
+
+const { applyWindowContributions } = useWindowContributions(platform, settings, report)
+
+onMounted(async () => {
+  const { platform: p, natif: n } = await createPlatform()
+  platform.value = p
+  natif.value = n
+  const vault = settings.value.vaults.find((c) => c.id === settings.value.coffreActif)
+  if (vault) {
+    await p.vault.open(vault.path).catch(report)
+    await p.index.utiliser(vault.id)
   }
-}
-
-const fileName = (id: string) => id.split('/').pop()!.replace(/\.md$/i, '')
-
-/* -------------------------------------------------------- bulk gestures */
-
-/**
- * Sets one field on a selection from the sidebar.
- *
- * Written straight to the vault and **not** through `write()`: formatting the
- * body or respawning a recurring action is right for the note one is editing,
- * and a surprise on two hundred notes one only meant to attach. The change is
- * a frontmatter field; nothing else is touched.
- *
- * Returns whether something was written, so the sidebar knows to let go of
- * its selection.
- */
-async function bulkSet(ids: string[], field: BulkField, value: string): Promise<boolean> {
-  const plat = platform.value!
-  const chosen = entities.value.filter((e) => ids.includes(e.id))
-  const p = plan(chosen, field, value)
-  try {
-    for (const entity of p.written) {
-      const written = await plat.vault.write(entity)
-      await plat.index.majEntite(written)
-      entities.value = merge(entities.value, written)
-    }
-    if (p.changes.length) {
-      void plat.journal.consigner({
-        kind: 'bulk-set',
-        field,
-        to: value,
-        changes: p.changes,
-      })
-    }
-    error.value = undefined
-    // What did not change is said too: « 40 written » on a selection of 60
-    // leaves one wondering about the other twenty.
-    const tr = i18n.value.t
-    message.value = [
-      tr('bulk.written', { n: p.written.length }),
-      p.unchanged.length ? tr('bulk.unchanged', { n: p.unchanged.length }) : '',
-      p.skipped.length ? tr('bulk.skipped', { n: p.skipped.length }) : '',
-    ]
-      .filter(Boolean)
-      .join(' · ')
-    return true
-  } catch (e) {
-    // Notes written before the failure stay written, and are in `entities`;
-    // the log only hears of a gesture that went through.
-    report(e)
-    return false
-  }
-}
+  await reload()
+  await p.vault.watch(applyEvents)
+  await applyWindowContributions()
+  void refreshCalendars()
+})
 
 /* ---------------------------------------------------------------- export */
 
@@ -1112,52 +703,7 @@ function onExport(path: string) {
   // The file is in the vault: the watcher will not see it, it is not a
   // `.md`. So we say so explicitly.
   error.value = undefined
-  message.value = i18n.value.t('export.written', { path })
-}
-
-/* --------------------------------------------------- la limite de projets */
-
-/**
- * The refusal in flight: what was being attempted, and what has to be freed
- * first. `null` when nothing is blocked.
- */
-const projectRefusal = ref<{ refusal: Refusal; proceed: () => void } | null>(null)
-
-/**
- * Runs `action` unless the project limit says no.
- *
- * The check lives in `domain/creation.ts`, so no path into the application
- * can route around it — creating from the button, from a template or from an
- * extraction all come through here.
- */
-function underLimit(action: () => void, except?: string) {
-  const refusal = canOpenProject(entities.value, settings.value.projectLimit, except)
-  if (!refusal) {
-    action()
-    return
-  }
-  projectRefusal.value = { refusal, proceed: action }
-}
-
-/**
- * Carries on without freeing anything — `warn` mode only.
- *
- * The refusal was shown, with its list and its reason; what is refused here
- * is the finality, not the reminder.
- */
-function passLimit() {
-  const proceed = projectRefusal.value?.proceed
-  projectRefusal.value = null
-  proceed?.()
-}
-
-/** Pauses a project, then resumes what the limit had interrupted. */
-async function freeProject(id: string) {
-  const projet = entities.value.find((e) => e.id === id)
-  const proceed = projectRefusal.value?.proceed
-  projectRefusal.value = null
-  if (projet) await save({ ...projet, status: 'en-pause' } as Entity)
-  proceed?.()
+  message.value = t('export.written', { path })
 }
 
 /* ----------------------------------------------------------------- review */
@@ -1190,303 +736,9 @@ function finishReview() {
   navigate('tableau')
 }
 
-/* ------------------------------------------------------------- entretien */
-
-const orphans = ref<string[]>([])
-
-/**
- * Lists attachments nothing points at.
- *
- * Computed on demand rather than kept current: it walks the whole vault, and
- * nothing depends on it being fresh between two visits to the view.
- */
-async function surveyOrphans() {
-  try {
-    const fileList = await platform.value!.vault.listerFichiers()
-    orphans.value = chercherOrphelins(
-      fileList,
-      entities.value.map((e) => e.content),
-      entities.value
-        .map((e) => (e as { audio?: string }).audio)
-        .filter((a): a is string => !!a),
-    )
-  } catch (e) {
-    report(e)
-  }
-}
-
-/**
- * Archives notes: a **move**, so their inbound links are rewritten, exactly as
- * for any other move. That reuse is the reason archiving is a folder and not
- * a flag.
- */
-async function archive(ids: string[]) {
-  for (const id of ids) {
-    const note = entities.value.find((e) => e.id === id)
-    if (!note || isArchived(id)) continue
-    const target = archivePath(id)
-    await renameNote(note, note.title, folderOf(target) || undefined)
-  }
-}
-
-async function deleteFiles(paths: string[]) {
-  try {
-    for (const path of paths) await platform.value!.vault.remove(path)
-    orphans.value = orphans.value.filter((f) => !paths.includes(f))
-    error.value = undefined
-  } catch (e) {
-    report(e)
-  }
-}
-
-async function deleteNote(id: string) {
-  try {
-    // The content is read **before** the deletion: it is what makes the
-    // operation undoable from inside the application.
-    const before = entities.value.find((e) => e.id === id)
-    await platform.value!.vault.remove(id)
-    await platform.value!.index.without(id)
-    entities.value = without(entities.value, id)
-    close(id)
-    trail.value = forget(trail.value, id)
-    void platform.value!.journal.consigner({
-      kind: 'delete',
-      id,
-      content: before ? toFile(before) : undefined,
-    })
-    error.value = undefined
-  } catch (e) {
-    report(e)
-  }
-}
-
-/**
- * Renames a note and, when its path changes, **rewrites every link pointing at
- * it**. Without that rewrite, moving a note would silently break every
- * reference to it.
- */
-async function renameNote(entity: Entity, title: string, folder?: string) {
-  try {
-    const plat = platform.value!
-    const pris = entities.value.filter((e) => e.id !== entity.id).map((e) => e.id)
-    const newId = freeId(entity.type, title, pris, folder)
-    const deplace = newId !== entity.id
-
-    if (!deplace) {
-      const written = await plat.vault.write({ ...entity, title })
-      await plat.index.majEntite(written)
-      entities.value = merge(entities.value, written)
-      void plat.journal.consigner({ kind: 'rename', id: entity.id, to: newId, links: [] })
-      error.value = undefined
-      return
-    }
-
-    // Collect the referrers BEFORE moving: afterwards the index can no longer
-    // find them under the old identifier.
-    const referents = await plat.index.backlinks(entity.id)
-
-    const written = await plat.vault.write({ ...entity, id: newId, title })
-    await plat.vault.remove(entity.id)
-    await plat.index.without(entity.id)
-    await plat.index.majEntite(written)
-    entities.value = merge(without(entities.value, entity.id), written)
-    trail.value = renameIn(trail.value, entity.id, newId)
-
-    /*
-     * Both halves of a reference, gathered before anything is written.
-     *
-     * The body comes from the index, which only knows about wikilinks; the
-     * fields come from the in-memory list, because `projet:` is a path and
-     * never was a link. A note can refer through both, so it is collected
-     * once and written once: two writes would see the second overwrite the
-     * first with a copy made before it.
-     */
-    const pending = new Map<string, Entity>()
-    for (const referent of referents) {
-      const content = replaceLinks(referent.content, entity.id, newId)
-      if (content !== referent.content) pending.set(referent.id, { ...referent, content })
-    }
-    for (const other of entities.value) {
-      if (other.id === newId) continue
-      const moved = retarget(pending.get(other.id) ?? other, entity.id, newId)
-      if (moved) pending.set(moved.id, moved)
-    }
-
-    const rewritten: string[] = []
-    for (const update of pending.values()) {
-      const saved = await plat.vault.write(update)
-      await plat.index.majEntite(saved)
-      entities.value = merge(entities.value, saved)
-      rewritten.push(saved.id)
-    }
-
-    void plat.journal.consigner({
-      kind: folderOf(entity.id) === folderOf(newId) ? 'rename' : 'move',
-      id: entity.id,
-      to: newId,
-      links: rewritten,
-    })
-
-    openIds.value = openIds.value.map((id) => (id === entity.id ? newId : id))
-    if (active.value === entity.id) active.value = newId
-    error.value = undefined
-  } catch (e) {
-    report(e)
-  }
-}
-
-/**
- * Renames or merges a tag across the whole vault. An empty target removes it.
- * Only the notes actually concerned are rewritten.
- */
-async function renameTagEverywhere(depuis: string, vers: string) {
-  try {
-    const touched = entities.value.filter((e) => e.tags.includes(depuis))
-    for (const e of touched) {
-      const written = await platform.value!.vault.write({
-        ...e,
-        tags: renameTag(e.tags, depuis, vers),
-      })
-      await platform.value!.index.majEntite(written)
-      entities.value = merge(entities.value, written)
-    }
-    if (touched.length) {
-      void platform.value!.journal.consigner(
-        vers.trim()
-          ? {
-              kind: 'tag-rename',
-              from: depuis,
-              to: vers.trim(),
-              notes: touched.map((e) => e.id),
-            }
-          : { kind: 'tag-delete', from: depuis, notes: touched.map((e) => e.id) },
-      )
-    }
-    error.value = undefined
-  } catch (e) {
-    report(e)
-  }
-}
-
-/**
- * Moves a domain across the vault: rename, merge, split or remove.
- *
- * One function for the four, because they are one write. `ids` is what makes
- * a split possible — without it the only question one can ask is « rename
- * everything », and « ORS is actually three applications » has no answer.
- */
-async function setAreaEverywhere(from: string, to: string, ids?: string[]) {
-  try {
-    const touched = entities.value.filter(
-      (e) => (e.area ?? '').trim() === from && (!ids || ids.includes(e.id)),
-    )
-    for (const e of touched) {
-      // `undefined`, never `''`: an empty string would write `domaine:` with
-      // nothing after it, and that is a value, not an absence.
-      const written = await platform.value!.vault.write({ ...e, area: to || undefined })
-      await platform.value!.index.majEntite(written)
-      entities.value = merge(entities.value, written)
-    }
-    if (touched.length) {
-      void platform.value!.journal.consigner({
-        kind: 'area-set',
-        from,
-        to,
-        notes: touched.map((e) => e.id),
-      })
-    }
-    // The filter was pointing at a domain that no longer exists.
-    if (activeArea.value === from && !ids) activeArea.value = to
-    error.value = undefined
-  } catch (e) {
-    report(e)
-  }
-}
+/* ---------------------------------------------- what the template derives */
 
 const knownTags = computed(() => tagInventory(entities.value).map((t) => t.tag))
-
-const calendarEvents = ref<CalendarEvent[]>([])
-const calendarErrors = ref<string[]>([])
-/** Epoch of the last successful fetch, shown in the agenda. */
-const calendarLoaded = ref<number | null>(null)
-
-/**
- * Fetches the active calendars over a two-month window.
- *
- * One failing calendar does not stop the others: its error is collected
- * separately and shown in the agenda, where it is useful.
- */
-async function refreshCalendars() {
-  const p = platform.value
-  if (!p) return
-  const activeOnes = settings.value.calendriers.filter((c) => c.active && c.url)
-  if (!activeOnes.length) {
-    calendarEvents.value = []
-    calendarErrors.value = []
-    return
-  }
-
-  const depuis = new Date()
-  depuis.setDate(depuis.getDate() - 7)
-  const jusqu = new Date()
-  jusqu.setMonth(jusqu.getMonth() + 2)
-
-  const all: CalendarEvent[] = []
-  const errors: string[] = []
-  for (const c of activeOnes) {
-    try {
-      all.push(...parseIcs(await p.calendrier.recuperer(c.url), c.name, depuis, jusqu))
-    } catch (e) {
-      errors.push(`${c.name} : ${messageOf(e, t)}`)
-    }
-  }
-  calendarEvents.value = all
-  calendarErrors.value = errors
-  calendarLoaded.value = Date.now()
-}
-
-/**
- * Keeps the agenda current without asking for it.
- *
- * Two triggers, one rule: a minute tick, and the window regaining focus. The
- * second matters more in practice — one comes back to the application after a
- * meeting was moved, and the agenda should already know.
- */
-/**
- * Today, re-read by the tick below.
- *
- * Without it, an application left open for a week keeps answering the
- * question it was asked on the first day: `Date.now()` read inside a
- * `computed` is not a dependency, so nothing ever invalidates it.
- */
-const today = ref(isoDay(new Date()))
-provideToday(today)
-
-function mayNeedRefresh() {
-  const jour = isoDay(new Date())
-  if (jour !== today.value) today.value = jour
-  if (needsRefresh(calendarLoaded.value, Date.now(), settings.value.calendrierMinutes)) {
-    void refreshCalendars()
-  }
-}
-
-const tic = setInterval(mayNeedRefresh, 60_000)
-const auRetour = () => {
-  if (document.visibilityState === 'visible') mayNeedRefresh()
-}
-document.addEventListener('visibilitychange', auRetour)
-window.addEventListener('focus', mayNeedRefresh)
-onBeforeUnmount(() => {
-  clearInterval(tic)
-  document.removeEventListener('visibilitychange', auRetour)
-  window.removeEventListener('focus', mayNeedRefresh)
-})
-
-watch(
-  () => settings.value.calendriers,
-  () => void refreshCalendars(),
-  { deep: true },
-)
 
 const allTemplates = computed(() => survey(entities.value))
 const templateBlocks = computed(() =>
@@ -1498,15 +750,6 @@ const templateBlocks = computed(() =>
 )
 
 const folders = computed(() => existingFolders(entities.value.map((e) => e.id)))
-
-onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
-
-const tabs = computed(() =>
-  openIds.value
-    .map((id) => entities.value.find((e) => e.id === id))
-    .filter((e): e is Entity => e !== undefined),
-)
-const currentNote = computed(() => entities.value.find((e) => e.id === active.value))
 </script>
 
 <template>

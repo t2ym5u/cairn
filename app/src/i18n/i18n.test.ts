@@ -157,6 +157,22 @@ describe('the catalogues', () => {
   })
 })
 
+describe('the roots', () => {
+  /*
+   * Vue's `inject` reads the parent's provisions, never the component's own.
+   * A root that provides the translator and reads it back with `useT()` gets
+   * the French fallback: the top bar of `App.vue` stayed in French in the
+   * English interface (2026-12-30).
+   */
+  it('do not read back with useT() the translator they provide', () => {
+    const offenders = Object.entries(SOURCES)
+      .filter(([path]) => path.endsWith('.vue'))
+      .filter(([, text]) => /provideI18n\(/.test(text) && /=\s*useT\(\)/.test(text))
+      .map(([path]) => path)
+    expect(offenders).toEqual([])
+  })
+})
+
 describe('the scripts', () => {
   /**
    * Label tables are the second place where French grows back.

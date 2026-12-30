@@ -48,7 +48,22 @@ L'application est la forme principale ; le plugin suit au mieux par le domaine p
 | `i18n/` | catalogues du noyau, `fr.ts` et `en.ts` | — |
 | `seed/` | notes d'exemple, en français et en anglais | — |
 
-`App.vue` assemble le tout ; `CaptureApp.vue` est la fenêtre de capture rapide.
+`App.vue` possède l'état du coffre ouvert (notes, onglets, chemin d'écriture) et
+assemble le reste ; ce qui tient seul vit dans `ui/app/`, un composable par
+bloc :
+
+| Fichier | Rôle |
+| --- | --- |
+| `vault-state.ts` | l'état partagé (`VaultState`), `persist()` et `drop()` |
+| `navigation.ts` | la piste précédent / suivant |
+| `palette.ts` | la palette de commandes et les raccourcis de la fenêtre |
+| `vault-gestures.ts` | renommer, déplacer, gestes de masse, suppression, annulation, entretien |
+| `onboarding.ts` | l'écran d'accueil |
+| `project-limit.ts` | le refus au-delà de la limite de sujets |
+| `calendars.ts` | les calendriers et la date du jour |
+| `whats-new.ts`, `window-contributions.ts` | « Nouveautés », raccourcis globaux des fonctionnalités |
+
+`CaptureApp.vue` est la fenêtre de capture rapide.
 
 ### Les ports
 
