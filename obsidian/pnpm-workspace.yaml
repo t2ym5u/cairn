@@ -1,2 +1,6 @@
 allowBuilds:
   esbuild: true
+# vitest pulled in vite 8.3.5, hit by GHSA-p4f5-76q4-ffq7 (dev server open
+# to the network). Same version as the application.
+overrides:
+  vite: ^8.4.6
