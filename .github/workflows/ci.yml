@@ -1,5 +1,6 @@
 # Vérifie l'application et le plugin à chaque envoi et à chaque pull request :
-# format et lint (Biome), types, tests. Ne compile ni Tauri ni Rust : la partie
+# format et lint (Biome), types, tests ; et audite les dépendances, aussi une
+# fois par semaine, puisqu'une faille se publie sans que le code change. Ne compile ni Tauri ni Rust : la partie
 # Rust ne contient aucun code applicatif (ADR-0005), et la compiler sous Linux
 # demanderait les bibliothèques système de WebKitGTK pour rien.
 name: CI
@@ -8,6 +9,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
 
 permissions:
   contents: read
@@ -63,3 +66,35 @@ jobs:
       - name: Plugin — tests
         working-directory: obsidian
         run: pnpm test
+
+  # Séparé de `verifier` : une faille publiée hier ne dit rien du changement
+  # en cours, et ne doit pas se confondre avec un test cassé.
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: app/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # Les failles graves seulement : les modérées des outils de test
+      # rendraient l'étape rouge en permanence, et on cesserait de la lire.
+      - name: Application — audit npm
+        working-directory: app
+        run: pnpm audit --audit-level high
+      - name: Plugin — audit npm
+        working-directory: obsidian
+        run: pnpm audit --audit-level high
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - name: Coquille Tauri — audit Cargo
+        working-directory: app/src-tauri
+        run: cargo audit

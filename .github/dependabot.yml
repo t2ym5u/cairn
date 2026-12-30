@@ -1,0 +1,48 @@
+# Propose chaque semaine les montées de version, groupées par écosystème pour
+# ne pas noyer le dépôt sous les pull requests. Les familles de paquets qui
+# doivent bouger ensemble (`@milkdown/*`, `@tauri-apps/*`) restent groupées :
+# voir docs/dev/PITFALLS.md.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: weekly
+    groups:
+      milkdown:
+        patterns: ['@milkdown/*']
+      tauri:
+        patterns: ['@tauri-apps/*']
+      app:
+        patterns: ['*']
+    ignore:
+      # vue-tsc ne suit pas encore TypeScript 7 (docs/dev/PITFALLS.md).
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: npm
+    directory: /obsidian
+    schedule:
+      interval: weekly
+    groups:
+      plugin:
+        patterns: ['*']
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: cargo
+    directory: /app/src-tauri
+    schedule:
+      interval: weekly
+    groups:
+      tauri:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
