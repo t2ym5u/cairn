@@ -10,12 +10,18 @@
     "build": "tsc --noEmit && node esbuild.config.mjs production",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "install-vault": "node esbuild.config.mjs production && node install.mjs"
+    "install-vault": "node esbuild.config.mjs production && node install.mjs",
+    "lint": "../app/node_modules/.bin/biome check .",
+    "format": "../app/node_modules/.bin/biome check --write ."
   },
   "devDependencies": {
     "esbuild": "0.28.2",
     "obsidian": "1.16.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
-  }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@11.8.0"
 }

@@ -1,0 +1,65 @@
+# Vérifie l'application et le plugin à chaque envoi et à chaque pull request :
+# format et lint (Biome), types, tests. Ne compile ni Tauri ni Rust : la partie
+# Rust ne contient aucun code applicatif (ADR-0005), et la compiler sous Linux
+# demanderait les bibliothèques système de WebKitGTK pour rien.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # La version de pnpm vient du champ `packageManager` des package.json.
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: app/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: |
+            app/pnpm-lock.yaml
+            obsidian/pnpm-lock.yaml
+
+      # L'application d'abord : le plugin lit le domaine dans `app/src` et ses
+      # paquets dans `app/node_modules`.
+      - name: Application — installation
+        working-directory: app
+        run: pnpm install --frozen-lockfile
+      - name: Application — lint et format
+        working-directory: app
+        run: pnpm lint
+      - name: Application — types
+        working-directory: app
+        run: pnpm typecheck
+      - name: Application — tests
+        working-directory: app
+        run: pnpm test
+
+      - name: Plugin — installation
+        working-directory: obsidian
+        run: pnpm install --frozen-lockfile
+      - name: Plugin — lint et format
+        working-directory: obsidian
+        run: pnpm lint
+      - name: Plugin — types
+        working-directory: obsidian
+        run: pnpm typecheck
+      - name: Plugin — tests
+        working-directory: obsidian
+        run: pnpm test

@@ -1,0 +1,7 @@
+# Scripts de ce projet qui publient, lus par command-guard (agent-kit) : une regex étendue par
+# ligne, cherchée dans la commande Bash ; une correspondance fait redemander l'autorisation.
+# Commite et étiquette une version (sans pousser).
+pnpm( run)? release
+outils/version\.mjs
+# Installe le plugin dans un coffre de l'utilisateur, hors du dépôt.
+install\.mjs[[:space:]]+[^[:space:]]

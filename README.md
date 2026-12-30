@@ -48,7 +48,7 @@ cd app
 pnpm install
 pnpm dev          # interface seule, navigateur, jeu de notes d'exemple
 pnpm tauri dev    # application native
-pnpm test         # 867 tests
+pnpm test         # les tests du domaine et des adaptateurs
 ```
 
 `pnpm dev` ne demande **ni Rust ni compilation** : hors contexte Tauri,
@@ -535,8 +535,8 @@ l'étiquette. Il ne pousse rien.
 ## Pour aller plus loin
 
 - `CHANGELOG.md` — ce qui a changé, version par version.
-- `app/README.md` — organisation du code, règles de contribution, sécurité.
-- `ADR/` — dix-sept décisions d'architecture, avec leurs raisons et ce qu'elles
+- `CONTRIBUTING.md` — installer, vérifier, conventions, publier.
+- `docs/dev/` — vision du produit, architecture, pièges connus.
+- `ADR/` — les décisions d'architecture, avec leurs raisons et ce qu'elles
   ferment.
 - `ROADMAP.md` — ce qui vient, ce qui est écarté et pourquoi.
-- `../context.md` — la conversation d'architecture fondatrice.

@@ -13,3 +13,6 @@ target/
 
 # Python
 __pycache__/
+
+# Passation entre sessions d'agents (agent-kit)
+HANDOFF.md

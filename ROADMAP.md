@@ -57,23 +57,14 @@ pour le savoir.
 
 ### Un code qu'un développeur peut reprendre
 
-- **Intégration continue** : rien ne vérifie lint, types et tests à chaque
-  push, ni pour `app/` ni pour `obsidian/`.
-- **Versions d'outils non fixées** : ni `engines`, ni `packageManager`, ni
-  `.nvmrc`.
-- **Le plugin n'a pas de lint** : son `biome.json` existe, Biome n'y est pas
-  installé.
-- **Deux erreurs de format Biome**, antérieures à la publication :
-  `features/extraction/domain/entities.ts` et
-  `features/transcription/domain/diarization.test.ts`.
-- **Pas de doc de développeur** : `CLAUDE.md` mêle la vision du produit et un
-  journal de deux cents lignes ; ni guide de contribution, ni architecture, ni
-  pièges rassemblés.
+Fait le 2026-12-30 : intégration continue, versions d'outils fixées, lint du
+plugin, doc de développeur (`AGENTS.md`, `CONTRIBUTING.md`, `docs/dev/`). Reste :
+
 - **`App.vue` fait 1 864 lignes**, `NoteView.vue` près de 700 : les découper
   est la refonte qui sert le plus la reprise.
-- **Recette de l'installation sur une machine vierge** : le chemin
-  `git clone` → `pnpm install` décrit par la page publique n'a jamais été
-  suivi depuis un clone neuf.
+- **Recette de l'installation sur une machine vierge** : le chemin a été
+  rejoué sur une copie propre, sous macOS, avec des outils déjà installés ;
+  jamais sur une machine neuve.
 
 ### Tenir le plugin à jour
 

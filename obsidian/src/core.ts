@@ -7,7 +7,7 @@
  * application is retired, this is the one file whose paths change.
  *
  * Pure modules only. Nothing here may pull in Vue, Tauri or the app's
- * adapters; `core.test.ts` holds the plugin to that.
+ * adapters; `test/boundary.test.ts` holds the plugin to that.
  */
 
 export {
