@@ -19,6 +19,8 @@ Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
 
 ## [Non publié]
 
+## [1.0.0] — 2026-12-30
+
 ### Ajouté
 
 - **Un plugin Obsidian accompagne l'application** (dossier `obsidian/`), sur le

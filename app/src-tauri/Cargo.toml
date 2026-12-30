@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "0.1.0"
+version = "1.0.0"
 description = "Cairn — suivi local de projets, actions, reunions et notes"
 authors = ["t2ym5u"]
 edition = "2024"
