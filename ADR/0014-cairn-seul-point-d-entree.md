@@ -1,6 +1,6 @@
 # 0014. Cairn devient le seul point d'entrée, et le modèle refuse
 
-- **Statut** : accepté — en partie remplacé par ADR-0018
+- **Statut** : accepté — en partie remplacé par ADR-0018, rétabli par ADR-0019
 - **Date** : 2026-10-27
 - **Portée** : personal-hub
 

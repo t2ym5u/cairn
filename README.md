@@ -7,6 +7,10 @@ Site : <https://t2ym5u.github.io/cairn/> · Licence MIT
 Application de bureau **locale et mono-utilisateur** pour suivre ses projets,
 ses actions, ses réunions et ses notes — et en sortir des indicateurs.
 
+Un plugin Obsidian ouvre le même coffre avec le même domaine, pour qui préfère
+rester dans Obsidian : voir [`obsidian/`](obsidian/README.md). L'application
+reste la forme principale (ADR-0019).
+
 > Un cairn est un empilement de pierres qu'on dresse pour baliser un chemin.
 > Chaque passant en ajoute une, et l'ensemble sert surtout à ceux qui viendront
 > après. C'est ce qu'est une base de connaissances personnelle : on l'empile

@@ -3,16 +3,14 @@
 Ce qui vient, ce qui est écarté, et pourquoi. Les décisions déjà prises vivent
 dans `ADR/` — ce document ne recense que ce qui reste ouvert.
 
-**Le cap est celui d'ADR-0018 : Cairn est un plugin Obsidian** (`obsidian/`),
-avec les vues natives de Bases et TaskNotes. L'application Tauri (`app/`) reste
-utilisable sur le même coffre, mais elle est en fin de vie : on n'y ajoute plus
-rien. Réécrit le 2026-12-30 en conséquence ; la version précédente, centrée sur
-l'application, se lit dans l'historique Git (`git show 1eaa6f8:ROADMAP.md`).
+**Le cap est celui d'ADR-0019 : Cairn est une application de bureau**
+(`app/`), et le plugin Obsidian (`obsidian/`) la suit au mieux par le domaine
+partagé. ADR-0019 remplace ADR-0018, qui avait fait l'inverse le 2026-11-02.
+Les pistes propres à l'application sont reprises de la version du 2026-12-30
+matin (`git show 1eaa6f8:ROADMAP.md`), où elles sont détaillées.
 
-Une question peut renverser ce cap : faire de l'application la base d'un outil
-à sa marque, qui accueillerait aussi Gantt Live, Architexte et un panneau
-Archipel. Elle attend une décision (`docs/TO_DECIDE.md`) ; voir « Suspendu à
-l'ADR-0019 » plus bas.
+Une question reste ouverte : faire de l'application une base générique dont
+Cairn, Gantt Live et Architexte seraient des modules (`docs/TO_DECIDE.md`).
 
 ---
 
@@ -22,72 +20,86 @@ l'ADR-0019 » plus bas.
 « À faire maintenant » en est une. Un nouveau type de bloc, rarement.
 
 Le pari du produit est que la structure soit portée par le modèle de données.
-Plusieurs séances de suite ont autrefois porté sur l'éditeur de l'application —
-encadrés, pliage, poignées, tableaux — et c'était devenir un meilleur Obsidian.
-Le passage au plugin règle cette dérive en la rendant impossible : l'éditeur
-est celui d'Obsidian. Le critère reste, pour tout le reste.
+Plusieurs séances de suite ont autrefois porté sur l'éditeur — encadrés,
+pliage, poignées, tableaux — et c'était **devenir un meilleur Obsidian**.
+Reprendre l'application, c'est reprendre ce risque : chaque heure d'éditeur
+est une heure qui ne sert pas ce pari. Le critère en est le garde-fou.
 
 ---
 
-## Prochain : finir la bascule d'ADR-0018
+## Prochain
 
-| Étape du plan | État |
-|---|---|
-| 1. Prototype de la boucle réunion de bout en bout | fait — enregistrer, transcrire, extraire, relire, voir les actions dans TaskNotes |
-| 2. Valider la correspondance des champs TaskNotes **sur le coffre réel** | **à faire** — rien ne dit qu'elle ait été éprouvée hors du coffre de démarrage |
-| 3. Tableau de bord et revue en vues de Bases | fait |
-| 4. Porter le reste module par module | fait pour ce qui devait l'être, voir `obsidian/README.md` |
-| 5. Retirer l'application | **bloqué** — voir ci-dessous |
-
-### Le plugin dépend de l'application
-
-Le plugin lit le domaine directement dans `app/src` (`obsidian/src/core.ts`) et
-ses paquets dans `app/node_modules`. Retirer l'application, c'est d'abord sortir
-ce code commun — domaine, `features/api.ts`, les fonctionnalités portées — dans
-un paquet partagé, avec ses tests. C'est un déménagement, pas une réécriture,
-mais il touche à toutes les importations du plugin.
-
-Tant que ce n'est pas fait, l'installation demande aussi `pnpm install` dans
-`app/`, ce que la page publique dit.
-
-### Un écart entre les deux formes
+### Un seul format de coffre pour les deux
 
 L'application lit `projet` comme un chemin ; le plugin et TaskNotes l'écrivent
 comme un lien (`projet: ["[[refonte]]"]`). Un même coffre utilisé par les deux
-finit par diverger. Ce n'est pas corrigé côté application, en fin de vie : c'est
-une raison de plus pour ne pas faire durer la cohabitation.
+diverge déjà. **L'application doit lire le lien**, et le réécrire intact — ce
+que le plugin fait déjà (« résolu à la lecture, réécrit intact »). C'est la
+première condition d'ADR-0019 : ce que l'un écrit, l'autre le lit.
 
-### À revérifier (ADR-0018)
+### Mesurer la lecture du disque
 
-- un crochet avant écriture dans l'API d'Obsidian rendrait le refus ferme
-  possible — à regarder à chaque version majeure ;
-- la licence d'Obsidian ;
-- la santé de TaskNotes (commits, mainteneurs) ;
-- l'offre de plugins de réunion : si l'un d'eux couvre un jour whisper.cpp
-  local, diarisation et extraction, notre module devient à supprimer.
+L'index est mesuré (`echelle.bench.test.ts`, 5 000 notes) et le pari
+d'ADR-0005 tient largement :
 
-### Venu de la publication du 2026-12-30
+| Opération | 5 000 notes |
+|---|---|
+| Reconstruction complète de l'index | ~220 ms |
+| Recherche plein texte | ~11 ms |
+| Filtre type + statut | ~1 ms |
+| Rétroliens, agrégat | < 1 ms |
+| Cosinus sur 5 000 vecteurs de 768 | ~9 ms |
 
-- **Recette de l'installation sur une machine vierge** : la page publique et
-  `obsidian/README.md` décrivent le chemin `git clone` → `pnpm install` →
-  `pnpm install-vault`, que personne n'a encore suivi depuis un clone neuf.
+**Ce qui n'est pas mesuré : la lecture des fichiers.** `lister()` ouvre cinq
+mille fichiers par `plugin-fs`, et c'est là que se trouve le vrai coût au
+démarrage — pas dans SQLite. Il faut pointer l'application sur un coffre réel
+pour le savoir.
+
+### Un code qu'un développeur peut reprendre
+
+- **Intégration continue** : rien ne vérifie lint, types et tests à chaque
+  push, ni pour `app/` ni pour `obsidian/`.
+- **Versions d'outils non fixées** : ni `engines`, ni `packageManager`, ni
+  `.nvmrc`.
+- **Le plugin n'a pas de lint** : son `biome.json` existe, Biome n'y est pas
+  installé.
 - **Deux erreurs de format Biome**, antérieures à la publication :
   `features/extraction/domain/entities.ts` et
   `features/transcription/domain/diarization.test.ts`.
+- **Pas de doc de développeur** : `CLAUDE.md` mêle la vision du produit et un
+  journal de deux cents lignes ; ni guide de contribution, ni architecture, ni
+  pièges rassemblés.
+- **`App.vue` fait 1 864 lignes**, `NoteView.vue` près de 700 : les découper
+  est la refonte qui sert le plus la reprise.
+- **Recette de l'installation sur une machine vierge** : le chemin
+  `git clone` → `pnpm install` décrit par la page publique n'a jamais été
+  suivi depuis un clone neuf.
+
+### Tenir le plugin à jour
+
+- **Ses tests doivent tourner à chaque changement du domaine** : il lit
+  `app/src` et `app/node_modules`, donc une refonte de l'application peut le
+  casser sans qu'on le voie.
+- **Valider la correspondance des champs TaskNotes sur le coffre réel** :
+  jamais éprouvée hors du coffre de démarrage.
+- **Sortir le domaine dans un paquet partagé** : la forme propre de cette
+  dépendance, à faire quand son coût se fera sentir.
+- **À revérifier** (ADR-0018) : un crochet avant écriture dans l'API
+  d'Obsidian, la licence d'Obsidian, la santé de TaskNotes, l'offre de plugins
+  de réunion.
 - **La boutique communautaire d'Obsidian**, peut-être : ce que sa revue exige
-  d'un plugin qui lance des processus (Deno, whisper.cpp) est à vérifier avant
-  d'y penser.
+  d'un plugin qui lance des processus est à vérifier avant d'y penser.
 
 ---
 
-## Ouvert, et toujours valable avec le plugin
+## Ouvert
 
 | Évolution | Question à laquelle elle répond | Coût |
 |---|---|---|
 | Le manque visible sur la note | « que manque-t-il à cette action ? » | faible à moyen |
 | Vues `hub` : `cartes`, `tendance`, `matrice` | « où en est chaque domaine ? », « ça monte ou ça baisse ? » | moyen chacune |
 | Expressions en ligne | « combien reste-t-il ? », au fil d'une phrase | à instruire |
-| Gabarits de liens (`jira: ORS-128`) | « le ticket de ce sujet » sans recopier l'adresse | moyen |
+| Interroger `liens:`, puis des gabarits (`jira: ORS-128`) | « les sujets sans tableau de bord », « le ticket de ce sujet » | moyen |
 | Liens morts sur tout le coffre | « qu'est-ce qui pointe dans le vide ? » | faible à moyen |
 | Un septième type fermé, `document` | « où est la documentation de l'application X ? » | une journée, si besoin |
 
@@ -102,14 +114,22 @@ indicateur du tableau de bord et une étape de la revue, mais l'action
 elle-même ne dit rien de ce qui lui manque. Le manque doit se voir là où il se
 corrige, pas seulement là où il se compte.
 
-Avec le plugin, le panneau des propriétés appartient à Obsidian : la forme est
-à trouver — un bandeau en tête de note, un signal dans la barre d'état. Ce que
-ça ne veut **pas** dire : des types déclarés par l'utilisateur (ADR-0014).
+Dans l'application, c'est `Properties.vue` : les champs structurants en tête,
+par type — statut et échéance d'une action, participants d'une réunion —, le
+reste replié, et le champ vide visible. Coût faible, aucun changement de
+format ; c'est aussi ce qui permettrait de mettre les propriétés dans le
+panneau de droite. Dans le plugin, le panneau des propriétés appartient à
+Obsidian : un signal suffira. Ce que ça ne veut **pas** dire : des types
+déclarés par l'utilisateur (ADR-0014).
 
 ### Autres vues de bloc `hub`
 
 Le bloc rend `table`, `liste`, `compteur`, `barres`, `kanban`, `calendrier`,
-`chronologie` et `gantt`, dans le plugin comme dans l'application.
+`chronologie` et `gantt`, dans l'application comme dans le plugin. La requête
+et la mise en forme des données sont dans le domaine partagé
+(`features/hub/domain`) ; le rendu, lui, est écrit deux fois — en Vue dans
+l'application, dans `obsidian/src/hub.ts` pour le plugin. Une vue ajoutée
+coûte donc deux rendus.
 
 | Vue | Ce qu'elle montre | Coût |
 |---|---|---|
@@ -121,8 +141,8 @@ Le bloc rend `table`, `liste`, `compteur`, `barres`, `kanban`, `calendrier`,
 
 Une vue n'a d'intérêt que si elle répond à une question qu'on se pose. Et
 chaque vue est une dette d'affichage : elles partagent la requête, pas le
-rendu. Avant d'en ajouter une, se demander si une vue de Bases ne la donne pas
-déjà.
+rendu. Le calendrier du bloc est encore un rendu distinct de celui de
+l'agenda : une dette à solder avant d'en ajouter d'autres.
 
 ### Des expressions en ligne, à la manière de SilverBullet
 
@@ -134,9 +154,11 @@ La forme qui tiendrait les règles existantes :
 
 - le critère reste un **`Criterion`**, jamais du code ni du SQL (ADR-0006) —
   une expression en ligne est un `compteur` sans cadre, pas un langage ;
-- **le fichier brut doit rester lisible** : la syntaxe retenue doit se dégrader
-  en texte compréhensible, pas en ponctuation cassée. C'est la première
-  contrainte à instruire.
+- **ce qu'Obsidian affiche doit rester lisible** : la syntaxe retenue doit se
+  dégrader en texte compréhensible, pas en ponctuation cassée. C'est la
+  première contrainte à instruire ;
+- l'éditeur par blocs doit la préserver à l'aller-retour, et c'est
+  `milkdown.test.ts` qui le dira.
 
 SilverBullet sert aussi de point de comparaison pour le plafond de
 `Criterion` : au-delà, ADR-0006 prévoit une cellule TypeScript, et SilverBullet
@@ -145,26 +167,29 @@ montre une voie intermédiaire. À regarder le jour où une demande bute sur
 
 ### Cairn comme point d'entrée vers les applications dédiées
 
-`liens:` existe : une table libellé → adresse ou chemin sur toute note. Dans
-Obsidian, c'est du frontmatter, donc Bases le lit déjà — « les sujets sans
-tableau de bord » se demande à une base, sans l'index que l'application aurait
-dû faire évoluer.
+`liens:` existe : une table libellé → adresse ou chemin sur toute note,
+affichée en pastilles sous le titre. Ce qui reste :
 
-Ce qui reste : **les gabarits.** Le jour où il y a quarante notes, on ne
+- **l'interroger.** Les liens ne sont pas dans l'index, donc aucun bloc `hub`
+  ne répond à « les sujets sans tableau de bord ». Il faut une colonne ou une
+  table de plus, et une montée de version du schéma SQLite. Dans le plugin,
+  Bases le lit déjà.
+- **les gabarits**, ensuite seulement. Le jour où il y a quarante notes, on ne
 recopie pas `https://jira.example.com/browse/` quarante fois ; on écrit
 `jira: ORS-128` et un gabarit réglé une fois fait le reste. Il faut une syntaxe
-et un endroit pour la régler — les réglages du plugin.
+et un endroit pour la régler — les réglages du coffre.
 
 **Ce qu'il ne faut pas faire : afficher ces applications dans Cairn.** Ni
-iframe, ni client Jira maison. Le point d'entrée *lance* ; il n'absorbe pas.
+iframe, ni client Jira maison — la CSP l'interdit (`default-src 'self'`), et
+c'est une bonne chose. Le point d'entrée *lance* ; il n'absorbe pas.
 
 ### Liens morts sur tout le coffre
 
-Le linteur de notes de l'application (liens morts, titres en double, niveaux
-sautés) n'a pas été porté, et il ne regardait que la note ouverte. Un rapport
-sur tout le coffre — « 23 liens morts, dont 11 vers la même note disparue » —
-est ce qui aurait de la valeur. `liensMorts()` existe dans le domaine, et le
-cache de métadonnées d'Obsidian connaît déjà les liens non résolus.
+Le linteur de notes (liens morts, titres en double, niveaux sautés) ne tourne
+que sur la note ouverte, et le plugin ne l'a pas repris. Un rapport sur tout le
+coffre — « 23 liens morts, dont 11 vers la même note disparue » — demande de
+relire chaque note, donc un passage de fond et son avancement. `liensMorts()`
+existe déjà pour ça.
 
 ### Autre chose que des sujets
 
@@ -180,49 +205,42 @@ fourre-tout qu'ADR-0014 a fui.
 
 ---
 
-## Suspendu à l'ADR-0019
+## Ouvert, dans l'application
 
-Si l'application redevient la base — un outil à sa marque, dont Cairn, Gantt
-Live et Architexte seraient des modules, Archipel un panneau qui interroge son
-API —, ADR-0018 est remplacé et ce qui suit redevient du travail. Sinon, ces
-pistes sont closes. Leur détail est dans l'historique (`git show
-1eaa6f8:ROADMAP.md`).
+Repris de la version du 2026-12-30 matin, qui les détaille.
 
-- **Éditeur** : marqueur d'encadré visible en Édition, `preserverEncadres` qui
-  est un correctif de chaîne, pliage des sections en Édition, `==surligné==` et
-  KaTeX à faire survivre à l'aller-retour Milkdown, modifier une cellule sans
-  quitter l'Aperçu.
-- **Fenêtre** : deux notes côte à côte, en deux panneaux — à trancher d'abord,
-  deux brouillons sur un même fichier.
-- **Index SQLite** : la lecture de cinq mille fichiers par `plugin-fs` jamais
-  mesurée sur un coffre réel ; pas de transactions possibles avec
-  `tauri-plugin-sql` ; les liens absents de l'index.
-- **Contrat des fonctionnalités** : les libellés du schéma de réglages pointent
-  encore vers le catalogue du noyau.
-- **Calendriers** : hôtes énumérés dans les capacités Tauri, un autre
-  fournisseur demande une recompilation.
-- **Kanban** : glisser-déposer une carte. Avec le plugin, TaskNotes le fait.
-
-Pour la décision elle-même, la base existe déjà : le contrat d'ADR-0017 (blocs
-de code, fenêtre, réglages, commandes) est exactement l'emplacement où un
-composant Gantt Live ou Architexte viendrait se poser. Le coût est ailleurs :
-reprendre la charge de l'éditeur, que l'utilisateur a refusée le 2026-11-02.
+- **Modifier une cellule sans quitter l'Aperçu.** La cellule y est un `<pre>`
+  en lecture seule ; `@output` sait déjà réinjecter à un décalage absolu, un
+  petit CodeMirror en place réutiliserait ce chemin.
+- **Deux notes côte à côte**, en deux panneaux ayant chacun ses onglets. À
+  trancher avant d'écrire : deux panneaux sur la même note, donc deux
+  brouillons sur un fichier — on l'interdit, ou on partage le brouillon.
+- **Une mise en page à la Trilium** : `==surligné==` et KaTeX, faciles en
+  Aperçu, dont le vrai coût est de survivre à l'aller-retour Milkdown ; et
+  `vue: cartes` (plus haut).
+- **Pliage des sections en mode Édition** : un décorateur ProseMirror par
+  titre et un état de pliage.
+- **Glisser-déposer dans le kanban** : une cible par colonne et l'écriture du
+  champ ; le cas du champ qui n'est pas une liste fermée est à cadrer.
+- **Les libellés du schéma de réglages** pointent encore vers le catalogue du
+  noyau (ADR-0017).
+- **Les commandes de la palette** : celles que déclarent les fonctionnalités
+  existent ; reste à y amener ce que la barre latérale et les menus portent.
 
 ---
 
 ## Écarté, et pourquoi
 
 Ces points ont été instruits et refusés. Les rouvrir demande un fait nouveau.
-Les plugins Obsidian écartés au profit de Cairn ou des fonctions natives sont
-dans le tableau d'ADR-0018.
+Pour le plugin, les plugins Obsidian écartés sont dans le tableau d'ADR-0018.
 
 | Sujet | Raison |
 |---|---|
 | **Greffons tiers** | Une API stable et versionnée, un bac à sable, une politique de confiance : un autre produit, que rien n'exige (ADR-0017). |
-| **Excalidraw intégré** | React uniquement (ADR-0007). Les schémas s'ouvrent dans leur application native — et Obsidian a son propre plugin. |
-| **Notifications système** | Le résumé du jour est dans la barre d'état ; notifier une application fermée suppose un agent de fond permanent — un autre produit (ADR-0011). |
-| **OAuth Google / Microsoft** | Un secret client ne reste pas secret dans un outil local, et Microsoft professionnel exige un administrateur. L'abonnement iCal, par TaskNotes, donne l'essentiel. |
-| **`sqlite-vec`** | Inutile : un cosinus en TypeScript suffit à l'échelle d'un coffre personnel (ADR-0005). |
+| **Excalidraw intégré** | React uniquement : l'embarquer rendrait l'application bi-framework (ADR-0007). Les schémas s'ouvrent dans leur application native. |
+| **Notifications système** | Une application fermée ne notifie rien, et ouverte, le résumé du jour est sous les yeux. Il faudrait un agent de fond permanent — un autre produit (ADR-0011). |
+| **OAuth Google / Microsoft** | Un secret client ne reste pas secret dans un outil local, et Microsoft professionnel exige un administrateur. L'abonnement iCal donne l'essentiel. |
+| **`sqlite-vec`** | `plugin-sql` n'expose pas le chargement d'extensions, et l'utiliser imposerait du Rust (ADR-0005). Un cosinus en TypeScript suffit à l'échelle d'un coffre personnel. |
 | **ffmpeg** | Le décodage audio se fait sans lui (ADR-0008). |
 | **Mode web** | Ni document natif, ni son système, ni coffre lu directement (ADR-0002). |
 
@@ -254,6 +272,23 @@ ne doit revenir**, ni dans un fichier ni dans un message de commit.
 
 ## Dettes à surveiller
 
+- **Le marqueur d'un encadré reste visible en mode Édition.** L'aperçu le
+  masque et colore le cadre ; Milkdown affiche `[!attention]` comme le texte
+  qu'il est. Le masquer demande un décorateur ProseMirror.
+- **`preserverEncadres` est un correctif de chaîne**, appliqué à la sortie de
+  l'éditeur et non dans l'arbre. Il disparaîtra le jour où remark cessera
+  d'échapper un `[` en tête de citation.
+- **L'index n'a pas de transactions, et ne peut pas en avoir.**
+  `tauri-plugin-sql` prend une connexion dans un bac de dix à chaque requête :
+  un `BEGIN` et son `COMMIT` ne tombent pas forcément sur la même. ADR-0001 rend
+  la chose tenable : l'index se reconstruit depuis le coffre.
+- **Les tests d'adaptateurs ne modèlent pas ce qui casse.** Celui de
+  `SqliteIndex` pilote une connexion `node:sqlite`, le vrai greffon dix ; seule
+  l'application compilée voit la différence.
+- **Hôtes de calendrier énumérés.** Seuls Google et Outlook sont autorisés dans
+  les capacités Tauri ; un autre fournisseur demande une recompilation. C'est
+  le prix assumé pour qu'une dépendance compromise ne puisse pas exfiltrer la
+  clé d'API.
 - **Pas de tests d'interface.** Le domaine et les adaptateurs sont couverts ;
   les vues du plugin et les composants de l'application ne sont montés par
   aucun test.

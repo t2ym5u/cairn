@@ -1,6 +1,6 @@
 # 0018. Cairn devient un plugin Obsidian, et les refus deviennent des signaux
 
-- **Statut** : accepté
+- **Statut** : remplacé par ADR-0019
 - **Date** : 2026-11-02
 - **Portée** : personal-hub
 

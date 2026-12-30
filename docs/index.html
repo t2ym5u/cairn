@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cairn</title>
-    <meta name="description" content="Cairn ajoute à Obsidian la structure qui manque : sujets typés, réunions transcrites en local, indicateurs, revue. Le coffre reste du Markdown. Libre, sous licence MIT.">
+    <meta name="description" content="Cairn est une application de notes locale qui fait respecter la structure : sujets typés, réunions transcrites en local, indicateurs, revue. Le coffre reste du Markdown, lisible par Obsidian. Libre, sous licence MIT.">
     <link rel="icon" href="cairn.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -449,14 +449,16 @@
     <h1>Tes notes restent des fichiers. Ton suivi devient mesurable.</h1>
 
     <p class="accroche">
-      Cairn ajoute à Obsidian ce qu'il ne fait pas respecter : des sujets, des
-      actions et des réunions typés, des indicateurs qui montrent
-      l'éparpillement, et une revue qui oblige à le regarder. Le coffre reste
-      du Markdown.
+      Cairn est une application de notes qui fait respecter ce qu'Obsidian
+      laisse à ta discipline : des sujets, des actions et des réunions typés,
+      des indicateurs qui montrent l'éparpillement, et une revue qui oblige à
+      le regarder. Le coffre reste du Markdown, et un plugin Obsidian l'ouvre
+      aussi.
     </p>
 
     <div class="etiquettes">
       <span class="etiquette local">100 % local</span>
+      <span class="etiquette">Application de bureau</span>
       <span class="etiquette">Plugin Obsidian</span>
       <span class="etiquette">Markdown + Git</span>
       <span class="etiquette">macOS</span>
@@ -727,9 +729,9 @@ Voir <span class="val">[[reunions/cadrage-portail]]</span>.</pre>
           <div class="carte">
             <h3>Capture rapide</h3>
             <p>
-              Une idée part dans <code>inbox/</code> en deux secondes, depuis
-              Obsidian ou depuis Raycast et Raccourcis. La revue te demandera
-              de la ranger.
+              Une idée part dans <code>inbox/</code> en deux secondes, par un
+              raccourci global de l'application, ou depuis Obsidian, Raycast et
+              Raccourcis avec le plugin. La revue te demandera de la ranger.
             </p>
           </div>
           <div class="carte">
@@ -750,20 +752,36 @@ Voir <span class="val">[[reunions/cadrage-portail]]</span>.</pre>
         <p class="eyebrow">Démarrer</p>
         <h2>Deux façons d'utiliser Cairn</h2>
         <p>
-          Il faut Node et pnpm, et Git pour récupérer le code. Cairn n'est pas encore dans la
-          boutique de plugins d'Obsidian : il s'installe depuis le code source.
+          Il faut Node et pnpm, et Git pour récupérer le code. Il n'existe pas
+          encore de version prête à télécharger : Cairn s'installe depuis le
+          code source.
         </p>
 
         <div class="voie">
-          <h3>Le plugin Obsidian <span class="pastille">recommandé</span></h3>
+          <h3>L'application de bureau <span class="pastille">recommandé</span></h3>
           <p class="doux">
-            Obsidian édite, Cairn structure. C'est la direction actuelle du
-            projet, et la plus simple à prendre en main : un coffre de
-            démarrage déjà réglé, avec TaskNotes pour les actions.
+            La forme principale de Cairn : son propre éditeur par blocs, des
+            refus fermes, l'entretien du coffre à grande échelle. On peut
+            l'essayer tout de suite dans le navigateur, avec des notes
+            d'exemple ; l'application native demande Rust pour être compilée.
           </p>
           <div class="commandes">
 <pre><span class="invite">$ </span>git clone https://github.com/t2ym5u/cairn.git
-<span class="invite">$ </span>cd cairn/app &amp;&amp; pnpm install      <span class="note"># le domaine partagé</span>
+<span class="invite">$ </span>cd cairn/app &amp;&amp; pnpm install
+<span class="invite">$ </span>pnpm dev          <span class="note"># l'interface dans le navigateur, avec des notes d'exemple</span>
+<span class="invite">$ </span>pnpm tauri dev    <span class="note"># l'application native (Rust requis)</span></pre>
+          </div>
+        </div>
+
+        <div class="voie">
+          <h3>Le plugin Obsidian <span class="pastille">si tu restes dans Obsidian</span></h3>
+          <p class="doux">
+            Obsidian édite, Cairn structure. Il reprend le même domaine que
+            l'application et suit ses évolutions au mieux, avec un coffre de
+            démarrage déjà réglé et TaskNotes pour les actions.
+          </p>
+          <div class="commandes">
+<pre><span class="invite">$ </span>cd cairn/app &amp;&amp; pnpm install      <span class="note"># le domaine partagé, après le clone</span>
 <span class="invite">$ </span>cd ../obsidian &amp;&amp; pnpm install
 <span class="invite">$ </span>pnpm install-vault               <span class="note"># construit et installe dans coffre-demarrage/</span></pre>
           </div>
@@ -774,43 +792,29 @@ Voir <span class="val">[[reunions/cadrage-portail]]</span>.</pre>
           </ol>
         </div>
 
-        <div class="voie">
-          <h3>L'application de bureau <span class="pastille">à compiler</span></h3>
-          <p class="doux">
-            La première forme de Cairn, autonome : son propre éditeur par
-            blocs, des refus fermes, l'entretien du coffre à grande échelle.
-            Elle est en fin de vie au profit du plugin, mais reste utilisable.
-          </p>
-          <div class="commandes">
-<pre><span class="invite">$ </span>cd cairn/app &amp;&amp; pnpm install
-<span class="invite">$ </span>pnpm dev          <span class="note"># l'interface dans le navigateur, avec des notes d'exemple</span>
-<span class="invite">$ </span>pnpm tauri dev    <span class="note"># l'application native (Rust requis)</span></pre>
-          </div>
-        </div>
-
         <div class="tableau-enveloppe">
           <table>
             <thead>
-              <tr><th></th><th>Plugin</th><th>Application</th></tr>
+              <tr><th></th><th>Application</th><th>Plugin</th></tr>
             </thead>
             <tbody>
               <tr><td>Notes typées, refus, revue, indicateurs</td><td class="oui">oui</td><td class="oui">oui</td></tr>
               <tr><td>Réunions : enregistrement, transcription, extraction</td><td class="oui">oui</td><td class="oui">oui</td></tr>
               <tr><td>Blocs <code>hub</code>, cellules, recherche par le sens</td><td class="oui">oui</td><td class="oui">oui</td></tr>
-              <tr><td>Éditeur, onglets, liens, thèmes</td><td>ceux d'Obsidian</td><td>les siens, par blocs</td></tr>
-              <tr><td>Récurrence, calendrier</td><td>TaskNotes</td><td>les siens, avec iCal</td></tr>
-              <tr><td>Refus ferme partout</td><td class="non">dans ses commandes seulement</td><td class="oui">oui</td></tr>
-              <tr><td>Renommer, fusionner, répartir un domaine</td><td class="non">non</td><td class="oui">oui</td></tr>
-              <tr><td>Installation</td><td>sans compiler</td><td>Rust et Tauri</td></tr>
+              <tr><td>Éditeur, onglets, liens, thèmes</td><td>les siens, par blocs</td><td>ceux d'Obsidian</td></tr>
+              <tr><td>Récurrence, calendrier</td><td>les siens, avec iCal</td><td>TaskNotes</td></tr>
+              <tr><td>Refus ferme partout</td><td class="oui">oui</td><td class="non">dans ses commandes seulement</td></tr>
+              <tr><td>Renommer, fusionner, répartir un domaine</td><td class="oui">oui</td><td class="non">non</td></tr>
+              <tr><td>Installation</td><td>rien pour l'essai, Rust pour l'application native</td><td>sans compiler</td></tr>
             </tbody>
           </table>
         </div>
 
         <h3 style="margin-top: 2.4rem">Les outils facultatifs</h3>
         <p class="doux" style="margin-top: 0.4rem">
-          Chaque manque ne désactive que sa fonctionnalité. Au premier
-          lancement, l'écran d'accueil vérifie ce qui est présent et dit
-          comment obtenir le reste.
+          Chaque manque ne désactive que sa fonctionnalité. Dans le plugin,
+          l'écran d'accueil vérifie au premier lancement ce qui est présent et
+          dit comment obtenir le reste.
         </p>
         <div class="tableau-enveloppe">
           <table>
@@ -836,7 +840,7 @@ Voir <span class="val">[[reunions/cadrage-portail]]</span>.</pre>
         <p class="eyebrow">Ce qu'il faut savoir</p>
         <h2>Les limites, dites franchement</h2>
         <ul>
-          <li><strong>macOS d'abord.</strong> Le plugin est réservé à Obsidian sur ordinateur ; il n'a été essayé que sur Mac avec puce Apple.</li>
+          <li><strong>macOS d'abord.</strong> L'application et le plugin n'ont été essayés que sur Mac avec puce Apple ; le plugin est réservé à Obsidian sur ordinateur.</li>
           <li><strong>Un seul utilisateur.</strong> Pas de partage, pas de synchronisation : c'est voulu. Git sert de filet et d'historique.</li>
           <li><strong>Un projet personnel.</strong> Il est publié tel qu'il sert à son auteur, sans support. Les tickets et suggestions sont bienvenus, sans promesse de délai.</li>
           <li><strong>Interface en français et en anglais.</strong> Le format des notes (<code>titre</code>, <code>statut</code>, <code>echeance</code>) reste en français, quelle que soit la langue de l'interface.</li>

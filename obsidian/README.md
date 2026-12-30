@@ -3,6 +3,10 @@
 Le plugin issu de l'[ADR-0018](../ADR/0018-cairn-devient-un-plugin-obsidian.md) :
 Obsidian édite, Bases affiche, et Cairn apporte ce que personne d'autre ne fait.
 
+Depuis l'[ADR-0019](../ADR/0019-cairn-redevient-une-application.md), l'application
+de bureau est la forme principale de Cairn. Le plugin la suit au mieux, par le
+domaine partagé : ce qui change dans `app/src/domain` change ici aussi.
+
 ## Essayer
 
 ```sh
@@ -70,9 +74,9 @@ Deux écarts assumés :
 Un coffre qui a déjà un réglage TaskNotes le garde : `install.mjs` n'écrit
 `data.json` que s'il n'existe pas.
 
-L'application Tauri, elle, lit `projet` comme un chemin : un sujet écrit en lien
-par le plugin ou TaskNotes n'y est pas reconnu. Elle est en fin de vie
-(ADR-0018), ce n'est pas corrigé là-bas.
+L'application Tauri, elle, lit encore `projet` comme un chemin : un sujet écrit
+en lien par le plugin ou TaskNotes n'y est pas reconnu. C'est un écart à
+corriger côté application (ADR-0019, voir la ROADMAP).
 
 ## Organisation
 

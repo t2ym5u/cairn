@@ -8,26 +8,23 @@
 > l'agent vérifie les conditions et dit à l'utilisateur ce qui est devenu faisable.
 > Tranché : la décision part dans la spec ou les docs concernées, l'entrée est retirée.
 
-## D-01 · 2026-12-30 · L'application Cairn devient-elle la base d'un outil à sa marque ?
+## D-02 · 2026-12-30 · L'application devient-elle une base générique pour d'autres outils ?
 
 - **Quand** : 💤 sans échéance
-- **Chantier** : cairn — ADR-0019 éventuel, qui remplacerait ADR-0018
-- **Contexte** : le 2026-12-30, l'utilisateur a demandé un outil Markdown à la
-  fois Obsidian et VS Code, à son identité, qui accueillerait Gantt Live,
-  Architexte et Archipel. L'application Cairn (Tauri, CodeMirror, Milkdown,
-  contrat des fonctionnalités d'ADR-0017) est déjà cette coquille ; mais
-  ADR-0018 l'a mise en fin de vie le 2026-11-02, parce que l'utilisateur
-  refusait de porter la charge d'un éditeur maison.
-- **Options** : 1. Revenir à l'application : sortir de Cairn une base générique
-  (coffre, éditeurs, onglets, palette, contrat) dont Cairn, Gantt Live et
-  Architexte seraient des modules, Archipel un panneau sur son API ; l'éditeur
-  redevient notre dette, et la section « Suspendu à l'ADR-0019 » de la ROADMAP
-  redevient du travail · 2. Rester sur ADR-0018 : Cairn, Gantt Live et
-  Architexte restent des plugins Obsidian, l'identité commune passe par une
-  charte graphique et un style de plugins partagés ; l'application est retirée
-  une fois le code commun sorti en paquet.
-- **Recommandation** : 2, tant que la charge de l'éditeur reste refusée — c'est
-  elle qui a fait ADR-0018, et rien n'a changé de ce côté. 1 seulement si
-  l'identité propre compte plus que ce coût.
-- **Bloqué en attendant** : la réécriture de la page publique si l'option 1 est
-  retenue ; l'étape 5 d'ADR-0018 (retrait de l'application) si l'option 2 l'est.
+- **Chantier** : cairn, avec Gantt Live, Architexte et Archipel
+- **Contexte** : ADR-0019 a remis l'application au premier plan (D-01 tranchée
+  le 2026-12-30). La demande d'origine allait plus loin : une coquille à son
+  identité dont Cairn, Gantt Live et Architexte seraient des modules, Archipel
+  un panneau qui interroge son API. ADR-0013 sépare déjà le noyau des
+  fonctionnalités, et le contrat d'ADR-0017 (blocs de code, fenêtre, réglages,
+  commandes) est l'emplacement où ces composants viendraient se poser.
+- **Options** : 1. Extraire une base générique (coffre, éditeurs, onglets,
+  palette, contrat) et faire de Cairn un module parmi d'autres : un ADR, un
+  déménagement du noyau, et une identité commune à tous les outils · 2. Garder
+  Cairn tel quel et y ajouter Gantt Live et Architexte comme fonctionnalités de
+  Cairn, par le contrat existant : moins de travail, mais tout vit sous le nom
+  Cairn · 3. Ne rien intégrer : chaque outil garde sa forme.
+- **Recommandation** : 2 d'abord, pour éprouver le contrat avec un vrai
+  composant extérieur (Gantt Live dans un bloc ` ```gantt `) ; 1 seulement si
+  un deuxième outil s'y installe bien.
+- **Bloqué en attendant** : rien.

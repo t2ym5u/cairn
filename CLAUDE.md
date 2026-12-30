@@ -180,16 +180,16 @@ Ce qui est réellement calculable, et utile :
   (ADR-0004), reste à mesurer l'écart de qualité sur de vraies transcriptions.
 - Multi-langue de l'interface : possible, le format de fichier n'y entre pas
   (voir ROADMAP).
-- ~~Obsidian ou Cairn comme point d'entrée~~ : tranché par ADR-0018 — Obsidian,
-  avec Cairn en plugin.
+- ~~Obsidian ou Cairn comme point d'entrée~~ : ADR-0018 avait choisi Obsidian,
+  ADR-0019 (2026-12-30) revient à l'application ; le plugin suit au mieux.
 
 ## Où en est le code
 
-**Bascule en cours vers un plugin Obsidian (ADR-0018).** Le plugin vit dans
-`obsidian/` et lit le domaine directement dans `app/src` via `obsidian/src/core.ts`
-— voir `obsidian/README.md` pour ce qui est porté et ce qui reste. L'application
-Tauri reste utilisable sur le même coffre jusqu'à ce que le dernier module soit
-porté ; tout ce qui suit la décrit.
+**L'application est la forme principale (ADR-0019, qui remplace ADR-0018).**
+Le plugin Obsidian vit dans `obsidian/` et lit le domaine directement dans
+`app/src` via `obsidian/src/core.ts` : un changement du domaine doit garder ses
+tests verts (`cd obsidian && pnpm test`). Voir `obsidian/README.md` pour ce
+qu'il porte.
 
 L'application vit dans `app/`. Voir `app/README.md` pour l'organisation et l'état
 de chaque port.
