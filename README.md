@@ -2,6 +2,8 @@
 
 # Cairn
 
+Site : <https://t2ym5u.github.io/cairn/> · Licence MIT
+
 Application de bureau **locale et mono-utilisateur** pour suivre ses projets,
 ses actions, ses réunions et ses notes — et en sortir des indicateurs.
 

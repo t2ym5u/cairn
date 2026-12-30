@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cairn</title>
-    <meta name="description" content="Application de bureau locale pour suivre ses projets, actions, réunions et notes. Le coffre reste du Markdown.">
+    <meta name="description" content="Cairn ajoute à Obsidian la structure qui manque : sujets typés, réunions transcrites en local, indicateurs, revue. Le coffre reste du Markdown. Libre, sous licence MIT.">
     <link rel="icon" href="cairn.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -146,6 +146,7 @@
 
   .contenu {
     grid-column: 2;
+    min-width: 0;
     padding-block: clamp(3rem, 7vw, 5.5rem);
     border-top: 1px solid var(--line);
   }
@@ -397,6 +398,33 @@
   footer p { max-width: 56ch; }
   footer .mono { font-size: 0.78rem; }
 
+
+  /* ------------------------------------------------------- ajouts v2 */
+  .haut { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2.2rem; }
+  .haut .marque { margin-bottom: 0; }
+  .lien-depot { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-muted); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.8rem; background: var(--surface); }
+  .lien-depot:hover { color: var(--ink); border-color: var(--ink-faint); }
+  .actions-heros { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 2rem; }
+  .bouton { font-family: var(--display); font-weight: 600; font-size: 0.95rem; text-decoration: none; padding: 0.65rem 1.1rem; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); }
+  .bouton.plein { background: var(--blaze); border-color: var(--blaze); color: #fff; }
+  .bouton:hover { border-color: var(--ink-faint); }
+  .bouton.plein:hover { filter: brightness(1.06); border-color: var(--blaze); }
+  .principes { list-style: none; padding: 0; margin: 1.8rem 0 0; counter-reset: p; }
+  .principes li { counter-increment: p; display: grid; grid-template-columns: 2.2rem 1fr; gap: 0 0.6rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+  .principes li::before { content: counter(p, decimal-leading-zero); font-family: var(--mono); font-size: 0.78rem; color: var(--blaze); padding-top: 0.2rem; }
+  .principes h3 { margin-bottom: 0.25rem; }
+  .principes p { font-size: 0.95rem; color: var(--ink-muted); }
+  .voie { margin-top: 2.2rem; }
+  .voie h3 { font-size: 1.15rem; display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+  .voie h3 .pastille { font-size: 0.68rem; }
+  .voie > p { margin-top: 0.5rem; }
+  .etapes-install { padding-left: 1.2rem; margin: 1rem 0 0; font-size: 0.95rem; }
+  .etapes-install li { margin: 0.35rem 0; }
+  .contenu ul { padding-left: 1.2rem; max-width: 62ch; }
+  .contenu ul li { margin: 0.5rem 0; }
+  td.oui { color: var(--lichen); }
+  td.non { color: var(--ink-faint); }
+
   @media (prefers-reduced-motion: reduce) {
     .balise { position: static; margin-top: 0; }
   }
@@ -405,29 +433,39 @@
   <body>
 <div class="enveloppe">
   <header class="heros">
-    <div class="marque">
-      <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
-        <rect x="8" y="46" width="48" height="13" rx="6.5"></rect>
-        <rect x="14" y="31" width="37" height="12" rx="6"></rect>
-        <rect x="21" y="18" width="25" height="10" rx="5"></rect>
-        <circle cx="31" cy="9" r="5"></circle>
-      </svg>
-      <span>Cairn</span>
+    <div class="haut">
+      <div class="marque">
+        <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+          <rect x="8" y="46" width="48" height="13" rx="6.5"></rect>
+          <rect x="14" y="31" width="37" height="12" rx="6"></rect>
+          <rect x="21" y="18" width="25" height="10" rx="5"></rect>
+          <circle cx="31" cy="9" r="5"></circle>
+        </svg>
+        <span>Cairn</span>
+      </div>
+      <a class="lien-depot" href="https://github.com/t2ym5u/cairn">Code source ↗</a>
     </div>
 
     <h1>Tes notes restent des fichiers. Ton suivi devient mesurable.</h1>
 
     <p class="accroche">
-      Une application de bureau pour suivre ses projets, ses actions, ses
-      réunions et ses notes. Le coffre reste du Markdown ; l'application y
-      ajoute la structure qu'Obsidian ne fait pas respecter.
+      Cairn ajoute à Obsidian ce qu'il ne fait pas respecter : des sujets, des
+      actions et des réunions typés, des indicateurs qui montrent
+      l'éparpillement, et une revue qui oblige à le regarder. Le coffre reste
+      du Markdown.
     </p>
 
     <div class="etiquettes">
       <span class="etiquette local">100 % local</span>
+      <span class="etiquette">Plugin Obsidian</span>
       <span class="etiquette">Markdown + Git</span>
-      <span class="etiquette">macOS · Tauri</span>
-      <span class="etiquette">Mono-utilisateur</span>
+      <span class="etiquette">macOS</span>
+      <span class="etiquette">Libre · MIT</span>
+    </div>
+
+    <div class="actions-heros">
+      <a class="bouton plein" href="#demarrer">Essayer en cinq minutes</a>
+      <a class="bouton" href="#philosophie">Lire la philosophie</a>
     </div>
 
     <div class="these">
@@ -437,8 +475,7 @@
 <span class="cle">type</span>: <span class="val">projet</span>
 <span class="cle">titre</span>: <span class="val">Refonte du portail</span>
 <span class="cle">statut</span>: <span class="val">actif</span>
-<span class="cle">echeance</span>: <span class="val">2026-12-15</span>
-<span class="cle">tags</span>: <span class="val">[client, front]</span>
+<span class="cle">echeance</span>: <span class="val">2027-03-15</span>
 <span class="cle">jalons</span>:
   <span class="tiret">-</span> <span class="cle">titre</span>: <span class="val">Maquettes validées</span>
     <span class="cle">atteint</span>: <span class="val">true</span>
@@ -456,7 +493,7 @@ Voir <span class="val">[[reunions/cadrage-portail]]</span>.</pre>
 
         <dl class="champs">
           <dt>statut</dt><dd><span class="pastille">actif</span></dd>
-          <dt>échéance</dt><dd>15 décembre 2026</dd>
+          <dt>échéance</dt><dd>15 mars 2027</dd>
           <dt>jalons</dt><dd>1 sur 2</dd>
         </dl>
 
@@ -465,7 +502,7 @@ Voir <span class="val">[[reunions/cadrage-portail]]</span>.</pre>
         <ul class="taches">
           <li><span class="case">☑</span><span class="faite">Maquettes validées</span></li>
           <li><span class="case">☐</span><span>Recette</span></li>
-          <li><span class="case">☐</span><span>Relancer le prestataire <em class="doux">— 3 nov.</em></span></li>
+          <li><span class="case">☐</span><span>Relancer le prestataire <em class="doux">— en attente de Marc</em></span></li>
         </ul>
       </div>
     </div>
@@ -476,33 +513,114 @@ Voir <span class="val">[[reunions/cadrage-portail]]</span>.</pre>
     <section class="etape">
       <div class="rail"><span class="balise" aria-hidden="true"></span></div>
       <div class="contenu">
-        <p class="eyebrow">Le problème</p>
+        <p class="eyebrow">Pourquoi</p>
         <h2>Un coffre de notes devient un fourre-tout, et ce n'est pas ta faute</h2>
         <p>
           Obsidian est délibérément non-opinionné : il donne des fichiers et des
           liens, et attend que tu apportes la structure. Les méthodes qu'on
-          empile par-dessus — PARA, Zettelkasten — s'effondrent avec le temps
-          parce que rien ne les fait respecter.
+          empile par-dessus (PARA, Zettelkasten, LYT) s'effondrent avec le
+          temps, parce que rien ne les fait respecter.
         </p>
         <p>
-          On ne calcule pas un avancement à partir de texte libre. Il faut des
-          entités typées avec des champs obligatoires. C'est tout le parti pris :
-          <strong>la structure est portée par le modèle de données, pas par ta
-          discipline.</strong>
+          Et on ne calcule pas un avancement à partir de texte libre. Savoir
+          quels sujets dorment, quelles actions n'ont pas d'échéance, qui il
+          faut relancer : il faut pour cela des entités typées, avec des champs
+          qui ont un sens.
         </p>
       </div>
     </section>
 
     <!-- 2 -->
+    <section class="etape" id="philosophie">
+      <div class="rail"><span class="balise" aria-hidden="true"></span></div>
+      <div class="contenu">
+        <p class="eyebrow">Philosophie</p>
+        <h2>La structure est portée par le modèle, pas par ta discipline</h2>
+        <p>
+          Cairn est un outil opinionné. Ses choix sont écrits, avec leurs
+          raisons et ce qu'ils coûtent, dans les
+          <a href="https://github.com/t2ym5u/cairn/tree/main/ADR">décisions d'architecture</a>
+          du dépôt.
+        </p>
+
+        <ol class="principes">
+          <li>
+            <div>
+              <h3>Six types de notes, pas un de plus</h3>
+              <p>
+                Sujet, action, réunion, décision, note, personne. Chacun a ses
+                champs obligatoires. Le type choisit le dossier et pré-remplit
+                ce qu'il faut : la structure ne dépend pas de ta mémoire.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Le modèle sait dire non</h3>
+              <p>
+                « Nouveau sujet » refuse au-delà de la limite de sujets actifs
+                et te demande lequel mettre en pause. Ce qui passe par
+                ailleurs n'est pas bloqué, mais il est signalé, en permanence,
+                jusqu'à la revue.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Des propositions, jamais des gestes faits tout seuls</h3>
+              <p>
+                Archiver, extraire des actions d'une réunion, ranger les
+                captures : Cairn propose, tu valides. Rien n'est supprimé en
+                silence, et la dernière opération s'annule depuis le journal.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Le coffre reste à toi</h3>
+              <p>
+                La vérité est un dossier de fichiers Markdown à frontmatter
+                YAML. Pas de base cachée, pas de format propriétaire. Si tu
+                désinstalles Cairn, tes notes restent intactes et lisibles
+                partout.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Rien ne quitte ta machine sans que tu l'aies choisi</h3>
+              <p>
+                Transcription en local avec whisper.cpp, extraction en local
+                avec Ollama. L'API Claude est une option, et c'est le seul flux
+                sortant possible.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>On arrête d'ajouter des façons d'arranger</h3>
+              <p>
+                Un outil contre la dispersion qui offre cent réglages
+                reproduit le problème un étage plus haut. Chaque ajout doit
+                répondre à une question qu'on se pose devant ses notes.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3 -->
     <section class="etape">
       <div class="rail"><span class="balise" aria-hidden="true"></span></div>
       <div class="contenu">
         <p class="eyebrow">Ce qui en sort</p>
         <h2>Des indicateurs qui désignent l'éparpillement</h2>
         <p>
-          Trois d'entre eux mesurent exactement le problème qu'on vient de
-          décrire. Les autres situent : agenda par tranche, journal des
-          décisions, avancement par projet.
+          Le tableau de bord ouvre sur ce qu'on peut faire maintenant : les
+          actions prêtes, dans un sujet vivant. Les attentes sont groupées par
+          personne, parce que la question devant cette liste est « qui dois-je
+          relancer ». Trois indicateurs mesurent directement le fourre-tout.
         </p>
 
         <div class="indicateurs">
@@ -512,7 +630,7 @@ Voir <span class="val">[[reunions/cadrage-portail]]</span>.</pre>
           </div>
           <div class="indic alerte">
             <span class="valeur">3</span>
-            <span class="libelle">projets qui dorment</span>
+            <span class="libelle">sujets qui dorment</span>
           </div>
           <div class="indic alerte">
             <span class="valeur">24</span>
@@ -520,44 +638,24 @@ Voir <span class="val">[[reunions/cadrage-portail]]</span>.</pre>
           </div>
           <div class="indic">
             <span class="valeur">11</span>
-            <span class="libelle">actions ouvertes</span>
+            <span class="libelle">à faire maintenant</span>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- 3 -->
-    <section class="etape">
-      <div class="rail"><span class="balise" aria-hidden="true"></span></div>
-      <div class="contenu">
-        <p class="eyebrow">Les réunions</p>
-        <h2>De l'enregistrement au tableau de bord, sans ressaisie</h2>
-        <p>
-          Cairn capte le micro et le son système — donc les deux côtés d'une
-          visio — transcrit en local avec whisper.cpp, puis propose les actions
-          et décisions qu'il a repérées.
-        </p>
-        <p>
-          <strong>Tu relis avant de créer.</strong> Ce que tu valides devient de
-          vraies entités, rattachées à la réunion : elles entrent dans les
-          indicateurs. Rejouer une extraction marque ce qui existe déjà au lieu
-          de le dupliquer.
-        </p>
 
         <div class="duo">
           <div class="carte">
-            <h3>Rien ne part en ligne</h3>
+            <h3>La revue</h3>
             <p>
-              La transcription tourne sur ta machine. L'extraction au choix par
-              Ollama en local, ou l'API Claude si tu l'actives — et c'est le
-              seul flux sortant de toute l'application.
+              Pas à pas : captures à trier, notes en vrac, actions sans date,
+              attentes, sujets qui dorment, sujets en trop. Un tableau de bord
+              montre ; une revue demande.
             </p>
           </div>
           <div class="carte">
-            <h3>Pas d'autorisation à quémander</h3>
+            <h3>Gantt et décisions</h3>
             <p>
-              Aucune API Teams ni Google Meet n'est sollicitée : on capte le son
-              du système. Pas de consentement d'administrateur à obtenir.
+              Sujets en barres, actions en sous-lignes, jalons en losanges. Et
+              un journal chronologique des décisions, filtrable par sujet.
             </p>
           </div>
         </div>
@@ -568,30 +666,34 @@ Voir <span class="val">[[reunions/cadrage-portail]]</span>.</pre>
     <section class="etape">
       <div class="rail"><span class="balise" aria-hidden="true"></span></div>
       <div class="contenu">
-        <p class="eyebrow">Écrire</p>
-        <h2>Un éditeur par blocs, au-dessus de fichiers que tu gardes</h2>
+        <p class="eyebrow">Les réunions</p>
+        <h2>De l'enregistrement au tableau de bord, sans ressaisie</h2>
         <p>
-          Trois modes : aperçu rendu, édition par blocs avec menu <code>/</code>,
-          et source Markdown brute. Les wikilinks sont cliquables, les rétroliens
-          sous chaque note, et déplacer un fichier réécrit tous les liens qui le
-          visent.
+          Cairn capte le micro et le son du système, donc les deux côtés d'une
+          visio. Il transcrit en local, identifie qui a dit quoi si tu le
+          souhaites, puis propose les actions et les décisions qu'il a
+          repérées.
+        </p>
+        <p>
+          <strong>Tu relis avant de créer.</strong> Ce que tu valides devient de
+          vraies notes, rattachées à la réunion, qui entrent aussitôt dans les
+          indicateurs.
         </p>
 
         <div class="duo">
           <div class="carte">
-            <h3>Blocs de requête</h3>
+            <h3>Aucune API de visio</h3>
             <p>
-              Une clôture <code>```hub</code> dans n'importe quelle note devient
-              un tableau, une liste, un compteur ou des barres. Elle reste du
-              Markdown valide, donc lisible dans Obsidian.
+              Ni Teams, ni Meet, ni Zoom ne sont sollicités : le son passe par
+              un périphérique audio virtuel (BlackHole). Pas d'autorisation
+              d'administrateur à obtenir.
             </p>
           </div>
           <div class="carte">
-            <h3>Cellules exécutables</h3>
+            <h3>L'accord des participants</h3>
             <p>
-              Du TypeScript exécuté par Deno, sans accès réseau ni disque. La
-              cellule déclare ses requêtes, l'hôte les exécute et injecte le
-              résultat.
+              Enregistrer une réunion suppose l'accord de ceux qui y
+              participent : c'est à toi de le demander, avant d'appuyer sur le bouton.
             </p>
           </div>
         </div>
@@ -602,75 +704,143 @@ Voir <span class="val">[[reunions/cadrage-portail]]</span>.</pre>
     <section class="etape">
       <div class="rail"><span class="balise" aria-hidden="true"></span></div>
       <div class="contenu">
-        <p class="eyebrow">Local, vraiment</p>
-        <h2>Si tu désinstalles Cairn, tu gardes tout</h2>
-        <p>
-          La vérité est un dossier de fichiers Markdown à frontmatter YAML.
-          SQLite ne sert que d'index, supprimable et reconstructible. Obsidian
-          continue d'ouvrir le coffre : pas de migration, pas de verrouillage,
-          tout se versionne en Git.
-        </p>
-        <p class="doux">
-          Les enregistrements audio sont automatiquement exclus du dépôt — une
-          heure de réunion pèse des dizaines de méga-octets, et Git garde
-          l'historique.
-        </p>
+        <p class="eyebrow">Dans tes notes</p>
+        <h2>Des requêtes et du code, qui restent du Markdown</h2>
+
+        <div class="duo">
+          <div class="carte">
+            <h3>Blocs de requête</h3>
+            <p>
+              Une clôture <code>```hub</code> devient un tableau, une liste, un
+              compteur, des barres, un kanban, un calendrier ou un Gantt. Sans
+              Cairn, elle s'affiche comme un simple bloc de code.
+            </p>
+          </div>
+          <div class="carte">
+            <h3>Cellules exécutables</h3>
+            <p>
+              Un bloc <code>```ts</code> ou <code>```js</code> s'exécute dans
+              Deno, sans accès au réseau ni au disque. Une cellule peut passer
+              des valeurs à la suivante.
+            </p>
+          </div>
+          <div class="carte">
+            <h3>Capture rapide</h3>
+            <p>
+              Une idée part dans <code>inbox/</code> en deux secondes, depuis
+              Obsidian ou depuis Raycast et Raccourcis. La revue te demandera
+              de la ranger.
+            </p>
+          </div>
+          <div class="carte">
+            <h3>Recherche par le sens</h3>
+            <p>
+              Les notes proches de celle que tu lis, calculées en local par
+              Ollama. Les vecteurs vivent hors du coffre.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- 6 -->
-    <section class="etape">
+    <section class="etape" id="demarrer">
       <div class="rail"><span class="balise" aria-hidden="true"></span></div>
       <div class="contenu">
         <p class="eyebrow">Démarrer</p>
-        <h2>Deux commandes pour voir à quoi ça ressemble</h2>
-
-        <div class="commandes">
-<pre><span class="invite">$ </span>cd app &amp;&amp; pnpm install
-<span class="invite">$ </span>pnpm dev          <span class="note"># interface seule, jeu de notes d'exemple</span>
-<span class="invite">$ </span>pnpm tauri dev    <span class="note"># application native</span></pre>
-        </div>
-
-        <p class="doux" style="margin-top: 1rem">
-          <code>pnpm dev</code> ne demande ni Rust ni compilation : hors contexte
-          Tauri, l'application retombe sur un adaptateur factice amorcé avec des
-          notes d'exemple.
+        <h2>Deux façons d'utiliser Cairn</h2>
+        <p>
+          Il faut Node et pnpm, et Git pour récupérer le code. Cairn n'est pas encore dans la
+          boutique de plugins d'Obsidian : il s'installe depuis le code source.
         </p>
 
+        <div class="voie">
+          <h3>Le plugin Obsidian <span class="pastille">recommandé</span></h3>
+          <p class="doux">
+            Obsidian édite, Cairn structure. C'est la direction actuelle du
+            projet, et la plus simple à prendre en main : un coffre de
+            démarrage déjà réglé, avec TaskNotes pour les actions.
+          </p>
+          <div class="commandes">
+<pre><span class="invite">$ </span>git clone https://github.com/t2ym5u/cairn.git
+<span class="invite">$ </span>cd cairn/app &amp;&amp; pnpm install      <span class="note"># le domaine partagé</span>
+<span class="invite">$ </span>cd ../obsidian &amp;&amp; pnpm install
+<span class="invite">$ </span>pnpm install-vault               <span class="note"># construit et installe dans coffre-demarrage/</span></pre>
+          </div>
+          <ol class="etapes-install">
+            <li>Dans Obsidian (1.10 ou plus récent) : « Ouvrir un dossier comme coffre », puis <code>obsidian/coffre-demarrage/</code>.</li>
+            <li>Accepte les plugins communautaires, puis lis <code>Bienvenue.md</code>.</li>
+            <li>Pour ton propre coffre : <code>node install.mjs ~/chemin/du/coffre</code>.</li>
+          </ol>
+        </div>
+
+        <div class="voie">
+          <h3>L'application de bureau <span class="pastille">à compiler</span></h3>
+          <p class="doux">
+            La première forme de Cairn, autonome : son propre éditeur par
+            blocs, des refus fermes, l'entretien du coffre à grande échelle.
+            Elle est en fin de vie au profit du plugin, mais reste utilisable.
+          </p>
+          <div class="commandes">
+<pre><span class="invite">$ </span>cd cairn/app &amp;&amp; pnpm install
+<span class="invite">$ </span>pnpm dev          <span class="note"># l'interface dans le navigateur, avec des notes d'exemple</span>
+<span class="invite">$ </span>pnpm tauri dev    <span class="note"># l'application native (Rust requis)</span></pre>
+          </div>
+        </div>
+
+        <div class="tableau-enveloppe">
+          <table>
+            <thead>
+              <tr><th></th><th>Plugin</th><th>Application</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Notes typées, refus, revue, indicateurs</td><td class="oui">oui</td><td class="oui">oui</td></tr>
+              <tr><td>Réunions : enregistrement, transcription, extraction</td><td class="oui">oui</td><td class="oui">oui</td></tr>
+              <tr><td>Blocs <code>hub</code>, cellules, recherche par le sens</td><td class="oui">oui</td><td class="oui">oui</td></tr>
+              <tr><td>Éditeur, onglets, liens, thèmes</td><td>ceux d'Obsidian</td><td>les siens, par blocs</td></tr>
+              <tr><td>Récurrence, calendrier</td><td>TaskNotes</td><td>les siens, avec iCal</td></tr>
+              <tr><td>Refus ferme partout</td><td class="non">dans ses commandes seulement</td><td class="oui">oui</td></tr>
+              <tr><td>Renommer, fusionner, répartir un domaine</td><td class="non">non</td><td class="oui">oui</td></tr>
+              <tr><td>Installation</td><td>sans compiler</td><td>Rust et Tauri</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top: 2.4rem">Les outils facultatifs</h3>
+        <p class="doux" style="margin-top: 0.4rem">
+          Chaque manque ne désactive que sa fonctionnalité. Au premier
+          lancement, l'écran d'accueil vérifie ce qui est présent et dit
+          comment obtenir le reste.
+        </p>
         <div class="tableau-enveloppe">
           <table>
             <thead>
               <tr><th>Pour</th><th>Il te faut</th><th>Sans lui</th></tr>
             </thead>
             <tbody>
-              <tr>
-                <td>Compiler</td>
-                <td class="outil">rustup</td>
-                <td>— aucun Rust à écrire</td>
-              </tr>
-              <tr>
-                <td>Cellules de code</td>
-                <td class="outil">deno</td>
-                <td>message explicite</td>
-              </tr>
-              <tr>
-                <td>Transcription</td>
-                <td class="outil">whisper.cpp</td>
-                <td>message explicite</td>
-              </tr>
-              <tr>
-                <td>Son d'une visio</td>
-                <td class="outil">BlackHole</td>
-                <td>le micro seul fonctionne</td>
-              </tr>
-              <tr>
-                <td>Extraction</td>
-                <td class="outil">ollama</td>
-                <td>ou une clé d'API au Trousseau</td>
-              </tr>
+              <tr><td>Transcrire</td><td class="outil">brew install whisper-cpp</td><td>pas de transcription</td></tr>
+              <tr><td>Exécuter des cellules</td><td class="outil">brew install deno</td><td>les blocs restent du code</td></tr>
+              <tr><td>Extraire actions et décisions</td><td class="outil">ollama</td><td>ou une clé d'API Claude au Trousseau</td></tr>
+              <tr><td>Capter le son d'une visio</td><td class="outil">BlackHole</td><td>le micro seul fonctionne</td></tr>
+              <tr><td>Savoir qui a dit quoi</td><td class="outil">sherpa-onnx</td><td>transcription sans intervenants</td></tr>
             </tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="etape">
+      <div class="rail"><span class="balise" aria-hidden="true"></span></div>
+      <div class="contenu">
+        <p class="eyebrow">Ce qu'il faut savoir</p>
+        <h2>Les limites, dites franchement</h2>
+        <ul>
+          <li><strong>macOS d'abord.</strong> Le plugin est réservé à Obsidian sur ordinateur ; il n'a été essayé que sur Mac avec puce Apple.</li>
+          <li><strong>Un seul utilisateur.</strong> Pas de partage, pas de synchronisation : c'est voulu. Git sert de filet et d'historique.</li>
+          <li><strong>Un projet personnel.</strong> Il est publié tel qu'il sert à son auteur, sans support. Les tickets et suggestions sont bienvenus, sans promesse de délai.</li>
+          <li><strong>Interface en français et en anglais.</strong> Le format des notes (<code>titre</code>, <code>statut</code>, <code>echeance</code>) reste en français, quelle que soit la langue de l'interface.</li>
+        </ul>
       </div>
     </section>
   </div>
@@ -682,7 +852,8 @@ Voir <span class="val">[[reunions/cadrage-portail]]</span>.</pre>
       viendront après.
     </p>
     <p class="mono" style="margin-top: 1rem">
-      Tauri · Vue 3 · TypeScript · SQLite — 211 tests
+      <a href="https://github.com/t2ym5u/cairn">github.com/t2ym5u/cairn</a> ·
+      Licence MIT · TypeScript · Vue 3 · Obsidian · Tauri
     </p>
   </footer>
 </div>
