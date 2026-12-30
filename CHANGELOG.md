@@ -45,6 +45,10 @@ Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
 - **Une fonctionnalité éteinte montre ses blocs comme du code**, tels qu'ils
   sont écrits : un bloc `hub` désactivé affichait jusqu'ici sa requête
   convertie en JSON.
+- **L'extraction par Claude passe à Claude Opus 5.5**, avec un effort élevé,
+  comme dans le plugin.
+- **Composants à jour** : éditeur par blocs, diagrammes (Mermaid 13), Tauri et
+  ses greffons, outils de compilation et de test.
 
 ### Corrigé
 

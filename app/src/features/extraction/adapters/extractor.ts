@@ -114,7 +114,7 @@ async function viaClaude(transcription: string): Promise<Extraction> {
   })
 
   const reponse = await client.beta.messages.parse({
-    model: 'claude-opus-5',
+    model: 'claude-opus-5-5',
     max_tokens: 16000,
     thinking: { type: 'adaptive' },
     // Server-side fallback: a meeting transcript can trip a safety classifier,
@@ -122,7 +122,11 @@ async function viaClaude(transcription: string): Promise<Extraction> {
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
     messages: [{ role: 'user', content: invite(transcription) }],
-    output_config: { format: betaZodOutputFormat(ExtractionSchema) },
+    // Opus 5.5 defaults to `medium`; a meeting read for commitments is worth more.
+    output_config: {
+      effort: 'high',
+      format: betaZodOutputFormat(ExtractionSchema),
+    },
   })
 
   if (reponse.stop_reason === 'refusal') {

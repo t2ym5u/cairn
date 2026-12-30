@@ -118,7 +118,11 @@ export function actionBody(draft: ActionDraft, meeting: Meeting): string {
  * `taken` is every path already in the vault; the entities built here are
  * added to it as they go, so two drafts with one title never share a file.
  */
-export function fromDrafts(meeting: Meeting, drafts: Draft[], taken: Iterable<string>): Entity[] {
+export function fromDrafts(
+  meeting: Meeting,
+  drafts: Draft[],
+  taken: Iterable<string>,
+): Entity[] {
   const project = meeting.projects[0]
   const pris = new Set(taken)
   return drafts.map((draft) => {

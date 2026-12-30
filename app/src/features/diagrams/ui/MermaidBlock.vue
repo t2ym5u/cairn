@@ -41,7 +41,8 @@ async function render(source: string) {
       securityLevel: 'strict',
       theme: 'base',
       themeVariables: variables,
-      fontFamily: 'var(--police-notes)',
+      // The font is not set here: Mermaid 13 ignores `fontFamily` in the
+      // configuration. See `--mermaid-fontFamily` in the template.
     })
     const { svg: rendered } = await mermaid.render(`mermaid-${next++}`, source.trim())
     svg.value = rendered
@@ -93,8 +94,17 @@ onBeforeUnmount(() => {
   <figure class="my-4 overflow-x-auto rounded-lg border border-bordure bg-surface p-4">
     <p v-if="busy" class="text-sm text-doux">{{ t('diagrams.rendering') }}</p>
 
+    <!--
+      Mermaid 13 draws its text in `var(--mermaid-fontFamily, Arimo…)` and no
+      longer reads a font from its configuration: the variable is the way in.
+    -->
     <!-- v-html : SVG produit par mermaid, en `securityLevel: 'strict'` -->
-    <div v-else-if="svg" class="mermaid-rendu flex justify-center" v-html="svg" />
+    <div
+      v-else-if="svg"
+      class="mermaid-rendu flex justify-center"
+      style="--mermaid-fontFamily: var(--police-notes);"
+      v-html="svg"
+    />
 
     <div v-else>
       <p class="text-sm text-alerte">Diagramme invalide — {{ error }}</p>

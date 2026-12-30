@@ -70,7 +70,9 @@ describe('toAttributedMarkdown', () => {
   })
 
   it('substitutes the real names when we know them', () => {
-    expect(toAttributedMarkdown(segments, { speaker_00: 'Camille' })).toContain('**Camille**')
+    expect(toAttributedMarkdown(segments, { speaker_00: 'Camille' })).toContain(
+      '**Camille**',
+    )
   })
 
   it('says « Inconnu » rather than inventing one', () => {
