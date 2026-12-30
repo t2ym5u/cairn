@@ -22,7 +22,7 @@ import {
   type Entry,
   type Operation,
 } from '../domain/journal'
-import type { JournalPort } from '../../../ports'
+import type { JournalPort } from '../../api'
 
 const FILE = 'journal.jsonl'
 const DANS = { baseDir: BaseDirectory.AppData } as const

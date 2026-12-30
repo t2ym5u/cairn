@@ -9,7 +9,7 @@
  * Everything here is a pure function of a note's text: the model that produces
  * the vectors lives behind `EmbedderPort`, and this module never calls it.
  */
-import type { Entity } from '../../../domain/types'
+import type { Entity } from '../../api'
 
 /**
  * Characters handed to the model.

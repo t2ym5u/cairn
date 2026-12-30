@@ -1,4 +1,4 @@
-import type { Messages } from '../../../domain/i18n'
+import type { Messages } from '../../api'
 
 const fr: Messages = {
   'semantic.label': 'Recherche sémantique',

@@ -11,13 +11,7 @@
  * What it does report is **consequence** — what this note is waiting on, what
  * it is blocking, what it is missing, and what came out of it.
  */
-import {
-  isAction,
-  isDecision,
-  isMeeting,
-  isProject,
-  type Entity,
-} from '../../../domain/types'
+import { type Entity, isAction, isDecision, isMeeting, isProject } from '../../api'
 
 const JOUR = 86_400_000
 

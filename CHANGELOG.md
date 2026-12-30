@@ -3,14 +3,83 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Le produit suit [SemVer](https://semver.org/lang/fr/).
 
-> **Avant ce fichier.** Cairn a vécu 127 commits sans journal de versions, et
-> aucune version n'a encore été publiée — l'application est en `0.1.0` depuis
-> le premier jour. Ce qui précède se lit dans `git log`, dont les messages sont
-> écrits pour ça, et dans la liste « Où en est le code » de `CLAUDE.md`, plus
-> détaillée que ce fichier ne le sera jamais. Rien n'a été reconstitué après
-> coup ici : ce journal commence le jour où il est créé.
+> **Avant ce fichier.** Cairn a vécu 127 commits sans journal de versions.
+> Ce qui précède se lit dans `git log`, dont les messages sont écrits pour ça,
+> et dans la liste « Où en est le code » de `CLAUDE.md`, plus détaillée que ce
+> fichier ne le sera jamais. Rien n'a été reconstitué après coup : la première
+> version publiée ne reprend que ce qui a changé depuis la création du journal.
+
+Ce fichier est aussi celui qu'affiche la fenêtre « Nouveautés » de
+l'application, une fois après chaque mise à jour : ce qui est écrit ici est ce
+que l'on lira là-bas. Une entrée dit ce qui change **pour qui s'en sert** ; le
+détail technique reste dans le message de commit.
+
+Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
+`outils/version.mjs`).
 
 ## [Non publié]
+
+### Ajouté
+
+- **Cairn devient un plugin Obsidian** (dossier `obsidian/`). Création typée avec
+  limite de sujets, réunions enregistrées, transcrites et extraites, cellules,
+  blocs de requête, tableau de bord en vues de Bases (indicateurs, Gantt,
+  décisions), revue, capture rapide, recherche par le sens, entretien du coffre,
+  journal et annulation, export Word. Les actions passent par TaskNotes.
+- **Dans le plugin, tout bloc ` ```js ` ou ` ```ts ` s'exécute**, comme avec
+  Execute Code : plus besoin d'écrire `run`. Le code reste enfermé dans Deno,
+  sans disque ni réseau.
+- **Données de démonstration dans le plugin**, et une « Visite guidée » dans le
+  coffre de démarrage qui passe chaque fonctionnalité en revue.
+- **Des commandes dans « Aller à ».** Tapez `>`, ou ouvrez-le par ⇧⌘P :
+  aller à une vue, ouvrir les réglages ou les nouveautés, plier un panneau,
+  annuler la dernière opération, formater la note ouverte, et activer ou
+  désactiver chaque fonctionnalité.
+
+### Modifié
+
+- **Les réglages de chaque fonctionnalité sont déclarés par elle**, et la
+  page des réglages les dessine. Le journal des opérations et la recherche
+  sémantique rejoignent leur fonctionnalité ; la recherche sémantique avait
+  deux cases d'activation, elle n'en a plus qu'une.
+- **Une fonctionnalité éteinte montre ses blocs comme du code**, tels qu'ils
+  sont écrits : un bloc `hub` désactivé affichait jusqu'ici sa requête
+  convertie en JSON.
+
+### Corrigé
+
+- **Une annulation refusée parce que la note avait changé** affichait
+  `journal.refusal.perime` au lieu d'une phrase.
+- Le chemin par défaut du modèle whisper était présenté par « Vide : » même
+  dans l'interface anglaise.
+- Dans le plugin, en Aperçu en direct, l'icône « Modifier le bloc » d'Obsidian
+  recouvrait le bouton « Exécuter » d'une cellule.
+
+## [0.1.0] — 2026-10-29
+
+### Ajouté
+
+- **Une fenêtre « Nouveautés »**, qui s'ouvre une fois après chaque mise à jour
+  et se rouvre depuis les réglages, où la version installée est affichée. Elle
+  lit ce journal-ci.
+- **Rattacher en masse.** Dans la barre latérale, ⌘-clic coche une note,
+  ⇧-clic une plage, ⌘-clic sur un en-tête tout le groupe ; puis un sujet ou une
+  échéance pour toute la sélection. Une réunion reçoit le sujet en plus des
+  siens, ce qui ne porte pas le champ est compté plutôt que forcé, et
+  l'annulation épargne les notes retouchées depuis.
+- **Sélectionner par critère** : « sans sujet » et « sans échéance » dans la
+  recherche avancée, avec des cases à cocher et « Tout sélectionner » — et
+  `sans: projet | echeance` dans les blocs `hub`.
+- **Un panneau de droite** (⌥⌘B) : le plan de la note, ses rétroliens et les
+  notes proches. Le plan emmène au titre, quel que soit le mode ouvert.
+- **`liens:`** sur toute note : des adresses ou des chemins, nommés, édités dans
+  les propriétés et ouverts en un clic depuis des pastilles sous le titre.
+- Un test qui lie chaque prop passée à une prop déclarée, comme le test existant
+  sur les `ref=""`.
+- Un troisième filet d'internationalisation : **une moustache n'affiche pas de
+  prose**. Les deux filets existants écartaient `{{ … }}` comme « du code, pas
+  du texte affiché » — moitié vrai, et l'autre moitié exactement à l'envers.
+- 789 → 859 tests.
 
 ### Corrigé
 
@@ -38,6 +107,17 @@ Le produit suit [SemVer](https://semver.org/lang/fr/).
   déplacement natif du curseur dans **tous** les champs.
 - Quatre chemins de fichiers morts dans `app/README.md`, eux aussi laissés par
   le passage à l'anglais.
+- **Ouvrir un fichier dans son application native n'avait jamais marché** : le
+  chemin sous le titre, « Finder », l'audio d'une réunion, le dépôt d'un sujet.
+  L'échec était silencieux ; il s'affiche désormais dans la bannière.
+- Un champ connu écrit sous une forme inattendue (`variables:` en liste) était
+  effacé à la première sauvegarde. Il est gardé tel quel.
+- L'intitulé d'un jalon mesurait dix pixels, la date prenant toute la ligne ;
+  de même pour la valeur d'une variable et l'adresse d'un lien.
+- Le résumé du jour affichait « depuis {jours} jours » au lieu du nombre.
+- L'éditeur par blocs ne défilait pas jusqu'au titre ou au diagnostic visé.
+- Ajouter un coffre par le sélecteur gardait l'historique ← → de l'ancien, qui
+  y renvoyait.
 
 ### Modifié
 
@@ -53,12 +133,3 @@ Le produit suit [SemVer](https://semver.org/lang/fr/).
 - **Un panneau se ferme comme tous les panneaux** : Échap, ou un clic à côté.
   Les quatre panneaux de la barre ne se fermaient qu'en repressant leur propre
   bouton, donc deux pouvaient se superposer et rester posés sur la page.
-
-### Ajouté
-
-- Un test qui lie chaque prop passée à une prop déclarée, comme le test existant
-  sur les `ref=""`.
-- Un troisième filet d'internationalisation : **une moustache n'affiche pas de
-  prose**. Les deux filets existants écartaient `{{ … }}` comme « du code, pas
-  du texte affiché » — moitié vrai, et l'autre moitié exactement à l'envers.
-- 789 → 804 tests.

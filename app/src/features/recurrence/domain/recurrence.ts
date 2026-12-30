@@ -10,7 +10,7 @@
  * The cost is honest: there is no history of past occurrences. Anyone wanting
  * one writes a meeting note, which is what meeting notes are for.
  */
-import { shiftBy } from '../../../domain/agenda'
+import { shiftBy } from '../../api'
 
 export const CADENCES = [
   'quotidien',

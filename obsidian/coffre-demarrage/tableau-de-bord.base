@@ -1,0 +1,43 @@
+views:
+  - type: table
+    name: Actions ouvertes
+    filters:
+      and:
+        - type == "action"
+        - statut != "fait"
+        - statut != "annule"
+    groupBy:
+      property: statut
+      direction: ASC
+    order:
+      - file.name
+      - statut
+      - echeance
+      - projet
+  - type: table
+    name: Sujets
+    filters:
+      and:
+        - type == "projet"
+    groupBy:
+      property: statut
+      direction: ASC
+    order:
+      - file.name
+      - statut
+      - echeance
+  - type: cairn-decisions
+    name: Décisions
+    filters:
+      and:
+        - type == "decision"
+  - type: cairn-indicateurs
+    name: Indicateurs
+  - type: cairn-gantt
+    name: Gantt
+    filters:
+      or:
+        - type == "projet"
+        - type == "action"
+    semaines: 8
+    clos: false

@@ -54,17 +54,17 @@ les faire toutes, et de les faire après celles qui ouvrent le modèle.
 
 | Demande | Coût | Verdict |
 |---|---|---|
-| Une note créée s'ouvre en Édition | très faible | à faire |
+| ~~Une note créée s'ouvre en Édition~~ | très faible | **fait** le 28/10 |
 | Autre chose que des sujets | nul à élevé selon l'option | **la plus importante** |
 | ~~Variables de note éditables~~ | faible | **fait** le 28/10 |
 | ~~Variables partagées entre cellules~~ | moyen | **fait** le 28/10 |
 | ~~« Aller à » — une palette~~ | faible | **fait** le 28/10 |
 | ~~Navigation par dossier, en arbre~~ | faible | **fait** le 28/10 |
-| Point d'entrée vers les applications dédiées | faible à moyen | ouvert ; voir plus bas |
+| Point d'entrée vers les applications dédiées | faible à moyen | `liens:` **fait** le 29/10 ; gabarits ouverts |
 | ~~`systemDark` à renommer en `system`~~ | faible | **fait** le 28/10 |
-| Un panneau de droite | moyen | à faire, son contenu est déjà écrit |
+| ~~Un panneau de droite~~ | moyen | **fait** le 29/10, sans les propriétés |
 | Deux notes côte à côte | moyen | après le panneau de droite |
-| Milkdown à jour, et quatre greffons | faible | à faire ; « tous les greffons », non |
+| ~~Milkdown à jour, et quatre greffons~~ | faible | **fait** le 28/10 ; « tous les greffons », non |
 | Une mise en page à la Trilium | élevé | à découper en trois, deux sont faciles |
 
 ### « Aller à » : une palette — fait le 28/10
@@ -111,7 +111,11 @@ Les notes d'abord ; les commandes quand le registre portera un emplacement
 fonctionnalités » dit qu'un emplacement se paie quand il a plusieurs
 prétendants. Une palette en a quinze.
 
-### Une note créée s'ouvre en Édition
+**Fait le 30/10** (ADR-0017) : `>` ou ⇧⌘P. Les vues, les réglages, les
+panneaux, une bascule par fonctionnalité générée depuis le registre, et les
+commandes que déclarent les fonctionnalités — annuler, formater la note.
+
+### Une note créée s'ouvre en Édition — fait le 28/10
 
 `modeNoteDefaut` existe (`domain/settings.ts`, `apercu` par défaut) et vaut
 pour toute note ouverte. Ce qui manque, c'est que la création est un autre
@@ -218,6 +222,31 @@ lignes nom/valeur, le nom étant un libellé et la valeur une adresse. Ça rend
 possible « tous mes tableaux de bord », « le Confluence de ce sujet », et ça
 se range dans le frontmatter, donc Obsidian le lit.
 
+**B : fait le 29/10.** `liens:` est une table libellé → cible sur toute
+note, éditée dans les propriétés, affichée en pastilles sous le titre dans
+les trois modes. Une cible à schéma part au système comme adresse ; sans
+schéma, c'est un chemin — absolu, en `~/`, ou relatif au coffre. Une table
+plutôt qu'une liste : le libellé est ce qu'on lit, et deux liens sous un même
+nom seraient un de trop à distinguer. Un `liens:` écrit autrement par un autre
+outil — une liste, par exemple — n'est pas réinterprété : il reste dans
+`extra` et repart tel quel.
+
+Ce que le chantier a fait remonter, et qui valait plus que lui :
+
+- **ouvrir un fichier dans son application native n'avait jamais marché.**
+  La capacité `opener:allow-open-path` n'avait aucune portée, et tous les
+  appelants passaient un chemin relatif au coffre. Corrigé juste avant, sans
+  quoi la moitié de `liens:` n'aurait rien ouvert.
+- **un champ du modèle qu'on ne savait pas lire était effacé** à la première
+  sauvegarde : `unknownKeys` le tenait pour connu à cause de son nom, le côté
+  typé était vide, et `toFile` écrasait la copie d'`extra` par un
+  `undefined`. `variables:` écrit en liste en était déjà victime.
+
+Ce qui reste de B : **l'interroger.** Les liens ne sont pas dans l'index, donc
+aucun bloc `hub` ne répond à « les sujets sans tableau de bord ». Il faudrait
+une colonne ou une table de plus, et une montée de version du schéma SQLite.
+À faire quand la question se posera devant un vrai coffre.
+
 **C est ce qui rend l'ensemble supportable** le jour où il y a quarante
 notes : on ne recopie pas `https://jira.example.com/browse/` quarante fois,
 on écrit `jira: ORS-128` et un gabarit de coffre fait le reste. Mais C sans
@@ -310,7 +339,39 @@ bonne position existe pourtant déjà — `@output` réinjecte la sortie à un
 décalage absolu, section comprise. Un petit CodeMirror en place réutiliserait
 ce chemin.
 
-### Un panneau de droite
+### Un panneau de droite — fait le 29/10
+
+**Fait** : plan, rétroliens et notes proches, dans une colonne de 16 rem à
+droite de la note, pliable par ⌥⌘B ou par son bouton, et qui laisse un rail
+une fois pliée — un panneau qu'on ne rouvre qu'au raccourci est un panneau
+qu'on oublie. Les rétroliens ne restent en bas de la note que lorsque le
+panneau est plié.
+
+Ce que l'écriture a appris :
+
+- **le plan va au titre dans le mode ouvert.** Un diagnostic bascule en
+  Édition, parce qu'il y a quelque chose à corriger ; lire le plan d'une note
+  et être jeté dans un éditeur pour ça serait la mauvaise réponse. L'Aperçu
+  défile et ne déplie que les sections qui cachent le titre visé.
+- **le plan nomme les titres comme l'éditeur par blocs les tient** : sans
+  leurs marques en ligne. `findAnchor` compare au `textContent` de
+  ProseMirror, où `## Le **plan**` s'écrit « Le plan ».
+- **aller à un titre dans l'éditeur par blocs ne faisait pas défiler.** La
+  sélection se posait au bon endroit, la page restait où elle était : le
+  conteneur qui défile est le `<main>` de la fenêtre, hors de l'éditeur. Les
+  diagnostics avaient le même défaut, qu'aucun test ne pouvait voir.
+- **les notes proches partent du vecteur déjà stocké** (`IndexPort.proches`),
+  sans appel à Ollama à l'ouverture. Une note sans vecteur le dit — « rien de
+  proche » et « rien de calculé » sont deux réponses, et seule la seconde se
+  règle d'un clic.
+
+**Les propriétés n'y sont pas allées.** En Aperçu, elles se modifient ; dans
+une colonne de 16 rem, une ligne de jalon — case, intitulé, date, croix — ne
+tient pas. Les y mettre demande d'abord la présentation « à la manière
+d'Anytype » (plus bas) : les champs structurants en tête, le reste replié.
+
+Ce qui était écrit avant :
+
 
 La question n'est pas le panneau, c'est ce qu'on y met. Trois choses existent
 déjà et sont mal placées :
@@ -351,7 +412,10 @@ enregistrement gagne sans rien dire. Soit on l'interdit — le second panneau
 suit le premier —, soit on partage le brouillon. À trancher avant d'écrire,
 pas pendant.
 
-### Milkdown à jour, et ses greffons
+### Milkdown à jour, et ses greffons — fait le 28/10
+
+Passé en 7.23 avec `clipboard`, `cursor`, `trailing` et `indent` ; le tableau
+ci-dessous reste la règle pour la suite.
 
 Installé : 7.22.3. Publié : **7.23.0**. Une mineure d'écart, à passer sans
 cérémonie — mais c'est `milkdown.test.ts` qui dit si la montée est sans
@@ -426,18 +490,60 @@ première contrainte.
 
 ### Et deux choses que personne n'a demandées
 
-- **Un bloc `hub` ne sait pas filtrer sur `domaine`.** `CRITERION_KEYS`
+- ~~**Un bloc `hub` ne sait pas filtrer sur `domaine`.**~~ **Fait** : la clé
+  s'écrit `contexte:` dans le bloc, comme dans le vocabulaire des requêtes. `CRITERION_KEYS`
   connaît `texte`, `types`, `projet`, `statuts`, `tags`, `depuis`, `jusqu`,
   `trier`, `limite` — pas `contexte`. On peut donc *grouper* par domaine mais
   pas *filtrer* dessus. Sur un coffre où 320 notes portent `domaine:`, c'est
   la clé qu'on veut écrire en premier, et il manque une ligne dans un `Set`.
   C'est aussi ce qui rendrait `vue: cartes` utile le jour où elle existera.
-- **Rien ne rattache en masse.** Le coffre pro converti compte 254 notes
-  non rattachées et 102 actions sans échéance. Les reprendre une par une
-  depuis l'interface, c'est deux cents allers-retours. Une sélection dans la
-  barre latérale et un geste — rattacher à ce sujet, poser cette échéance —
-  est ce qui manque *après* un import, c'est-à-dire exactement au moment où
-  on décide si l'outil tient.
+- ~~**Rien ne rattache en masse.**~~ **Fait le 29/10.** Un coffre client
+  converti comptait 254 notes non rattachées et 102 actions sans échéance :
+  deux cents allers-retours depuis l'interface. La barre latérale sélectionne
+  désormais à la manière du Finder — ⌘-clic sur une note, ⇧-clic pour une
+  plage, ⌘-clic sur un en-tête pour tout le groupe (en vue par dossier, les
+  sous-dossiers compris : un import arrive en arbre). Un bandeau au pied du
+  panneau rattache à un sujet ou pose une échéance.
+
+  Ce que l'écriture a appris :
+
+  - **une réunion reçoit le sujet en plus des siens**, elle ne le remplace
+    pas : elle peut en concerner plusieurs, et écraser la liste en perdrait
+    sans le dire. Une personne n'a pas de sujet, une note n'a pas
+    d'échéance : la note est **laissée de côté et comptée**, avant le geste
+    (« 3 ne portent pas ce champ ») et après (« 1 laissée de côté »).
+  - **détacher n'est jamais le choix par défaut.** La première version
+    proposait « — aucun — » comme valeur vide du sélecteur, donc le bouton
+    disait « Détacher » tant qu'on n'avait rien choisi — et le premier clic
+    vidait la sélection de ses sujets.
+  - **le geste s'écrit hors du chemin d'enregistrement ordinaire.** Formater
+    le corps ou relancer une récurrence est juste pour la note qu'on édite, et
+    une surprise sur deux cents notes qu'on voulait seulement rattacher.
+  - **le journal garde la valeur d'avant, note par note**, puisqu'elles ne
+    portaient pas toutes la même. L'annulation ne remet en place que les
+    notes qui tiennent encore la valeur posée : une note retouchée depuis est
+    laissée telle quelle.
+
+  **Puis depuis la recherche.** Le filtre de la barre latérale cherche du
+  texte ; « les 254 non rattachées » sont un critère. `Criterion` gagne
+  `sans: [projet | echeance]` — en SQL, dans l'index factice par `lacks()`,
+  et dans les blocs `hub` — et la recherche avancée deux filtres, des cases à
+  cocher et le même bandeau. Ce que l'écriture a appris :
+
+  - **une réunion rattachée passait pour « sans sujet ».** Elle porte ses
+    sujets dans `projets`, une liste que la colonne `projet` ne voit jamais ;
+    le SQL lit la liste dans le JSON stocké. Un test oblige SQLite et
+    `lacks()` à répondre la même chose.
+  - **les modèles sortaient en tête des non rattachées**, et le premier essai
+    en a rattaché un. Son frontmatter est recopié dans chaque note créée à
+    partir de lui : c'était rattacher toutes les réunions à venir. `_modeles/`
+    est exclu de `sans:` comme du geste.
+  - **la recherche plafonnait à 200 résultats.** Une sélection prise dans une
+    liste tronquée laisse le reste sans le dire ; le plafond est désormais
+    celui du SQL, 1 000.
+
+  Pas fait : cocher depuis un bloc `hub` dans une note. La recherche suffit,
+  et un bloc qui écrit dans le coffre n'est plus une vue.
 
 ---
 
@@ -474,9 +580,14 @@ coffre : il faut une cible de dépôt par colonne, l'écriture du champ, et le
 cas du champ qui n'est pas une liste fermée — déposer dans une colonne
 « projets/refonte » voudrait dire quoi ? À cadrer avant d'écrire.
 
-### Schéma de réglages dans le manifeste
+### Schéma de réglages dans le manifeste — fait le 30/10
 
-`Settings.vue` écrit encore à la main le bloc de chaque fonctionnalité. Le
+ADR-0017 : six genres de champ et un composant libre pour les listes. Le
+`v-if` par identifiant a disparu, et la recherche sémantique a perdu sa
+seconde case à cocher. Reste : les libellés pointent encore vers le
+catalogue du noyau.
+
+`Settings.vue` écrivait encore à la main le bloc de chaque fonctionnalité. Le
 manifeste porte le libellé, la description, la clé d'activation et les
 permissions ; il lui manque le schéma de ses réglages propres (modèles, langue,
 seuils). Le jour où il le portera, le `v-if` par identifiant disparaît et le

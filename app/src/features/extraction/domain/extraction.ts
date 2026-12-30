@@ -6,7 +6,7 @@
  * and a clean failure beats an invented action.
  */
 import { z } from 'zod'
-import type { Extraction } from '../../../ports'
+import type { Extraction } from '../../api'
 
 /**
  * **The prompt stays French, and that is deliberate.**

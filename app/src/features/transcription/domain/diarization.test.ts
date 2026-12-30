@@ -70,7 +70,7 @@ describe('toAttributedMarkdown', () => {
   })
 
   it('substitutes the real names when we know them', () => {
-    expect(toAttributedMarkdown(segments, { speaker_00: 'Alice' })).toContain('**Alice**')
+    expect(toAttributedMarkdown(segments, { speaker_00: 'Camille' })).toContain('**Camille**')
   })
 
   it('says « Inconnu » rather than inventing one', () => {
@@ -97,6 +97,6 @@ describe('speakerLabel', () => {
   it('counts from 1, as a human does', () => {
     expect(speakerLabel('speaker_00')).toBe('Intervenant 1')
     expect(speakerLabel('spk3')).toBe('Intervenant 4')
-    expect(speakerLabel('Alice')).toBe('Alice')
+    expect(speakerLabel('Camille')).toBe('Camille')
   })
 })

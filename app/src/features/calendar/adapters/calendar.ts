@@ -7,8 +7,7 @@
  * protection that keeps a compromised dependency from exfiltrating the API key.
  */
 import { fetch as fetchTauri } from '@tauri-apps/plugin-http'
-import type { CalendarPort } from '../../../ports'
-import { DisplayableError } from '../../../domain/errors'
+import { type CalendarPort, DisplayableError } from '../../api'
 
 /** Hosts that publish calendars, mirroring the Tauri capabilities. */
 export const ALLOWED_HOSTS = [

@@ -5,7 +5,7 @@
  * strings the way it carries its domain and its adapters. Removing it takes
  * them with it; no core file keeps a trace.
  */
-import type { Messages } from '../../../domain/i18n'
+import type { Messages } from '../../api'
 
 const fr: Messages = {
   'journal.subtitle':
@@ -24,6 +24,7 @@ const fr: Messages = {
     'Cette opération ne s’annule pas depuis l’application. Git reste le filet.',
   'journal.refusal.stale':
     'Le coffre a changé depuis : annuler détruirait du travail plus récent.',
+  'journal.command.undo': 'Annuler la dernière opération',
 }
 
 export default fr

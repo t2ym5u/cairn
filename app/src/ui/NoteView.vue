@@ -11,8 +11,15 @@ import { useSettings } from './settings-context'
 import { noteContributions, FEATURES } from '../features'
 import { useT } from './i18n-context'
 import { messageOf } from '../domain/errors'
+import { bookmarkTarget, openableBookmarks } from '../domain/bookmarks'
 import { toggleTask } from '../domain/tasks'
-import { parse, idList, type Diagnostic } from '../features/formatting/domain/lint'
+import {
+  parse,
+  idList,
+  type Anchor,
+  type Diagnostic,
+} from '../features/formatting/domain/lint'
+import type { OutlineEntry } from '../domain/outline'
 import Diagnostics from '../features/formatting/ui/Diagnostics.vue'
 
 const t = useT()
@@ -267,8 +274,9 @@ function askExport() {
 }
 
 function revealInFinder() {
-  void props.platform.shell.reveal(props.entity.id)
   menu.value = false
+  // Returned, not voided: a failure must reach the error banner.
+  return props.platform.shell.reveal(props.entity.id)
 }
 
 function askDeletion() {
@@ -292,6 +300,18 @@ const transcriptionText = computed(() => {
   const m = brouillon.value.match(/^## Transcription\s*$([\s\S]*?)(?=^## |\s*$)/m)
   return m ? m[1].trim() : ''
 })
+
+/** Under the title, in every mode: a note's way out is not a property to go and find. */
+const bookmarks = computed(() => openableBookmarks(props.entity.bookmarks))
+
+function openBookmark(raw: string) {
+  const target = bookmarkTarget(raw)
+  if (!target) return
+  // Returned: a refused scheme or a missing file must reach the error banner.
+  return target.kind === 'url'
+    ? props.platform.shell.ouvrirUrl(target.url)
+    : props.platform.shell.ouvrirChemin(target.path)
+}
 
 const projectWithRepo = computed(() =>
   isProject(props.entity) && props.entity.repo ? (props.entity as Project) : undefined,
@@ -325,7 +345,7 @@ const diagnostics = computed(() =>
  * editors are lazy, and the order usually arrives at the very moment the mode
  * changes. A fresh object on every click, so asking twice works twice.
  */
-const goTo = ref<Diagnostic | null>(null)
+const goTo = ref<{ line: number | null; anchor: Anchor } | null>(null)
 
 function locate(d: Diagnostic) {
   // Nothing to search for — an empty checkbox is a shape, not a text. Only
@@ -334,6 +354,22 @@ function locate(d: Diagnostic) {
   else if (mode.value === 'apercu') mode.value = 'edition'
   goTo.value = { ...d }
 }
+
+const preview = ref<{ reveal: (id: string) => Promise<void> }>()
+
+/**
+ * Goes to a heading of the outline, **in the mode that is open**.
+ *
+ * Unlike a diagnostic, nothing here is to be fixed: reading the plan of a
+ * note and being thrown into an editor for it would be the wrong answer. The
+ * preview scrolls; an editor receives the same order a diagnostic gives it.
+ */
+function goToHeading(e: OutlineEntry) {
+  if (mode.value === 'apercu') return preview.value?.reveal(e.id)
+  goTo.value = { line: e.line, anchor: { kind: 'heading', text: e.text, nth: e.nth } }
+}
+
+defineExpose({ goToHeading })
 
 const apports = computed(() =>
   noteContributions(FEATURES, {
@@ -370,6 +406,18 @@ const apports = computed(() =>
           >
             {{ entity.id }}
           </button>
+          <nav v-if="bookmarks.length" class="mt-2 flex flex-wrap gap-1.5">
+            <button
+              v-for="[ label, target ] in bookmarks"
+              :key="label"
+              type="button"
+              class="rounded-full border border-bordure px-2.5 py-0.5 text-xs text-doux hover:border-forte hover:bg-survol hover:text-texte"
+              :title="target"
+              @click="openBookmark(target)"
+            >
+              ↗ {{ label }}
+            </button>
+          </nav>
         </div>
 
         <div class="flex shrink-0 items-center gap-2">
@@ -604,6 +652,7 @@ const apports = computed(() =>
       />
       <Apercu
         v-else-if="mode === 'apercu'"
+        ref="preview"
         :content="brouillon"
         :index="platform.index"
         :runner="platform.runner"
@@ -617,7 +666,8 @@ const apports = computed(() =>
       />
     </div>
 
-    <section class="mt-8 border-t border-bordure pt-4">
+    <!-- Their place is the right-hand panel; here only when it is folded. -->
+    <section v-if="settings.panneauDroitPlie" class="mt-8 border-t border-bordure pt-4">
       <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-doux">
         {{ t('noteView.backlinks') }}
       </h2>

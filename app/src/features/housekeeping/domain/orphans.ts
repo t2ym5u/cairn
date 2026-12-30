@@ -10,7 +10,7 @@
  * recoverable from the note that no longer mentions it. The list is produced,
  * the decision is the user's.
  */
-import { AUDIO_FOLDER } from '../../../domain/attachments'
+import { AUDIO_FOLDER } from '../../api'
 
 /** Markdown image, Markdown link, and the `asset:` form the preview writes. */
 const REFERENCES = [

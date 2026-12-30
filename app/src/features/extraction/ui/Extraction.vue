@@ -2,11 +2,15 @@
 import { computed, onMounted, ref } from 'vue'
 import { toMarkdown } from '../domain/extraction'
 import { propose, type Draft } from '../domain/entities'
-import type { Entity, Meeting } from '../../../domain/types'
-import type { Extraction, ExtractorPort, ExtractionEngine } from '../../../ports'
-import { useSettings } from '../../../ui/settings-context'
-import { useT } from '../../../ui/i18n-context'
-import { messageOf } from '../../../domain/errors'
+import {
+  type Entity,
+  type Extraction,
+  type ExtractionEngine,
+  type ExtractorPort,
+  type Meeting,
+  messageOf,
+} from '../../api'
+import { useSettings, useT } from '../../ui-api'
 
 const t = useT()
 

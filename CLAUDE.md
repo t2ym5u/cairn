@@ -1,10 +1,10 @@
-# Cairn (dossier `personal-hub/`)
+# Cairn
 
 Application de bureau **locale et mono-utilisateur** pour suivre mes projets, mes
 actions, mes réunions et mes notes — et en sortir des indicateurs.
 
-Le produit s'appelle **Cairn**. Le dossier garde son nom `personal-hub/` : le
-renommer toucherait tous les chemins du dépôt pour un gain cosmétique.
+Le produit s'appelle **Cairn**, comme son dossier et son dépôt depuis le
+2026-12-30 (auparavant `personal-hub/` dans `applications_by_claude`).
 
 La clé du Trousseau reste `personal-hub` : la renommer obligerait à recréer
 l'entrée existante.
@@ -180,10 +180,16 @@ Ce qui est réellement calculable, et utile :
   (ADR-0004), reste à mesurer l'écart de qualité sur de vraies transcriptions.
 - Multi-langue de l'interface : possible, le format de fichier n'y entre pas
   (voir ROADMAP).
-- Faut-il garder Obsidian ouvert en parallèle sur le même coffre, ou l'application
-  devient-elle l'unique point d'entrée ?
+- ~~Obsidian ou Cairn comme point d'entrée~~ : tranché par ADR-0018 — Obsidian,
+  avec Cairn en plugin.
 
 ## Où en est le code
+
+**Bascule en cours vers un plugin Obsidian (ADR-0018).** Le plugin vit dans
+`obsidian/` et lit le domaine directement dans `app/src` via `obsidian/src/core.ts`
+— voir `obsidian/README.md` pour ce qui est porté et ce qui reste. L'application
+Tauri reste utilisable sur le même coffre jusqu'à ce que le dernier module soit
+porté ; tout ce qui suit la décrit.
 
 L'application vit dans `app/`. Voir `app/README.md` pour l'organisation et l'état
 de chaque port.
@@ -390,13 +396,64 @@ Fait :
   **tous** les champs. Les quatre reviennent à qui tient le curseur ; ⌘\ et
   ⌘K restent à la fenêtre, parce qu'aucun éditeur ne les demande et que la
   palette se veut justement depuis une note ;
-- 804 tests.
+- **ouvrir un fichier dans son application native ne marchait pas** : la
+  capacité `opener:allow-open-path` n'avait aucune portée — celle de `$HOME/**`
+  appartient à `fs`, un autre greffon — et les appelants passaient un chemin
+  relatif au coffre, que le système résolvait contre le répertoire du
+  processus. Le chemin sous le titre, « Finder », l'audio d'une réunion, le
+  dépôt d'un sujet : tous échouaient, et sans rien dire, puisque la promesse
+  rejetée n'était lue par personne. `absolutePath()` résout, l'adaptateur s'en
+  sert pour chaque chemin, et `onErrorCaptured` porte l'échec à la bannière ;
+- **`liens:`** sur toute note : libellé → adresse ou chemin, édité dans les
+  propriétés, ouvert en un clic depuis des pastilles sous le titre. Au
+  passage, un champ du modèle écrit sous une forme qu'on ne sait pas lire
+  (`variables:` en liste) n'est plus effacé à la première sauvegarde ;
+- **l'intitulé d'un jalon mesurait dix pixels** : `w-full` l'emportait sur
+  la largeur que chaque ligne se donne, si bien que la date prenait toute la
+  ligne — et la valeur d'une variable comme l'adresse d'un lien aussi ;
+- **panneau de droite** (⌥⌘B) : plan, rétroliens, notes proches. Le plan va
+  au titre dans le mode ouvert, et l'éditeur par blocs défile enfin jusqu'à
+  la cible — les diagnostics posaient la sélection sans faire défiler ;
+- **rattachement en masse** : sélection à la Finder dans la barre latérale
+  (⌘-clic, ⇧-clic, ⌘-clic sur un en-tête), puis un sujet ou une échéance pour
+  toute la sélection. Une réunion reçoit le sujet en plus des siens ; ce qui
+  ne porte pas le champ est compté, pas forcé ; le journal garde la valeur
+  d'avant de chaque note, et l'annulation épargne celles retouchées depuis ;
+- **la recherche sélectionne par critère** : `sans: projet | echeance` dans
+  `Criterion` et les blocs `hub`, deux filtres et des cases à cocher dans la
+  recherche avancée. Une réunion rattachée passait pour « sans sujet » (ses
+  sujets vivent dans `projets`), et les modèles de `_modeles/` sortaient en
+  tête — en rattacher un rattachait toutes les notes créées depuis lui ;
+- le résumé du jour affichait « depuis {jours} jours » : le domaine passe
+  `dayCount`, les catalogues attendaient encore le nom français. Un test
+  confronte désormais chaque message de signal aux paramètres fournis ;
+- ajouter un coffre par le sélecteur passe par `adoptVault`, comme depuis
+  l'accueil : la copie qu'en faisait `addVault` ne journalisait rien et
+  gardait l'historique ← →, qui renvoyait vers l'ancien coffre ;
+- **versions** : un numéro unique dans les trois manifestes (vérifié par un
+  test), `pnpm release` qui date le `CHANGELOG.md`, commite et étiquette, et
+  une fenêtre « Nouveautés » qui lit ce même fichier — une fois après chaque
+  mise à jour, et à la demande depuis les réglages ;
+- **contrat des fonctionnalités** (ADR-0017) : pas de greffons tiers ni de
+  second dépôt, mais un registre complet — blocs de code, fenêtre, réglages
+  déclarés, commandes de palette — et `features/api.ts` / `ui-api.ts` comme
+  seule porte vers le noyau, tenue par `architecture.test.ts`. L'ancienne
+  règle ne voyait pas `'../../hub/domain/hub'` : l'export et les cellules
+  puisaient dans `hub` sans que rien ne le dise ;
+- 867 tests.
 
 Voir `README.md` pour la liste complète des fonctionnalités et `ROADMAP.md`
 pour ce qui reste ouvert.
 
 Excalidraw écarté (ADR-0007 rejetée) : pas de React, les schémas restent ouverts
 dans leur application native.
+
+## Versions
+
+À chaque avancée visible, une entrée sous `## [Non publié]` de `CHANGELOG.md`,
+écrite pour qui se sert de l'application : la fenêtre « Nouveautés » l'affiche
+telle quelle. Le détail technique reste dans le message de commit. Publier :
+`pnpm release patch|minor|major` depuis `app/` (voir `README.md`, « Versions »).
 
 ## Préalable recommandé avant de développer
 

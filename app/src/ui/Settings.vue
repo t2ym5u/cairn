@@ -3,31 +3,25 @@ import {
   DEFAULTS,
   EDITORS,
   TOKENS,
-  LANGUAGES,
   EDITOR_LABEL,
   TOKEN_LABEL,
   NOTE_MODES,
-  ENGINES,
   THEMES,
   CUSTOM,
   POLICES,
-  type Calendar,
   type Token,
   type Settings,
   type FontRole,
-  type LimitMode,
 } from '../domain/settings'
-import type { CadenceUnit } from '../features/review/domain/review'
 import type { Callout } from '../domain/callouts'
-import type { FormatRules } from '../features/formatting/domain/format'
 import { UI_LANGUAGES, type UiLanguage } from '../domain/i18n'
 import type { EmbedderPort, IndexPort, JournalPort } from '../ports'
 import type { Entity } from '../domain/types'
-import Embeddings from '../features/semantic/ui/Embeddings.vue'
-import Journal from '../features/journal/ui/Journal.vue'
 import { useT } from './i18n-context'
-import { ref } from 'vue'
-import { FEATURES } from '../features'
+import { computed, ref } from 'vue'
+import { FEATURES, type SettingsContext } from '../features'
+import SettingField from './SettingField.vue'
+import { VERSION } from './releases'
 
 const t = useT()
 
@@ -39,15 +33,6 @@ const t = useT()
  * Nothing is persisted — a fold is a reading posture, not a preference.
  */
 const deplie = ref(new Set<string>())
-
-/* ------------------------------------------------------------- formatage */
-
-const FORMAT_RULES = Object.keys(DEFAULTS.formatRules) as (keyof FormatRules)[]
-
-const updateFormatRule = (rule: keyof FormatRules, actif: boolean) =>
-  emit('update', {
-    formatRules: { ...props.settings.formatRules, [rule]: actif },
-  })
 
 /* -------------------------------------------------------------- callouts */
 
@@ -64,46 +49,6 @@ const updateCallout = (i: number, patch: Partial<Callout>) =>
 
 const removeCallout = (i: number) =>
   writeCallouts(props.settings.callouts.filter((_, k) => k !== i))
-
-/* ------------------------------------------------------------- variables */
-
-/**
- * Vault-wide values handed to the code cells.
- *
- * A name that is not a valid identifier is dropped on load, so it is also
- * refused here: a variable one cannot name in the code is a trap.
- */
-const VALID_NAME = /^[A-Za-z_$][\w$]*$/
-
-function writeVariables(v: Record<string, string>) {
-  emit('update', { variables: v })
-}
-
-function addVariable() {
-  let name = 'nouvelle'
-  let n = 2
-  while (name in props.settings.variables) name = `nouvelle${n++}`
-  writeVariables({ ...props.settings.variables, [name]: '' })
-}
-
-const updateVariable = (name: string, value: string) =>
-  writeVariables({ ...props.settings.variables, [name]: value })
-
-function renameVariable(depuis: string, vers: string) {
-  const cleaned = vers.trim()
-  if (!VALID_NAME.test(cleaned) || cleaned === depuis) return
-  const v: Record<string, string> = {}
-  // Rebuilt in order: renaming must not move the row.
-  for (const [k, val] of Object.entries(props.settings.variables)) {
-    v[k === depuis ? cleaned : k] = val
-  }
-  writeVariables(v)
-}
-
-function removeVariable(name: string) {
-  const { [name]: _retire, ...remainder } = props.settings.variables
-  writeVariables(remainder)
-}
 
 function toggle(id: string) {
   const s = new Set(deplie.value)
@@ -134,7 +79,18 @@ const emit = defineEmits<{
   update: [patch: Partial<Settings>]
   reset: []
   cancel: [resolve: (reason: string | null) => void]
+  whatsNew: []
 }>()
+
+/** What a feature's custom settings component may be handed. */
+const context = computed<SettingsContext>(() => ({
+  settings: props.settings,
+  entities: props.entities,
+  index: props.index,
+  embedder: props.embedder,
+  journal: props.journal,
+  events: { onCancel: (r: (reason: string | null) => void) => emit('cancel', r) },
+}))
 
 const THEME_LABEL: Record<(typeof THEMES)[number], string> = {
   system: 'theme.system',
@@ -142,14 +98,6 @@ const THEME_LABEL: Record<(typeof THEMES)[number], string> = {
   sombre: 'theme.dark',
   custom: 'theme.custom',
 }
-/** Transcription languages, translated like any other displayed label. */
-const languageLabel = (l: (typeof LANGUAGES)[number]): string =>
-  t(`settings.language.${l}`)
-const ENGINE_LABEL: Record<(typeof ENGINES)[number], string> = {
-  ollama: 'Ollama (local)',
-  claude: 'Claude (API)',
-}
-
 const set = (key: keyof Settings, value: unknown) =>
   emit('update', { [key]: value } as Partial<Settings>)
 
@@ -186,38 +134,6 @@ const removeToken = (token: Token) => {
   emit('update', { palette: remainder })
 }
 
-/* ----------------------------------------------------------- calendriers */
-
-/** An ICS subscription is republished every few minutes at best. */
-const INTERVALS = [
-  { minutes: 0, label: 'settings.never' },
-  { minutes: 5, label: 'settings.every5min' },
-  { minutes: 15, label: 'settings.everyQuarterHour' },
-  { minutes: 60, label: 'settings.everyHour' },
-  { minutes: 480, label: 'settings.twiceADay' },
-]
-
-let counter = 0
-const freeId = () => `cal-${Date.now().toString(36)}-${counter++}`
-
-const addCalendar = () =>
-  emit('update', {
-    calendriers: [
-      ...props.settings.calendriers,
-      { id: freeId(), name: 'Nouveau calendrier', url: '', active: true },
-    ],
-  })
-
-const updateCalendar = (id: string, patch: Partial<Calendar>) =>
-  emit('update', {
-    calendriers: props.settings.calendriers.map((c) =>
-      c.id === id ? { ...c, ...patch } : c,
-    ),
-  })
-
-const removeCalendar = (id: string) =>
-  emit('update', { calendriers: props.settings.calendriers.filter((c) => c.id !== id) })
-
 const field =
   'rounded-md border border-forte bg-transparent px-2 py-1 text-sm outline-none focus:border-focus'
 </script>
@@ -230,8 +146,18 @@ const field =
   -->
   <div class="mx-auto max-w-3xl px-8 py-6">
     <div>
-      <header class="mb-4">
+      <header class="mb-4 flex items-baseline gap-3">
         <h1 class="text-xl font-semibold">{{ t('settings.settings') }}</h1>
+        <span class="ml-auto text-xs text-faible">
+          {{ t('settings.version', { version: VERSION }) }}
+        </span>
+        <button
+          type="button"
+          class="text-xs text-lien hover:underline"
+          @click="emit('whatsNew')"
+        >
+          {{ t('whatsNew.open') }}
+        </button>
       </header>
 
       <!-- ====================================================== apparence -->
@@ -482,10 +408,9 @@ const field =
 
       <!-- ======================================================== features -->
       <!--
-        One feature per block, folded by default: the header and the toggle
-        come from the registry, and only the feature's own settings stay
-        written here. The manifest carries no settings schema yet — the day it
-        does, this `v-if` by id disappears.
+        One feature per block, folded by default: the header, the toggle and
+        the feature's own settings all come from its manifest (ADR-0017). The
+        page names no feature.
       -->
       <section class="mb-5 rounded-lg border border-bordure p-4">
         <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-doux">
@@ -534,478 +459,14 @@ const field =
               {{ t('settings.permissions') }} <code>{{ f.permissions.join(', ') }}</code>
             </p>
 
-            <template v-if="f.id === 'formatting'">
-              <div class="mt-3 border-t border-bordure pt-3">
-                <p class="mb-2 text-xs text-doux">
-                  {{ t('formatting.formatOnSaveHint') }}
-                </p>
-
-                <label
-                  v-for="r in FORMAT_RULES"
-                  :key="r"
-                  class="mb-1 flex cursor-pointer items-center justify-between gap-4 text-sm"
-                >
-                  <span class="min-w-0">{{ t(`formatting.${r}`) }}</span>
-                  <input
-                    type="checkbox"
-                    class="shrink-0"
-                    :checked="settings.formatRules[r]"
-                    @change="
-                      updateFormatRule(r, ($event.target as HTMLInputElement).checked)
-                    "
-                  >
-                </label>
-
-                <label
-                  class="mt-3 flex cursor-pointer items-start justify-between gap-4 border-t border-bordure pt-3"
-                >
-                  <span class="min-w-0">
-                    <span class="block text-sm">{{ t('formatting.lintNotes') }}</span>
-                    <span class="block text-xs text-doux">
-                      {{ t('formatting.lintNotesHint') }}
-                    </span>
-                  </span>
-                  <input
-                    type="checkbox"
-                    class="mt-1 shrink-0"
-                    :checked="settings.lintNotes"
-                    @change="
-                      set('lintNotes', ($event.target as HTMLInputElement).checked)
-                    "
-                  >
-                </label>
-              </div>
+            <template v-for="(x, i) in f.settings ?? []" :key="i">
+              <SettingField
+                v-if="!x.when || x.when(settings)"
+                :field="x"
+                :context="context"
+                @update="(patch) => emit('update', patch)"
+              />
             </template>
-
-            <template v-if="f.id === 'review'">
-              <div class="mt-3 space-y-3 border-t border-bordure pt-3">
-                <div class="flex items-start justify-between gap-4">
-                  <div class="min-w-0">
-                    <label for="review-limit-setting" class="text-sm">{{
-                      t('review.limit.setting')
-                    }}</label>
-                    <p class="text-xs text-doux">{{ t('review.limit.settingHint') }}</p>
-                  </div>
-                  <input
-                    id="review-limit-setting"
-                    type="number"
-                    min="1"
-                    max="100"
-                    :class="`${field} w-20 shrink-0`"
-                    :value="settings.projectLimit"
-                    @change="
-                      set(
-                        'projectLimit',
-                        Number(($event.target as HTMLInputElement).value),
-                      )
-                    "
-                  >
-                </div>
-
-                <div class="flex items-start justify-between gap-4">
-                  <div class="min-w-0">
-                    <label for="review-limit-mode" class="text-sm">{{
-                      t('review.limit.mode')
-                    }}</label>
-                    <p class="text-xs text-doux">{{ t('review.limit.modeHint') }}</p>
-                  </div>
-                  <select
-                    id="review-limit-mode"
-                    :class="`${field} shrink-0`"
-                    :value="settings.projectLimitMode"
-                    @change="
-                      set(
-                        'projectLimitMode',
-                        ($event.target as HTMLSelectElement).value as LimitMode,
-                      )
-                    "
-                  >
-                    <option value="block">{{ t('review.limit.modeBlock') }}</option>
-                    <option value="warn">{{ t('review.limit.modeWarn') }}</option>
-                  </select>
-                </div>
-
-                <div class="flex items-center justify-between gap-4">
-                  <label for="review-limit-cadence" class="text-sm">{{
-                    t('review.limit.cadence')
-                  }}</label>
-                  <div class="flex items-center gap-2">
-                    <input
-                      id="review-limit-cadence"
-                      type="number"
-                      min="1"
-                      max="90"
-                      :class="`${field} w-20`"
-                      :value="settings.cadenceRevue"
-                      @change="
-                        set(
-                          'cadenceRevue',
-                          Number(($event.target as HTMLInputElement).value),
-                        )
-                      "
-                    >
-                    <select
-                      :class="`${field} shrink-0`"
-                      :value="settings.cadenceRevueUnite"
-                      :title="t('review.limit.unitHint')"
-                      @change="
-                        set(
-                          'cadenceRevueUnite',
-                          ($event.target as HTMLSelectElement).value as CadenceUnit,
-                        )
-                      "
-                    >
-                      <option value="calendar">{{ t('review.limit.days') }}</option>
-                      <option value="working">{{ t('review.limit.workingDays') }}</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-            </template>
-
-            <template v-if="f.id === 'cells'">
-              <div class="mt-3 border-t border-bordure pt-3">
-                <label for="settings-variables" class="block text-sm">{{
-                  t('settings.variables')
-                }}</label>
-                <p class="mb-2 text-xs text-doux">{{ t('settings.variablesHint') }}</p>
-
-                <div
-                  v-for="(v, name) in settings.variables"
-                  :key="name"
-                  class="mb-1 flex gap-2"
-                >
-                  <input
-                    id="settings-variables"
-                    type="text"
-                    :value="name"
-                    :class="`${field} w-40 font-mono text-xs`"
-                    @change="
-                      renameVariable(
-                        String(name),
-                        ($event.target as HTMLInputElement).value,
-                      )
-                    "
-                  >
-                  <input
-                    type="text"
-                    :value="v"
-                    :class="`${field} min-w-0 flex-1 font-mono text-xs`"
-                    @change="
-                      updateVariable(
-                        String(name),
-                        ($event.target as HTMLInputElement).value,
-                      )
-                    "
-                  >
-                  <button
-                    type="button"
-                    class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
-                    :title="t('settings.remove')"
-                    @click="removeVariable(String(name))"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-                  @click="addVariable"
-                >
-                  {{ t('settings.addVariable') }}
-                </button>
-              </div>
-            </template>
-
-            <template v-if="f.id === 'transcription'">
-              <div class="mt-3 border-t border-bordure pt-3">
-                <div class="mb-2 flex items-center justify-between gap-4">
-                  <label for="settings-language" class="text-sm">{{
-                    t('settings.language')
-                  }}</label>
-                  <select
-                    id="settings-language"
-                    :class="field"
-                    :value="settings.langueTranscription"
-                    @change="
-                      set(
-                        'langueTranscription',
-                        ($event.target as HTMLSelectElement).value,
-                      )
-                    "
-                  >
-                    <option v-for="l in LANGUAGES" :key="l" :value="l">
-                      {{ languageLabel(l) }}
-                    </option>
-                  </select>
-                </div>
-                <label for="settings-whisperModel" class="mb-1 block text-sm">{{
-                  t('settings.whisperModel')
-                }}</label>
-                <input
-                  id="settings-whisperModel"
-                  type="text"
-                  :class="`${field} w-full font-mono text-xs`"
-                  :value="settings.modeleWhisper"
-                  :placeholder="t('settings.whisperPathSample')"
-                  @change="
-                    set('modeleWhisper', ($event.target as HTMLInputElement).value)
-                  "
-                >
-                <p class="mt-1 text-xs text-doux">
-                  Vide : <code>~/.cache/whisper/ggml-tiny.bin</code>
-                </p>
-              </div>
-
-              <div class="mt-3 border-t border-bordure pt-3">
-                <label class="flex cursor-pointer items-start justify-between gap-4">
-                  <span class="min-w-0">
-                    <span class="block text-sm">{{
-                      t('settings.identifySpeakers')
-                    }}</span>
-                    <!-- v-html : message du catalogue : notre texte -->
-                    <span
-                      class="block text-xs text-doux"
-                      v-html="t('settings.diarisationExplication')"
-                    />
-                  </span>
-                  <input
-                    type="checkbox"
-                    class="mt-1 shrink-0"
-                    :checked="settings.diarisation"
-                    @change="
-                      set('diarisation', ($event.target as HTMLInputElement).checked)
-                    "
-                  >
-                </label>
-
-                <div v-if="settings.diarisation" class="mt-2 space-y-2">
-                  <div>
-                    <label
-                      for="settings-segmentationModel"
-                      class="block text-xs text-doux"
-                      >{{
-                        t('settings.segmentationModel')
-                      }}</label
-                    >
-                    <input
-                      id="settings-segmentationModel"
-                      type="text"
-                      :class="`${field} w-full font-mono text-xs`"
-                      :value="settings.modeleSegmentation"
-                      :placeholder="t('settings.segmentationPathSample')"
-                      @change="
-                        set(
-                          'modeleSegmentation',
-                          ($event.target as HTMLInputElement).value,
-                        )
-                      "
-                    >
-                  </div>
-                  <div>
-                    <label
-                      for="settings-embeddingModel"
-                      class="block text-xs text-doux"
-                      >{{
-                        t('settings.embeddingModel')
-                      }}</label
-                    >
-                    <input
-                      id="settings-embeddingModel"
-                      type="text"
-                      :class="`${field} w-full font-mono text-xs`"
-                      :value="settings.modeleEmpreinte"
-                      :placeholder="t('settings.embeddingPathSample')"
-                      @change="
-                        set('modeleEmpreinte', ($event.target as HTMLInputElement).value)
-                      "
-                    >
-                  </div>
-                </div>
-              </div>
-            </template>
-
-            <template v-if="f.id === 'extraction'">
-              <div class="mt-3 border-t border-bordure pt-3">
-                <div class="mb-2 flex items-center justify-between gap-4">
-                  <label for="settings-defaultEngine" class="text-sm">{{
-                    t('settings.defaultEngine')
-                  }}</label>
-                  <select
-                    id="settings-defaultEngine"
-                    :class="field"
-                    :value="settings.moteurExtraction"
-                    @change="
-                      set('moteurExtraction', ($event.target as HTMLSelectElement).value)
-                    "
-                  >
-                    <option v-for="m in ENGINES" :key="m" :value="m">
-                      {{ ENGINE_LABEL[m] }}
-                    </option>
-                  </select>
-                </div>
-                <div class="flex items-center justify-between gap-4">
-                  <label for="settings-ollamaModel" class="text-sm">{{
-                    t('settings.ollamaModel')
-                  }}</label>
-                  <input
-                    id="settings-ollamaModel"
-                    type="text"
-                    :class="`${field} w-44 font-mono text-xs`"
-                    :value="settings.ollamaModel"
-                    @change="
-                      set('ollamaModel', ($event.target as HTMLInputElement).value)
-                    "
-                  >
-                </div>
-                <!-- v-html : message du catalogue : notre texte, jamais une saisie -->
-                <p class="mt-2 text-xs text-doux" v-html="t('settings.claudeApiKey')" />
-              </div>
-            </template>
-
-            <template v-if="f.id === 'quick-capture'">
-              <div
-                v-if="settings.captureRapide"
-                class="mt-3 flex items-center justify-between gap-4 border-t border-bordure pt-3"
-              >
-                <div>
-                  <label for="settings-shortcut" class="text-sm">{{
-                    t('settings.shortcut')
-                  }}</label>
-                  <p class="text-xs text-doux">
-                    {{ t('settings.shortcutHint') }} <code>Alt+Space</code>.
-                  </p>
-                </div>
-                <input
-                  id="settings-shortcut"
-                  type="text"
-                  :class="`${field} w-56 font-mono text-xs`"
-                  :value="settings.raccourciCapture"
-                  @change="
-                    set('raccourciCapture', ($event.target as HTMLInputElement).value)
-                  "
-                >
-              </div>
-            </template>
-
-            <template v-if="f.id === 'calendar'">
-              <p class="mb-3 text-xs text-doux">
-                {{ t('settings.calendarUrlHint') }}
-              </p>
-
-              <div v-for="c in settings.calendriers" :key="c.id" class="mb-2">
-                <div class="mb-1 flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    :checked="c.active"
-                    :title="t(c.active ? 'settings.shown' : 'settings.hidden')"
-                    @change="
-                      updateCalendar(c.id, {
-                        active: ($event.target as HTMLInputElement).checked,
-                      })
-                    "
-                  >
-                  <input
-                    type="text"
-                    :value="c.name"
-                    :placeholder="t('settings.name')"
-                    :class="`${field} min-w-0 flex-1`"
-                    @change="
-                      updateCalendar(c.id, {
-                        name: ($event.target as HTMLInputElement).value,
-                      })
-                    "
-                  >
-                  <button
-                    type="button"
-                    class="rounded px-1.5 py-1 text-xs text-erreur hover:bg-erreur-fond"
-                    :title="t('settings.remove')"
-                    @click="removeCalendar(c.id)"
-                  >
-                    ✕
-                  </button>
-                </div>
-                <input
-                  type="url"
-                  :value="c.url"
-                  :placeholder="t('settings.calendarUrlSample')"
-                  :class="`${field} w-full font-mono text-xs`"
-                  @change="
-                    updateCalendar(c.id, {
-                      url: ($event.target as HTMLInputElement).value,
-                    })
-                  "
-                >
-              </div>
-
-              <button
-                type="button"
-                class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-                @click="addCalendar"
-              >
-                {{ t('settings.addCalendar') }}
-              </button>
-
-              <label
-                class="mt-3 flex items-center gap-2 border-t border-bordure pt-3 text-sm"
-              >
-                <span class="flex-1">{{ t('settings.refreshAutomatically') }}</span>
-                <select
-                  :value="settings.calendrierMinutes"
-                  :class="field"
-                  @change="
-                    set(
-                      'calendrierMinutes',
-                      Number(($event.target as HTMLSelectElement).value),
-                    )
-                  "
-                >
-                  <option v-for="o in INTERVALS" :key="o.minutes" :value="o.minutes">
-                    {{ t(o.label) }}
-                  </option>
-                </select>
-              </label>
-              <p class="mt-1 text-xs text-doux">
-                {{ t('settings.refreshOnFocus') }}
-              </p>
-            </template>
-          </div>
-        </div>
-
-        <!-- Semantic search -->
-        <div class="mb-2 rounded-lg border border-bordure p-3">
-          <label class="flex cursor-pointer items-start justify-between gap-4">
-            <span class="min-w-0">
-              <span class="block text-sm font-medium">{{
-                t('settings.semanticSearch')
-              }}</span>
-              <span class="block text-xs text-doux">
-                {{ t('semantic.description') }}
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              class="mt-1 shrink-0"
-              :checked="settings.rechercheSemantique"
-              @change="
-                set('rechercheSemantique', ($event.target as HTMLInputElement).checked)
-              "
-            >
-          </label>
-
-          <div v-if="settings.rechercheSemantique">
-            <label for="semantic-model" class="mt-3 mb-1 block text-sm">{{
-              t('semantic.model')
-            }}</label>
-            <input
-              id="semantic-model"
-              type="text"
-              :class="`${field} w-full font-mono text-xs`"
-              :value="settings.modeleEmbedding"
-              @change="set('modeleEmbedding', ($event.target as HTMLInputElement).value)"
-            >
-            <Embeddings :entities="entities" :index="index" :embedder="embedder" />
           </div>
         </div>
 
@@ -1115,12 +576,6 @@ const field =
             >
             <span class="text-sm text-doux">{{ t('settings.days') }}</span>
           </div>
-        </div>
-        <div class="mt-4">
-          <Journal
-            :journal="journal"
-            @cancel="(r: (x: string | null) => void) => emit('cancel', r)"
-          />
         </div>
       </section>
 

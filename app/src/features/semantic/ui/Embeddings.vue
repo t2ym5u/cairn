@@ -7,10 +7,8 @@
  * a hostage situation.
  */
 import { computed, onMounted, ref } from 'vue'
-import { messageOf } from '../../../domain/errors'
-import type { Entity } from '../../../domain/types'
-import type { EmbedderPort, IndexPort } from '../../../ports'
-import { useT } from '../../../ui/i18n-context'
+import { type EmbedderPort, type Entity, type IndexPort, messageOf } from '../../api'
+import { useT } from '../../ui-api'
 import { textToIndex } from '../domain/embedding'
 import { toEmbed, state, batches, type Store } from '../domain/indexing'
 

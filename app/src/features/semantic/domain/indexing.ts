@@ -6,7 +6,7 @@
  * operation in this product that takes minutes rather than milliseconds, and
  * an operation that long has to be interruptible and has to say where it is.
  */
-import type { Entity } from '../../../domain/types'
+import type { Entity } from '../../api'
 import { toReindex } from './embedding'
 
 export interface IndexingState {

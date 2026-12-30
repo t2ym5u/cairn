@@ -6,7 +6,7 @@
  * output file: that is what allows following progress while the transcription
  * is still running.
  */
-import type { Segment } from '../../../ports'
+import type { Segment } from '../../api'
 
 const LIGNE =
   /^\[(\d{2}):(\d{2}):(\d{2})\.(\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})\.(\d{3})\]\s*(.*)$/

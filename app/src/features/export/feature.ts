@@ -1,4 +1,4 @@
-import type { Feature } from '../types'
+import type { Feature } from '../api'
 import en from './i18n/en'
 import fr from './i18n/fr'
 

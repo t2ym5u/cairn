@@ -1,81 +1,42 @@
 import { describe, expect, it } from 'vitest'
-import { toEntity } from '../../../domain/frontmatter'
-import type { Entity } from '../../../domain/types'
-import { resolveBlocks } from './resolve'
+import type { IndexPort } from '../../../ports'
+import { type PaperFence, resolveBlocks } from './resolve'
 
-const n = (id: string, front: string): Entity =>
-  toEntity(id, `---\n${front}\n---\n`, '2026-01-01')
+const index = {} as IndexPort
 
-const actions = [
-  n('a.md', 'type: action\ntitre: Relancer\nstatut: a-faire\necheance: 2026-03-01'),
-  n('b.md', 'type: action\ntitre: Relire\nstatut: en-cours'),
-]
-
-const resolver = {
-  chercher: async () => actions.map((entity) => ({ entity })),
-  agreger: async () => [
-    { key: 'a-faire', value: 1 },
-    { key: 'en-cours', value: 1 },
-  ],
+/** A feature's paper form, as the host hands it over. */
+const shout: PaperFence = {
+  claims: (info) => info === 'shout',
+  toPaper: async (source) => {
+    if (source.includes('!')) throw new Error('illisible')
+    return `**${source.trim().toUpperCase()}**\n`
+  },
 }
 
-const BLOC = ['```hub', 'titre: Actions', 'vue: table', 'types: [action]', '```'].join(
-  '\n',
-)
+const BLOC = '```shout\nbonjour\n```'
 
 describe('resolveBlocks', () => {
-  it('replaces the query with its result, as a Markdown table', async () => {
-    const out = await resolveBlocks(`avant\n\n${BLOC}\n\naprès\n`, resolver)
-    expect(out).toContain('**Actions**')
-    expect(out).toContain('| titre | statut | echeance |')
-    expect(out).toContain('| Relancer | a-faire | 2026-03-01 |')
-    // A missing value shows, rather than leaving a gaping cell.
-    expect(out).toContain('| Relire | en-cours | — |')
-  })
-
-  it('keeps what surrounds the block', async () => {
-    const out = await resolveBlocks(`avant\n\n${BLOC}\n\naprès\n`, resolver)
-    expect(out.startsWith('avant')).toBe(true)
-    expect(out.trimEnd().endsWith('après')).toBe(true)
-  })
-
-  it('returns a list for an aggregate: two columns read better that way', async () => {
-    const agrege = [
-      '```hub',
-      'vue: barres',
-      'types: [action]',
-      'grouperPar: statut',
-      '```',
-    ].join('\n')
-    const out = await resolveBlocks(agrege, resolver)
-    expect(out).toContain('- a-faire : 1')
-    expect(out).toContain('- en-cours : 1')
+  it('replaces a claimed fence by its paper form, and keeps what surrounds it', async () => {
+    const out = await resolveBlocks(`avant\n\n${BLOC}\n\naprès\n`, [shout], index)
+    expect(out).toBe('avant\n\n**BONJOUR**\n\n\naprès\n')
   })
 
   /**
    * A document that silently loses a table its author expected is worse than
    * a document where the error is visible.
    */
-  it('leaves an unreadable block as it stands, rather than spiriting it away', async () => {
-    const casing = '```hub\nvue: inexistante\n```'
-    expect(await resolveBlocks(casing, resolver)).toBe(casing)
+  it('leaves a block that fails as it stands, rather than spiriting it away', async () => {
+    const casse = '```shout\nnon!\n```'
+    expect(await resolveBlocks(casse, [shout], index)).toBe(casse)
   })
 
-  it('does not touch a note with no block', async () => {
-    const md = '# Titre\n\ndu texte\n'
-    expect(await resolveBlocks(md, resolver)).toBe(md)
+  it('leaves a fence nobody claims, and a note with no fence', async () => {
+    const md = '# Titre\n\n```ts\nx\n```\n'
+    expect(await resolveBlocks(md, [shout], index)).toBe(md)
   })
 
   it('handles several blocks in the same note', async () => {
-    const out = await resolveBlocks(`${BLOC}\n\ntexte\n\n${BLOC}\n`, resolver)
-    expect(out.match(/\*\*Actions\*\*/g)).toHaveLength(2)
-  })
-
-  it('escapes a pipe, which would break the table', async () => {
-    const withBar = {
-      ...resolver,
-      chercher: async () => [{ entity: n('x.md', 'type: action\ntitre: "a | b"') }],
-    }
-    expect(await resolveBlocks(BLOC, withBar)).toContain('a \\| b')
+    const out = await resolveBlocks(`${BLOC}\n\ntexte\n\n${BLOC}\n`, [shout], index)
+    expect(out.match(/BONJOUR/g)).toHaveLength(2)
   })
 })

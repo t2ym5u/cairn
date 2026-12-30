@@ -10,9 +10,8 @@
  * away to settle one loses the thread, and the thread is the value.
  */
 import { computed, ref } from 'vue'
-import type { Entity, Project } from '../../../domain/types'
-import { isProject } from '../../../domain/types'
-import { useT } from '../../../ui/i18n-context'
+import { type Entity, isProject, type Project } from '../../api'
+import { useT } from '../../ui-api'
 import { toSettle, review, type Step } from '../domain/review'
 
 const props = defineProps<{

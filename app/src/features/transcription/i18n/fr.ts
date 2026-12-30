@@ -5,7 +5,7 @@
  * strings the way it carries its domain and its adapters. Removing it takes
  * them with it; no core file keeps a trace.
  */
-import type { Messages } from '../../../domain/i18n'
+import type { Messages } from '../../api'
 
 const fr: Messages = {
   'transcription.german': 'allemand',

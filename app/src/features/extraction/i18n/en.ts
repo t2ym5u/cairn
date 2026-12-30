@@ -1,7 +1,7 @@
 /**
  * Messages for « extraction », in English. A missing key falls back on `fr.ts`.
  */
-import type { Messages } from '../../../domain/i18n'
+import type { Messages } from '../../api'
 
 const en: Messages = {
   'extraction.actionsAndDecisions': 'Actions and decisions',

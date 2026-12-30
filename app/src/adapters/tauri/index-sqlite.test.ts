@@ -13,6 +13,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { toEntity } from '../../domain/frontmatter'
 import type { Entity } from '../../domain/types'
+import { lacks } from '../../domain/bulk'
 
 /* ------------------------------- `plugin-sql` au-dessus de `node:sqlite` */
 
@@ -146,6 +147,45 @@ describe('filtres', () => {
   })
 })
 
+describe('sans:', () => {
+  const vault = [
+    note('a.md', 'type: action\ntitre: A'),
+    note('b.md', 'type: action\ntitre: B\nprojet: p.md\necheance: 2026-11-01'),
+    note('n.md', 'type: note\ntitre: N'),
+    note('r.md', 'type: reunion\ntitre: R\nprojets:\n  - p.md'),
+    note('s.md', 'type: reunion\ntitre: S'),
+    note('p.md', 'type: projet\ntitre: P'),
+    note('m.md', 'type: personne\ntitre: M'),
+    note('_modeles/cr.md', 'type: note\ntitre: Compte rendu'),
+  ]
+  const ids = async (sans: ('projet' | 'echeance')[]) =>
+    (await (await index(vault)).chercher({ sans })).map((r) => r.entity.id).sort()
+
+  /**
+   * A meeting keeps its subjects in `projets`, a list the `projet` column
+   * never holds: read from the column alone, every attached meeting counted
+   * as unattached.
+   */
+  it('finds what could carry a subject and does not', async () => {
+    expect(await ids(['projet'])).toEqual(['a.md', 'n.md', 's.md'])
+  })
+
+  it('finds what could carry a due date and does not', async () => {
+    expect(await ids(['echeance'])).toEqual(['a.md', 'p.md'])
+  })
+
+  it('says what lacks() says, which the in-memory index uses', async () => {
+    for (const f of ['projet', 'echeance'] as const) {
+      expect(await ids([f])).toEqual(
+        vault
+          .filter((e) => lacks(e, f))
+          .map((e) => e.id)
+          .sort(),
+      )
+    }
+  })
+})
+
 describe('backlinks', () => {
   it('finds who points at a note, in both spellings of the link', async () => {
     const i = await index([
@@ -239,6 +279,27 @@ describe('embeddings', () => {
     const r = await i.chercherSemantique(v(1, 0))
     expect(r.map((x) => x.entity.id)).toEqual(['proche.md'])
     expect(r[0].score).toBeGreaterThan(0.9)
+  })
+
+  it('finds the notes closest to a note, from its stored vector', async () => {
+    const i = await index([
+      note('ici.md', 'type: note\ntitre: Ici'),
+      note('proche.md', 'type: note\ntitre: Proche'),
+      note('loin.md', 'type: note\ntitre: Loin'),
+    ])
+    await i.majEmbedding('ici.md', v(1, 0), 'm', '2026-03-01')
+    await i.majEmbedding('proche.md', v(1, 0.1), 'm', '2026-03-01')
+    await i.majEmbedding('loin.md', v(-1, 0), 'm', '2026-03-01')
+
+    // The note itself is not its own neighbour, and the far one is below the threshold.
+    expect((await i.proches('ici.md'))?.map((x) => x.entity.id)).toEqual(['proche.md'])
+  })
+
+  it('tells a note without a vector from a note without neighbours', async () => {
+    const i = await index([note('a.md', 'type: note\ntitre: A')])
+    expect(await i.proches('a.md')).toBeNull()
+    await i.majEmbedding('a.md', v(1, 0), 'm', '2026-03-01')
+    expect(await i.proches('a.md')).toEqual([])
   })
 
   it('refuses rather than returning empty when nothing is indexed', async () => {

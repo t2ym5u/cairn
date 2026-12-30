@@ -5,6 +5,7 @@
  * a missing feature has to be visible.
  */
 import type { Entity } from '../../domain/types'
+import { lacks } from '../../domain/bulk'
 import type {
   CalendarPort,
   CapturePort,
@@ -54,6 +55,7 @@ class MockIndex implements IndexPort {
     if (criterion.types?.length) r = r.filter((e) => criterion.types!.includes(e.type))
     if (criterion.project)
       r = r.filter((e) => (e as { project?: string }).project === criterion.project)
+    for (const field of criterion.sans ?? []) r = r.filter((e) => lacks(e, field))
     if (criterion.tags?.length)
       r = r.filter((e) => criterion.tags!.some((t) => e.tags.includes(t)))
     if (q) {
@@ -124,6 +126,19 @@ class MockIndex implements IndexPort {
       [...this.vectors].map(([id, v]) => ({ id, vecteur: v.vecteur })),
       limite,
     )
+    return this.#hits(neighbours)
+  }
+
+  async proches(id: string, limite = 5): Promise<SearchHit[] | null> {
+    const own = this.vectors.get(id)
+    if (!own) return null
+    const others = [...this.vectors]
+      .filter(([other]) => other !== id)
+      .map(([other, v]) => ({ id: other, vecteur: v.vecteur }))
+    return this.#hits(nearest(own.vecteur, others, limite))
+  }
+
+  #hits(neighbours: { id: string; score: number }[]): SearchHit[] {
     const out: SearchHit[] = []
     for (const v of neighbours) {
       const entity = this.#entities.find((e) => e.id === v.id)

@@ -94,6 +94,16 @@ export interface Sort {
  * The only way into the data (ADR-0006). Declarative and serialisable: no SQL
  * is ever exposed, neither to query blocks nor to code cells.
  */
+/**
+ * Fields a criterion can ask to be empty — `sans:` in a block.
+ *
+ * Two, not every field: these are the ones whose absence is a signal (the
+ * catch-all, the scatter) and whose emptiness has one meaning. An empty
+ * `statut` is a parse default, not a fact about the note.
+ */
+export const EMPTY_FIELDS = ['projet', 'echeance'] as const
+export type EmptyField = (typeof EMPTY_FIELDS)[number]
+
 export interface Criterion {
   /** Full-text search over title, body and tags. */
   text?: string
@@ -103,6 +113,11 @@ export interface Criterion {
   context?: string
   statuts?: string[]
   tags?: string[]
+  /**
+   * Fields that must be empty, on the kinds of note that carry them: `projet`
+   * leaves out people and subjects, which have no subject to lack.
+   */
+  sans?: EmptyField[]
   /** Inclusive lower bound on a date field. */
   depuis?: { field: QueryField; value: string }
   /** Inclusive upper bound on a date field. */
@@ -157,6 +172,14 @@ export interface IndexPort {
   agreger(criterion: AggregateCriterion): Promise<Group[]>
   /** Semantic search: embeddings as BLOBs, cosine similarity in TypeScript (ADR-0005). */
   chercherSemantique(vecteur: Float32Array, limite?: number): Promise<SearchHit[]>
+  /**
+   * The notes closest to `id`, from the vector already stored for it — no
+   * call to the embedder, so it can run every time a note opens.
+   *
+   * `null` when the note has no vector yet: « nothing is close » and « nothing
+   * was computed » are two answers, and only the second is fixed by a click.
+   */
+  proches(id: string, limite?: number): Promise<SearchHit[] | null>
   /** Stores a note's vector. Replaces the previous one. */
   majEmbedding(
     id: string,

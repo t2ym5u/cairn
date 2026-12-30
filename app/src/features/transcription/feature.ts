@@ -1,5 +1,4 @@
-import { isMeeting } from '../../domain/types'
-import type { Feature } from '../types'
+import { type Feature, isMeeting, LANGUAGES } from '../api'
 import fr from './i18n/fr'
 import en from './i18n/en'
 import Transcription from './ui/Transcription.vue'
@@ -10,6 +9,46 @@ export const transcription: Feature = {
   description: 'transcription.description',
   reglage: 'transcription',
   permissions: ['shell:allow-execute', 'fs:allow-write-file'],
+  settings: [
+    {
+      kind: 'choice',
+      key: 'langueTranscription',
+      label: 'settings.language',
+      options: LANGUAGES.map((l) => ({ value: l, label: `settings.language.${l}` })),
+    },
+    {
+      kind: 'text',
+      key: 'modeleWhisper',
+      label: 'settings.whisperModel',
+      placeholder: 'settings.whisperPathSample',
+      hint: 'settings.whisperDefault',
+      hintHtml: true,
+      wide: true,
+    },
+    {
+      kind: 'toggle',
+      key: 'diarisation',
+      label: 'settings.identifySpeakers',
+      hint: 'settings.diarisationExplication',
+      hintHtml: true,
+    },
+    {
+      kind: 'text',
+      key: 'modeleSegmentation',
+      label: 'settings.segmentationModel',
+      placeholder: 'settings.segmentationPathSample',
+      wide: true,
+      when: (r) => r.diarisation,
+    },
+    {
+      kind: 'text',
+      key: 'modeleEmpreinte',
+      label: 'settings.embeddingModel',
+      placeholder: 'settings.embeddingPathSample',
+      wide: true,
+      when: (r) => r.diarisation,
+    },
+  ],
   note: {
     component: Transcription,
     // Only a meeting that actually carries audio, and only in preview: the

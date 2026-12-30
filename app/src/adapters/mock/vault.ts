@@ -28,6 +28,9 @@ cree: ${days(14)}
 modifie: ${days(0)}
 tags: [outil, perso]
 depot: ~/Projets/github/applications_by_claude
+liens:
+  Tauri v2: https://v2.tauri.app
+  CodeMirror: https://codemirror.net
 jalons:
   - titre: Couche de ports
     echeance: ${days(5)}

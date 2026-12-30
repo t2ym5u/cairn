@@ -10,7 +10,7 @@
  * Diagnostics carry a **translation key**, never a sentence: the domain learns
  * no language (ADR-0012).
  */
-import { extractLinks } from '../../../domain/frontmatter'
+import { extractLinks } from '../../api'
 
 export type Severity = 'alerte' | 'information'
 

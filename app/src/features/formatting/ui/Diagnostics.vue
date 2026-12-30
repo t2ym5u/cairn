@@ -13,7 +13,7 @@
  * gesture replaces it.
  */
 import { computed, ref } from 'vue'
-import { useT } from '../../../ui/i18n-context'
+import { useT } from '../../ui-api'
 import type { Diagnostic } from '../domain/lint'
 
 const props = defineProps<{

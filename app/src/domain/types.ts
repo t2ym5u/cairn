@@ -62,6 +62,11 @@ export interface Base {
    */
   variables?: Record<string, unknown>
   /**
+   * Labelled addresses and paths, opened by the system — `liens:` on disk.
+   * See `bookmarks.ts`; `links` is taken by the wikilinks.
+   */
+  bookmarks?: Record<string, string>
+  /**
    * Frontmatter keys Cairn knows nothing about, kept verbatim.
    *
    * The vault is not ours (ADR-0001). A note may carry fields from Obsidian,

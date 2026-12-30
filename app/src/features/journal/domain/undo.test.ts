@@ -164,3 +164,27 @@ describe('undoing an undo', () => {
     expect(isRefusal(r) && r.reason).toBe('irreversible')
   })
 })
+
+describe('a bulk gesture', () => {
+  const op: Operation = {
+    kind: 'bulk-set',
+    field: 'project',
+    to: 'projets/ors.md',
+    changes: [
+      { id: 'a.md', before: null, after: 'projets/ors.md' },
+      { id: 'b.md', before: 'projets/old.md', after: 'projets/ors.md' },
+    ],
+  }
+
+  it('puts back what each note held, on the notes still there', () => {
+    expect(repair(e(op), except('a.md'))).toEqual({
+      kind: 'restaurer',
+      field: 'project',
+      changes: [op.changes[1]],
+    })
+  })
+
+  it('refuses when none of them is left', () => {
+    expect(repair(e(op), rien)).toEqual({ reason: 'stale', op })
+  })
+})

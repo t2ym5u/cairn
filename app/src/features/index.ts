@@ -48,5 +48,17 @@ export const FEATURES: Feature[] = [
   semantic,
 ]
 
-export { enabled, noteContributions } from './types'
-export type { NoteContribution, NoteContext, Feature } from './types'
+export { enabled, noteContributions, fenceParsers, paperFences } from './types'
+export type {
+  NoteContribution,
+  NoteContext,
+  Feature,
+  FenceContext,
+  FenceContribution,
+  WindowContribution,
+  SettingField,
+  SettingOption,
+  SettingsContext,
+  Command,
+  CommandContext,
+} from './types'

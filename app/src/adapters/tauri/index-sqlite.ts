@@ -357,8 +357,34 @@ export class SqliteIndex implements IndexPort {
       rows.map((r) => ({ id: r.id, vecteur: toVector(r.vecteur) })),
       limite,
     )
-    if (!neighbours.length) return []
+    return this.#hits(db, neighbours)
+  }
 
+  async proches(id: string, limite = 5): Promise<SearchHit[] | null> {
+    const db = await this.#base()
+    const own = await db.select<{ vecteur: number[] }[]>(
+      'SELECT vecteur FROM embeddings WHERE id = $1',
+      [id],
+    )
+    if (!own.length) return null
+    const rows = await db.select<{ id: string; vecteur: number[] }[]>(
+      'SELECT id, vecteur FROM embeddings WHERE id <> $1',
+      [id],
+    )
+    const neighbours = nearest(
+      toVector(own[0].vecteur),
+      rows.map((r) => ({ id: r.id, vecteur: toVector(r.vecteur) })),
+      limite,
+    )
+    return this.#hits(db, neighbours)
+  }
+
+  /** Neighbours to entities, in the score's order: `IN` does not preserve it. */
+  async #hits(
+    db: Database,
+    neighbours: { id: string; score: number }[],
+  ): Promise<SearchHit[]> {
+    if (!neighbours.length) return []
     const gaps = neighbours.map((_, i) => `$${i + 1}`).join(', ')
     const notes = await db.select<{ id: string; data: string }[]>(
       `SELECT id, donnees AS data FROM entites WHERE id IN (${gaps})`,
@@ -366,8 +392,7 @@ export class SqliteIndex implements IndexPort {
     )
     const par = new Map(notes.map((n) => [n.id, JSON.parse(n.data) as Entity]))
 
-    // And a note gone from the index meanwhile is skipped, not returned empty.
-    // note disparue de l'index entre-temps est ignorée plutôt que rendue isEmpty.
+    // A note gone from the index meanwhile is skipped, not returned empty.
     const out: SearchHit[] = []
     for (const v of neighbours) {
       const entity = par.get(v.id)

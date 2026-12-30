@@ -9,6 +9,8 @@ import { useSettings } from './settings-context'
 import { useDismiss } from './dismiss'
 import { useT } from './i18n-context'
 import { messageOf } from '../domain/errors'
+import type { BulkField } from '../domain/bulk'
+import BulkBar from './BulkBar.vue'
 
 const t = useT()
 const settings = useSettings()
@@ -18,6 +20,8 @@ const props = defineProps<{
   index: IndexPort
   selected?: string
   viewActive?: MainView
+  /** Sets a field on many notes; resolves to whether it went through. */
+  bulkSet: (ids: string[], field: BulkField, value: string) => Promise<boolean>
 }>()
 const emit = defineEmits<{
   choose: [id: string]
@@ -234,6 +238,86 @@ async function reveal(id: string) {
 
 defineExpose({ reveal })
 
+/* ------------------------------------------------------------- selection */
+
+/**
+ * Notes picked for a bulk gesture, apart from the one that is open.
+ *
+ * The gestures are the Finder's: ⌘-click adds or removes a row, ⇧-click
+ * takes the run from the last ⌘-clicked row, ⌘-click on a heading takes the
+ * whole group. A plain click still opens, and lets go of the selection — it
+ * is the gesture that says « I am done picking ».
+ */
+const picked = ref(new Set<string>())
+const anchor = ref<string>()
+
+/** The rows on screen, in order: what a ⇧-click runs across. */
+const visibleIds = computed(() =>
+  results.value
+    ? results.value.map((e) => e.id)
+    : groupes.value.flatMap((g) =>
+        replies.value.has(g.key) ? [] : g.entities.map((e) => e.id),
+      ),
+)
+
+function pick(ids: string[], on: boolean) {
+  const s = new Set(picked.value)
+  for (const id of ids) {
+    if (on) s.add(id)
+    else s.delete(id)
+  }
+  picked.value = s
+}
+
+function clearPicked() {
+  picked.value = new Set()
+  anchor.value = undefined
+}
+
+function onRow(e: MouseEvent, id: string) {
+  if (e.metaKey || e.ctrlKey) {
+    pick([id], !picked.value.has(id))
+    anchor.value = id
+    return
+  }
+  const from = anchor.value ?? props.selected
+  if (e.shiftKey && from) {
+    const list = visibleIds.value
+    const [i, j] = [list.indexOf(from), list.indexOf(id)]
+    if (i >= 0 && j >= 0) {
+      pick(list.slice(Math.min(i, j), Math.max(i, j) + 1), true)
+      anchor.value ??= from
+      return
+    }
+  }
+  clearPicked()
+  emit('choose', id)
+}
+
+/**
+ * A heading's notes: by type, its section; by folder, everything **below**
+ * it, subfolders included — an import lands as a tree, and it is the tree one
+ * wants to attach. The root holds only the loose notes, or ⌘-clicking it
+ * would take the whole vault.
+ */
+const members = (g: Group): string[] =>
+  view.value === 'type' || g.key === '/'
+    ? g.entities.map((e) => e.id)
+    : props.entities.filter((e) => e.id.startsWith(`${g.key}/`)).map((e) => e.id)
+
+function onHeading(e: MouseEvent, g: Group) {
+  if (e.metaKey || e.ctrlKey) {
+    const ids = members(g)
+    pick(ids, !ids.every((id) => picked.value.has(id)))
+    return
+  }
+  toggle(g.key)
+}
+
+/** Picked outranks open: it is the state one is in the middle of building. */
+const rowClass = (id: string) =>
+  picked.value.has(id) ? 'bg-actif' : id === props.selected ? 'bg-survol' : ''
+
 const toggle = (key: string) => {
   const s = new Set(replies.value)
   if (s.has(key)) s.delete(key)
@@ -247,6 +331,7 @@ const toggle = (key: string) => {
     ref="aside"
     class="relative flex h-full shrink-0 flex-col border-r border-bordure bg-surface"
     :style="{ width }"
+    @keydown.esc="clearPicked"
   >
     <div class="border-b border-bordure p-3">
       <div class="mb-1 flex items-center gap-1">
@@ -383,8 +468,9 @@ const toggle = (key: string) => {
           v-for="e in results"
           :key="e.id"
           class="block w-full truncate rounded px-2 py-1 text-left text-sm hover:bg-survol"
-          :class="e.id === selected ? 'bg-survol' : ''"
-          @click="emit('choose', e.id)"
+          :class="rowClass(e.id)"
+          :aria-pressed="picked.size ? picked.has(e.id) : undefined"
+          @click="onRow($event, e.id)"
         >
           {{ e.title }}
           <span class="ml-1 text-xs text-faible">{{ e.type }}</span>
@@ -397,7 +483,8 @@ const toggle = (key: string) => {
             type="button"
             class="flex w-full items-center gap-1 rounded px-2 py-1 text-left text-xs font-semibold text-doux hover:bg-survol"
             :style="{ paddingLeft: `${0.5 + (g.depth ?? 0) * 0.75}rem` }"
-            @click="toggle(g.key)"
+            :title="t('bulk.hint')"
+            @click="onHeading($event, g)"
           >
             <span class="inline-block w-3 shrink-0">{{
               replies.has(g.key) ? '›' : '⌄'
@@ -414,8 +501,9 @@ const toggle = (key: string) => {
             :data-id="e.id"
             class="flex w-full items-baseline gap-2 rounded py-1 pr-2 text-left text-sm hover:bg-survol"
             :style="{ paddingLeft: `${1.5 + (g.depth ?? 0) * 0.75}rem` }"
-            :class="e.id === selected ? 'bg-survol' : ''"
-            @click="emit('choose', e.id)"
+            :class="rowClass(e.id)"
+            :aria-pressed="picked.size ? picked.has(e.id) : undefined"
+            @click="onRow($event, e.id)"
           >
             <span class="min-w-0 flex-1 truncate">{{ e.title }}</span>
             <span
@@ -429,6 +517,20 @@ const toggle = (key: string) => {
         </section>
       </template>
     </nav>
+
+    <!--
+      The gestures for a selection. At the foot of the panel, where the eye
+      already is after picking; and only while something is picked, so the
+      panel is unchanged for anyone who never ⌘-clicks.
+    -->
+    <BulkBar
+      v-if="picked.size"
+      class="border-t border-bordure"
+      :ids="[...picked]"
+      :entities="entities"
+      :bulk-set="bulkSet"
+      @clear="clearPicked"
+    />
     <!--
       The edge is the handle. A button and not a bare `div`: the gesture has a
       keyboard equivalent — the arrows move it a step at a time — and the panel

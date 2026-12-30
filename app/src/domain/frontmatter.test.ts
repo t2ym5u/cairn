@@ -52,6 +52,15 @@ Le corps.
     expect(keys(toFile(e))).toContain('attente_de')
   })
 
+  it('keeps a field it owns but could not read', () => {
+    // `variables` is ours, but not as a list. Counting it known by its name
+    // left the typed side empty and the value with nowhere to go: the first
+    // save erased it.
+    const e = read('---\ntype: note\nvariables:\n  - a\n  - b\n---\n')
+    expect(e.variables).toBeUndefined()
+    expect(split(toFile(e)).data.variables).toEqual(['a', 'b'])
+  })
+
   it('carries nothing when the note has only known fields', () => {
     expect(read('---\ntype: note\ntitre: T\n---\n').extra).toBeUndefined()
   })

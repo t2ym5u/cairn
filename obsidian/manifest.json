@@ -1,0 +1,10 @@
+{
+  "id": "cairn",
+  "name": "Cairn",
+  "version": "0.1.0",
+  "minAppVersion": "1.10.0",
+  "description": "Entités typées, réunions transcrites en local, actions et décisions extraites, cellules exécutables. Les sujets en trop se voient.",
+  "author": "t2ym5u",
+  "authorUrl": "https://github.com/t2ym5u",
+  "isDesktopOnly": true
+}

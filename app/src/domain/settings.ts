@@ -121,6 +121,8 @@ export interface Settings {
 
   // Interface state, persisted so it survives a restart
   sidebarPliee: boolean
+  /** Whether the note's right-hand panel — outline, backlinks, related notes — is folded. */
+  panneauDroitPlie: boolean
   /** Whether the list of views at the top of the sidebar is folded away. */
   sidebarViewsFolded: boolean
   /**
@@ -244,6 +246,11 @@ export interface Settings {
   /** ISO day of the last review. Empty while there has never been one. */
   derniereRevue: string
   /**
+   * The version the « What's new » window was last closed on. Empty until
+   * it has been: the window then opens once, on whatever is running.
+   */
+  lastSeenVersion: string
+  /**
    * Values handed to every code cell of the vault, as `vars`.
    *
    * In the settings rather than in a note, so they stay out of Git — but
@@ -273,6 +280,7 @@ export const DEFAULTS: Settings = {
   policesPerso: { interface: '', notes: '', code: '' },
 
   sidebarPliee: false,
+  panneauDroitPlie: false,
   sidebarViewsFolded: false,
   sidebarViewsHidden: [],
 
@@ -315,6 +323,7 @@ export const DEFAULTS: Settings = {
   cadenceRevueUnite: 'calendar',
   seuilInbox: 3,
   derniereRevue: '',
+  lastSeenVersion: '',
   variables: {},
 }
 
@@ -412,6 +421,7 @@ export function normalise(raw: unknown): Settings {
     ),
 
     sidebarPliee: boolean(o.sidebarPliee, DEFAULTS.sidebarPliee),
+    panneauDroitPlie: boolean(o.panneauDroitPlie, DEFAULTS.panneauDroitPlie),
     sidebarViewsFolded: boolean(o.sidebarViewsFolded, DEFAULTS.sidebarViewsFolded),
     sidebarViewsHidden: hiddenViews(o.sidebarViewsHidden),
 
@@ -473,6 +483,7 @@ export function normalise(raw: unknown): Settings {
     ),
     seuilInbox: integer(o.seuilInbox, DEFAULTS.seuilInbox, 1, 90),
     derniereRevue: typeof o.derniereRevue === 'string' ? o.derniereRevue : '',
+    lastSeenVersion: typeof o.lastSeenVersion === 'string' ? o.lastSeenVersion : '',
     variables: variables(o.variables),
   }
 }

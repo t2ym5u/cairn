@@ -12,9 +12,13 @@ import { fetch as fetchTauri } from '@tauri-apps/plugin-http'
 import { Command } from '@tauri-apps/plugin-shell'
 import { z } from 'zod'
 import { INSTRUCTION, normalise, ExtractionSchema } from '../domain/extraction'
-import { load } from '../../../domain/settings'
-import type { Extraction, ExtractorPort, ExtractionEngine } from '../../../ports'
-import { DisplayableError } from '../../../domain/errors'
+import {
+  DisplayableError,
+  type Extraction,
+  type ExtractionEngine,
+  type ExtractorPort,
+  load,
+} from '../../api'
 
 const OLLAMA = 'http://localhost:11434'
 const KEYCHAIN_SERVICE = 'personal-hub'

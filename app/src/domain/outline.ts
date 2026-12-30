@@ -146,3 +146,74 @@ export const headingOf = (s: NoteSection): string => s.header.replace(TITRE, '$2
 /** Every foldable section. The preamble has no heading to click. */
 export const foldable = (sections: NoteSection[]): NoteSection[] =>
   sections.filter((s) => s.level > 0)
+
+/* ---------------------------------------------------------------- the plan */
+
+/** One heading of the note, as the right-hand panel lists it. */
+export interface OutlineEntry {
+  /** The section's id, so the preview can unfold and scroll to it. */
+  id: string
+  level: number
+  /** What one reads: the heading stripped of its inline Markdown. */
+  text: string
+  /** Rank among the headings with the same text, as `Anchor` counts it. */
+  nth: number
+  /** 0-based line of the heading, for the source editor. */
+  line: number
+}
+
+/**
+ * A heading as the block editor holds it: inline marks gone.
+ *
+ * `findAnchor` compares against ProseMirror's `textContent`, where `**plan**`
+ * is `plan` and `[[cible|alias]]` is `alias`. Matching on the raw line would
+ * miss every heading that carries a mark — so the plan names headings the way
+ * the editor it jumps into does.
+ */
+export const plainHeading = (raw: string): string =>
+  raw
+    .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
+    .replace(/\[\[([^\]]+)\]\]/g, '$1')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/(\*\*|__|==|~~|`)/g, '')
+    .replace(/(^|\W)[*_](\S(?:.*?\S)?)[*_](?=\W|$)/g, '$1$2')
+    .trim()
+
+/** The note's headings, in order. */
+export function outlineOf(markdown: string): OutlineEntry[] {
+  const seen = new Map<string, number>()
+  return splitSections(markdown)
+    .filter((s) => s.level > 0)
+    .map((s) => {
+      const text = plainHeading(headingOf(s))
+      const key = text.toLowerCase()
+      const nth = seen.get(key) ?? 0
+      seen.set(key, nth + 1)
+      return { id: s.id, level: s.level, text, nth, line: s.ligneDebut - 1 }
+    })
+}
+
+/**
+ * The folds that hide a section: every folded ancestor above it.
+ *
+ * Going to a heading the reader folded away must show it, but only it —
+ * unfolding the whole note would undo every other fold for one click. The
+ * section's own fold is left alone: its heading stays visible either way.
+ */
+export function foldsHiding(
+  sections: NoteSection[],
+  id: string,
+  folded: ReadonlySet<string>,
+): string[] {
+  const at = sections.findIndex((s) => s.id === id)
+  if (at < 0) return []
+  const out: string[] = []
+  let level = sections[at].level
+  for (let i = at - 1; i >= 0 && level > 1; i--) {
+    const s = sections[i]
+    if (s.level === 0 || s.level >= level) continue
+    if (folded.has(s.id)) out.push(s.id)
+    level = s.level
+  }
+  return out
+}

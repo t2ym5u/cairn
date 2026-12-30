@@ -11,7 +11,7 @@
  * already there, and would break the day a panel moves. A standalone document
  * is both simpler and exactly what is wanted — a printed note has no sidebar.
  */
-import { render } from '../../../domain/render'
+import { render } from '../../api'
 import type { ExportDocument } from './document'
 
 /**

@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { isAggregate } from '../../hub/domain/hub'
+import {
+  type IndexPort,
+  isAggregate,
+  messageOf,
+  type QueryOutput,
+  type RunnerPort,
+} from '../../api'
+import { useT } from '../../ui-api'
 import { readEmitted } from '../domain/emitted'
 import { mergeVariables, preamble, type Variables } from '../domain/preamble'
-import type { Cell } from '../../../domain/render'
-import type { IndexPort, RunnerPort, QueryOutput } from '../../../ports'
-import { useT } from '../../../ui/i18n-context'
-import { messageOf } from '../../../domain/errors'
+import type { Cell } from '../domain/cell'
 
 const t = useT()
 

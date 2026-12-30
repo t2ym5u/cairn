@@ -1,4 +1,5 @@
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml'
+import { readBookmarks } from './bookmarks'
 import { TYPES, type Entity, type EntityType } from './types'
 
 /**
@@ -37,6 +38,7 @@ const TO_DISK: Record<string, string> = {
   summary: 'compteRendu',
   context: 'contexte',
   choice: 'choix',
+  bookmarks: 'liens',
 }
 
 const TO_CODE: Record<string, string> = Object.fromEntries(
@@ -151,13 +153,21 @@ export function toEntity(id: string, raw: string, when: string | Timestamps): En
   return { ...typed, extra: unknownKeys(disk, typed) } as Entity
 }
 
-/** Disk keys no field of the built entity accounts for, in their own spelling. */
+/**
+ * Disk keys no field of the built entity accounts for, in their own spelling.
+ *
+ * A field the model owns but could not read — `liens:` written as a list,
+ * `variables:` as anything but a mapping — counts as unknown too. Calling it
+ * known because its name is would drop its value on the first save: the
+ * typed side is empty, so nothing writes it back.
+ */
 function unknownKeys(
   disk: Record<string, unknown>,
   typed: Entity,
 ): Record<string, unknown> | undefined {
   const known = new Set<string>()
-  for (const k of Object.keys(typed)) {
+  for (const [k, v] of Object.entries(typed)) {
+    if (v === undefined && disk[TO_DISK[k] ?? k] != null) continue
     known.add(k)
     known.add(TO_DISK[k] ?? k)
   }
@@ -193,6 +203,7 @@ function build(
       !Array.isArray(d.variables)
         ? (d.variables as Record<string, unknown>)
         : undefined,
+    bookmarks: readBookmarks(d.bookmarks),
   }
 
   switch (type) {
@@ -259,8 +270,13 @@ export function toFile(e: Entity): string {
     disk.jalons = disk.jalons.map((j) => translate(j, MILESTONE_TO_DISK))
   }
   // The fields we own win: an entity edited in Cairn is the authority on them.
-  // Everything else is given back exactly as it was read.
-  return recompose({ ...extra, ...disk }, content)
+  // Everything else is given back exactly as it was read. An absent field is
+  // no authority: spread as `undefined`, it would erase the value `extra`
+  // kept because the model could not read it.
+  const owned = Object.fromEntries(
+    Object.entries(disk).filter(([, v]) => v !== undefined),
+  )
+  return recompose({ ...extra, ...owned }, content)
 }
 
 const fileName = (path: string): string =>

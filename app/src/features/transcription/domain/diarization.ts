@@ -11,7 +11,7 @@
  * has to fetch. It stays optional for the same reason: a vault with no models
  * installed must transcribe exactly as before.
  */
-import type { Segment } from '../../../ports'
+import type { Segment } from '../../api'
 
 /** A stretch of audio attributed to one speaker. */
 export interface SpeakerTurn {

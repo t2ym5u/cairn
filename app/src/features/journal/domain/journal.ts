@@ -12,6 +12,7 @@
  * application's data directory, never in the vault — it is a record *about* the
  * notes, not one of them.
  */
+import type { BulkField, Change } from '../../api'
 
 /**
  * What an operation has to carry.
@@ -40,6 +41,11 @@ export type Operation =
    */
   | { kind: 'area-set'; from: string; to: string; notes: string[] }
   | { kind: 'extract'; meeting: string; created: string[] }
+  /**
+   * One field set on a selection — a subject, a due date. Each change keeps
+   * its `before`, because the notes did not all hold the same thing.
+   */
+  | { kind: 'bulk-set'; field: BulkField; to: string; changes: Change[] }
   | { kind: 'vault'; path: string }
   /**
    * An undo, recorded like anything else.
@@ -89,6 +95,13 @@ export function describeOperation(op: Operation): string {
       return op.to
         ? `Domaine « ${op.from} » devenu « ${op.to} » dans ${notes(op.notes.length)}`
         : `Domaine « ${op.from} » retiré de ${notes(op.notes.length)}`
+    case 'bulk-set': {
+      const n = notes(op.changes.length)
+      if (op.field === 'due') {
+        return op.to ? `Échéance ${op.to} posée sur ${n}` : `Échéance retirée de ${n}`
+      }
+      return op.to ? `Sujet « ${name(op.to)} » posé sur ${n}` : `Sujet retiré de ${n}`
+    }
     case 'extract': {
       const n = op.created.length
       return `${n} entité${n > 1 ? 's' : ''} créée${n > 1 ? 's' : ''} depuis « ${name(
@@ -106,7 +119,8 @@ export function describeOperation(op: Operation): string {
 export const touchesSeveralNotes = (op: Operation): boolean =>
   ('links' in op && op.links.length > 0) ||
   ('notes' in op && op.notes.length > 0) ||
-  (op.kind === 'extract' && op.created.length > 0)
+  (op.kind === 'extract' && op.created.length > 0) ||
+  (op.kind === 'bulk-set' && op.changes.length > 0)
 
 /* -------------------------------------------------------- serialisation */
 

@@ -1,18 +1,16 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import {
   splitSections,
   foldable,
   visibleSections,
   headingOf,
+  foldsHiding,
   type NoteSection,
 } from '../domain/outline'
 import { splitRender } from '../domain/render'
 import type { IndexPort, RunnerPort } from '../ports'
-import HubBlock from '../features/hub/ui/HubBlock.vue'
-import BlocMermaid from '../features/diagrams/ui/MermaidBlock.vue'
-import CelluleCode from '../features/cells/ui/CodeCell.vue'
-import type { Variables } from '../features/cells/domain/preamble'
+import { FEATURES, fenceParsers, type FenceContribution } from '../features'
 import { clickIntent, leavesTheVault } from '../domain/preview-click'
 import { useT } from './i18n-context'
 import { useSettings } from './settings-context'
@@ -52,11 +50,22 @@ const foldedIds = ref(new Set<string>())
 
 const visibles = computed(() => visibleSections(sections.value, foldedIds.value))
 
+/**
+ * The fences the features switched on claim. The preview names none of them
+ * (ADR-0017): a fence whose feature is off is claimed by nobody and renders
+ * as code, as it stands — rather than hiding.
+ */
+const parsers = computed(() => fenceParsers(FEATURES, settings.value))
+
+const contributions = new Map(
+  FEATURES.filter((f) => f.fence).map((f) => [f.id, f.fence as FenceContribution]),
+)
+
 const renderedOnes = computed(() =>
   sections.value.map((s) => ({
     section: s,
     titre: s.header ? splitRender(s.header, props.base) : [],
-    segments: splitRender(s.corps, props.base),
+    segments: splitRender(s.corps, props.base, parsers.value),
   })),
 )
 
@@ -82,6 +91,30 @@ function toggleAll() {
 
 const labelOf = (s: NoteSection) => headingOf(s)
 
+const root = ref<HTMLElement>()
+
+/**
+ * Brings a section into view, unfolding only what hides it.
+ *
+ * Called by the outline. Scrolling to an element that a fold has taken out of
+ * the document would do nothing, and silently — so the folded ancestors open
+ * first, and the scroll waits for them to render.
+ */
+async function reveal(id: string) {
+  const hiding = foldsHiding(sections.value, id, foldedIds.value)
+  if (hiding.length) {
+    const s = new Set(foldedIds.value)
+    for (const h of hiding) s.delete(h)
+    foldedIds.value = s
+    await nextTick()
+  }
+  root.value
+    ?.querySelector(`[data-section-id="${id}"]`)
+    ?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+}
+
+defineExpose({ reveal })
+
 /**
  * What the note's cells have computed so far.
  *
@@ -95,14 +128,52 @@ const labelOf = (s: NoteSection) => headingOf(s)
  * would be a gesture made on its own, which is precisely what this product
  * does not do.
  */
-const computedVars = ref<Variables>({})
+const computedVars = ref<Record<string, unknown>>({})
 
-const keepComputed = (values: Variables) => {
+const keepComputed = (values: Record<string, unknown>) => {
   computedVars.value = { ...computedVars.value, ...values }
 }
 
-/** A disabled feature renders the block as it stands, rather than hiding it. */
-const raw = (text: string) => text
+/**
+ * The component and props of one fence. `offsetBy` shifts a position the
+ * block reports — a cell's output — back to the whole note.
+ */
+function fenceView(feature: string, data: unknown, source: string, offsetBy: number) {
+  const f = contributions.get(feature)!
+  return {
+    component: f.component,
+    props: f.props({
+      data,
+      source,
+      index: props.index,
+      runner: props.runner,
+      variables: {
+        vault: props.vaultVariables,
+        note: props.noteVariables,
+        run: computedVars.value,
+      },
+      events: {
+        onChoose: (id: string) => emit('choose', id),
+        onOutput: (end: number, text: string) => emit('output', end + offsetBy, text),
+        onVariables: keepComputed,
+      },
+    }),
+  }
+}
+
+/**
+ * Apart from `renderedOnes` so that a cell handing on a value redraws the
+ * blocks, not the whole note's Markdown.
+ */
+const fenceViews = computed(() =>
+  renderedOnes.value.map((r) =>
+    r.segments.map((s) =>
+      s.genre === 'fence'
+        ? fenceView(s.feature, s.data, s.source, r.section.offsetBy)
+        : null,
+    ),
+  ),
+)
 
 /** Absolute line of a checkbox: its own, plus the offset of the section it sits in. */
 function absoluteLine(box: HTMLElement): number {
@@ -172,7 +243,7 @@ function onClick(e: MouseEvent) {
   -->
   <!-- biome-ignore lint/a11y/noStaticElementInteractions: delegation, see above -->
   <!-- biome-ignore lint/a11y/useKeyWithClickEvents: delegation, see above -->
-  <div @click="onClick">
+  <div ref="root" @click="onClick">
     <div
       v-if="foldable(sections).length || Object.keys(computedVars).length"
       class="mb-2 flex items-center justify-end gap-2"
@@ -202,7 +273,11 @@ function onClick(e: MouseEvent) {
     </div>
 
     <template v-for="(r, k) in renderedOnes" :key="r.section.id">
-      <div v-if="visibles[k]" :data-section-line="r.section.ligneDebut">
+      <div
+        v-if="visibles[k]"
+        :data-section-id="r.section.id"
+        :data-section-line="r.section.ligneDebut"
+      >
         <!-- The heading, clickable across its full width. -->
         <div v-if="r.section.level" class="group flex items-baseline gap-1">
           <button
@@ -241,38 +316,10 @@ function onClick(e: MouseEvent) {
           <template v-for="(s, i) in r.segments" :key="i">
             <!-- v-html: markdown-it, html disabled -->
             <div v-if="s.genre === 'markdown'" class="prose-note" v-html="s.html" />
-            <pre
-              v-else-if="s.genre === 'hub' && !settings.blocsHub"
-              class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
-            >{{ raw(JSON.stringify(s.block.criterion, null, 2)) }}</pre>
-            <HubBlock
-              v-else-if="s.genre === 'hub'"
-              :block="s.block"
-              :index="index"
-              @choose="emit('choose', $event)"
-            />
-            <BlocMermaid
-              v-else-if="s.genre === 'mermaid' && settings.diagrammes"
-              :source="s.source"
-            />
-            <pre
-              v-else-if="s.genre === 'mermaid'"
-              class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
-            >{{ s.source.trim() }}</pre>
-            <pre
-              v-else-if="s.genre === 'cellule' && !settings.cells"
-              class="my-4 overflow-x-auto rounded-lg bg-survol p-3 font-mono text-xs"
-            >{{ s.cell.code.trim() }}</pre>
-            <CelluleCode
-              v-else-if="s.genre === 'cellule'"
-              :cell="s.cell"
-              :runner="runner"
-              :index="index"
-              :vault-variables="vaultVariables"
-              :note-variables="noteVariables"
-              :run-variables="computedVars"
-              @variables="keepComputed"
-              @output="(end, text) => emit('output', end + r.section.offsetBy, text)"
+            <component
+              :is="fenceViews[k][i]!.component"
+              v-else-if="s.genre === 'fence'"
+              v-bind="fenceViews[k][i]!.props"
             />
             <div
               v-else

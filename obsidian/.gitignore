@@ -1,0 +1,9 @@
+node_modules/
+main.js
+# Plugins in the starter vault are built or downloaded by install.mjs;
+# only their settings are versioned.
+coffre-demarrage/.obsidian/plugins/*/main.js
+coffre-demarrage/.obsidian/plugins/*/manifest.json
+coffre-demarrage/.obsidian/plugins/*/styles.css
+coffre-demarrage/.obsidian/plugins/cairn/data.json
+coffre-demarrage/.obsidian/workspace*.json

@@ -6,7 +6,7 @@
  */
 import { Window } from '@tauri-apps/api/window'
 import { register, unregister } from '@tauri-apps/plugin-global-shortcut'
-import type { CapturePort } from '../../../ports'
+import type { CapturePort } from '../../api'
 
 export class CaptureShortcut implements CapturePort {
   #actuel?: string

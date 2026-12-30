@@ -3,6 +3,7 @@ import {
   computed,
   nextTick,
   onBeforeUnmount,
+  onErrorCaptured,
   onMounted,
   ref,
   shallowRef,
@@ -16,7 +17,7 @@ import {
   needsRefresh,
   type CalendarEvent,
 } from './features/calendar/domain/calendar'
-import { actionBody, type Draft } from './features/extraction/domain/entities'
+import { type Draft, fromDrafts } from './features/extraction/domain/entities'
 import { attachmentPath, attachmentMarkdown } from './domain/attachments'
 import { applyTemplate, templates as survey, blockTemplates } from './domain/templates'
 import { demoVault } from './domain/demo'
@@ -44,6 +45,7 @@ import GestionTags from './ui/TagManager.vue'
 import Domaines from './ui/Areas.vue'
 import ReglagesPanneau from './ui/Settings.vue'
 import NoteVue from './ui/NoteView.vue'
+import NotePanel from './ui/NotePanel.vue'
 import logo from './assets/cairn.svg?raw'
 import Agenda from './ui/Agenda.vue'
 import Coffres from './ui/Vaults.vue'
@@ -56,7 +58,12 @@ import Recherche from './ui/Search.vue'
 import Onglets from './ui/Tabs.vue'
 import Sidebar from './ui/Sidebar.vue'
 import Palette from './ui/Palette.vue'
-import type { MainView } from './domain/views'
+import WhatsNew from './ui/WhatsNew.vue'
+import { type CommandContext, enabled, FEATURES, paperFences } from './features'
+import type { RunnableCommand } from './domain/palette'
+import { RELEASES, VERSION } from './ui/releases'
+import { shouldAnnounce } from './domain/changelog'
+import { MAIN_VIEWS, type MainView } from './domain/views'
 import {
   at,
   back,
@@ -75,6 +82,7 @@ import { useT } from './ui/i18n-context'
 import { bcp47Tag, resolveLocale, translator } from './domain/i18n'
 import { catalogue } from './i18n'
 import { toEntity, toFile } from './domain/frontmatter'
+import { plan, revert, type BulkField } from './domain/bulk'
 import { formatMarkdown } from './features/formatting/domain/format'
 import fr from './i18n/fr'
 import { messageOf } from './domain/errors'
@@ -206,6 +214,10 @@ function navigate(v: MainView) {
   record({ kind: 'view', view: v })
 }
 const sidebar = ref<InstanceType<typeof Sidebar>>()
+const noteView = ref<InstanceType<typeof NoteVue>>()
+
+const toggleRightPanel = () =>
+  updateSettings({ panneauDroitPlie: !settings.value.panneauDroitPlie })
 
 /**
  * Reveals the current note in the tree. Unfolds the sidebar when needed —
@@ -223,6 +235,16 @@ async function revealCurrent() {
 const report = (e: unknown) => {
   error.value = messageOf(e, t)
 }
+
+/*
+ * A click handler that returns a rejected promise lands here — Vue hands it to
+ * the nearest ancestor. Without this, opening a file that could not be opened
+ * did nothing at all, and said nothing either. Not stopped: the console keeps
+ * its trace.
+ */
+onErrorCaptured((e) => {
+  report(e)
+})
 
 /** Full re-read of the vault. Reserved for opening one: it is expensive. */
 async function reload() {
@@ -289,39 +311,41 @@ async function openVault(id: string) {
   try {
     await platform.value!.vault.open(vault.path)
     await platform.value!.index.utiliser(vault.id)
-    updateSettings({ coffreActif: vault.id })
-    openIds.value = []
-    active.value = undefined
-    activeArea.value = ''
-    // Another vault, another trail: its places name notes that are not here.
-    trail.value = start({ kind: 'view', view: mainView.value })
-    await reload()
+    await enterVault(vault.id)
   } catch (e) {
     report(e)
   }
 }
 
-/** Adds a vault through the native folder picker, then opens it. */
+/**
+ * Adds a vault through the native folder picker, then opens it.
+ *
+ * Through `adoptVault`, like a vault opened from the welcome screen. This
+ * used to be a copy of it, and the copy had drifted: no line in the log, and
+ * the trail kept — « back » right after adding a vault named a note of the
+ * previous one.
+ */
 async function addVault() {
   try {
     const path = await platform.value!.vault.open()
-    if (!path) return
-    const knownOne = settings.value.vaults.find((c) => c.path === path)
-    const vault = knownOne ?? {
-      id: `c${Date.now().toString(36)}`,
-      name: path.split('/').pop() || 'Vault',
-      path,
-    }
-    if (!knownOne) updateSettings({ vaults: [...settings.value.vaults, vault] })
-    await platform.value!.index.utiliser(vault.id)
-    updateSettings({ coffreActif: vault.id })
-    openIds.value = []
-    active.value = undefined
-    activeArea.value = ''
-    await reload()
+    if (path) await adoptVault(path)
   } catch (e) {
     report(e)
   }
+}
+
+/**
+ * What every way into a vault resets, once the index points at it: the tabs,
+ * the domain filter, and the trail — another vault's places name notes that
+ * are not here.
+ */
+async function enterVault(id: string) {
+  updateSettings({ coffreActif: id })
+  openIds.value = []
+  active.value = undefined
+  activeArea.value = ''
+  trail.value = start({ kind: 'view', view: mainView.value })
+  await reload()
 }
 
 /**
@@ -499,8 +523,83 @@ async function onRecorded(path: string) {
   }
 }
 
-/** Whether « Aller à » is open. ⌘K from anywhere, Escape to leave. */
-const paletteOpen = ref(false)
+/**
+ * « Aller à », or `null` while closed: what the field starts with — empty for
+ * the notes, `>` for the commands. ⌘K and ⇧⌘P from anywhere, Escape to leave.
+ */
+const paletteOpen = ref<string | null>(null)
+const togglePalette = (start: string) =>
+  (paletteOpen.value = paletteOpen.value === null ? start : null)
+
+/** The verbs a feature's command may use — few, and all of them the host's. */
+const commandContext = (): CommandContext => ({
+  platform: platform.value!,
+  settings: settings.value,
+  note: currentNote.value,
+  openView: navigate,
+  updateSettings,
+  rewrite: (note, content) => save({ ...note, content }),
+  undo: undoLast,
+  notify: (key, params) => (message.value = i18n.value.t(key, params)),
+})
+
+/**
+ * The palette's commands: the application's own, then each feature's, then a
+ * switch per feature that has one — generated from the registry, so a new
+ * feature is reachable from the keyboard without this list changing.
+ */
+const paletteCommands = computed<RunnableCommand[]>(() => {
+  const t = i18n.value.t
+  const c = commandContext()
+  const out: RunnableCommand[] = [
+    ...MAIN_VIEWS.map((v) => ({
+      id: `goto:${v.key}`,
+      text: t('command.goto', { view: t(v.label) }),
+      run: () => navigate(v.key),
+    })),
+    { id: 'settings', text: t('command.settings'), run: () => navigate('reglages') },
+    {
+      id: 'whatsNew',
+      text: t('command.whatsNew'),
+      run: () => (whatsNewSince.value = ''),
+    },
+    {
+      id: 'sidebar',
+      text: t('command.toggleSidebar'),
+      run: () => updateSettings({ sidebarPliee: !settings.value.sidebarPliee }),
+    },
+    { id: 'rightPanel', text: t('command.toggleRightPanel'), run: toggleRightPanel },
+  ]
+  if (active.value) {
+    out.push({
+      id: 'reveal',
+      text: t('command.revealNote'),
+      run: () => void revealCurrent(),
+    })
+  }
+  for (const f of FEATURES) {
+    if (!enabled(f, settings.value)) continue
+    for (const k of f.commands ?? []) {
+      if (k.when && !k.when(c)) continue
+      out.push({
+        id: k.id,
+        text: t(k.label),
+        run: () => void Promise.resolve(k.run(commandContext())).catch(report),
+      })
+    }
+  }
+  for (const f of FEATURES) {
+    if (!f.reglage) continue
+    const key = f.reglage
+    const on = enabled(f, settings.value)
+    out.push({
+      id: `toggle:${f.id}`,
+      text: t(on ? 'command.disable' : 'command.enable', { name: t(f.label) }),
+      run: () => updateSettings({ [key]: !on } as Partial<Settings>),
+    })
+  }
+  return out
+})
 
 /**
  * The shortcuts that belong to the window rather than to a field.
@@ -515,13 +614,28 @@ const paletteOpen = ref(false)
  */
 function onShortcut(e: KeyboardEvent) {
   if (!(e.metaKey || e.ctrlKey)) return
+  // ⌥⌘B folds the right-hand panel, as in VS Code. Read on the physical key:
+  // with ⌥ held, macOS hands `e.key` a symbol (« ∫ »), and that symbol moves
+  // with the keyboard layout. No editor claims it, so it applies while typing.
+  if (e.altKey && e.code === 'KeyB') {
+    e.preventDefault()
+    toggleRightPanel()
+    return
+  }
+  // ⇧⌘P, the commands — VS Code's. Read on the physical key too: with ⇧ held,
+  // `e.key` is « P ». No editor claims it.
+  if (e.shiftKey && e.code === 'KeyP') {
+    e.preventDefault()
+    togglePalette('>')
+    return
+  }
   if (!windowShortcutApplies(e.key, e.target)) return
   if (e.key === '\\') {
     e.preventDefault()
     updateSettings({ sidebarPliee: !settings.value.sidebarPliee })
   } else if (e.key === 'k' || e.key === 'o') {
     e.preventDefault()
-    paletteOpen.value = !paletteOpen.value
+    togglePalette('')
   } else if (e.key === '[' || e.key === 'ArrowLeft') {
     // Both pairs: ⌘[ is the editor's, ⌘← the one a Mac hand reaches for.
     e.preventDefault()
@@ -544,29 +658,42 @@ onMounted(async () => {
   }
   await reload()
   await p.vault.watch(applyEvents)
-  await updateCaptureShortcut()
+  await applyWindowContributions()
   void refreshCalendars()
 })
 
-/** Registers or unregisters the global shortcut according to the settings. */
-async function updateCaptureShortcut() {
+/**
+ * What features hold at the window level — the quick-capture shortcut today.
+ *
+ * Each is applied on its own: a combination already taken by the system is a
+ * user mistake, not a crash, so it is reported and the others still apply.
+ */
+async function applyWindowContributions() {
   const p = platform.value
   if (!p) return
-  try {
-    if (settings.value.captureRapide)
-      await p.capture.activate(settings.value.raccourciCapture)
-    else await p.capture.desactiver()
-    error.value = undefined
-  } catch (e) {
-    // A combination already taken by the system is a user mistake, not a
-    // crash: we say so and the application carries on.
-    report(e)
+  for (const f of FEATURES) {
+    if (!f.window) continue
+    try {
+      await f.window.apply({
+        platform: p,
+        settings: settings.value,
+        enabled: enabled(f, settings.value),
+      })
+    } catch (e) {
+      report(e)
+    }
   }
 }
 
 watch(
-  () => [settings.value.captureRapide, settings.value.raccourciCapture],
-  () => void updateCaptureShortcut(),
+  () =>
+    FEATURES.flatMap((f) =>
+      f.window
+        ? [enabled(f, settings.value), ...f.window.keys.map((k) => settings.value[k])]
+        : [],
+    ),
+  () => void applyWindowContributions(),
+  { deep: true },
 )
 
 /** Turns a selected passage into an action attached to its source. */
@@ -612,6 +739,35 @@ const vaultBase = ref('')
  * appearing over an empty dashboard.
  */
 const noVault = computed(() => natif.value && !root.value)
+
+/**
+ * « What's new ». Holds the version to show releases after — empty for all of
+ * them — or `null` while closed.
+ *
+ * Opens by itself once per version, and never over the welcome screen: the
+ * first thing a new user meets is their vault, not a list of changes. Closing
+ * it is what marks the version as seen, so a crash before reading it shows it
+ * again.
+ */
+const whatsNewSince = ref<string | null>(null)
+
+let announced = false
+watch(
+  () => platform.value && !noVault.value,
+  (ready) => {
+    if (!ready || announced) return
+    announced = true
+    const seen = settings.value.lastSeenVersion
+    if (shouldAnnounce(RELEASES, seen, VERSION)) whatsNewSince.value = seen
+  },
+  { immediate: true },
+)
+
+function closeWhatsNew() {
+  whatsNewSince.value = null
+  if (settings.value.lastSeenVersion !== VERSION)
+    updateSettings({ lastSeenVersion: VERSION })
+}
 
 /* ---------------------------------------------------------- l'accueil */
 
@@ -741,11 +897,7 @@ async function adoptVault(path: string) {
     void plat.journal.consigner({ kind: 'vault', path })
   }
   await plat.index.utiliser(vault.id)
-  updateSettings({ coffreActif: vault.id })
-  openIds.value = []
-  active.value = undefined
-  activeArea.value = ''
-  await reload()
+  await enterVault(vault.id)
 }
 
 /**
@@ -758,42 +910,14 @@ async function adoptVault(path: string) {
 async function createFromExtraction(meeting: Meeting, drafts: Draft[]) {
   try {
     const plat = platform.value!
-    const project = meeting.projects[0]
-    // Taken identifiers are tracked locally: entities created inside this loop
-    // are not in `entityList` yet.
-    const pris = new Set(entities.value.map((e) => e.id))
     // The ids created, so the journal can undo the batch.
     const created: string[] = []
 
-    for (const draft of drafts) {
-      const base = newEntity(draft.genre, draft.title, pris)
-      pris.add(base.id)
-
-      const entity = (
-        draft.genre === 'action'
-          ? {
-              ...base,
-              type: 'action',
-              status: 'a-faire',
-              origin: 'reunion',
-              meeting: meeting.id,
-              project,
-              due: draft.due,
-              content: actionBody(draft, meeting),
-            }
-          : {
-              ...base,
-              type: 'decision',
-              date: meeting.date,
-              meeting: meeting.id,
-              project,
-              context: draft.context,
-              choice: draft.choice,
-              consequences: draft.consequences,
-              content: `Issu de [[${meeting.id.replace(/\.md$/i, '')}]].\n`,
-            }
-      ) as Entity
-
+    for (const entity of fromDrafts(
+      meeting,
+      drafts,
+      entities.value.map((e) => e.id),
+    )) {
       const written = await plat.vault.write(entity)
       await plat.index.majEntite(written)
       entities.value = merge(entities.value, written)
@@ -853,7 +977,7 @@ async function undoLast(): Promise<string | null> {
     switch (r.kind) {
       case 'renommer': {
         const note = entities.value.find((e) => e.id === r.de)
-        if (!note) return 'perime'
+        if (!note) return 'stale'
         await renameNote(note, fileName(r.vers), folderOf(r.vers) || undefined)
         break
       }
@@ -869,6 +993,17 @@ async function undoLast(): Promise<string | null> {
           const note = entities.value.find((e) => e.id === id)
           if (!note) continue
           const written = await plat.vault.write({ ...note, area: r.area || undefined })
+          await plat.index.majEntite(written)
+          entities.value = merge(entities.value, written)
+        }
+        break
+      }
+      case 'restaurer': {
+        for (const change of r.changes) {
+          const note = entities.value.find((e) => e.id === change.id)
+          const back = note && revert(note, r.field, change)
+          if (!back) continue
+          const written = await plat.vault.write(back)
           await plat.index.majEntite(written)
           entities.value = merge(entities.value, written)
         }
@@ -900,14 +1035,67 @@ async function undoLast(): Promise<string | null> {
       quoi: describeOperation(entryList.at(-1)!.op),
     })
     error.value = undefined
+    // « 40 notes changed » would still be on screen, now saying the opposite.
+    message.value = undefined
     return null
   } catch (e) {
     report(e)
-    return 'perime'
+    return 'stale'
   }
 }
 
 const fileName = (id: string) => id.split('/').pop()!.replace(/\.md$/i, '')
+
+/* -------------------------------------------------------- bulk gestures */
+
+/**
+ * Sets one field on a selection from the sidebar.
+ *
+ * Written straight to the vault and **not** through `write()`: formatting the
+ * body or respawning a recurring action is right for the note one is editing,
+ * and a surprise on two hundred notes one only meant to attach. The change is
+ * a frontmatter field; nothing else is touched.
+ *
+ * Returns whether something was written, so the sidebar knows to let go of
+ * its selection.
+ */
+async function bulkSet(ids: string[], field: BulkField, value: string): Promise<boolean> {
+  const plat = platform.value!
+  const chosen = entities.value.filter((e) => ids.includes(e.id))
+  const p = plan(chosen, field, value)
+  try {
+    for (const entity of p.written) {
+      const written = await plat.vault.write(entity)
+      await plat.index.majEntite(written)
+      entities.value = merge(entities.value, written)
+    }
+    if (p.changes.length) {
+      void plat.journal.consigner({
+        kind: 'bulk-set',
+        field,
+        to: value,
+        changes: p.changes,
+      })
+    }
+    error.value = undefined
+    // What did not change is said too: « 40 written » on a selection of 60
+    // leaves one wondering about the other twenty.
+    const tr = i18n.value.t
+    message.value = [
+      tr('bulk.written', { n: p.written.length }),
+      p.unchanged.length ? tr('bulk.unchanged', { n: p.unchanged.length }) : '',
+      p.skipped.length ? tr('bulk.skipped', { n: p.skipped.length }) : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    return true
+  } catch (e) {
+    // Notes written before the failure stay written, and are in `entities`;
+    // the log only hears of a gesture that went through.
+    report(e)
+    return false
+  }
+}
 
 /* ---------------------------------------------------------------- export */
 
@@ -1343,6 +1531,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
       :index="platform.index"
       :selected="active"
       :view-active="mainView"
+      :bulk-set="bulkSet"
       @choose="choose"
       @navigate="navigate"
       @update-settings="updateSettings"
@@ -1405,7 +1594,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
             type="button"
             class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
             :title="t('palette.open')"
-            @click="paletteOpen = true"
+            @click="paletteOpen = ''"
           >
             ⌕
           </button>
@@ -1498,105 +1687,132 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
         {{ message }}
       </button>
 
-      <main class="min-h-0 flex-1 overflow-y-auto">
-        <NoteVue
-          v-if="currentNote"
-          :key="currentNote.id"
-          :entity="currentNote"
-          :entities="entities"
-          :known-tags="knownTags"
-          :platform="platform"
-          :blocks="templateBlocks"
-          :base="vaultBase"
-          :just-created="currentNote.id === justCreated"
-          @choose="choose"
-          @attach="attachFiles"
-          @create-from-extraction="createFromExtraction"
-          @exporter="aExporter = currentNote ? [currentNote] : []"
-          @save="save"
-          @rename="(t, d) => renameNote(currentNote!, t, d)"
-          @remove="deleteNote(currentNote!.id)"
-          @action-from-selection="createActionFrom(currentNote!, $event)"
-        />
-        <Recherche
-          v-else-if="mainView === 'recherche'"
-          :index="platform.index"
-          :embedder="settings.rechercheSemantique ? platform.embedder : undefined"
-          :entities="visibleEntities"
-          :context="activeArea"
-          @choose="choose"
-        />
-        <Agenda
-          v-else-if="mainView === 'agenda'"
-          :entities="visibleEntities"
-          :events="calendarEvents"
-          :errors="calendarErrors"
-          :loaded-at="calendarLoaded"
-          @choose="choose"
-          @refresh="refreshCalendars"
-        />
-        <Gantt
-          v-else-if="mainView === 'gantt'"
-          :entities="visibleEntities"
-          @choose="choose"
-        />
-        <Decisions
-          v-else-if="mainView === 'decisions'"
-          :entities="visibleEntities"
-          @choose="choose"
-        />
-        <Revue
-          v-else-if="mainView === 'review'"
-          :entities="entities"
-          :dormant-threshold="settings.dormantThreshold"
-          :project-limit="settings.projectLimit"
-          :last="settings.derniereRevue"
-          @regler="settleFromReview"
-          @terminer="finishReview"
-          @choose="choose"
-        />
+      <div class="flex min-h-0 flex-1">
+        <main class="min-h-0 min-w-0 flex-1 overflow-y-auto">
+          <NoteVue
+            v-if="currentNote"
+            ref="noteView"
+            :key="currentNote.id"
+            :entity="currentNote"
+            :entities="entities"
+            :known-tags="knownTags"
+            :platform="platform"
+            :blocks="templateBlocks"
+            :base="vaultBase"
+            :just-created="currentNote.id === justCreated"
+            @choose="choose"
+            @attach="attachFiles"
+            @create-from-extraction="createFromExtraction"
+            @exporter="aExporter = currentNote ? [currentNote] : []"
+            @save="save"
+            @rename="(t, d) => renameNote(currentNote!, t, d)"
+            @remove="deleteNote(currentNote!.id)"
+            @action-from-selection="createActionFrom(currentNote!, $event)"
+          />
+          <Recherche
+            v-else-if="mainView === 'recherche'"
+            :index="platform.index"
+            :embedder="settings.rechercheSemantique ? platform.embedder : undefined"
+            :entities="visibleEntities"
+            :context="activeArea"
+            :bulk-set="bulkSet"
+            @choose="choose"
+          />
+          <Agenda
+            v-else-if="mainView === 'agenda'"
+            :entities="visibleEntities"
+            :events="calendarEvents"
+            :errors="calendarErrors"
+            :loaded-at="calendarLoaded"
+            @choose="choose"
+            @refresh="refreshCalendars"
+          />
+          <Gantt
+            v-else-if="mainView === 'gantt'"
+            :entities="visibleEntities"
+            @choose="choose"
+          />
+          <Decisions
+            v-else-if="mainView === 'decisions'"
+            :entities="visibleEntities"
+            @choose="choose"
+          />
+          <Revue
+            v-else-if="mainView === 'review'"
+            :entities="entities"
+            :dormant-threshold="settings.dormantThreshold"
+            :project-limit="settings.projectLimit"
+            :last="settings.derniereRevue"
+            @regler="settleFromReview"
+            @terminer="finishReview"
+            @choose="choose"
+          />
 
-        <!--
+          <!--
           The vault's housekeeping page. Tags and domains were in the toolbar,
           beside « new note » and the recorder; they are not of that register
           — renaming a tag everywhere, splitting a domain in three, are
           sitting-down jobs — and they belong next to archiving and the
           orphaned attachments.
         -->
-        <Entretien
-          v-else-if="mainView === 'entretien'"
-          :entities="entities"
-          :orphans="orphans"
-          :seuil="settings.seuilArchive"
-          @archive="archive"
-          @delete-files="deleteFiles"
-          @choose="choose"
-        >
-          <GestionTags inline :entities="entities" @rename="renameTagEverywhere" />
-          <Domaines inline :entities="entities" @apply="setAreaEverywhere" />
-        </Entretien>
+          <Entretien
+            v-else-if="mainView === 'entretien'"
+            :entities="entities"
+            :orphans="orphans"
+            :seuil="settings.seuilArchive"
+            @archive="archive"
+            @delete-files="deleteFiles"
+            @choose="choose"
+          >
+            <GestionTags inline :entities="entities" @rename="renameTagEverywhere" />
+            <Domaines inline :entities="entities" @apply="setAreaEverywhere" />
+          </Entretien>
 
-        <ReglagesPanneau
-          v-else-if="mainView === 'reglages'"
-          :journal="platform!.journal"
-          :entities="entities"
-          :index="platform!.index"
-          :embedder="platform!.embedder"
-          :settings="settings"
-          @update="updateSettings"
-          @reset="settings = { ...DEFAULTS }"
-          @cancel="async (r) => r(await undoLast())"
-        />
+          <ReglagesPanneau
+            v-else-if="mainView === 'reglages'"
+            :journal="platform!.journal"
+            :entities="entities"
+            :index="platform!.index"
+            :embedder="platform!.embedder"
+            :settings="settings"
+            @update="updateSettings"
+            @reset="settings = { ...DEFAULTS, lastSeenVersion: settings.lastSeenVersion }"
+            @whats-new="whatsNewSince = ''"
+            @cancel="async (r) => r(await undoLast())"
+          />
 
-        <TableauDeBord
-          v-else
-          :entities="visibleEntities"
-          @choose="choose"
-          @review="navigate('review')"
-        >
-          <Resume :entities="visibleEntities" @agenda="navigate('agenda')" />
-        </TableauDeBord>
-      </main>
+          <TableauDeBord
+            v-else
+            :entities="visibleEntities"
+            @choose="choose"
+            @review="navigate('review')"
+          >
+            <Resume :entities="visibleEntities" @agenda="navigate('agenda')" />
+          </TableauDeBord>
+        </main>
+
+        <template v-if="currentNote">
+          <NotePanel
+            v-if="!settings.panneauDroitPlie"
+            :entity="currentNote"
+            :index="platform.index"
+            @choose="choose"
+            @heading="noteView?.goToHeading($event)"
+            @fold="toggleRightPanel"
+          />
+          <!-- Folded, it leaves a rail: a panel one can only bring back by a
+             shortcut is a panel one forgets exists. -->
+          <button
+            v-else
+            type="button"
+            class="w-5 shrink-0 border-l border-bordure text-sm text-faible hover:bg-survol hover:text-texte"
+            :title="t('panel.show')"
+            @click="toggleRightPanel"
+          >
+            ◂
+          </button>
+        </template>
+      </div>
     </div>
 
     <!--
@@ -1611,6 +1827,7 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
       :index="platform!.index"
       :vault="platform!.vault"
       :base="vaultBase"
+      :fences="paperFences(FEATURES, settings)"
       @close="aExporter = null"
       @ecrit="onExport"
     />
@@ -1630,10 +1847,18 @@ const currentNote = computed(() => entities.value.find((e) => e.id === active.va
       forgetting it was on.
     -->
     <Palette
-      v-if="paletteOpen"
+      v-if="paletteOpen !== null"
       :entities="visibleEntities"
+      :commands="paletteCommands"
+      :initial="paletteOpen"
       @choose="choose"
-      @close="paletteOpen = false"
+      @close="paletteOpen = null"
+    />
+
+    <WhatsNew
+      v-if="whatsNewSince !== null"
+      :since="whatsNewSince"
+      @close="closeWhatsNew"
     />
   </div>
 </template>

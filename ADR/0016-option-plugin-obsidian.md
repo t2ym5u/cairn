@@ -1,6 +1,6 @@
 # 0016. L'option plugin Obsidian : étudiée, pas retenue, gardée ouverte
 
-- **Statut** : proposé
+- **Statut** : remplacé par ADR-0018
 - **Date** : 2026-10-28
 - **Portée** : personal-hub
 

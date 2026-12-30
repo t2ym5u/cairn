@@ -1,6 +1,6 @@
 /** Two speakers alternating every ten seconds: enough to exercise the UI. */
 import type { SpeakerTurn } from '../domain/diarization'
-import type { DiarizerPort } from '../../../ports'
+import type { DiarizerPort } from '../../api'
 
 export const mockDiarizer: DiarizerPort = {
   async available() {

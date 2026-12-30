@@ -6,8 +6,7 @@
  * hold a calendar of *its own subject* rather than a global view the reader
  * has to filter again.
  */
-import { shiftBy, isoDay } from '../../../domain/agenda'
-import { isAction, isMeeting, isProject, type Entity } from '../../../domain/types'
+import { type Entity, isAction, isMeeting, isoDay, isProject, shiftBy } from '../../api'
 
 /* ------------------------------------------------------------ calendrier */
 

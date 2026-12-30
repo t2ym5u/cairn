@@ -22,6 +22,21 @@ const ALL = Object.entries(SOURCES)
   .filter(([rel]) => !rel.endsWith('.test.ts'))
   .map(([rel, textOf]) => ({ rel: rel.replace(/^\.\//, ''), textOf }))
 
+/** Every module a source imports, as written. */
+const imports = (textOf: string): string[] =>
+  [...textOf.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1])
+
+/** Resolves `../ui/Tile.vue` against the file that imports it. */
+const resolve = (from: string, spec: string): string => {
+  const parts = from.split('/').slice(0, -1)
+  for (const step of spec.split('/')) {
+    if (step === '.') continue
+    else if (step === '..') parts.pop()
+    else parts.push(step)
+  }
+  return parts.join('/')
+}
+
 const importe = (textOf: string, pattern: RegExp): boolean =>
   [...textOf.matchAll(/from\s+['"]([^'"]+)['"]/g)].some((m) => pattern.test(m[1]))
 
@@ -45,25 +60,48 @@ describe('the layers', () => {
     expect(offenders).toEqual([])
   })
 
-  it('lets no feature import another one directly', () => {
+  /**
+   * The contract of ADR-0017. A feature leaves its folder through `api.ts`
+   * and `ui-api.ts` only — not to a core module, not to a sibling.
+   *
+   * The rule it replaces looked for `features/` in the import path, so it
+   * never saw `'../../hub/domain/hub'`: two features had been reaching into a
+   * third for months, the export and the cells, both for the criterion
+   * parser that now lives in the core.
+   */
+  it('lets a feature reach the core through its API only', () => {
     const offenders: string[] = []
     for (const f of ALL) {
       const m = f.rel.match(/^features\/([^/]+)\//)
       if (!m) continue
-      for (const spec of f.textOf.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
-        const other = spec[1].match(/(?:^|\/)features\/([^/]+)\//)
-        // One dependency we own up to: transcription reuses the audio conversion
-        // rather than keeping a second copy of it.
-        if (
-          other &&
-          other[1] !== m[1] &&
-          !(m[1] === 'transcription' && other[1] === 'audio')
-        ) {
-          offenders.push(`${f.rel} → ${spec[1]}`)
-        }
+      for (const spec of imports(f.textOf)) {
+        if (!spec.startsWith('.')) continue
+        const target = resolve(f.rel, spec)
+        if (target.startsWith(`features/${m[1]}/`)) continue
+        if (/^features\/(ui-)?api(\.ts)?$/.test(target)) continue
+        // One dependency we own up to: transcription reuses the audio
+        // conversion rather than keeping a second copy of it.
+        if (m[1] === 'transcription' && target.startsWith('features/audio/')) continue
+        offenders.push(`${f.rel} → ${spec}`)
       }
     }
     expect(offenders).toEqual([])
+  })
+
+  it("keeps a feature's domain on the pure half of the API", () => {
+    const offenders = ALL.filter(
+      (f) =>
+        /^features\/[^/]+\/domain\//.test(f.rel) &&
+        imports(f.textOf).some((s) => /(^|\/)ui-api$/.test(s)),
+    ).map((f) => f.rel)
+    expect(offenders).toEqual([])
+  })
+
+  it('keeps the pure half of the API pure', () => {
+    const api = ALL.find((f) => f.rel === 'features/api.ts')!
+    expect(imports(api.textOf).filter((s) => /(^|\/)ui\/|\.vue$|^vue$/.test(s))).toEqual(
+      [],
+    )
   })
 
   /**
@@ -110,17 +148,6 @@ describe('the layers', () => {
    * is fallthrough by design.
    */
   it('binds every prop to one the component declares', () => {
-    /** Resolves `../ui/Tile.vue` against the file that imports it. */
-    const resolve = (from: string, spec: string): string => {
-      const parts = from.split('/').slice(0, -1)
-      for (const step of spec.split('/')) {
-        if (step === '.') continue
-        else if (step === '..') parts.pop()
-        else parts.push(step)
-      }
-      return parts.join('/')
-    }
-
     /** The prop names of a `defineProps<{ … }>()`, nested types ignored. */
     const propsOf = (textOf: string): Set<string> => {
       const start = textOf.indexOf('defineProps<{')
@@ -192,13 +219,13 @@ describe('the layers', () => {
     expect(offenders).toEqual([])
   })
 
-  it('gives every feature in the registry a manifest', async () => {
+  it('registers every feature folder, and only those', async () => {
     const { FEATURES } = await import('./features')
     const folders = new Set(
       ALL.map((f) => f.rel.match(/^features\/([^/]+)\//)?.[1]).filter(Boolean),
     )
-    // The converse is not true: diagrams, hub blocks and quick capture
-    // contribute outside the registry and have no manifest.
-    for (const f of FEATURES) expect([...folders]).toContain(f.id)
+    // Both ways now: diagrams, hub blocks and quick capture used to
+    // contribute outside the registry. They have a slot each (ADR-0017).
+    expect([...folders].sort()).toEqual(FEATURES.map((f) => f.id).sort())
   })
 })

@@ -1,6 +1,6 @@
 # 0011. Vues temporelles, et capture rapide en seconde fenêtre
 
-- **Statut** : accepté
+- **Statut** : remplacé par ADR-0018
 - **Date** : 2026-10-21
 - **Portée** : personal-hub
 

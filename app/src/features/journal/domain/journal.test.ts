@@ -64,6 +64,27 @@ describe('un domaine déplacé', () => {
       describeOperation({ kind: 'area-set', from: 'lark', to: '', notes: ['a.md'] }),
     ).toBe('Domaine « lark » retiré de 1 note')
   })
+
+  it('names the subject or the date a bulk gesture set', () => {
+    const changes = [
+      { id: 'a.md', before: null, after: 'x' },
+      { id: 'b.md', before: null, after: 'x' },
+    ]
+    expect(
+      describeOperation({
+        kind: 'bulk-set',
+        field: 'project',
+        to: 'projets/ors.md',
+        changes,
+      }),
+    ).toBe('Sujet « ors » posé sur 2 notes')
+    expect(
+      describeOperation({ kind: 'bulk-set', field: 'due', to: '2026-11-15', changes }),
+    ).toBe('Échéance 2026-11-15 posée sur 2 notes')
+    expect(
+      describeOperation({ kind: 'bulk-set', field: 'project', to: '', changes }),
+    ).toBe('Sujet retiré de 2 notes')
+  })
 })
 
 describe('touchesSeveralNotes', () => {

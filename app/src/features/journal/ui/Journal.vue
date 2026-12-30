@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { bcp47Tag } from '../../../domain/i18n'
+import { bcp47Tag, type JournalPort } from '../../api'
+import { useLocale, useT } from '../../ui-api'
 import { computed, onMounted, ref } from 'vue'
 import { describeOperation, touchesSeveralNotes, type Entry } from '../domain/journal'
-import type { JournalPort } from '../../../ports'
-import { useT, useLocale } from '../../../ui/i18n-context'
 
 const t = useT()
 const locale = useLocale()

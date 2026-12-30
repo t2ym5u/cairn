@@ -10,9 +10,8 @@
  * recommendation and not merely a list.
  */
 import { computed } from 'vue'
-import type { Refusal } from '../../../domain/creation'
-import type { LimitMode } from '../../../domain/settings'
-import { useT } from '../../../ui/i18n-context'
+import type { LimitMode, Refusal } from '../../api'
+import { useT } from '../../ui-api'
 
 const props = defineProps<{
   refusal: Refusal

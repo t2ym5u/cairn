@@ -7,8 +7,8 @@
  * worst to get wrong silently.
  */
 import { computed, ref } from 'vue'
-import type { Entity } from '../../../domain/types'
-import { useT } from '../../../ui/i18n-context'
+import type { Entity } from '../../api'
+import { useT } from '../../ui-api'
 import { archivable, leftBehind } from '../domain/archive'
 
 const props = defineProps<{

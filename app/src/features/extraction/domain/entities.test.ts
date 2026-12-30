@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actionBody, normaliseTitle, propose } from './entities'
+import { actionBody, fromDrafts, normaliseTitle, propose } from './entities'
 import type { Action, Decision, Entity, Meeting } from '../../../domain/types'
 import type { Extraction } from '../../../ports'
 
@@ -121,5 +121,51 @@ describe('actionBody', () => {
   it('omits the line when nobody is assigned', () => {
     const [, b] = propose(extraction, meeting, [])
     expect(actionBody(b as never, meeting)).not.toContain('Assigné à')
+  })
+})
+
+describe('fromDrafts', () => {
+  const linked: Meeting = { ...meeting, projects: ['projets/refonte.md'] }
+
+  it('builds actions and decisions pointing back to the meeting and its project', () => {
+    const [action, decision] = fromDrafts(
+      linked,
+      [
+        { genre: 'action', title: 'Envoyer le devis', due: '2026-10-30', already: false },
+        {
+          genre: 'decision',
+          title: 'Rester sur Postgres',
+          context: 'c',
+          choice: 'Postgres',
+          consequences: 'q',
+          already: false,
+        },
+      ],
+      [],
+    ) as [Action, Decision]
+    expect(action).toMatchObject({
+      type: 'action',
+      status: 'a-faire',
+      origin: 'reunion',
+      meeting: linked.id,
+      project: 'projets/refonte.md',
+      due: '2026-10-30',
+    })
+    expect(decision).toMatchObject({
+      type: 'decision',
+      date: linked.date,
+      meeting: linked.id,
+      project: 'projets/refonte.md',
+      choice: 'Postgres',
+    })
+  })
+
+  it('never gives two drafts, or an existing note, the same file', () => {
+    const drafts = [
+      { genre: 'action' as const, title: 'Relancer', already: false },
+      { genre: 'action' as const, title: 'Relancer', already: false },
+    ]
+    const ids = fromDrafts(linked, drafts, ['actions/relancer.md']).map((e) => e.id)
+    expect(ids).toEqual(['actions/relancer-2.md', 'actions/relancer-3.md'])
   })
 })

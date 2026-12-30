@@ -5,7 +5,7 @@
  * words come out closer than two that share none, which is the only property
  * the interface related on.
  */
-import type { EmbedderPort } from '../../../ports'
+import type { EmbedderPort } from '../../api'
 
 const SIZE = 64
 

@@ -1,6 +1,6 @@
 /** The operation log, in memory: enough to exercise the panel without Tauri. */
 import type { Entry, Operation } from '../domain/journal'
-import type { JournalPort } from '../../../ports'
+import type { JournalPort } from '../../api'
 
 export class MockJournal implements JournalPort {
   private readonly entryList: Entry[] = []

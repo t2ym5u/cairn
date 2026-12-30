@@ -1,6 +1,6 @@
 # 0010. Jetons sémantiques pour le thème, et palette personnalisable
 
-- **Statut** : accepté
+- **Statut** : remplacé par ADR-0018
 - **Date** : 2026-10-21
 - **Portée** : personal-hub
 

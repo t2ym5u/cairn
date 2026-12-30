@@ -1,20 +1,37 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { folderOf, rank } from '../domain/palette'
+import { folderOf, rank, rankCommands, type RunnableCommand } from '../domain/palette'
 import type { Entity } from '../domain/types'
 import { useT } from './i18n-context'
 
 const t = useT()
 
-const props = defineProps<{ entities: Entity[] }>()
+const props = defineProps<{
+  entities: Entity[]
+  commands: RunnableCommand[]
+  /** `>` to open on the commands, as ⇧⌘P does. */
+  initial?: string
+}>()
 const emit = defineEmits<{ choose: [id: string]; close: [] }>()
 
-const query = ref('')
+const query = ref(props.initial ?? '')
 const highlight = ref(0)
 const field = ref<HTMLInputElement>()
 const listing = ref<HTMLElement>()
 
-const hits = computed(() => rank(props.entities, query.value))
+/**
+ * A leading `>` turns the palette to the commands, as in VS Code: one box to
+ * learn, and a note is still three letters away.
+ */
+const commandMode = computed(() => query.value.startsWith('>'))
+
+const hits = computed(() => (commandMode.value ? [] : rank(props.entities, query.value)))
+const commandHits = computed(() =>
+  commandMode.value ? rankCommands(props.commands, query.value.slice(1)) : [],
+)
+const count = computed(() =>
+  commandMode.value ? commandHits.value.length : hits.value.length,
+)
 
 // A new query starts over at the top: keeping the old position would leave the
 // selection on whatever happens to be third this time.
@@ -29,12 +46,21 @@ watch(highlight, async (i) => {
 })
 
 function move(step: number) {
-  const n = hits.value.length
+  const n = count.value
   if (!n) return
   highlight.value = (highlight.value + step + n) % n
 }
 
 function pick(i: number) {
+  if (commandMode.value) {
+    const c = commandHits.value[i]
+    if (!c) return
+    // Closed first: a command that opens a view or a window must not find
+    // the palette still on top of it.
+    emit('close')
+    c.command.run()
+    return
+  }
   const hit = hits.value[i]
   if (!hit) return
   emit('choose', hit.entity.id)
@@ -81,9 +107,34 @@ function onKey(e: KeyboardEvent) {
         :placeholder="t('palette.placeholder')"
       >
 
-      <p v-if="!hits.length" class="px-4 py-6 text-center text-sm text-doux">
-        {{ t('palette.nothing') }}
+      <p v-if="!count" class="px-4 py-6 text-center text-sm text-doux">
+        {{ t(commandMode ? 'palette.noCommand' : 'palette.nothing') }}
       </p>
+
+      <ul
+        v-else-if="commandMode"
+        ref="listing"
+        class="min-h-0 flex-1 overflow-y-auto py-1"
+      >
+        <li v-for="(h, i) in commandHits" :key="h.command.id">
+          <button
+            type="button"
+            class="block w-full px-4 py-1.5 text-left text-sm"
+            :class="i === highlight ? 'bg-actif' : 'hover:bg-survol'"
+            @mousemove="highlight = i"
+            @click="pick(i)"
+          >
+            <span
+              v-for="(m, k) in h.chunks"
+              :key="k"
+              :class="m.trouve ? 'font-semibold text-lien' : ''"
+              >{{
+                m.text
+              }}</span
+            >
+          </button>
+        </li>
+      </ul>
 
       <ul v-else ref="listing" class="min-h-0 flex-1 overflow-y-auto py-1">
         <li v-for="(h, i) in hits" :key="h.entity.id">
@@ -130,7 +181,7 @@ function onKey(e: KeyboardEvent) {
       </ul>
 
       <p class="shrink-0 border-t border-bordure px-4 py-1.5 text-xs text-faible">
-        {{ t('palette.hint') }}
+        {{ t(commandMode ? 'palette.commandHint' : 'palette.hint') }}
       </p>
     </div>
   </div>

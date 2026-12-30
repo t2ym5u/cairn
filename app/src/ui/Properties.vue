@@ -1,5 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import {
+  addBookmark,
+  readBookmarks,
+  removeBookmark,
+  renameBookmark,
+  setBookmark,
+  type Bookmarks,
+} from '../domain/bookmarks'
 import { formatField } from '../domain/display'
 import {
   addMilestone,
@@ -167,6 +175,27 @@ const enterVariableValue = (name: string, e: Event) =>
     ),
   )
 
+/* ----------------------------------------------------------------- liens */
+
+const bookmarks = computed<Bookmarks>(() => readBookmarks(read('bookmarks')) ?? {})
+
+/** An emptied list clears the field rather than writing `liens: {}`. */
+const writeBookmarks = (suivants: Bookmarks) =>
+  emit('update', { bookmarks: Object.keys(suivants).length ? suivants : undefined })
+
+/** Same refusal as a variable's name: the typed label is put back. */
+function enterBookmarkLabel(from: string, e: Event) {
+  const input = e.target as HTMLInputElement
+  const suivants = renameBookmark(bookmarks.value, from, input.value)
+  if (suivants === bookmarks.value) input.value = from
+  else writeBookmarks(suivants)
+}
+
+const enterBookmarkTarget = (label: string, e: Event) =>
+  writeBookmarks(
+    setBookmark(bookmarks.value, label, (e.target as HTMLInputElement).value),
+  )
+
 /** Fields present on the entity that no control knows how to edit. */
 const readOnly = computed(() =>
   [...NOT_EDITABLE]
@@ -178,9 +207,21 @@ const readOnly = computed(() =>
 /** The only remaining read-only field; its code name must not reach the UI. */
 const READING_LABEL: Record<string, string> = { summary: 'Compte rendu' }
 
-const fieldClass =
-  'w-full rounded border border-transparent bg-transparent px-1 py-0.5 text-sm outline-none ' +
+/**
+ * A control's look, without its width.
+ *
+ * The width used to be part of it, as `w-full`, and the rows that set their
+ * own — `w-32 shrink-0` for a date, `flex-1` for a title — lost to it: both
+ * utilities set `width`, the stylesheet's order picked `w-full`, and the
+ * fixed-width input of a row took the whole line. A milestone's title, a
+ * variable's value and a link's address were ten pixels wide, so the rows
+ * showed a date, a name, a label — and nothing beside it.
+ */
+const controlClass =
+  'rounded border border-transparent bg-transparent px-1 py-0.5 text-sm outline-none ' +
   'hover:border-forte focus:border-focus'
+/** A control alone on its line. */
+const fieldClass = `${controlClass} w-full`
 </script>
 
 <template>
@@ -287,7 +328,7 @@ const fieldClass =
                 type="text"
                 :value="j.title"
                 :placeholder="t('properties.milestoneName')"
-                :class="`${fieldClass} min-w-0 flex-1`"
+                :class="`${controlClass} min-w-0 flex-1`"
                 :style="j.reached ? 'text-decoration: line-through' : ''"
                 @input="
                   enterMilestone(i, { title: ($event.target as HTMLInputElement).value })
@@ -297,7 +338,7 @@ const fieldClass =
               <input
                 type="date"
                 :value="j.due ?? ''"
-                :class="`${fieldClass} w-32 shrink-0`"
+                :class="`${controlClass} w-32 shrink-0`"
                 @change="enterDue(i, $event)"
               >
               <button
@@ -330,7 +371,7 @@ const fieldClass =
                 type="text"
                 :value="name"
                 :placeholder="t('properties.variableName')"
-                :class="`${fieldClass} w-28 shrink-0 font-mono`"
+                :class="`${controlClass} w-28 shrink-0 font-mono`"
                 @change="enterVariableName(String(name), $event)"
               >
               <span class="shrink-0 text-xs text-faible">=</span>
@@ -338,7 +379,7 @@ const fieldClass =
                 type="text"
                 :value="showVariableValue(value)"
                 :placeholder="t('properties.variableValue')"
-                :class="`${fieldClass} min-w-0 flex-1 font-mono`"
+                :class="`${controlClass} min-w-0 flex-1 font-mono`"
                 @change="enterVariableValue(String(name), $event)"
               >
               <button
@@ -360,6 +401,49 @@ const fieldClass =
           </button>
           <p v-if="Object.keys(variables).length" class="px-1 pt-1 text-xs text-faible">
             {{ t('properties.variablesHint') }}
+          </p>
+        </div>
+
+        <div v-else-if="c.controle === 'liens'" class="py-0.5">
+          <ul v-if="Object.keys(bookmarks).length" class="mb-1 space-y-1">
+            <li
+              v-for="(target, label) in bookmarks"
+              :key="label"
+              class="flex items-center gap-1.5"
+            >
+              <input
+                type="text"
+                :value="label"
+                :placeholder="t('properties.bookmarkLabel')"
+                :class="`${controlClass} w-32 shrink-0`"
+                @change="enterBookmarkLabel(String(label), $event)"
+              >
+              <input
+                type="text"
+                :value="target"
+                :placeholder="t('properties.bookmarkTarget')"
+                :class="`${controlClass} min-w-0 flex-1 font-mono`"
+                @change="enterBookmarkTarget(String(label), $event)"
+              >
+              <button
+                type="button"
+                class="shrink-0 rounded px-1 py-0.5 text-xs text-faible hover:bg-erreur-fond hover:text-erreur"
+                :title="t('properties.removeBookmark')"
+                @click="writeBookmarks(removeBookmark(bookmarks, String(label)))"
+              >
+                ✕
+              </button>
+            </li>
+          </ul>
+          <button
+            type="button"
+            class="rounded px-1 py-0.5 text-xs text-doux hover:bg-survol"
+            @click="writeBookmarks(addBookmark(bookmarks))"
+          >
+            {{ t('properties.bookmark') }}
+          </button>
+          <p v-if="Object.keys(bookmarks).length" class="px-1 pt-1 text-xs text-faible">
+            {{ t('properties.bookmarksHint') }}
           </p>
         </div>
 

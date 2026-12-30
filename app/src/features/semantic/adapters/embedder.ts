@@ -10,9 +10,7 @@
  * to a third party, which no setting can take back.
  */
 import { fetch as fetchTauri } from '@tauri-apps/plugin-http'
-import { DisplayableError } from '../../../domain/errors'
-import { load } from '../../../domain/settings'
-import type { EmbedderPort } from '../../../ports'
+import { DisplayableError, type EmbedderPort, load } from '../../api'
 
 const OLLAMA = 'http://localhost:11434'
 

@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { isAggregate, COLUMN_ORDER, type HubBlock } from '../domain/hub'
+import {
+  bcp47Tag,
+  type Entity,
+  FIELD_TO_CODE,
+  type Group,
+  type IndexPort,
+  isAggregate,
+  type QueryField,
+  readField,
+} from '../../api'
+import { GanttChart, useLocale, useT } from '../../ui-api'
+import { COLUMN_ORDER, type HubBlock } from '../domain/hub'
 import { timeline, colonnes, grid } from '../domain/views'
-import { FIELD_TO_CODE, readField } from '../../../domain/fields'
-import { bcp47Tag } from '../../../domain/i18n'
-import type { Entity } from '../../../domain/types'
-import type { QueryField, Group, IndexPort } from '../../../ports'
-import GanttChart from '../../../ui/GanttChart.vue'
-import { useLocale, useT } from '../../../ui/i18n-context'
 
 const t = useT()
 const locale = useLocale()

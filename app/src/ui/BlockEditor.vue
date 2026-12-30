@@ -100,6 +100,13 @@ function jump(order?: { anchor: Anchor } | null) {
         .scrollIntoView(),
     )
     view.focus()
+    // `scrollIntoView()` on the transaction is not enough here: the scrolling
+    // container is the window's `<main>`, outside the editor, and the jump
+    // landed on the right heading with the page left where it was. The DOM
+    // node is asked directly — and centred, so the heading reads in context.
+    const at = view.domAtPos(hit.from).node
+    const el = at instanceof Element ? at : at.parentElement
+    el?.scrollIntoView({ block: 'center' })
   })
 }
 

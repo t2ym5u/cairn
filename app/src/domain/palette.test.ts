@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { folderOf, rank } from './palette'
+import { folderOf, rank, rankCommands } from './palette'
 import type { Entity } from './types'
 
 const note = (id: string, title: string, modified = '2026-01-01'): Entity =>
@@ -128,5 +128,28 @@ describe('folderOf', () => {
   it('gives the folder, and nothing at the vault root', () => {
     expect(folderOf('documentation/ors/api.md')).toBe('documentation/ors')
     expect(folderOf('note.md')).toBe('')
+  })
+})
+
+describe('rankCommands', () => {
+  const COMMANDS = [
+    { id: 'settings', text: 'Ouvrir les réglages' },
+    { id: 'sidebar', text: 'Plier le panneau latéral' },
+    { id: 'undo', text: 'Annuler la dernière opération' },
+  ]
+  const ids = (q: string) => rankCommands(COMMANDS, q).map((h) => h.command.id)
+
+  it('lists them all, in order, before anything is typed', () => {
+    expect(ids('')).toEqual(['settings', 'sidebar', 'undo'])
+  })
+
+  it('finds a command by a subsequence, accents ignored', () => {
+    expect(ids('reglag')).toEqual(['settings'])
+    expect(ids('derniere')).toEqual(['undo'])
+  })
+
+  it('cuts the label for highlighting, as for a note', () => {
+    const [hit] = rankCommands(COMMANDS, 'annul')
+    expect(hit.chunks[0]).toEqual({ text: 'Annul', trouve: true })
   })
 })

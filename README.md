@@ -42,7 +42,7 @@ cd app
 pnpm install
 pnpm dev          # interface seule, navigateur, jeu de notes d'exemple
 pnpm tauri dev    # application native
-pnpm test         # 192 tests
+pnpm test         # 867 tests
 ```
 
 `pnpm dev` ne demande **ni Rust ni compilation** : hors contexte Tauri,
@@ -290,7 +290,10 @@ ferment par Échap ou par un clic à côté, comme « Aller à ».
 Une **page**, pas une fenêtre modale : on garde les réglages ouverts à côté de
 la note qu'on règle, au lieu de tout refermer pour vérifier l'effet d'un
 changement. Chaque fonctionnalité est un bloc **replié par défaut**, avec son
-libellé, sa bascule et les permissions qu'elle exige.
+libellé, sa bascule, les permissions qu'elle exige et ses réglages propres —
+tous déclarés par la fonctionnalité elle-même, pas écrits dans la page.
+
+En tête de page, la version installée et un lien vers les **Nouveautés**.
 
 ### Formatage et relecture des notes
 
@@ -460,7 +463,8 @@ par fonctionnalité (modèles, moteur d'extraction, éditeur de code, seuils).
 |---|---|
 | `⌘⇧Espace` | capture rapide (global) |
 | `⌘\` | plier / déplier le panneau latéral |
-| `⌘K` `⌘O` | « Aller à » |
+| `⌘K` `⌘O` | « Aller à » — une note ; tapez `>` pour une commande |
+| `⇧⌘P` | « Aller à », directement sur les commandes |
 | `⌘[` `⌘]` · `⌘←` `⌘→` | précédent, suivant — **sauf en train d'écrire** |
 | `/` | menu d'insertion, dans l'éditeur par blocs |
 | `⌥↑` `⌥↓` | déplacer la ligne (Source) ou le bloc (Édition) |
@@ -472,8 +476,8 @@ Les quatre touches de navigation sont **partagées** : `⌘[` et `⌘]` sortent 
 rentrent un élément de liste dans l'éditeur par blocs, indentent dans l'éditeur
 de source, et `⌘←` `⌘→` sont celles du système pour aller au début et à la fin
 de la ligne. Le curseur dans un champ ou une note, elles appartiennent à
-l'éditeur ; partout ailleurs, à la fenêtre. `⌘\`, `⌘K` et `⌘O`, que personne
-d'autre ne réclame, marchent partout.
+l'éditeur ; partout ailleurs, à la fenêtre. `⌘\`, `⌘K`, `⌘O` et `⇧⌘P`, que
+personne d'autre ne réclame, marchent partout.
 
 ---
 
@@ -494,11 +498,39 @@ vivre où tu veux.
 
 ---
 
+## Versions
+
+Cairn suit [SemVer](https://semver.org/lang/fr/). Le numéro est le même dans
+`app/package.json`, `tauri.conf.json` et `Cargo.toml` — un test refuse qu'ils
+divergent. Chaque version porte une étiquette Git `vX.Y.Z`.
+
+**`CHANGELOG.md`** dit ce qui change, version par version. C'est aussi le texte
+de la fenêtre **Nouveautés** de l'application : elle s'ouvre une fois après
+chaque mise à jour, sur les versions sorties depuis la dernière lue, et se
+rouvre à tout moment depuis les réglages. Un seul texte, donc le dépôt et
+l'application ne peuvent pas se contredire.
+
+En développement, chaque avancée ajoute une entrée sous `[Non publié]` ; la
+fenêtre la montre aussi, mais seulement dans une version de développement.
+Pour publier :
+
+```bash
+cd app
+pnpm release patch   # ou minor, major, ou un numéro explicite
+```
+
+Le script (`outils/version.mjs`) refuse un arbre de travail modifié, une
+section `[Non publié]` vide ou une version déjà étiquetée. Il date la section,
+en ouvre une nouvelle au-dessus, aligne les trois numéros, commite et pose
+l'étiquette. Il ne pousse rien.
+
+---
+
 ## Pour aller plus loin
 
 - `CHANGELOG.md` — ce qui a changé, version par version.
 - `app/README.md` — organisation du code, règles de contribution, sécurité.
-- `ADR/` — onze décisions d'architecture, avec leurs raisons et ce qu'elles
+- `ADR/` — dix-sept décisions d'architecture, avec leurs raisons et ce qu'elles
   ferment.
 - `ROADMAP.md` — ce qui vient, ce qui est écarté et pourquoi.
 - `../context.md` — la conversation d'architecture fondatrice.

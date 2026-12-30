@@ -1,7 +1,7 @@
 /**
  * Messages for « journal », in English. A missing key falls back on `fr.ts`.
  */
-import type { Messages } from '../../../domain/i18n'
+import type { Messages } from '../../api'
 
 const en: Messages = {
   'journal.subtitle':
@@ -20,6 +20,7 @@ const en: Messages = {
     'This operation cannot be undone from the application. Git remains the net.',
   'journal.refusal.stale':
     'The vault has changed since: undoing would destroy more recent work.',
+  'journal.command.undo': 'Undo the last operation',
 }
 
 export default en

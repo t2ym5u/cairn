@@ -10,8 +10,7 @@
  * document handed to someone else outlives the vault state that produced it —
  * and a reader who cannot tell when it was true will assume it still is.
  */
-import { formatDate, type Locale } from '../../../domain/i18n'
-import type { Entity } from '../../../domain/types'
+import { type Entity, formatDate, type Locale } from '../../api'
 
 export interface ExportSection {
   /** Heading level, 1 for a note's title. */

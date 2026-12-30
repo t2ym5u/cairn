@@ -26,6 +26,8 @@ export type Control =
   | 'jalons'
   /** The values handed to the note's code cells: free name/value rows. */
   | 'variables'
+  /** Labelled addresses and paths — see `bookmarks.ts`. */
+  | 'liens'
   /** Displayed, not editable. */
   | 'lecture'
 
@@ -59,6 +61,7 @@ const SHARED: EditableField[] = [
   // file goes through the dedicated action, which also rewrites the links.
   { key: 'title', label: 'field.title', controle: 'texte' },
   { key: 'tags', label: 'field.tags', controle: 'tags' },
+  { key: 'bookmarks', label: 'field.bookmarks', controle: 'liens' },
   { key: 'created', label: 'field.created', controle: 'date' },
   { key: 'modified', label: 'field.modified', controle: 'lecture' },
   // Last, and on every type: a code cell reads the note it sits in, whatever

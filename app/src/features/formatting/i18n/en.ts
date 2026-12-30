@@ -1,7 +1,7 @@
 /**
  * Messages for « formatting », in English. A missing key falls back on `fr.ts`.
  */
-import type { Messages } from '../../../domain/i18n'
+import type { Messages } from '../../api'
 
 const en: Messages = {
   'formatting.label': 'Note formatting',
@@ -27,6 +27,7 @@ const en: Messages = {
   'formatting.lint.duplicateHeading': 'Heading already used on line {line}: « {titre} »',
   'formatting.lint.skippedLevel': 'Heading level skipped, from {de} to {a}',
   'formatting.lint.emptyTask': 'Checkbox with no text',
+  'formatting.command.formatNote': 'Format the open note',
 }
 
 export default en

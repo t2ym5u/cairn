@@ -8,8 +8,8 @@
  * real warning would have gone.
  */
 import { computed } from 'vue'
-import type { Entity } from '../../../domain/types'
-import { useT } from '../../../ui/i18n-context'
+import type { Entity } from '../../api'
+import { useT } from '../../ui-api'
 import { banner, type Tone } from '../domain/banner'
 
 const props = defineProps<{ entity: Entity; entities: Entity[] }>()

@@ -6,7 +6,7 @@
  * as it reads the Opus produced elsewhere, which covers every recording format.
  */
 import { WHISPER_RATE } from '../domain/wav'
-import { DisplayableError } from '../../../domain/errors'
+import { DisplayableError } from '../../api'
 
 export interface AudioDecode {
   echantillons: Float32Array

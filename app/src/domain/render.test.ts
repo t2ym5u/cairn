@@ -1,48 +1,51 @@
 import { describe, expect, it } from 'vitest'
-import { splitRender, insertOutput, resolveAsset } from './render'
+import { BlockError } from './criterion'
+import { type FenceParser, splitRender, insertOutput, resolveAsset } from './render'
 
 const fence = (info: string, corps: string) => `\`\`\`${info}\n${corps}\n\`\`\``
 
+/** A feature's fence, as the registry hands it to the renderer. */
+const upper: FenceParser = {
+  id: 'upper',
+  claims: (info) => info === 'upper',
+  parse: (_info, source) => {
+    if (source.includes('!')) throw new BlockError('pas de « ! »')
+    return source.trim().toUpperCase()
+  },
+}
+
 describe('splitRender', () => {
   it('leaves ordinary fences to the Markdown renderer', () => {
-    const s = splitRender(fence('ts', 'const a = 1'))
+    const s = splitRender(fence('ts', 'const a = 1'), undefined, [upper])
     expect(s).toHaveLength(1)
     expect(s[0].genre).toBe('markdown')
   })
 
-  it('extracts a hub block and a runnable cell', () => {
-    const content = [
-      'Avant',
-      fence('hub', 'types: [action]'),
-      fence('ts run', 'console.log(1)'),
-      'Après',
-    ].join('\n\n')
-    expect(splitRender(content).map((s) => s.genre)).toEqual([
-      'markdown',
-      'hub',
-      'cellule',
+  it('hands a claimed fence to its feature, and keeps what surrounds it', () => {
+    const content = ['Avant', fence('upper', 'abc'), 'Après'].join('\n\n')
+    const s = splitRender(content, undefined, [upper])
+    expect(s.map((x) => x.genre)).toEqual(['markdown', 'fence', 'markdown'])
+    expect(s[1]).toMatchObject({ genre: 'fence', feature: 'upper', data: 'ABC' })
+  })
+
+  it('renders a fence as code when no feature claims it — one switched off', () => {
+    const s = splitRender(fence('upper', 'abc'))
+    expect(s).toHaveLength(1)
+    expect(s[0].genre === 'markdown' && s[0].html).toContain('<code')
+  })
+
+  it("shows a feature's refusal inside the note, without breaking the render", () => {
+    const s = splitRender(`${fence('upper', 'a!')}\n\nsuite`, undefined, [upper])
+    expect(s.map((x) => x.genre)).toEqual(['erreur', 'markdown'])
+    expect(s[0].genre === 'erreur' && s[0].message).toBe('pas de « ! »')
+  })
+
+  it('does not swallow a neighbouring fence', () => {
+    const content = [fence('upper', 'a'), 'Texte.', fence('js', 'x')].join('\n\n')
+    expect(splitRender(content, undefined, [upper]).map((s) => s.genre)).toEqual([
+      'fence',
       'markdown',
     ])
-  })
-
-  it('recognises js as javascript', () => {
-    const [s] = splitRender(fence('js run', 'x'))
-    expect(s.genre === 'cellule' && s.cell.lang).toBe('javascript')
-  })
-
-  it('parses the queries declared at the head of a cell', () => {
-    const corps =
-      '/* hub\nouvertes: {types: [action], statuts: [a-faire]}\n*/\nconsole.log(1)'
-    const [s] = splitRender(fence('ts run', corps))
-    expect(s.genre === 'cellule' && s.cell.queries).toMatchObject({
-      ouvertes: { types: ['action'], statuts: ['a-faire'] },
-    })
-  })
-
-  it('flags an invalid cell query without breaking the render', () => {
-    const corps = '/* hub\nmauvaise: {types: [tache]}\n*/\nx'
-    const [s] = splitRender(fence('ts run', corps))
-    expect(s.genre).toBe('erreur')
   })
 })
 
@@ -98,26 +101,6 @@ describe('images relatives', () => {
     expect(html('![a](./images/a.png)', 'asset://localhost/coffre/')).toContain(
       'src="asset://localhost/coffre/images/a.png"',
     )
-  })
-})
-
-describe('mermaid fences', () => {
-  it('extracts a diagram as its own segment', () => {
-    const s = splitRender(fence('mermaid', 'flowchart LR\n  A --> B'))
-    expect(s).toHaveLength(1)
-    expect(s[0].genre).toBe('mermaid')
-    expect(s[0].genre === 'mermaid' && s[0].source).toContain('flowchart LR')
-  })
-
-  it('recognises the case of the fence info', () => {
-    expect(splitRender(fence('Mermaid', 'graph TD'))[0].genre).toBe('mermaid')
-  })
-
-  it('does not swallow a neighbouring fence', () => {
-    const content = [fence('mermaid', 'graph TD'), 'Texte.', fence('js', 'x')].join(
-      '\n\n',
-    )
-    expect(splitRender(content).map((s) => s.genre)).toEqual(['mermaid', 'markdown'])
   })
 })
 

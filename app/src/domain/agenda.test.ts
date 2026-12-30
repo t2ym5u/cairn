@@ -10,6 +10,8 @@ import {
   bucket,
 } from './agenda'
 import type { Action, Decision, Entity, Project, Meeting } from './types'
+import en from '../i18n/en'
+import fr from '../i18n/fr'
 
 const NOW = Date.parse('2026-10-21T14:00:00')
 /** Calendar day shifted by `n`, in local time — not an addition of milliseconds. */
@@ -162,6 +164,33 @@ describe('resume', () => {
     const e: Entity[] = [project('p', { modified: day(-90) })]
     expect(resume(e, NOW, 30).map((s) => s.key)).toContain('dormant')
     expect(resume(e, NOW, 365).map((s) => s.key)).not.toContain('dormant')
+  })
+
+  /**
+   * The catalogues wrote `{jours}` where the signal hands `dayCount`, a leftover
+   * of the move to English keys: the digest read « depuis {jours} jours ».
+   * Interpolation leaves an unknown name as written, so only this sees it.
+   */
+  it('hands every parameter its message asks for', () => {
+    const e: Entity[] = [
+      project('p', { modified: day(-90) }),
+      action('a', { due: day(-1) }),
+      action('b', { due: day(2) }),
+      meeting('r', { date: day(0) }),
+    ]
+    const signals = resume(e, NOW)
+    expect(signals.map((s) => s.key)).toContain('dormant')
+    for (const catalogue of [fr, en]) {
+      for (const s of signals) {
+        const asked = [...catalogue[`signal.${s.key}`].matchAll(/\{(\w+)\}/g)].map(
+          (m) => m[1],
+        )
+        expect(
+          asked.filter((name) => !(name in s.params)),
+          s.key,
+        ).toEqual([])
+      }
+    }
   })
 })
 

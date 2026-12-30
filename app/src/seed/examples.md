@@ -127,8 +127,8 @@ dans la note.
 
 ## Les liens
 
-Un wikilink `[[…]]` est cliquable, et chaque note affiche ses **rétroliens** en
-bas. Voir [[notes/coffre-markdown]] — une note qui documente une décision.
+Un wikilink `[[…]]` est cliquable, et chaque note affiche ses **rétroliens**
+dans le panneau de droite, avec son plan et les notes proches (⌥⌘B). Voir [[notes/coffre-markdown]] — une note qui documente une décision.
 Une vraie décision, elle, porterait `type: decision` et entrerait dans la vue
 **Décisions** et dans les indicateurs. Rien n'est semé dans ces compteurs :
 les exemples montrent les types, ils n'en fabriquent pas.

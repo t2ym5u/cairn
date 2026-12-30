@@ -16,13 +16,7 @@
  *   is a ritual you stop doing, and nobody notices — which is exactly how the
  *   methods stacked on top of Obsidian collapse.
  */
-import {
-  isAction,
-  isProject,
-  type Action,
-  type Entity,
-  type Project,
-} from '../../../domain/types'
+import { type Action, type Entity, isAction, isProject, type Project } from '../../api'
 
 const JOUR = 86_400_000
 

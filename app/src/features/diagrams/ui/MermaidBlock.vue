@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useT } from '../../../ui/i18n-context'
+import { useT } from '../../ui-api'
 import { themeVariables } from '../domain/theme'
 
 const t = useT()

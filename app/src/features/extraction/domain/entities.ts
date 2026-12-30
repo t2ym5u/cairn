@@ -8,8 +8,14 @@
  * Nothing is created automatically: we **propose**, the user reviews. A model
  * must not populate a vault without being read first.
  */
-import type { Extraction } from '../../../ports'
-import { isAction, isDecision, type Entity, type Meeting } from '../../../domain/types'
+import {
+  type Entity,
+  type Extraction,
+  isAction,
+  isDecision,
+  type Meeting,
+  newEntity,
+} from '../../api'
 
 /** Forgiving comparison: case, accents and spaces do not tell two titles apart. */
 export const normaliseTitle = (raw: string): string =>
@@ -100,4 +106,47 @@ export function actionBody(draft: ActionDraft, meeting: Meeting): string {
   if (draft.assigneA) rows.push(`Assigné à : ${draft.assigneA}`, '')
   rows.push(`Issu de [[${meeting.id.replace(/\.md$/i, '')}]].`)
   return `${rows.join('\n')}\n`
+}
+
+/**
+ * The entities a reviewed extraction becomes.
+ *
+ * This is the step that closes the loop: while the extraction stayed Markdown,
+ * an action coming out of a meeting entered no indicator at all. Each entity
+ * points back to its meeting and inherits its first project.
+ *
+ * `taken` is every path already in the vault; the entities built here are
+ * added to it as they go, so two drafts with one title never share a file.
+ */
+export function fromDrafts(meeting: Meeting, drafts: Draft[], taken: Iterable<string>): Entity[] {
+  const project = meeting.projects[0]
+  const pris = new Set(taken)
+  return drafts.map((draft) => {
+    const base = newEntity(draft.genre, draft.title, pris)
+    pris.add(base.id)
+    return (
+      draft.genre === 'action'
+        ? {
+            ...base,
+            type: 'action',
+            status: 'a-faire',
+            origin: 'reunion',
+            meeting: meeting.id,
+            project,
+            due: draft.due,
+            content: actionBody(draft, meeting),
+          }
+        : {
+            ...base,
+            type: 'decision',
+            date: meeting.date,
+            meeting: meeting.id,
+            project,
+            context: draft.context,
+            choice: draft.choice,
+            consequences: draft.consequences,
+            content: `Issu de [[${meeting.id.replace(/\.md$/i, '')}]].\n`,
+          }
+    ) as Entity
+  })
 }

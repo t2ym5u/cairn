@@ -1,42 +1,40 @@
 /**
- * Splits a note into rendered segments: Markdown, ` ```hub ` blocks (ADR-0006)
- * and runnable code cells (ADR-0003).
+ * Splits a note into rendered segments: Markdown, and the fenced blocks a
+ * feature renders itself — ` ```hub ` queries (ADR-0006), runnable cells
+ * (ADR-0003), diagrams.
+ *
+ * The core names none of them (ADR-0017). A feature claims a fence by its info
+ * string and parses it; the caller hands in the parsers of the features that
+ * are switched on. A fence nobody claims stays Markdown, which renders it as
+ * code — what a disabled feature should look like, and what Obsidian shows.
  *
  * Markdown is rendered with raw HTML off (`html: false`): the content is local
  * and it is the user's own, but disabling HTML removes any need to sanitise.
  */
 import MarkdownIt from 'markdown-it'
-import { parse as parseYaml } from 'yaml'
-import type { Criterion, AggregateCriterion } from '../ports'
-import {
-  parseBlock,
-  parseCriterion,
-  BlockError,
-  type HubBlock,
-} from '../features/hub/domain/hub'
+import { BlockError } from './criterion'
 
-export type Language = 'typescript' | 'javascript'
-
-export interface Cell {
-  code: string
-  lang: Language
-  /** Queries declared at the head of the cell, injected before it runs. */
-  queries: Record<string, Criterion | AggregateCriterion>
-  /** Offset just past the fence, used to write the output back into the note. */
-  end: number
+/** The pure half of a fence contribution: what the domain may call. */
+export interface FenceParser {
+  /** The contributing feature's id, carried by the segment. */
+  id: string
+  claims(info: string): boolean
+  /**
+   * What the feature's component receives. Throwing a `BlockError` shows its
+   * message inside the note instead of the block.
+   *
+   * `end` is the offset just past the closing fence, in the text handed to
+   * `splitRender` — where a cell writes its output back.
+   */
+  parse(info: string, source: string, end: number): unknown
 }
 
 export type Segment =
   | { genre: 'markdown'; html: string }
-  | { genre: 'hub'; block: HubBlock }
-  | { genre: 'cellule'; cell: Cell }
-  | { genre: 'mermaid'; source: string }
+  | { genre: 'fence'; feature: string; data: unknown; source: string }
   | { genre: 'erreur'; message: string; source: string }
 
 const FENCE = /^[ \t]*```([^\n`]*)\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/gm
-const CODE_INFO = /^(ts|typescript|js|javascript)\s+run$/i
-/** Query declaration at the head of a cell: `/* hub … *\/`. */
-const HUB_HEADER = /^\s*\/\*\s*hub\s*\r?\n([\s\S]*?)\*\//
 
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false })
 
@@ -191,43 +189,17 @@ md.inline.ruler.before('link', 'wikilink', (state, silent) => {
   return true
 })
 
-function parseCell(info: string, corps: string, end: number): Cell {
-  const word = info.trim().split(/\s+/)[0].toLowerCase()
-  const lang: Language =
-    word === 'js' || word === 'javascript' ? 'javascript' : 'typescript'
-
-  const header = corps.match(HUB_HEADER)
-  if (!header) return { code: corps, lang, queries: {}, end }
-
-  let raw: unknown
-  try {
-    raw = parseYaml(header[1]) ?? {}
-  } catch (e) {
-    throw new BlockError(
-      `En-tête hub invalide : ${e instanceof Error ? e.message : String(e)}`,
-    )
-  }
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-    throw new BlockError("L'en-tête hub attend un objet « nom: critère ».")
-  }
-
-  const queries: Record<string, Criterion | AggregateCriterion> = {}
-  for (const [name, criterion] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof criterion !== 'object' || criterion === null || Array.isArray(criterion)) {
-      throw new BlockError(`La requête « ${name} » attend un objet.`)
-    }
-    queries[name] = parseCriterion(criterion as Record<string, unknown>)
-  }
-  return { code: corps, lang, queries, end }
-}
-
 /**
  * Splits a note's body into segments, in order.
  *
  * `base` is the URL under which the webview can read the vault; it resolves
  * images referenced by a relative path.
  */
-export function splitRender(content: string, base?: string): Segment[] {
+export function splitRender(
+  content: string,
+  base?: string,
+  fences: readonly FenceParser[] = [],
+): Segment[] {
   const segments: Segment[] = []
   let latest = 0
 
@@ -240,24 +212,20 @@ export function splitRender(content: string, base?: string): Segment[] {
   FENCE.lastIndex = 0
   for (const m of content.matchAll(FENCE)) {
     const info = m[1].trim()
-    const isHub = info === 'hub'
-    const isCode = CODE_INFO.test(info)
-    const isMermaid = info.toLowerCase() === 'mermaid'
-    // Other fences stay Markdown: markdown-it renders them itself.
-    if (!isHub && !isCode && !isMermaid) continue
+    const owner = fences.find((f) => f.claims(info))
+    // Unclaimed fences stay Markdown: markdown-it renders them itself.
+    if (!owner) continue
 
     const i = m.index!
     const end = i + m[0].length
     pushMarkdown(i)
     try {
-      if (isMermaid) segments.push({ genre: 'mermaid', source: m[2] })
-      else {
-        segments.push(
-          isHub
-            ? { genre: 'hub', block: parseBlock(m[2]) }
-            : { genre: 'cellule', cell: parseCell(info, m[2], end) },
-        )
-      }
+      segments.push({
+        genre: 'fence',
+        feature: owner.id,
+        data: owner.parse(info, m[2], end),
+        source: m[2],
+      })
     } catch (e) {
       segments.push({
         genre: 'erreur',
@@ -275,35 +243,22 @@ export function splitRender(content: string, base?: string): Segment[] {
 const OUTPUT_FENCE = /^[ \t]*```sortie[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*$\r?\n?/m
 
 /**
- * Inserts a cell's output just below it, as a ` ```outputOf ` fence (ADR-0003) —
+ * The whole document as static HTML — for print and for export.
+ *
+ * No fence is claimed here, so those that would run on screen (`hub`,
+ * `ts run`, `mermaid`) are drawn as code: paper executes nothing. A caller
+ * that wants a query's *result* on paper resolves it before calling, which
+ * `features/export` does.
+ */
+export function render(content: string, base?: string): string {
+  return md.render(content, { base })
+}
+
+/**
+ * Inserts a cell's output just below it, as a ` ```sortie ` fence (ADR-0003) —
  * so it is visible in Obsidian too. A previous output in the same place is
  * replaced, never stacked.
  */
-/**
- * The whole document as static HTML — for print and for export.
- *
- * Fences that would run on screen (`hub`, `ts run`, `mermaid`) are drawn as
- * code here: paper executes nothing. A caller that wants a query's *result*
- * on paper resolves it before calling, which `features/export` does.
- */
-export function render(content: string, base?: string): string {
-  return splitRender(content, base)
-    .map((s) => {
-      if (s.genre === 'markdown') return s.html
-      if (s.genre === 'cellule')
-        return `<pre><code>${escapeHtml(s.cell.code)}</code></pre>`
-      if (s.genre === 'mermaid') return `<pre><code>${escapeHtml(s.source)}</code></pre>`
-      if (s.genre === 'hub') {
-        return `<pre><code>${escapeHtml(JSON.stringify(s.block.criterion, null, 2))}</code></pre>`
-      }
-      return `<pre><code>${escapeHtml(s.source)}</code></pre>`
-    })
-    .join('\n')
-}
-
-const escapeHtml = (s: string): string =>
-  s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c)
-
 export function insertOutput(content: string, end: number, output: string): string {
   const before = content.slice(0, end)
   let after = content.slice(end)

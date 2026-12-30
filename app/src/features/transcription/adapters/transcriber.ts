@@ -9,12 +9,10 @@
 import { appLocalDataDir, homeDir, join } from '@tauri-apps/api/path'
 import { exists, mkdir, writeFile } from '@tauri-apps/plugin-fs'
 import { Command } from '@tauri-apps/plugin-shell'
-import { load } from '../../../domain/settings'
+import { DisplayableError, load, type Segment, type TranscriberPort } from '../../api'
 import { encodeWav } from '../../audio/domain/wav'
 import { parseLine } from '../domain/whisper'
-import type { Segment, TranscriberPort } from '../../../ports'
 import { toMono16k } from '../../audio/adapters/conversion'
-import { DisplayableError } from '../../../domain/errors'
 
 const SUBFOLDER = 'transcription'
 const WAV_NAME = 'entree.wav'

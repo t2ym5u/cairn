@@ -8,14 +8,12 @@
  * adding Pandoc to install, and LibreOffice opens `.docx` perfectly.
  */
 import { computed, ref } from 'vue'
-import { messageOf } from '../../../domain/errors'
-import type { Entity } from '../../../domain/types'
-import type { IndexPort, VaultPort } from '../../../ports'
-import { useLocale, useT } from '../../../ui/i18n-context'
+import { type Entity, type IndexPort, messageOf, type VaultPort } from '../../api'
+import { useLocale, useT } from '../../ui-api'
 import { toDocx } from '../adapters/docx'
 import { print } from '../adapters/pdf'
 import { build, fileName } from '../domain/document'
-import { resolveBlocks } from '../domain/resolve'
+import { type PaperFence, resolveBlocks } from '../domain/resolve'
 
 const props = defineProps<{
   notes: Entity[]
@@ -24,6 +22,8 @@ const props = defineProps<{
   index: IndexPort
   vault: VaultPort
   base?: string
+  /** The fences that can put themselves on paper — the host knows which. */
+  fences: PaperFence[]
 }>()
 const emit = defineEmits<{ close: []; ecrit: [path: string] }>()
 
@@ -44,7 +44,7 @@ async function document() {
     ? await Promise.all(
         props.notes.map(async (n) => ({
           ...n,
-          content: await resolveBlocks(n.content, props.index),
+          content: await resolveBlocks(n.content, props.fences, props.index),
         })),
       )
     : props.notes

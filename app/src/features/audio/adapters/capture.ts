@@ -8,9 +8,13 @@
  * System audio goes through BlackHole, which presents itself as an ordinary
  * input device — no native code required.
  */
-import type { AudioPort, CaptureState, Device } from '../../../ports'
-import { DisplayableError } from '../../../domain/errors'
-import { AUDIO_FOLDER } from '../../../domain/attachments'
+import {
+  AUDIO_FOLDER,
+  type AudioPort,
+  type CaptureState,
+  type Device,
+  DisplayableError,
+} from '../../api'
 
 /** Recordings folder, at the vault root. */
 

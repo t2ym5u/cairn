@@ -1,6 +1,6 @@
 # 0009. Éditeur par blocs Milkdown, sous garantie d'aller-retour
 
-- **Statut** : accepté
+- **Statut** : remplacé par ADR-0018
 - **Date** : 2026-10-21
 - **Portée** : personal-hub
 

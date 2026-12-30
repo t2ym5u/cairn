@@ -131,8 +131,8 @@ the note.
 
 ## Links
 
-A `[[…]]` wikilink is clickable, and every note shows its **backlinks** at the
-bottom. See [[notes/coffre-markdown]] — a note documenting a decision. A real
+A `[[…]]` wikilink is clickable, and every note shows its **backlinks** in the
+right-hand panel, with its outline and related notes (⌥⌘B). See [[notes/coffre-markdown]] — a note documenting a decision. A real
 decision would carry `type: decision` and would enter the **Decisions** view
 and the indicators. Nothing is seeded into those counters: the examples show
 the types, they do not fabricate any.

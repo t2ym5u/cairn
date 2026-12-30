@@ -10,6 +10,7 @@
  * application performs it. Keeping the decision pure is what lets every case
  * below be tested, including the ones that refuse.
  */
+import type { BulkField, Change } from '../../api'
 import type { Entry, Operation } from './journal'
 
 export type Repair =
@@ -21,6 +22,11 @@ export type Repair =
   | { kind: 'retablirTag'; tag: string; retirer?: string; notes: string[] }
   /** Put a domain back on the notes it was moved off. */
   | { kind: 'retablirDomaine'; area: string; notes: string[] }
+  /**
+   * Put back what a bulk gesture replaced. Notes edited since are left alone;
+   * that check needs the note itself, so it is `bulk.revert`'s, not this one.
+   */
+  | { kind: 'restaurer'; field: BulkField; changes: Change[] }
   /** Delete the entities an extraction created. */
   | { kind: 'supprimer'; ids: string[] }
 
@@ -70,6 +76,12 @@ export function repair(
 
     case 'area-set':
       return { kind: 'retablirDomaine', area: op.from, notes: op.notes }
+
+    case 'bulk-set': {
+      const present = op.changes.filter((c) => exists(c.id))
+      if (!present.length) return { reason: 'stale', op }
+      return { kind: 'restaurer', field: op.field, changes: present }
+    }
 
     case 'extract': {
       // Only what still exists is removed: a note the user has since edited

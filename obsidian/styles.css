@@ -1,0 +1,366 @@
+/* Obsidian's own variables only: the plugin follows whatever theme is active. */
+
+.cairn-cell {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  margin: var(--size-4-3) 0;
+  overflow: hidden;
+}
+
+.cairn-cell-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--size-4-1) var(--size-4-3);
+  background: var(--background-secondary);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+/*
+ * In Live Preview, Obsidian pins its « edit block » button (`</>`) to the top
+ * right corner of every rendered block — right over « Run ». Its own Mermaid
+ * header steps aside by the same amount.
+ */
+.cm-embed-block .cairn-cell-bar {
+  padding-inline-end: var(--size-4-9);
+}
+
+.cairn-cell-lang {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.cairn-cell pre {
+  margin: 0;
+  border-radius: 0;
+}
+
+.cairn-meter {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--background-modifier-border);
+  overflow: hidden;
+}
+
+.cairn-meter-level {
+  height: 100%;
+  width: 0;
+  background: var(--interactive-accent);
+  transition: width 80ms linear;
+}
+
+.cairn-clock {
+  font-family: var(--font-monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.cairn-alert {
+  color: var(--text-error);
+}
+
+/* Views of Bases */
+
+.cairn-view {
+  padding: var(--size-4-3);
+  overflow: auto;
+}
+
+.cairn-muted {
+  color: var(--text-muted);
+}
+
+.cairn-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--size-4-2);
+  margin-bottom: var(--size-4-4);
+}
+
+.cairn-tile {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: var(--size-4-2) var(--size-4-3);
+}
+
+.cairn-tile-value {
+  font-size: var(--font-ui-larger);
+  font-weight: var(--font-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.cairn-tile-label {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.cairn-tile.cairn-alert .cairn-tile-value {
+  color: var(--text-error);
+}
+
+.cairn-progress {
+  list-style: none;
+  padding: 0;
+}
+
+.cairn-progress li {
+  margin-bottom: var(--size-4-3);
+}
+
+.cairn-progress-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--size-4-4);
+  margin-bottom: var(--size-2-2);
+}
+
+.cairn-gantt-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 14rem) 1fr;
+  align-items: center;
+  min-height: 1.8rem;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.cairn-gantt-row.level-1 .cairn-gantt-label {
+  padding-left: var(--size-4-4);
+  font-size: var(--font-ui-smaller);
+}
+
+.cairn-gantt-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: var(--size-4-2);
+}
+
+.cairn-gantt-track {
+  position: relative;
+  height: 1.8rem;
+}
+
+.cairn-gantt-bar {
+  position: absolute;
+  top: 0.45rem;
+  height: 0.9rem;
+  border-radius: var(--radius-s);
+  background: var(--interactive-accent);
+  opacity: 0.85;
+  overflow: hidden;
+}
+
+.cairn-gantt-bar.is-action {
+  top: 0.6rem;
+  height: 0.6rem;
+  opacity: 0.6;
+}
+
+.cairn-gantt-bar.is-finished {
+  background: var(--text-faint);
+}
+
+.cairn-gantt-done {
+  height: 100%;
+  background: var(--color-green);
+}
+
+.cairn-gantt-point,
+.cairn-gantt-milestone {
+  position: absolute;
+  top: 0.55rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-left: -0.35rem;
+  transform: rotate(45deg);
+  background: var(--interactive-accent);
+}
+
+.cairn-gantt-milestone {
+  background: var(--color-orange);
+}
+
+.cairn-gantt-milestone.is-reached {
+  background: var(--color-green);
+}
+
+.cairn-gantt-today {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--text-error);
+}
+
+/* Review */
+
+.cairn-review-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-ui-smaller);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cairn-review-list {
+  list-style: none;
+  padding: 0;
+}
+
+.cairn-review-list li {
+  padding: var(--size-4-2) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.cairn-review-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+  margin-top: var(--size-4-1);
+}
+
+.cairn-review-nav {
+  display: flex;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-3);
+}
+
+.cairn-capture {
+  width: 100%;
+  resize: vertical;
+}
+
+/* hub blocks */
+
+.cairn-hub {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  margin: var(--size-4-3) 0;
+}
+
+.cairn-hub-title {
+  font-weight: var(--font-semibold);
+  padding: var(--size-4-2) var(--size-4-3);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.cairn-hub-body {
+  padding: var(--size-4-2) var(--size-4-3);
+  overflow-x: auto;
+}
+
+.cairn-hub-count {
+  font-size: 2em;
+  font-weight: var(--font-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.cairn-hub-bar {
+  display: grid;
+  grid-template-columns: 8rem 1fr 3rem;
+  align-items: center;
+  gap: var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+}
+
+.cairn-hub-bar > :last-child {
+  text-align: right;
+}
+
+.cairn-hub-kanban {
+  display: flex;
+  gap: var(--size-4-2);
+  min-width: max-content;
+}
+
+.cairn-hub-column {
+  width: 12rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: var(--size-4-2);
+}
+
+.cairn-hub-column-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-ui-smaller);
+  text-transform: uppercase;
+  margin-bottom: var(--size-4-1);
+}
+
+.cairn-hub-card {
+  background: var(--background-secondary);
+  border-radius: var(--radius-s);
+  padding: var(--size-2-2) var(--size-4-1);
+  margin-bottom: var(--size-2-2);
+  font-size: var(--font-ui-smaller);
+}
+
+.cairn-hub-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  font-size: var(--font-ui-smaller);
+}
+
+.cairn-hub-weekday {
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cairn-hub-day {
+  min-height: 4em;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  padding: 2px;
+  overflow: hidden;
+}
+
+.cairn-hub-day.is-outside {
+  opacity: 0.4;
+}
+
+.cairn-hub-timeline {
+  border-left: 1px solid var(--background-modifier-border);
+  padding-left: var(--size-4-3);
+}
+
+/* Welcome */
+
+.cairn-checks {
+  list-style: none;
+  padding: 0;
+}
+
+.cairn-checks li {
+  display: flex;
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) 0;
+}
+
+.cairn-check-mark {
+  width: 1.2em;
+  font-weight: var(--font-bold);
+}
+
+.cairn-checks .is-ok .cairn-check-mark {
+  color: var(--color-green);
+}
+
+.cairn-checks .is-missing .cairn-check-mark {
+  color: var(--text-error);
+}
+
+.cairn-checks .is-optional .cairn-check-mark {
+  color: var(--text-muted);
+}
+
+/* Decisions */
+
+.cairn-decision-month {
+  text-transform: capitalize;
+}
+
+.cairn-decision {
+  padding: var(--size-4-2) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}

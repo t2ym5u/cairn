@@ -11,8 +11,7 @@
  * their notes where they left them. A boolean in the frontmatter would have
  * been invisible outside this application (ADR-0001).
  */
-import type { Entity } from '../../../domain/types'
-import { isAction, isProject } from '../../../domain/types'
+import { type Entity, isAction, isProject } from '../../api'
 
 export const ARCHIVE_FOLDER = 'archive'
 

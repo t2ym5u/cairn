@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
-import type { AudioPort, CaptureState, Device } from '../../../ports'
-import { useDismiss } from '../../../ui/dismiss'
-import { useT } from '../../../ui/i18n-context'
+import type { AudioPort, CaptureState, Device } from '../../api'
+import { useDismiss, useT } from '../../ui-api'
 
 const t = useT()
 

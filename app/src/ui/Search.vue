@@ -3,7 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { tagInventory } from '../domain/fields'
 import { TYPES, type Entity, type EntityType } from '../domain/types'
 import { cutExcerpt } from '../domain/search'
-import type { Criterion, EmbedderPort, IndexPort, SearchHit } from '../ports'
+import type { Criterion, EmbedderPort, EmptyField, IndexPort, SearchHit } from '../ports'
+import type { BulkField } from '../domain/bulk'
+import BulkBar from './BulkBar.vue'
 import { useT } from './i18n-context'
 import { messageOf } from '../domain/errors'
 
@@ -15,6 +17,7 @@ const props = defineProps<{
   context?: string
   /** Absent when semantic search is switched off. */
   embedder?: EmbedderPort
+  bulkSet: (ids: string[], field: BulkField, value: string) => Promise<boolean>
 }>()
 const emit = defineEmits<{ choose: [id: string] }>()
 
@@ -24,6 +27,8 @@ const tags = ref<string[]>([])
 const project = ref('')
 const depuis = ref('')
 const jusqu = ref('')
+/** « Without a subject », « without a due date »: what an import leaves behind. */
+const sans = ref<EmptyField[]>([])
 const results = ref<SearchHit[]>([])
 const error = ref<string>()
 const search = ref(false)
@@ -50,24 +55,30 @@ const criterion = computed<Criterion>(() => ({
   types: types.value.length ? types.value : undefined,
   tags: tags.value.length ? tags.value : undefined,
   project: project.value || undefined,
+  sans: sans.value.length ? sans.value : undefined,
   // `__sans` has no SQL translation: that filtering already happened upstream.
   context: props.context && props.context !== '__sans' ? props.context : undefined,
   depuis: depuis.value ? { field: 'modifie', value: depuis.value } : undefined,
   jusqu: jusqu.value ? { field: 'modifie', value: jusqu.value } : undefined,
-  limite: 200,
+  // The cap the SQL itself holds. At 200, « everything without a subject »
+  // stopped short on a converted vault of 254 — and a selection taken from
+  // a truncated list silently leaves the rest behind.
+  limite: 1000,
 }))
 
 const active = computed(() => {
   const c = criterion.value
-  return !!(c.text || c.types || c.tags || c.project || c.depuis || c.jusqu)
+  return !!(c.text || c.types || c.tags || c.project || c.sans || c.depuis || c.jusqu)
 })
 
 let token = 0
 
 // The mode and the criterion trigger the same search: switching mode does
 // not change what is being looked for, only how.
+// The entities are watched too: after attaching a selection to a subject,
+// « without a subject » must stop listing it.
 watch(
-  [criterion, byDirection],
+  [criterion, byDirection, () => props.entities],
   async ([c]) => {
     if (!active.value) {
       results.value = []
@@ -111,7 +122,38 @@ function reset() {
   project.value = ''
   depuis.value = ''
   jusqu.value = ''
+  sans.value = []
 }
+
+/* ------------------------------------------------------------- selection */
+
+const picked = ref(new Set<string>())
+
+function pick(id: string) {
+  const s = new Set(picked.value)
+  if (s.has(id)) s.delete(id)
+  else s.add(id)
+  picked.value = s
+}
+
+const allPicked = computed(
+  () =>
+    results.value.length > 0 && results.value.every((r) => picked.value.has(r.entity.id)),
+)
+
+function pickAll() {
+  picked.value = allPicked.value
+    ? new Set()
+    : new Set(results.value.map((r) => r.entity.id))
+}
+
+// A picked note the criteria no longer return is let go: acting on what one
+// cannot see is how a bulk gesture surprises.
+watch(results, (r) => {
+  const shown = new Set(r.map((x) => x.entity.id))
+  const kept = [...picked.value].filter((id) => shown.has(id))
+  if (kept.length !== picked.value.size) picked.value = new Set(kept)
+})
 
 const field =
   'rounded-md border border-forte bg-transparent px-2 py-1 text-sm outline-none focus:border-focus'
@@ -198,6 +240,18 @@ const field =
           <option value="">{{ t('search.allProjects') }}</option>
           <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.title }}</option>
         </select>
+        <button
+          type="button"
+          v-for="f in ['projet', 'echeance'] as const"
+          :key="f"
+          class="rounded px-2 py-0.5 text-xs"
+          :class="
+            sans.includes(f) ? 'bg-inverse text-sur-inverse' : 'bg-survol hover:bg-actif'
+          "
+          @click="sans = toggle(sans, f)"
+        >
+          {{ t(f === 'projet' ? 'search.withoutSubject' : 'search.withoutDue') }}
+        </button>
         <span class="text-xs text-doux">{{ t('search.modifiedBetween') }}</span>
         <input v-model="depuis" type="date" :class="field">
         <span class="text-xs text-doux">{{ t('search.and') }}</span>
@@ -222,18 +276,45 @@ const field =
     </p>
 
     <template v-else>
-      <p class="mt-4 text-xs text-doux">
-        {{ search ? t('search.searching') : t('search.results', { n: results.length }) }}
-      </p>
+      <div class="mt-4 flex items-center gap-3 text-xs text-doux">
+        <span>{{
+          search ? t('search.searching') : t('search.results', { n: results.length })
+        }}</span>
+        <label v-if="results.length" class="ml-auto flex items-center gap-1.5">
+          <input type="checkbox" :checked="allPicked" @change="pickAll">
+          {{ t('search.pickAll') }}
+        </label>
+      </div>
+
+      <BulkBar
+        v-if="picked.size"
+        class="sticky top-0 z-10 mt-2 rounded-lg border border-bordure bg-surface"
+        :ids="[...picked]"
+        :entities="entities"
+        :bulk-set="bulkSet"
+        @clear="picked = new Set()"
+      />
 
       <ul class="mt-2 divide-y divide-douce rounded-lg border border-bordure">
         <li v-if="!results.length && !search" class="px-4 py-3 text-sm text-doux">
           {{ t('search.empty') }}
         </li>
-        <li v-for="r in results" :key="r.entity.id">
+        <li
+          v-for="r in results"
+          :key="r.entity.id"
+          class="flex items-start"
+          :class="picked.has(r.entity.id) ? 'bg-actif' : ''"
+        >
+          <input
+            type="checkbox"
+            class="mt-3.5 ml-4 shrink-0"
+            :checked="picked.has(r.entity.id)"
+            :aria-label="t('search.pick', { title: r.entity.title })"
+            @change="pick(r.entity.id)"
+          >
           <button
             type="button"
-            class="block w-full px-4 py-2.5 text-left hover:bg-survol"
+            class="block min-w-0 flex-1 px-3 py-2.5 text-left hover:bg-survol"
             @click="emit('choose', r.entity.id)"
           >
             <span class="flex items-baseline gap-2">

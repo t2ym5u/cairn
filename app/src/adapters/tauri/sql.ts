@@ -14,6 +14,8 @@ import type {
   Sort,
 } from '../../ports'
 import { DisplayableError } from '../../domain/errors'
+import { CARRIERS } from '../../domain/bulk'
+import { TEMPLATES_FOLDER } from '../../domain/templates'
 
 /** Closed field → column mapping. Any unknown field is rejected. */
 const COLUMN: Record<QueryField, string> = {
@@ -107,6 +109,30 @@ function filterList(c: Criterion, params: unknown[]): string[] {
     clauses.push(
       `EXISTS (SELECT 1 FROM json_each(e.tags) WHERE json_each.value = ${bind(tag)})`,
     )
+  }
+  /*
+   * Empty, on the kinds that carry the field — `lacks()` in SQL. A meeting
+   * keeps its subjects in a list the `projet` column never sees, so it is
+   * read from the stored JSON: without that, every attached meeting would
+   * have counted as unattached.
+   */
+  if (c.sans?.length) {
+    // Not `LIKE '_modeles/%'`: `_` is a LIKE wildcard.
+    const prefix = `${TEMPLATES_FOLDER}/`
+    clauses.push(`substr(e.id, 1, ${prefix.length}) <> ${bind(prefix)}`)
+  }
+  for (const f of c.sans ?? []) {
+    if (f === 'projet') {
+      const kinds = CARRIERS.project.map(bind).join(', ')
+      clauses.push(
+        `e.type IN (${kinds}) AND COALESCE(e.projet, '') = '' AND COALESCE(json_array_length(e.donnees, '$.projects'), 0) = 0`,
+      )
+    } else if (f === 'echeance') {
+      const kinds = CARRIERS.due.map(bind).join(', ')
+      clauses.push(`e.type IN (${kinds}) AND COALESCE(e.echeance, '') = ''`)
+    } else {
+      throw new DisplayableError('error.unknownField', { champ: String(f) })
+    }
   }
   if (c.depuis) clauses.push(`${column(c.depuis.field)} >= ${bind(c.depuis.value)}`)
   if (c.jusqu) clauses.push(`${column(c.jusqu.field)} <= ${bind(c.jusqu.value)}`)

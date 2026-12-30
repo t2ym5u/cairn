@@ -7,11 +7,14 @@ import {
   toAttributedMarkdown,
 } from '../domain/diarization'
 import { toMarkdown } from '../domain/whisper'
-import type { Meeting } from '../../../domain/types'
-import type { DiarizerPort, ShellPort, TranscriberPort } from '../../../ports'
-import { useSettings } from '../../../ui/settings-context'
-import { useT } from '../../../ui/i18n-context'
-import { messageOf } from '../../../domain/errors'
+import {
+  type DiarizerPort,
+  type Meeting,
+  messageOf,
+  type ShellPort,
+  type TranscriberPort,
+} from '../../api'
+import { useSettings, useT } from '../../ui-api'
 
 const t = useT()
 

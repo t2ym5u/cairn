@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { splitSections, foldable, visibleSections, headingOf } from './outline'
+import {
+  splitSections,
+  foldable,
+  visibleSections,
+  headingOf,
+  outlineOf,
+  plainHeading,
+  foldsHiding,
+} from './outline'
 
 const NOTE = `Préambule.
 
@@ -113,5 +121,62 @@ describe('the starting line', () => {
       const firstOne = s.corps.split('\n')[0]
       expect(lines[s.ligneDebut]).toBe(firstOne)
     }
+  })
+})
+
+describe('outlineOf', () => {
+  const NOTE = `Intro.
+
+# Sujet
+## Le **plan**
+### Étapes
+## Suite
+### Étapes
+\`\`\`md
+## pas un titre
+\`\`\`
+## Voir [[decisions/coffre|le coffre]]
+`
+
+  it('lists the headings with their level and line', () => {
+    expect(outlineOf(NOTE).map((e) => [e.level, e.text, e.line])).toEqual([
+      [1, 'Sujet', 2],
+      [2, 'Le plan', 3],
+      [3, 'Étapes', 4],
+      [2, 'Suite', 5],
+      [3, 'Étapes', 6],
+      [2, 'Voir le coffre', 10],
+    ])
+  })
+
+  it('ranks same-text headings the way an anchor counts them', () => {
+    // Two « Étapes »: the second must land on the second, not on the first.
+    expect(
+      outlineOf(NOTE)
+        .filter((e) => e.text === 'Étapes')
+        .map((e) => e.nth),
+    ).toEqual([0, 1])
+  })
+})
+
+describe('plainHeading', () => {
+  it('names a heading the way the block editor holds it', () => {
+    expect(plainHeading('Le *vrai* `plan` ==ici==')).toBe('Le vrai plan ici')
+    expect(plainHeading('[lien](https://x) et [[cible]]')).toBe('lien et cible')
+    expect(plainHeading('snake_case_name')).toBe('snake_case_name')
+  })
+})
+
+describe('foldsHiding', () => {
+  const sections = splitSections('# A\n## B\n### C\n## D\n')
+  const [a, b, c, d] = sections.map((s) => s.id)
+
+  it('names the folded ancestors, nearest first', () => {
+    expect(foldsHiding(sections, c, new Set([a, b]))).toEqual([b, a])
+  })
+
+  it('leaves the section’s own fold and its siblings’ alone', () => {
+    expect(foldsHiding(sections, c, new Set([c, d]))).toEqual([])
+    expect(foldsHiding(sections, d, new Set([b]))).toEqual([])
   })
 })

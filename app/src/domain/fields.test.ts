@@ -112,6 +112,7 @@ describe('the keys of the editable fields', () => {
       projects: ['x.md'],
       milestones: [{ title: 'J', due: '2026-01-01', reached: true }],
       variables: { env: 'staging' },
+      bookmarks: { Wiki: 'https://wiki.example.com' },
     }
 
     for (const type of TYPES) {

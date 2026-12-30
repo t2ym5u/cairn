@@ -180,3 +180,51 @@ export function rank(entities: Entity[], query: string, limit = 40): PaletteHit[
 
 /** Folder a note is filed in, `''` at the vault root. */
 export const folderOf = (id: string): string => id.split('/').slice(0, -1).join('/')
+
+/** A command as the palette offers it: its label already translated. */
+export interface PaletteCommand {
+  id: string
+  text: string
+}
+
+/** A command, its label translated and its action bound by the host. */
+export interface RunnableCommand extends PaletteCommand {
+  run(): void
+}
+
+export interface CommandHit<C extends PaletteCommand = PaletteCommand> {
+  command: C
+  score: number
+  chunks: Chunk[]
+}
+
+/**
+ * The commands to offer, best first — after a `>`, as in VS Code.
+ *
+ * Same subsequence and same score as the notes: `rgl` finds « Réglages », and
+ * a palette that ranked its two lists by two rules would be one to learn
+ * twice. An empty query lists them all, in the order given.
+ */
+export function rankCommands<C extends PaletteCommand>(
+  commands: C[],
+  query: string,
+): CommandHit<C>[] {
+  const needle = fold(query.replace(/\s+/g, ''))
+  if (!needle.length) {
+    return commands.map((command) => ({ command, score: 0, chunks: whole(command.text) }))
+  }
+  const hits: CommandHit<C>[] = []
+  for (const command of commands) {
+    const at = subsequence(fold(command.text), needle)
+    if (at) {
+      hits.push({
+        command,
+        score: scoreOf(fold(command.text), at),
+        chunks: chunksOf([...command.text], at),
+      })
+    }
+  }
+  return hits.sort(
+    (a, b) => b.score - a.score || a.command.text.localeCompare(b.command.text, 'fr'),
+  )
+}

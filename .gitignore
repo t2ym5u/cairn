@@ -1,0 +1,15 @@
+# Dépendances et artefacts de compilation
+node_modules/
+dist/
+target/
+
+# Outils et systèmes
+.DS_Store
+*.log
+.vite/
+
+# Index SQLite : reconstructible depuis le coffre (ADR-0001)
+*.db
+
+# Python
+__pycache__/

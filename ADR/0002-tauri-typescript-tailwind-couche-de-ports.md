@@ -1,6 +1,6 @@
 # 0002. Tauri + Vue 3 + TypeScript + Tailwind, avec une couche de ports
 
-- **Statut** : accepté
+- **Statut** : accepté — en partie remplacé par ADR-0018
 - **Date** : 2026-10-21
 - **Portée** : personal-hub
 

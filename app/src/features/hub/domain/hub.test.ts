@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { parseBlock, BlockError, isAggregate } from './hub'
+import { BlockError, isAggregate } from '../../../domain/criterion'
+import { parseBlock } from './hub'
 
 const parse = (y: string) => parseBlock(y)
 
@@ -129,6 +130,14 @@ describe('the filters that read a plain field', () => {
     expect(parseBlock('contexte: ors')).toMatchObject({
       criterion: { context: 'ors' },
     })
+  })
+
+  it('read « sans », for what lacks a subject or a due date', () => {
+    expect(parseBlock('sans: projet')).toMatchObject({ criterion: { sans: ['projet'] } })
+    expect(parseBlock('sans: [projet, echeance]')).toMatchObject({
+      criterion: { sans: ['projet', 'echeance'] },
+    })
+    expect(() => parseBlock('sans: statut')).toThrow(/statut/)
   })
 
   it('still refuse a key nobody defined', () => {
