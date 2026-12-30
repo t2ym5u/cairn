@@ -1,6 +1,7 @@
 {
   "name": "cairn-obsidian",
   "private": true,
+  "license": "MIT",
   "version": "0.1.0",
   "type": "module",
   "description": "Cairn, en plugin Obsidian (ADR-0018)",
