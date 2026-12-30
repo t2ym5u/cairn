@@ -5,3 +5,5 @@ pnpm( run)? release
 outils/version\.mjs
 # Installe le plugin dans un coffre de l'utilisateur, hors du dépôt.
 install\.mjs[[:space:]]+[^[:space:]]
+# Pousser une étiquette de version déclenche la compilation et la publication.
+git push .*v[0-9]+\.[0-9]+\.[0-9]+

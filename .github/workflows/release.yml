@@ -1,0 +1,64 @@
+# Publie une version : à chaque étiquette `vX.Y.Z` poussée, compile
+# l'application pour macOS (Apple Silicon et Intel dans un même binaire) et
+# joint le `.dmg` à une version GitHub, avec la section du CHANGELOG pour
+# notes. Le tap Homebrew (t2ym5u/homebrew-cairn) pointe vers ce fichier.
+#
+# L'étiquette se pose avec `pnpm release` (outils/version.mjs), qui ne pousse
+# rien : publier reste un geste à part, `git push origin vX.Y.Z`.
+#
+# L'application n'est ni signée ni notarisée par Apple : il faudrait un compte
+# Apple Developer. macOS la bloque donc au premier lancement (voir README).
+name: Publication
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: app/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Installation
+        working-directory: app
+        run: pnpm install --frozen-lockfile
+
+      - name: Compilation (binaire universel)
+        working-directory: app
+        run: pnpm tauri build --target universal-apple-darwin --bundles dmg
+
+      - name: Version GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          dmg=$(ls app/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg)
+          # La section `## [x.y.z]` du CHANGELOG, sans son titre.
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          shasum -a 256 "$dmg"
+          gh release create "$GITHUB_REF_NAME" "$dmg" \
+            --title "Cairn $version" \
+            --notes-file notes.md

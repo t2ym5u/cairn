@@ -21,11 +21,14 @@ Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
 
 ### Ajouté
 
-- **Cairn devient un plugin Obsidian** (dossier `obsidian/`). Création typée avec
-  limite de sujets, réunions enregistrées, transcrites et extraites, cellules,
-  blocs de requête, tableau de bord en vues de Bases (indicateurs, Gantt,
-  décisions), revue, capture rapide, recherche par le sens, entretien du coffre,
-  journal et annulation, export Word. Les actions passent par TaskNotes.
+- **Un plugin Obsidian accompagne l'application** (dossier `obsidian/`), sur le
+  même coffre et le même domaine. Création typée avec limite de sujets,
+  réunions enregistrées, transcrites et extraites, cellules, blocs de requête,
+  tableau de bord en vues de Bases (indicateurs, Gantt, décisions), revue,
+  capture rapide, recherche par le sens, entretien du coffre, journal et
+  annulation, export Word. Les actions passent par TaskNotes.
+- **Installation par Homebrew** sur macOS, Apple Silicon ou Intel :
+  `brew install --cask t2ym5u/cairn/cairn`.
 - **Dans le plugin, tout bloc ` ```js ` ou ` ```ts ` s'exécute**, comme avec
   Execute Code : plus besoin d'écrire `run`. Le code reste enfermé dans Deno,
   sans disque ni réseau.

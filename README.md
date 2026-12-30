@@ -43,6 +43,19 @@ SQLite ne sert que d'index, reconstructible à tout moment.
 
 ## Démarrer
 
+Sur macOS (Apple Silicon ou Intel), par Homebrew :
+
+```bash
+brew install --cask t2ym5u/cairn/cairn
+```
+
+Cairn n'est pas signé par Apple (il faudrait un compte Apple Developer) :
+macOS le bloque au premier lancement. Pour l'autoriser : Réglages Système →
+Confidentialité et sécurité → « Ouvrir quand même », ou
+`xattr -dr com.apple.quarantine /Applications/Cairn.app`.
+
+Depuis les sources :
+
 ```bash
 cd app
 pnpm install

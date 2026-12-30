@@ -87,6 +87,17 @@ pnpm release patch   # ou minor, major, ou un numéro explicite
 numéro dans `app/package.json`, `tauri.conf.json` et `Cargo.toml` (un test refuse
 qu'ils divergent), commite et pose l'étiquette `vX.Y.Z`. **Il ne pousse rien.**
 
+Pousser l'étiquette publie : `git push origin main vX.Y.Z` déclenche
+`.github/workflows/release.yml`, qui compile un binaire universel (Apple Silicon
+et Intel), joint le `.dmg` à une version GitHub et affiche son SHA-256 dans le
+journal. Reste à mettre à jour le tap Homebrew
+([t2ym5u/homebrew-cairn](https://github.com/t2ym5u/homebrew-cairn)) : `version`
+et `sha256` dans `Casks/cairn.rb`.
+
+L'application n'est ni signée ni notarisée : il faudrait un compte Apple
+Developer. macOS la bloque au premier lancement, et le dépôt officiel de
+Homebrew refuse les applications dans ce cas, d'où un tap à part.
+
 ## Licence
 
 MIT (`LICENSE`). Une contribution est publiée sous la même licence.
