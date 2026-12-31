@@ -63,6 +63,12 @@ bloc :
 | `calendars.ts` | les calendriers et la date du jour |
 | `whats-new.ts`, `window-contributions.ts` | « Nouveautés », raccourcis globaux des fonctionnalités |
 
+La barre du haut est `ui/TopBar.vue`, sans état : chaque geste remonte à `App.vue`.
+Une note s'affiche dans `ui/NoteView.vue`, qui garde le brouillon, la sauvegarde
+différée et les éditeurs ; ses morceaux sans logique d'édition vivent dans
+`ui/note/` (en-tête et menu, renommage, confirmation de suppression, dépôt de code,
+rétroliens).
+
 `CaptureApp.vue` est la fenêtre de capture rapide.
 
 ### Les ports

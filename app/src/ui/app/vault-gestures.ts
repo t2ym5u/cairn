@@ -65,11 +65,19 @@ export function useVaultGestures(s: VaultState, host: GestureHost) {
       const referents = await plat.index.backlinks(entity.id)
 
       const written = await plat.vault.write({ ...entity, id: newId, title })
+      /*
+       * The note, its tab and the trail follow the new name BEFORE the old
+       * file goes. Removing it notifies the vault's watcher, which closes the
+       * tab of any note it cannot find: done the other way round, the renamed
+       * note lost its tab and the view fell back on the dashboard.
+       */
+      s.entities.value = merge(without(s.entities.value, entity.id), written)
+      host.trail.value = renameIn(host.trail.value, entity.id, newId)
+      host.openIds.value = host.openIds.value.map((id) => (id === entity.id ? newId : id))
+      if (host.active.value === entity.id) host.active.value = newId
       await plat.vault.remove(entity.id)
       await plat.index.without(entity.id)
       await plat.index.majEntite(written)
-      s.entities.value = merge(without(s.entities.value, entity.id), written)
-      host.trail.value = renameIn(host.trail.value, entity.id, newId)
 
       /*
        * Both halves of a reference, gathered before anything is written.
@@ -105,8 +113,6 @@ export function useVaultGestures(s: VaultState, host: GestureHost) {
         links: rewritten,
       })
 
-      host.openIds.value = host.openIds.value.map((id) => (id === entity.id ? newId : id))
-      if (host.active.value === entity.id) host.active.value = newId
       s.error.value = undefined
     } catch (e) {
       s.report(e)

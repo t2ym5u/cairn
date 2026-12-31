@@ -98,6 +98,14 @@ Une entrée par problème qui peut revenir, ajoutée dans le changement qui le c
   première sauvegarde, jusqu'au 2026-12-30. Parade : `domain/references.ts`, qui
   lit la cible, la résout contre le coffre et rend la forme d'origine si rien n'a
   changé. Détecté par : `references.test.ts`.
+- **Faire suivre l'onglet avant de supprimer l'ancien fichier.** Supprimer réveille la
+  surveillance du coffre, qui ferme l'onglet de toute note introuvable. Renommer
+  supprimait l'ancien fichier avant de faire passer l'onglet au nouveau nom : la note
+  perdait son onglet et la vue retombait sur le tableau de bord. Seul l'adaptateur
+  factice le montrait : il signale la suppression sur-le-champ, alors que le vrai
+  ignore ses propres suppressions pendant deux secondes. Corrigé le 2026-12-30 ; parade :
+  `renameNote` met à jour notes, piste et onglets, puis supprime. Détecté par :
+  `e2e/note.e2e.ts`.
 
 ## Dépôt public
 

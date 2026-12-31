@@ -41,19 +41,15 @@ import {
 import type { VaultEvent, Platform } from './ports'
 import { provideI18n } from './ui/i18n-context'
 import { provideSettings } from './ui/settings-context'
-import Enregistreur from './features/audio/ui/Recorder.vue'
 import GestionTags from './ui/TagManager.vue'
 import Domaines from './ui/Areas.vue'
 import ReglagesPanneau from './ui/Settings.vue'
 import NoteVue from './ui/NoteView.vue'
 import NotePanel from './ui/NotePanel.vue'
-import logo from './assets/cairn.svg?raw'
 import Agenda from './ui/Agenda.vue'
-import Coffres from './ui/Vaults.vue'
-import Contexte from './ui/AreaFilter.vue'
 import Decisions from './ui/Decisions.vue'
 import Gantt from './ui/Gantt.vue'
-import NouvelleNote from './ui/NewNote.vue'
+import TopBar from './ui/TopBar.vue'
 import Resume from './ui/Digest.vue'
 import Recherche from './ui/Search.vue'
 import Onglets from './ui/Tabs.vue'
@@ -789,136 +785,28 @@ const folders = computed(() => existingFolders(entities.value.map((e) => e.id)))
     />
 
     <div class="flex min-w-0 flex-1 flex-col">
-      <!--
-        Three zones, and a rule for each: on the left what moves one about, in
-        the middle where one is, on the right what one does. They used to be
-        one row of fifteen controls in no order, and the row did not fit: the
-        window may be shrunk to 720 px, nearly everything in it was
-        `shrink-0`, and nothing wrapped — so the settings button and the badge
-        were pushed past the right edge, out of reach, at the size the
-        application itself allows.
-
-        `flex-wrap` is the net under that. At the default 1100 px it never
-        fires; narrower, the row breaks rather than spilling.
-      -->
-      <header
-        class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-bordure px-4 py-2"
-      >
-        <!-- ------------------------------------------------ getting about -->
-        <div class="flex shrink-0 items-center gap-0.5">
-          <button
-            type="button"
-            class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte disabled:opacity-30 disabled:hover:bg-transparent"
-            :disabled="atStart"
-            :title="t('app.goBack')"
-            @click="goBack"
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte disabled:opacity-30 disabled:hover:bg-transparent"
-            :disabled="atEnd"
-            :title="t('app.goForward')"
-            @click="goForward"
-          >
-            ›
-          </button>
-          <button
-            type="button"
-            class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
-            :title="t(settings.sidebarPliee ? 'app.showSidebar' : 'app.hideSidebar')"
-            @click="updateSettings({ sidebarPliee: !settings.sidebarPliee })"
-          >
-            {{ settings.sidebarPliee ? '▸' : '◂' }}
-          </button>
-          <button
-            type="button"
-            v-if="active"
-            class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
-            :title="t('app.revealCurrentNote')"
-            @click="revealCurrent"
-          >
-            ◎
-          </button>
-          <button
-            type="button"
-            class="shrink-0 rounded px-1.5 py-1 text-sm text-doux hover:bg-survol hover:text-texte"
-            :title="t('palette.open')"
-            @click="paletteOpen = ''"
-          >
-            ⌕
-          </button>
-        </div>
-
-        <span class="h-4 w-px shrink-0 bg-bordure" />
-
-        <!-- ------------------------------------------------- where one is -->
-        <!--
-          `flex-1` and **no** `min-w-0`: the zone takes the free space so the
-          actions sit right, but a flex item allowed to shrink past its own
-          content would let these — all `shrink-0` — spill over the actions
-          instead of sending the row to a second line. The path inside carries
-          the `min-w-0`, because the path is the one thing here that may give
-          ground.
-        -->
-        <div class="flex flex-1 items-center gap-2">
-          <!-- v-html: the logo, an SVG of ours, inlined at build time -->
-          <span class="shrink-0 text-doux" :title="t('app.cairn')" v-html="logo" />
-          <Coffres
-            v-if="natif && settings.vaults.length"
-            :vaults="settings.vaults"
-            :active="settings.coffreActif"
-            @open="openVault"
-            @add="addVault"
-          />
-          <!--
-            The path, only when no vault picker is there to say the same
-            thing. The picker carries the name and its menu the path; printing
-            the path beside it was the one fact said twice in a row that had
-            no room for it.
-          -->
-          <p v-else class="min-w-0 truncate font-mono text-xs text-doux">
-            {{ root ?? t('app.noVaultOpen') }}
-          </p>
-          <Contexte
-            :entities="entities"
-            :active="activeArea"
-            @change="activeArea = $event"
-          />
-          <!--
-            The badge, only when it carries something. « Tauri » was printed
-            on every launch and told nobody anything; the mock adapter is the
-            state worth seeing, because then nothing is written to disk.
-          -->
-          <span
-            v-if="!natif"
-            class="shrink-0 rounded-full bg-alerte-fond px-2 py-0.5 text-xs font-medium text-alerte"
-            :title="t('app.mockAdapterHint')"
-            >{{
-              t('app.mockAdapter')
-            }}</span
-          >
-        </div>
-
-        <!-- --------------------------------------------------- doing things -->
-        <div class="ml-auto flex shrink-0 items-center gap-2">
-          <NouvelleNote :folders="folders" :templates="allTemplates" @create="create" />
-          <Enregistreur
-            v-if="settings.audio"
-            :audio="platform.audio"
-            @finished="onRecorded"
-          />
-          <button
-            type="button"
-            class="rounded-md border border-forte px-2.5 py-1 text-sm hover:bg-survol"
-            :title="t('app.settings')"
-            @click="navigate('reglages')"
-          >
-            ⚙
-          </button>
-        </div>
-      </header>
+      <TopBar
+        v-model:area="activeArea"
+        :platform="platform"
+        :entities="entities"
+        :folders="folders"
+        :templates="allTemplates"
+        :natif="natif"
+        :root="root"
+        :at-start="atStart"
+        :at-end="atEnd"
+        :has-note="!!active"
+        @back="goBack"
+        @forward="goForward"
+        @toggle-sidebar="updateSettings({ sidebarPliee: !settings.sidebarPliee })"
+        @reveal="revealCurrent"
+        @palette="paletteOpen = ''"
+        @open-vault="openVault"
+        @add-vault="addVault"
+        @create="create"
+        @recorded="onRecorded"
+        @settings="navigate('reglages')"
+      />
 
       <Onglets :tabs="tabs" :active="active" @activate="choose" @close="close" />
 

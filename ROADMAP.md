@@ -50,11 +50,10 @@ pour le savoir.
 ### Un code qu'un développeur peut reprendre
 
 Fait le 2026-12-30 : intégration continue, versions d'outils fixées, lint du
-plugin, doc de développeur (`AGENTS.md`, `CONTRIBUTING.md`, `docs/dev/`). Reste :
+plugin, doc de développeur (`AGENTS.md`, `CONTRIBUTING.md`, `docs/dev/`), tests
+d'interface (Playwright), découpe d'`App.vue` (1 864 → 1 003 lignes) et de
+`NoteView.vue` (693 → 471) le 2026-12-30. Reste :
 
-- **`NoteView.vue` fait près de 700 lignes**, et le gabarit d'`App.vue` 350 :
-  à découper en composants. Le script d'`App.vue` est déjà réparti en
-  composables (`ui/app/`, 2026-12-30), de 1 864 à environ 1 100 lignes.
 - **Recette de l'installation sur une machine vierge** : le chemin a été
   rejoué sur une copie propre, sous macOS, avec des outils déjà installés ;
   jamais sur une machine neuve.
