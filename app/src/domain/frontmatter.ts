@@ -40,6 +40,7 @@ const TO_DISK: Record<string, string> = {
   meeting: 'reunion',
   transcribedAt: 'transcrit',
   attendDe: 'attendDe',
+  requestedBy: 'demandePar',
   recurrence: 'recurrence',
   summary: 'compteRendu',
   context: 'contexte',
@@ -256,6 +257,7 @@ function build(
         due: text(d.due),
         origin: (d.origin as never) ?? 'manuel',
         attendDe: text(d.attendDe)?.trim() || undefined,
+        requestedBy: text(d.requestedBy)?.trim() || undefined,
         recurrence: text(d.recurrence)?.trim() || undefined,
         meeting: text(d.meeting),
       }

@@ -120,6 +120,14 @@ export interface Action extends Base {
    */
   attendDe?: string
   /**
+   * Who asked for it. Free text, like `attendDe`, for the same reason: the
+   * one who asks is often a team or a client with no note of their own.
+   *
+   * It answers « to whom do I go when two demands collide »: the arbitration
+   * belongs to whoever asked.
+   */
+  requestedBy?: string
+  /**
    * Cadence of repetition. A settled recurring action moves to its next date
    * rather than spawning a new note — see `features/recurrence`.
    */

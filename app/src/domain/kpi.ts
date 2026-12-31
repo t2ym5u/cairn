@@ -220,6 +220,27 @@ export function enAttente(entities: Entity[]): { qui: string; actions: Action[] 
   )
 }
 
+/**
+ * Open actions grouped by who asked for them, the busiest asker first.
+ *
+ * Only the named ones: « nobody said » is most actions, and a group of forty
+ * at the top would hide the question this answers — whose demands fill the
+ * week, and so who should arbitrate between them.
+ */
+export function byRequester(entities: Entity[]): { qui: string; actions: Action[] }[] {
+  const par = new Map<string, Action[]>()
+  for (const a of entities.filter(isAction)) {
+    const qui = a.requestedBy?.trim()
+    if (!qui || !isActionOpen(a)) continue
+    par.set(qui, [...(par.get(qui) ?? []), a])
+  }
+  return [...par]
+    .map(([qui, actions]) => ({ qui, actions }))
+    .sort(
+      (x, y) => y.actions.length - x.actions.length || x.qui.localeCompare(y.qui, 'fr'),
+    )
+}
+
 export function board(
   entities: Entity[],
   now = Date.now(),

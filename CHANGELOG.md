@@ -26,6 +26,15 @@ Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
   négocier ce qu'on accepte (MoSCoW), rendre son travail visible (registre
   RAID, statut tricolore, principe de la pyramide), faire décider (DACI),
   résoudre un problème qui revient (5 pourquoi, A3), protéger son temps.
+- **« Demandé par » sur une action**, et sur le tableau de bord les actions
+  ouvertes regroupées par demandeur : quand deux demandes se télescopent,
+  l'arbitrage revient à qui les a faites. Le champ s'écrit `demandePar` dans
+  la note.
+- **Une couleur par sujet actif** sur le tableau de bord : rouge si l'échéance
+  ou une action est dépassée, orange si l'échéance approche avec du travail
+  restant, si une attente dure depuis plus de deux semaines, si rien n'est
+  prévu ou si rien n'a bougé depuis un mois, vert sinon. Calculée à partir des
+  champs existants, sans rien saisir de plus ; le survol donne les raisons.
 
 ## [1.1.0] — 2026-12-31
 

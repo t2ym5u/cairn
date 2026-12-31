@@ -167,16 +167,14 @@ pour qui, et qu'est-ce qui attend une décision ? ».
 - **Un récapitulatif de la semaine, prêt à envoyer** : actions fermées,
   décisions prises, actions en attente. Il s'appuierait sur l'export existant
   (PDF, Word).
-- **« Demandé par » sur une action** : savoir qui a demandé quoi, et donc à qui
-  revient l'arbitrage. Un indicateur suivrait, celui des actions par demandeur.
 - **Une étape « réunions sans action » dans la Revue** : une réunion récurrente
   qui ne produit rien doit être supprimée ou remplacée par un message.
 - **Un critère de fin sur un sujet** : l'écrire à l'ouverture, pour savoir
   quand le clore.
-- **Un statut tricolore calculé par sujet** (rouge, orange, vert), pour le
-  point hebdomadaire : échéance proche, actions en retard, attentes qui
-  s'éternisent. Calculé à partir des champs existants, sans saisie de plus. Les
-  seuils restent à cadrer.
+- **Les seuils du statut tricolore** (fait le 2026-12-31, `domain/health.ts`) :
+  échéance proche à 14 jours, attente trop longue à 14 jours, sommeil à 30. Des
+  valeurs par défaut, à régler dans les réglages si l'usage réel les contredit.
+  « Demandé par » l'est aussi ; reste à l'interroger dans un bloc `hub`.
 - **Un registre RAID sans nouveau type** : risques et hypothèses en notes
   étiquetées, rattachées au sujet, et une vue qui les rassemble avec les
   actions en attente et les points ouverts. Un type `risque` irait contre les

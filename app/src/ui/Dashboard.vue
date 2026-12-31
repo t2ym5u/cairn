@@ -4,12 +4,14 @@ import {
   overdueActions,
   actionsWithoutDue,
   enAttente,
+  byRequester,
   progressByProject,
   orphanNotes,
   dormantProjects,
   board,
 } from '../domain/kpi'
-import type { Entity } from '../domain/types'
+import { projectHealth, type Health } from '../domain/health'
+import type { Entity, Project } from '../domain/types'
 import Liste from './List.vue'
 import { useSettings } from './settings-context'
 import { useToday } from './today-context'
@@ -22,6 +24,29 @@ const t = useT()
 const props = defineProps<{ entities: Entity[] }>()
 
 const attentes = computed(() => enAttente(props.entities))
+const demandeurs = computed(() => byRequester(props.entities))
+
+/** The dot's colour, from the theme: never a colour of its own. */
+const HEALTH_DOT: Record<Health, string> = {
+  rouge: 'bg-erreur',
+  orange: 'bg-alerte',
+  vert: 'bg-succes',
+}
+
+/**
+ * A project's colour and, as its tooltip, the reasons for it — the colour
+ * alone tells nobody what to do. Recomputed with the day, like the rest.
+ */
+function health(p: Project) {
+  void today.value
+  const h = projectHealth(p, props.entities, Date.now())
+  if (!h) return null
+  const reasons = h.reasons.map((r) => t(r.cle, r.params))
+  return {
+    dot: HEALTH_DOT[h.level],
+    label: [t(`health.${h.level}`), ...reasons].join(' — '),
+  }
+}
 
 /*
  * `today` is read on purpose, and it is the only reason these recompute.
@@ -127,13 +152,23 @@ const dormantOnes = computed(() =>
       <ul v-else class="divide-y divide-douce">
         <li v-for="a in progress" :key="a.project.id" class="px-4 py-3">
           <div class="flex items-baseline justify-between gap-4">
-            <button
-              type="button"
-              class="text-left text-sm hover:underline"
-              @click="emit('choose', a.project.id)"
-            >
-              {{ a.project.title }}
-            </button>
+            <span class="flex min-w-0 items-baseline gap-2">
+              <span
+                v-if="health(a.project)"
+                role="img"
+                class="inline-block h-2 w-2 shrink-0 rounded-full"
+                :class="health(a.project)!.dot"
+                :title="health(a.project)!.label"
+                :aria-label="health(a.project)!.label"
+              />
+              <button
+                type="button"
+                class="truncate text-left text-sm hover:underline"
+                @click="emit('choose', a.project.id)"
+              >
+                {{ a.project.title }}
+              </button>
+            </span>
             <span class="text-xs tabular-nums text-doux">
               {{ a.ratio === null ? t('dashboard.noAction') : `${a.done}/${a.total}` }}
             </span>
@@ -169,6 +204,34 @@ const dormantOnes = computed(() =>
             <span :class="g.qui ? 'font-medium' : 'text-doux'">
               {{ g.qui || t('dashboard.nobodyNamed') }}
             </span>
+            <span class="text-xs tabular-nums text-faible">{{ g.actions.length }}</span>
+          </p>
+          <button
+            type="button"
+            v-for="a in g.actions"
+            :key="a.id"
+            class="block w-full truncate rounded px-1 py-0.5 text-left text-sm text-doux hover:bg-survol"
+            :title="a.title"
+            @click="emit('choose', a.id)"
+          >
+            {{ a.title }}
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <!--
+      Who asked for what is still open. Grouped by asker: when two demands
+      collide, the arbitration belongs to whoever made them.
+    -->
+    <section v-if="demandeurs.length" class="mb-6">
+      <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-doux">
+        {{ t('dashboard.requestedBy') }}
+      </h2>
+      <ul class="divide-y divide-douce rounded-lg border border-bordure">
+        <li v-for="g in demandeurs" :key="g.qui" class="px-4 py-2">
+          <p class="mb-1 flex items-baseline gap-2 text-sm">
+            <span class="font-medium">{{ g.qui }}</span>
             <span class="text-xs tabular-nums text-faible">{{ g.actions.length }}</span>
           </p>
           <button

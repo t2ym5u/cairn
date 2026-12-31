@@ -5,6 +5,7 @@ import {
   actionsWithoutDue,
   progressByProject,
   enAttente,
+  byRequester,
   orphanNotes,
   dormantProjects,
   board,
@@ -190,5 +191,34 @@ describe('isActionOpen, with waiting', () => {
     expect(t.actionsOuvertes).toBe(1)
     expect(t.actionsEnAttente).toBe(1)
     expect(t.actionableActions).toBe(0)
+  })
+})
+
+describe('byRequester', () => {
+  const a = (id: string, status: string, requestedBy?: string) =>
+    ({
+      id,
+      type: 'action',
+      title: id,
+      content: '',
+      status,
+      origin: 'manuel',
+      requestedBy,
+      created: '2026-12-01',
+      modified: '2026-12-01',
+    }) as Entity
+
+  it('groups the open actions by who asked, the busiest first', () => {
+    const groups = byRequester([
+      a('1', 'a-faire', 'Direction'),
+      a('2', 'en-cours', 'Équipe data'),
+      a('3', 'en-attente', 'Équipe data'),
+      a('4', 'fait', 'Direction'),
+      a('5', 'a-faire'),
+    ])
+    expect(groups.map((g) => [g.qui, g.actions.length])).toEqual([
+      ['Équipe data', 2],
+      ['Direction', 1],
+    ])
   })
 })

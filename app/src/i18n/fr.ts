@@ -477,8 +477,21 @@ const fr: Messages = {
   'settings.addCallout': '+ Ajouter un encadré',
   'dashboard.actionableActions': 'À faire maintenant',
   'dashboard.waitingOn': 'En attente de',
+  'dashboard.requestedBy': 'Demandé par',
+  'health.rouge': 'En difficulté',
+  'health.orange': 'À surveiller',
+  'health.vert': 'Sur les rails',
+  'health.projectOverdue': 'échéance dépassée de {n} j',
+  'health.actionsOverdue': '{n} action en retard | {n} actions en retard',
+  'health.dueSoon':
+    'échéance dans {days} j, {n} action ouverte | échéance dans {days} j, {n} actions ouvertes',
+  'health.waitingTooLong':
+    '{n} attente de plus de {days} j | {n} attentes de plus de {days} j',
+  'health.nothingPlanned': 'aucune action ouverte',
+  'health.dormant': 'rien n’a bougé depuis {n} j',
   'dashboard.nobodyNamed': 'sans destinataire',
   'field.attendDe': 'En attente de',
+  'field.requestedBy': 'Demandé par',
   'signal.waiting':
     '{n} action en attente de quelqu’un | {n} actions en attente de quelqu’un',
   'search.words': 'Mots',

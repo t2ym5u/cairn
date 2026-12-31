@@ -107,3 +107,14 @@ describe('les dates de repli', () => {
     expect(e.created).toBe('2020-01-01')
   })
 })
+
+describe('requestedBy', () => {
+  it('is written `demandePar`, in French like the rest of the format, and read back', () => {
+    const raw = `---\ntype: action\ntitre: Relancer\nstatut: a-faire\ndemandePar: Équipe data\n---\n`
+    const e = toEntity('actions/relancer.md', raw, '2026-12-31')
+    expect((e as { requestedBy?: string }).requestedBy).toBe('Équipe data')
+    const out = toFile(e)
+    expect(out).toContain('demandePar: Équipe data')
+    expect(out).not.toContain('requestedBy')
+  })
+})

@@ -92,6 +92,7 @@ const OWN: Record<EntityType, EditableField[]> = {
       optionsPrefixe: 'statut',
     },
     { key: 'project', label: 'field.project', controle: 'reference', target: 'projet' },
+    { key: 'requestedBy', label: 'field.requestedBy', controle: 'texte' },
     { key: 'start', label: 'field.start', controle: 'date' },
     { key: 'due', label: 'field.due', controle: 'date' },
     {
