@@ -1,11 +1,23 @@
+## Objectif
+
+Ce que la réunion doit produire :
+
+Type : information · décision · résolution de problème · idées
+
 ## Ordre du jour
 
 -
 
 ## Notes
 
-## Décisions
+## Décisions (ce qui est tranché, et par qui)
 
-## Actions
+-
+
+## Actions (qui, quoi, pour quand)
 
 - [ ]
+
+## Points ouverts (ce qui manque pour trancher)
+
+-

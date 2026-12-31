@@ -21,6 +21,15 @@ Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
 
 ### Ajouté
 
+- **Une méthode de travail, dans chaque nouveau coffre.** La note « Méthode de
+  travail » explique comment capturer, limiter les sujets ouverts, dater les
+  actions, écrire les décisions et tenir des réunions utiles. Elle cite les
+  méthodes d'où viennent ces pratiques (GTD, Kanban, ADR…). On la retrouve aussi
+  sur le site, page « Méthode de travail ».
+- **Un modèle de compte rendu qui fait produire la réunion** : objectif et type
+  de réunion, décisions et qui les a prises, actions avec qui, quoi et pour
+  quand, points ouverts.
+
 - **Une note montre ce qui lui manque.** En tête de ses propriétés, les champs
   qui définissent son type : statut, sujet et échéance d'une action, date et
   participants d'une réunion… Un champ attendu mais vide reste visible, signalé

@@ -7,10 +7,12 @@
  */
 import decisionEn from '../seed/en/decision.md?raw'
 import examplesEn from '../seed/en/examples.md?raw'
+import methodEn from '../seed/en/method.md?raw'
 import templateChecklistEn from '../seed/en/template-checklist.md?raw'
 import templateMeetingEn from '../seed/en/template-meeting.md?raw'
 import decision from '../seed/decision.md?raw'
 import examples from '../seed/examples.md?raw'
+import method from '../seed/method.md?raw'
 import templateChecklist from '../seed/template-checklist.md?raw'
 import templateMeeting from '../seed/template-meeting.md?raw'
 import type { Locale } from './i18n'
@@ -87,6 +89,12 @@ const SEEDS: Record<
       extra: 'tags: [documentation]\n',
       corps: examples,
     },
+    {
+      path: 'notes/methode-de-travail.md',
+      titre: 'Méthode de travail',
+      extra: 'tags: [documentation]\n',
+      corps: method,
+    },
   ],
   en: [
     {
@@ -113,13 +121,19 @@ const SEEDS: Record<
       extra: 'tags: [documentation]\n',
       corps: examplesEn,
     },
+    {
+      path: 'notes/working-method.md',
+      titre: 'Working method',
+      extra: 'tags: [documentation]\n',
+      corps: methodEn,
+    },
   ],
 }
 
 /**
  * Files written into a brand-new vault.
  *
- * Templates and one example note — **no fake projects or actions**. Seeding
+ * Templates and a few guide notes — **no fake projects or actions**. Seeding
  * invented data into someone's vault would corrupt the very indicators the
  * application exists to make trustworthy.
  */

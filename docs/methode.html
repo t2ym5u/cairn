@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Méthode de travail · Cairn</title>
+    <meta name="description" content="Organiser son travail sans le subir : capturer, limiter les sujets ouverts, dater les actions, écrire les décisions, tenir des réunions utiles. Les méthodes de référence et leur application dans Cairn.">
+    <link rel="icon" href="cairn.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+    <style>
+  /* ---------------------------------------------------------- jetons */
+  :root {
+    color-scheme: light;
+    --ground: #ecedea;
+    --surface: #ffffff;
+    --surface-sunk: #e3e5e1;
+    --ink: #1a1c1a;
+    --ink-muted: #63675f;
+    --ink-faint: #8d918a;
+    --line: #d5d8d1;
+    --blaze: #c8372d;
+    --lichen: #6f8252;
+    --shadow: 0 1px 2px rgb(26 28 26 / 0.04), 0 8px 24px -12px rgb(26 28 26 / 0.18);
+
+    --display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+    --body: "Source Serif 4", ui-serif, Georgia, serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --ground: #141614;
+      --surface: #1c1f1c;
+      --surface-sunk: #101210;
+      --ink: #e9eae5;
+      --ink-muted: #9aa094;
+      --ink-faint: #6e736a;
+      --line: #2b2f2b;
+      --blaze: #e0564a;
+      --lichen: #9bae78;
+      --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground: #141614;
+    --surface: #1c1f1c;
+    --surface-sunk: #101210;
+    --ink: #e9eae5;
+    --ink-muted: #9aa094;
+    --ink-faint: #6e736a;
+    --line: #2b2f2b;
+    --blaze: #e0564a;
+    --lichen: #9bae78;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  }
+
+  /* ---------------------------------------------------------- socle */
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--display);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  p { margin: 0; max-width: 62ch; }
+  a { color: inherit; }
+
+  :focus-visible {
+    outline: 2px solid var(--blaze);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  code, .mono { font-family: var(--mono); font-size: 0.86em; }
+
+  .enveloppe {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 0 clamp(1.25rem, 5vw, 3.5rem);
+  }
+
+  /* ----------------------------------------------- le sentier balisé */
+  /*
+    Un filet vertical ponctué de balises GR. Il encode la progression de
+    la page : chaque section est un point de passage, dans l'ordre.
+  */
+  .sentier {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0 clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .rail {
+    position: relative;
+    grid-column: 1;
+  }
+
+  .rail::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line);
+  }
+
+  .balise {
+    position: sticky;
+    top: 50vh;
+    display: block;
+    width: 1.25rem;
+    height: 2.1rem;
+    margin-left: calc(50% - 0.625rem);
+    border-radius: 2px;
+    background: linear-gradient(
+      to bottom,
+      var(--blaze) 0 0.9rem,
+      var(--surface) 0.9rem 1.2rem,
+      var(--blaze) 1.2rem 100%
+    );
+    box-shadow: 0 0 0 4px var(--ground);
+  }
+
+  section.etape {
+    display: contents;
+  }
+
+  .contenu {
+    grid-column: 2;
+    min-width: 0;
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .contenu > * + * { margin-top: 1.1rem; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blaze);
+  }
+
+  h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); }
+  h3 { font-size: 1.02rem; letter-spacing: -0.01em; }
+
+  .doux { color: var(--ink-muted); }
+
+  /* ------------------------------------------------------------ héros */
+  header.heros {
+    padding-block: clamp(3.5rem, 9vw, 7rem) clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .marque {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 2.2rem;
+  }
+
+  .marque svg { width: 2rem; height: 2rem; color: var(--ink); }
+
+  .marque span {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.01em;
+  }
+
+  .heros h1 {
+    font-size: clamp(2.4rem, 7vw, 4.4rem);
+    line-height: 1.02;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    max-width: 16ch;
+  }
+
+  .accroche {
+    margin-top: 1.4rem;
+    font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+    color: var(--ink-muted);
+    max-width: 48ch;
+  }
+
+  .etiquettes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+
+  .etiquette {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-muted);
+    background: var(--surface);
+  }
+
+  .etiquette.local { color: var(--lichen); border-color: color-mix(in oklab, var(--lichen) 40%, var(--line)); }
+
+  /* --------------------------------------------------- thèse : le coffre */
+  .these {
+    display: grid;
+    gap: 1px;
+    grid-template-columns: 1fr;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  @media (min-width: 56rem) {
+    .these { grid-template-columns: 1fr 1fr; }
+  }
+
+  .volet { background: var(--surface); padding: 1.4rem 1.5rem; min-width: 0; }
+  .volet.brut { background: var(--surface-sunk); }
+
+  .volet-titre {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 0.9rem;
+  }
+
+  pre {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.75;
+    color: var(--ink-muted);
+    overflow-x: auto;
+  }
+
+  pre .cle { color: var(--blaze); }
+  pre .val { color: var(--ink); }
+  pre .tiret { color: var(--ink-faint); }
+
+  /* rendu structuré */
+  .fiche-titre {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.15rem;
+    letter-spacing: -0.015em;
+  }
+
+  .champs {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 1rem;
+    margin: 0.9rem 0 1.1rem;
+    font-size: 0.84rem;
+  }
+
+  .champs dt { color: var(--ink-faint); font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; }
+  .champs dd { margin: 0; }
+
+  .pastille {
+    display: inline-block;
+    padding: 0.08rem 0.5rem;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    background: color-mix(in oklab, var(--lichen) 18%, var(--surface));
+    color: var(--lichen);
+  }
+
+  .jauge {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--surface-sunk);
+    overflow: hidden;
+  }
+
+  .jauge span { display: block; height: 100%; background: var(--blaze); border-radius: 3px; }
+
+  .taches { list-style: none; padding: 0; margin: 0.9rem 0 0; font-size: 0.88rem; }
+  .taches li { display: flex; gap: 0.55rem; align-items: baseline; padding: 0.18rem 0; }
+  .taches .case { color: var(--ink-faint); font-family: var(--mono); font-size: 0.8rem; }
+  .taches .faite { color: var(--ink-faint); text-decoration: line-through; }
+
+  /* -------------------------------------------------------- grilles */
+  .duo {
+    display: grid;
+    gap: 1.4rem;
+    grid-template-columns: 1fr;
+    margin-top: 1.8rem;
+  }
+
+  @media (min-width: 46rem) { .duo { grid-template-columns: 1fr 1fr; } }
+
+  .carte {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 1.1rem 1.2rem;
+  }
+
+  .carte h3 { margin-bottom: 0.4rem; }
+  .carte p { font-size: 0.93rem; color: var(--ink-muted); }
+
+  .indicateurs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1px;
+    margin-top: 1.8rem;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+
+  .indic { background: var(--surface); padding: 1rem 1.1rem; }
+
+  .indic .valeur {
+    font-family: var(--display);
+    font-size: 1.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .indic.alerte .valeur { color: var(--blaze); }
+
+  .indic .libelle {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    margin-top: 0.45rem;
+    display: block;
+  }
+
+  /* ---------------------------------------------------------- démarrer */
+  .commandes {
+    background: var(--surface-sunk);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 1.1rem 1.3rem;
+    margin-top: 1.6rem;
+    overflow-x: auto;
+  }
+
+  .commandes pre { font-size: 0.82rem; color: var(--ink); }
+  .commandes .invite { color: var(--ink-faint); user-select: none; }
+  .commandes .note { color: var(--ink-faint); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); font-weight: 500; }
+  td.outil { font-family: var(--mono); font-size: 0.82rem; white-space: nowrap; }
+
+  .tableau-enveloppe { overflow-x: auto; }
+
+  /* ------------------------------------------------------------- pied */
+  footer {
+    border-top: 1px solid var(--line);
+    padding-block: 2.5rem 3.5rem;
+    color: var(--ink-faint);
+    font-size: 0.85rem;
+  }
+
+  footer p { max-width: 56ch; }
+  footer .mono { font-size: 0.78rem; }
+
+
+  /* ------------------------------------------------------- ajouts v2 */
+  .haut { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2.2rem; }
+  .haut .marque { margin-bottom: 0; }
+  .lien-depot { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-muted); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.8rem; background: var(--surface); }
+  .lien-depot:hover { color: var(--ink); border-color: var(--ink-faint); }
+  .actions-heros { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 2rem; }
+  .bouton { font-family: var(--display); font-weight: 600; font-size: 0.95rem; text-decoration: none; padding: 0.65rem 1.1rem; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); }
+  .bouton.plein { background: var(--blaze); border-color: var(--blaze); color: #fff; }
+  .bouton:hover { border-color: var(--ink-faint); }
+  .bouton.plein:hover { filter: brightness(1.06); border-color: var(--blaze); }
+  .principes { list-style: none; padding: 0; margin: 1.8rem 0 0; counter-reset: p; }
+  .principes li { counter-increment: p; display: grid; grid-template-columns: 2.2rem 1fr; gap: 0 0.6rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+  .principes li::before { content: counter(p, decimal-leading-zero); font-family: var(--mono); font-size: 0.78rem; color: var(--blaze); padding-top: 0.2rem; }
+  .principes h3 { margin-bottom: 0.25rem; }
+  .principes p { font-size: 0.95rem; color: var(--ink-muted); }
+  .voie { margin-top: 2.2rem; }
+  .voie h3 { font-size: 1.15rem; display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+  .voie h3 .pastille { font-size: 0.68rem; }
+  .voie > p { margin-top: 0.5rem; }
+  .etapes-install { padding-left: 1.2rem; margin: 1rem 0 0; font-size: 0.95rem; }
+  .etapes-install li { margin: 0.35rem 0; }
+  .contenu ul { padding-left: 1.2rem; max-width: 62ch; }
+  .contenu ul li { margin: 0.5rem 0; }
+  td.oui { color: var(--lichen); }
+  td.non { color: var(--ink-faint); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .balise { position: static; margin-top: 0; }
+  }
+
+  /* ---------------------------------------------------------- méthode */
+  .sommaire { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+  .sommaire a { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-muted); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.75rem; background: var(--surface); }
+  .sommaire a:hover { color: var(--ink); border-color: var(--ink-faint); }
+  section.etape { scroll-margin-top: 1.5rem; }
+</style>
+  </head>
+  <body>
+<div class="enveloppe">
+  <header class="heros">
+    <div class="haut">
+      <a class="marque" href="index.html" style="text-decoration: none">
+        <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+          <rect x="8" y="46" width="48" height="13" rx="6.5"></rect>
+          <rect x="14" y="31" width="37" height="12" rx="6"></rect>
+          <rect x="21" y="18" width="25" height="10" rx="5"></rect>
+          <circle cx="31" cy="9" r="5"></circle>
+        </svg>
+        <span>Cairn</span>
+      </a>
+      <a class="lien-depot" href="index.html">← Accueil</a>
+    </div>
+
+    <h1>Organiser son travail sans le subir.</h1>
+
+    <p class="accroche">
+      Quand tout arrive au même niveau, on finit par subir chaque sujet. Cette
+      page rassemble des pratiques éprouvées et montre comment Cairn les
+      applique. La plupart viennent de méthodes connues, citées en fin de page ;
+      les autres sont des habitudes répandues, sans auteur attitré.
+    </p>
+
+    <nav class="sommaire" aria-label="Sommaire">
+      <a href="#principes">Principes</a>
+      <a href="#reunions">Réunions</a>
+      <a href="#rituels">Rituels</a>
+      <a href="#habitudes">Habitudes</a>
+      <a href="#methodes">Méthodes de référence</a>
+      <a href="#demarrer">Par où commencer</a>
+    </nav>
+  </header>
+
+  <div class="sentier">
+    <section class="etape" id="principes">
+      <div class="rail"><span class="balise" aria-hidden="true"></span></div>
+      <div class="contenu">
+        <p class="eyebrow">Principes</p>
+        <h2>Quatre règles qui changent la façon de recevoir une demande</h2>
+        <ol class="principes">
+          <li><div>
+            <h3>Capturer d'abord, trier ensuite</h3>
+            <p>Une demande, une relance, une promesse faite en réunion : tout va dans la <strong>Capture rapide</strong>. On ne décide pas au moment où l'on capture, on décide pendant la revue.</p>
+          </div></li>
+          <li><div>
+            <h3>Un sujet est un engagement, pas un thème</h3>
+            <p>« Migration du CRM » a une fin ; « CRM » n'en a pas. La <strong>limite de sujets actifs</strong> fait le reste : devant une nouvelle demande, la question devient « lequel je mets en pause pour la prendre ? ». C'est à celui qui demande d'arbitrer.</p>
+          </div></li>
+          <li><div>
+            <h3>Une action est un engagement daté</h3>
+            <p>C'est la prochaine étape concrète (« Envoyer la matrice des flux à Claire », pas « Flux »), elle a une date et elle se rattache à un sujet. Si elle dépend de quelqu'un d'autre, elle passe <strong>en attente</strong>.</p>
+          </div></li>
+          <li><div>
+            <h3>Les décisions s'écrivent</h3>
+            <p>Une décision prise à l'oral est celle qu'on te reprochera dans trois mois. Une <strong>Décision</strong> garde la date, le contexte, le choix retenu, ses conséquences, et qui a tranché.</p>
+          </div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="etape" id="reunions">
+      <div class="rail"><span class="balise" aria-hidden="true"></span></div>
+      <div class="contenu">
+        <p class="eyebrow">Réunions</p>
+        <h2>Une réunion se juge à ce qu'elle produit, pas à ce qui s'y dit</h2>
+        <div class="duo">
+          <div class="carte">
+            <h3>Avant</h3>
+            <p>Un objectif écrit comme un résultat (« Choisir entre A et B », pas « Point projet »). Le type de réunion : informer, décider, résoudre un problème, trouver des idées. Un ordre du jour minuté, et seulement les participants nécessaires. Si l'objectif ne tient pas en une phrase, un message suffit peut-être.</p>
+          </div>
+          <div class="carte">
+            <h3>Pendant</h3>
+            <p>Trois choses à faire sortir : les <strong>décisions</strong> et qui les a prises ; les <strong>actions</strong>, avec qui, quoi, pour quand ; les <strong>points ouverts</strong>, avec ce qui manque pour les trancher. Relire décisions et actions à voix haute dans les cinq dernières minutes.</p>
+          </div>
+          <div class="carte">
+            <h3>Après</h3>
+            <p>Le compte rendu part dans les 24 heures. Ce qui n'est pas contesté sous deux jours devient la référence. Tes actions vont dans tes sujets, celles des autres en attente.</p>
+          </div>
+          <div class="carte">
+            <h3>Dans Cairn</h3>
+            <p>Chaque nouveau coffre contient le modèle <code>_modeles/compte-rendu.md</code>, proposé à la création d'une réunion. Une réunion enregistrée peut être transcrite, et l'extraction propose les actions et les décisions.</p>
+          </div>
+        </div>
+        <div class="volet brut">
+          <p class="volet-titre">_modeles/compte-rendu.md</p>
+<pre><span class="cle">## Objectif</span>
+
+Ce que la réunion doit produire :
+
+Type : information · décision · résolution de problème · idées
+
+<span class="cle">## Ordre du jour</span>
+<span class="cle">## Notes</span>
+<span class="cle">## Décisions</span> (ce qui est tranché, et par qui)
+<span class="cle">## Actions</span> (qui, quoi, pour quand)
+<span class="tiret">- [ ]</span>
+<span class="cle">## Points ouverts</span> (ce qui manque pour trancher)</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="etape" id="rituels">
+      <div class="rail"><span class="balise" aria-hidden="true"></span></div>
+      <div class="contenu">
+        <p class="eyebrow">Rituels</p>
+        <h2>Trois rendez-vous avec soi-même</h2>
+        <div class="tableau-enveloppe">
+          <table>
+            <thead><tr><th>Quand</th><th>Durée</th><th>Quoi</th></tr></thead>
+            <tbody>
+              <tr><td>Chaque matin</td><td class="outil">5 min</td><td>Choisir 2 ou 3 actions pour la journée, pas plus.</td></tr>
+              <tr><td>Chaque semaine</td><td class="outil">20 min</td><td>La <strong>Revue</strong> de Cairn : captures à trier, notes rattachées à rien, actions sans date, attentes à relancer, sujets qui dorment.</td></tr>
+              <tr><td>Chaque mois</td><td class="outil">30 min</td><td>Montrer les indicateurs à qui te confie le travail : sujets actifs, actions fermées, décisions prises. Puis lui faire choisir les priorités.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Le rendez-vous mensuel change le plus la relation : tu arrives avec des faits, pas avec une impression de surcharge.</p>
+      </div>
+    </section>
+
+    <section class="etape" id="habitudes">
+      <div class="rail"><span class="balise" aria-hidden="true"></span></div>
+      <div class="contenu">
+        <p class="eyebrow">Habitudes</p>
+        <h2>Quelques réflexes de plus</h2>
+        <ul>
+          <li><strong>Distinguer l'urgent de l'important.</strong> L'urgent réclame, l'important avance sans bruit : réserve-lui tes actions du matin.</li>
+          <li><strong>Ne pas dire oui en séance.</strong> « Je regarde et je te donne un délai demain » laisse le temps de vérifier la place qui reste.</li>
+          <li><strong>Écrire le critère de fin</strong> d'un sujet dès qu'on l'ouvre : on sait alors quand le clore.</li>
+          <li><strong>Bloquer du temps sans réunion</strong> dans l'agenda, pour les actions qui demandent de la concentration.</li>
+          <li><strong>Envoyer un point écrit chaque semaine</strong>, en trois lignes : ce qui est fait, ce qui avance, ce qui attend une décision.</li>
+          <li><strong>Une réunion récurrente qui ne produit aucune action</strong> se supprime, ou se remplace par un message.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="etape" id="methodes">
+      <div class="rail"><span class="balise" aria-hidden="true"></span></div>
+      <div class="contenu">
+        <p class="eyebrow">Méthodes de référence</p>
+        <h2>D'où viennent ces pratiques</h2>
+        <p>Aucune méthode n'est à prendre en bloc. Chacune répond à un problème précis : choisis celle qui correspond au tien.</p>
+        <div class="tableau-enveloppe">
+          <table>
+            <thead><tr><th>Méthode</th><th>Le problème qu'elle règle</th><th>Ce qu'on en garde</th><th>Dans Cairn</th></tr></thead>
+            <tbody>
+              <tr><td><em>Getting Things Done</em><br><span class="doux">David Allen, 2001</span></td><td>Trop de choses en tête, rien de fiable pour les ranger</td><td>Tout capturer ; définir la prochaine action concrète ; tenir une liste « en attente » ; revue hebdomadaire</td><td>Capture rapide, statut « en attente », Revue</td></tr>
+              <tr><td>Kanban, limite du travail en cours<br><span class="doux">venu de l'industrie, adapté au travail intellectuel</span></td><td>On commence tout, on ne finit rien</td><td>Plafonner ce qui est en cours ; finir avant de commencer</td><td>Limite de sujets actifs, bloquante ou en avertissement</td></tr>
+              <tr><td>Matrice d'Eisenhower<br><span class="doux">popularisée par Stephen Covey</span></td><td>L'urgent mange l'important</td><td>Classer par urgence et importance ; planifier l'important avant qu'il ne devienne urgent</td><td>Échéances, actions du jour</td></tr>
+              <tr><td><em>Architecture Decision Record</em><br><span class="doux">Michael Nygard, 2011</span></td><td>On ne sait plus pourquoi une décision a été prise</td><td>Contexte, choix, conséquences, dans une note courte et datée</td><td>Le type Décision reprend cette structure</td></tr>
+              <tr><td>Matrice RACI</td><td>Personne ne se sent responsable</td><td>Pour chaque tâche : qui réalise, qui décide, qui est consulté, qui est informé</td><td>Une action a un sujet, une échéance, et peut attendre quelqu'un</td></tr>
+              <tr><td>Méthode Ivy Lee<br><span class="doux">vers 1918</span></td><td>Une liste du jour trop longue pour être tenue</td><td>Peu de tâches prioritaires par jour, traitées dans l'ordre</td><td>2 ou 3 actions choisies chaque matin</td></tr>
+              <tr><td><em>Time blocking</em>, <em>Deep Work</em><br><span class="doux">Cal Newport, 2016</span></td><td>Un agenda haché par les réunions</td><td>Réserver des plages sans interruption pour le travail de fond</td><td>Hors de Cairn : dans l'agenda</td></tr>
+              <tr><td>Technique Pomodoro<br><span class="doux">Francesco Cirillo</span></td><td>Difficulté à démarrer, attention qui s'émiette</td><td>Avancer par tranches de 25 minutes, avec une courte pause</td><td>Hors de Cairn</td></tr>
+              <tr><td><em>Personal Kanban</em><br><span class="doux">Jim Benson, Tonianne DeMaria Barry</span></td><td>Une charge qu'on ne voit pas</td><td>Visualiser son travail ; limiter ce qui est en cours</td><td>Tableau de bord, indicateurs</td></tr>
+              <tr><td>OKR<br><span class="doux">objectifs et résultats clés</span></td><td>Des sujets qui ne servent aucun objectif</td><td>Relier chaque sujet à un objectif mesurable</td><td>Jalons d'un sujet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="etape" id="demarrer">
+      <div class="rail"><span class="balise" aria-hidden="true"></span></div>
+      <div class="contenu">
+        <p class="eyebrow">Par où commencer</p>
+        <h2>Une semaine pour remettre les choses en ordre</h2>
+        <ol class="etapes-install">
+          <li><strong>Inventaire, environ une heure.</strong> Tout ce que tu as en tête va dans la Capture rapide, sans trier. Regroupe ensuite en sujets, garde actifs ceux qui le sont vraiment et mets les autres en pause.</li>
+          <li><strong>Réglages.</strong> Une limite de sujets actifs (5 à 7) et une cadence de revue hebdomadaire.</li>
+          <li><strong>Une semaine d'usage.</strong> Tout capturer, puis faire la première Revue en fin de semaine.</li>
+        </ol>
+        <p class="doux">Cette méthode existe aussi sous forme de note dans chaque nouveau coffre : <code>notes/methode-de-travail.md</code>.</p>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p>
+      Un cairn est un empilement de pierres qu'on dresse pour baliser un chemin.
+      Chaque passant en ajoute une, et l'ensemble sert surtout à ceux qui
+      viendront après.
+    </p>
+    <p class="mono" style="margin-top: 1rem">
+      <a href="index.html">Accueil</a> ·
+      <a href="https://github.com/t2ym5u/cairn">github.com/t2ym5u/cairn</a> ·
+      Licence MIT
+    </p>
+  </footer>
+</div>
+  </body>
+</html>

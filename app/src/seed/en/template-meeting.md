@@ -1,11 +1,23 @@
+## Goal
+
+What this meeting must produce:
+
+Kind: information · decision · problem solving · ideas
+
 ## Agenda
 
 -
 
 ## Notes
 
-## Decisions
+## Decisions (what was settled, and by whom)
 
-## Actions
+-
+
+## Actions (who, what, by when)
 
 - [ ]
+
+## Open questions (what is missing to settle them)
+
+-

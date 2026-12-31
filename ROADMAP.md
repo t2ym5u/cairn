@@ -157,6 +157,27 @@ genre arrive (« et les comptes rendus de veille ? »), c'est alors des types
 déclarés par le coffre qu'il faudrait instruire, avec leur ADR — et c'est le
 fourre-tout qu'ADR-0014 a fui.
 
+### Rendre sa charge visible à qui la confie
+
+Ces pistes viennent de la méthode de travail ajoutée le 2026-12-31
+(`notes/methode-de-travail.md`, `docs/methode.html`). Elles répondent à une
+question qu'on se pose quand on subit les demandes : « qu'est-ce que j'ai fait,
+pour qui, et qu'est-ce qui attend une décision ? ».
+
+- **Un récapitulatif de la semaine, prêt à envoyer** : actions fermées,
+  décisions prises, actions en attente. Il s'appuierait sur l'export existant
+  (PDF, Word).
+- **« Demandé par » sur une action** : savoir qui a demandé quoi, et donc à qui
+  revient l'arbitrage. Un indicateur suivrait, celui des actions par demandeur.
+- **Une étape « réunions sans action » dans la Revue** : une réunion récurrente
+  qui ne produit rien doit être supprimée ou remplacée par un message.
+- **Un critère de fin sur un sujet** : l'écrire à l'ouverture, pour savoir
+  quand le clore.
+- **Faire arriver la méthode dans les coffres existants** : la note et le
+  modèle de compte rendu ne sont déposés qu'à la création d'un coffre, et le
+  coffre de démarrage du plugin (`obsidian/coffre-demarrage/`) ne les contient
+  pas encore.
+
 ---
 
 ## Ouvert, dans l'application

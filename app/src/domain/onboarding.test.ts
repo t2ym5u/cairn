@@ -37,7 +37,34 @@ describe('seedFiles', () => {
       '_modeles/checklist.md',
       'notes/coffre-markdown.md',
       'notes/exemples-de-blocs.md',
+      'notes/methode-de-travail.md',
     ])
+  })
+
+  /**
+   * The method note sends the reader to the meeting template: its sections
+   * are the ones the note describes, so the two must not drift apart.
+   */
+  it('seeds a meeting template with the sections the method note describes', () => {
+    const fr = seedFiles(new Date('2026-10-21'), 'fr')
+    const en = seedFiles(new Date('2026-10-21'), 'en')
+    const template = fr.find((f) => f.path === '_modeles/compte-rendu.md')!.content
+    for (const heading of [
+      '## Objectif',
+      '## Décisions',
+      '## Actions',
+      '## Points ouverts',
+    ])
+      expect(template).toContain(heading)
+    const templateEn = en.find((f) => f.path === '_modeles/meeting-notes.md')!.content
+    for (const heading of ['## Goal', '## Decisions', '## Actions', '## Open questions'])
+      expect(templateEn).toContain(heading)
+    expect(fr.find((f) => f.path === 'notes/methode-de-travail.md')!.content).toContain(
+      '[[_modeles/compte-rendu]]',
+    )
+    expect(en.find((f) => f.path === 'notes/working-method.md')!.content).toContain(
+      '[[_modeles/meeting-notes]]',
+    )
   })
 
   /**
@@ -53,18 +80,21 @@ describe('seedFiles', () => {
     }
   })
 
-  /** The example note must point only at what is seeded alongside it. */
-  it('contains no dead link', () => {
-    const seeded = new Set(files.map((f) => f.path.replace(/\.md$/, '')))
-    for (const f of files) {
-      // Code is not prose: a `[[…]]` quoted as an example is not a link, and
-      // counting it would make a permanent false positive.
-      const prose = f.content.replace(/```[\s\S]*?```/g, '').replace(/`[^`]*`/g, '')
-      for (const m of prose.matchAll(/\[\[([^\]|#]+)/g)) {
-        expect({ link: m[1].trim(), exists: seeded.has(m[1].trim()) }).toEqual({
-          link: m[1].trim(),
-          exists: true,
-        })
+  /** The example notes must point only at what is seeded alongside them. */
+  it('contains no dead link, whatever the language', () => {
+    for (const locale of ['fr', 'en'] as const) {
+      const files = seedFiles(new Date('2026-10-21'), locale)
+      const seeded = new Set(files.map((f) => f.path.replace(/\.md$/, '')))
+      for (const f of files) {
+        // Code is not prose: a `[[…]]` quoted as an example is not a link, and
+        // counting it would make a permanent false positive.
+        const prose = f.content.replace(/```[\s\S]*?```/g, '').replace(/`[^`]*`/g, '')
+        for (const m of prose.matchAll(/\[\[([^\]|#]+)/g)) {
+          expect({ link: m[1].trim(), exists: seeded.has(m[1].trim()) }).toEqual({
+            link: m[1].trim(),
+            exists: true,
+          })
+        }
       }
     }
   })
