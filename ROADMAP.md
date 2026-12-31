@@ -173,6 +173,14 @@ pour qui, et qu'est-ce qui attend une décision ? ».
   qui ne produit rien doit être supprimée ou remplacée par un message.
 - **Un critère de fin sur un sujet** : l'écrire à l'ouverture, pour savoir
   quand le clore.
+- **Un statut tricolore calculé par sujet** (rouge, orange, vert), pour le
+  point hebdomadaire : échéance proche, actions en retard, attentes qui
+  s'éternisent. Calculé à partir des champs existants, sans saisie de plus. Les
+  seuils restent à cadrer.
+- **Un registre RAID sans nouveau type** : risques et hypothèses en notes
+  étiquetées, rattachées au sujet, et une vue qui les rassemble avec les
+  actions en attente et les points ouverts. Un type `risque` irait contre les
+  six types fermés de la vision.
 - **Faire arriver la méthode dans les coffres existants** : la note et le
   modèle de compte rendu ne sont déposés qu'à la création d'un coffre, et le
   coffre de démarrage du plugin (`obsidian/coffre-demarrage/`) ne les contient

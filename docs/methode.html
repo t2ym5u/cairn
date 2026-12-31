@@ -434,6 +434,8 @@
   .sommaire a { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-muted); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.75rem; background: var(--surface); }
   .sommaire a:hover { color: var(--ink); border-color: var(--ink-faint); }
   section.etape { scroll-margin-top: 1.5rem; }
+  .carte ul { padding-left: 1.1rem; margin: 0; font-size: 0.93rem; color: var(--ink-muted); }
+  .carte li { margin: 0.4rem 0; }
 </style>
   </head>
   <body>
@@ -467,6 +469,7 @@
       <a href="#rituels">Rituels</a>
       <a href="#habitudes">Habitudes</a>
       <a href="#methodes">Méthodes de référence</a>
+      <a href="#autres">D'autres méthodes</a>
       <a href="#demarrer">Par où commencer</a>
     </nav>
   </header>
@@ -585,18 +588,77 @@ Type : information · décision · résolution de problème · idées
             <thead><tr><th>Méthode</th><th>Le problème qu'elle règle</th><th>Ce qu'on en garde</th><th>Dans Cairn</th></tr></thead>
             <tbody>
               <tr><td><em>Getting Things Done</em><br><span class="doux">David Allen, 2001</span></td><td>Trop de choses en tête, rien de fiable pour les ranger</td><td>Tout capturer ; définir la prochaine action concrète ; tenir une liste « en attente » ; revue hebdomadaire</td><td>Capture rapide, statut « en attente », Revue</td></tr>
-              <tr><td>Kanban, limite du travail en cours<br><span class="doux">venu de l'industrie, adapté au travail intellectuel</span></td><td>On commence tout, on ne finit rien</td><td>Plafonner ce qui est en cours ; finir avant de commencer</td><td>Limite de sujets actifs, bloquante ou en avertissement</td></tr>
+              <tr><td>Kanban, limite du travail en cours<br><span class="doux">venu de Toyota ; adapté au travail intellectuel par David J. Anderson, 2010</span></td><td>On commence tout, on ne finit rien</td><td>Plafonner ce qui est en cours ; finir avant de commencer</td><td>Limite de sujets actifs, bloquante ou en avertissement</td></tr>
               <tr><td>Matrice d'Eisenhower<br><span class="doux">popularisée par Stephen Covey</span></td><td>L'urgent mange l'important</td><td>Classer par urgence et importance ; planifier l'important avant qu'il ne devienne urgent</td><td>Échéances, actions du jour</td></tr>
               <tr><td><em>Architecture Decision Record</em><br><span class="doux">Michael Nygard, 2011</span></td><td>On ne sait plus pourquoi une décision a été prise</td><td>Contexte, choix, conséquences, dans une note courte et datée</td><td>Le type Décision reprend cette structure</td></tr>
-              <tr><td>Matrice RACI</td><td>Personne ne se sent responsable</td><td>Pour chaque tâche : qui réalise, qui décide, qui est consulté, qui est informé</td><td>Une action a un sujet, une échéance, et peut attendre quelqu'un</td></tr>
-              <tr><td>Méthode Ivy Lee<br><span class="doux">vers 1918</span></td><td>Une liste du jour trop longue pour être tenue</td><td>Peu de tâches prioritaires par jour, traitées dans l'ordre</td><td>2 ou 3 actions choisies chaque matin</td></tr>
+              <tr><td>Matrice RACI</td><td>Personne ne se sent responsable</td><td>Pour chaque tâche : qui la réalise, qui en répond (un seul), qui est consulté, qui est informé</td><td>Pas de champ dédié : une action est la tienne, ou attend quelqu'un</td></tr>
+              <tr><td>Méthode Ivy Lee<br><span class="doux">vers 1918</span> ; « tâches les plus importantes »<br><span class="doux">Leo Babauta</span></td><td>Une liste du jour trop longue pour être tenue</td><td>Ivy Lee : six tâches choisies la veille, traitées dans l'ordre. Babauta : une à trois tâches qui comptent vraiment</td><td>2 ou 3 actions choisies chaque matin</td></tr>
               <tr><td><em>Time blocking</em>, <em>Deep Work</em><br><span class="doux">Cal Newport, 2016</span></td><td>Un agenda haché par les réunions</td><td>Réserver des plages sans interruption pour le travail de fond</td><td>Hors de Cairn : dans l'agenda</td></tr>
               <tr><td>Technique Pomodoro<br><span class="doux">Francesco Cirillo</span></td><td>Difficulté à démarrer, attention qui s'émiette</td><td>Avancer par tranches de 25 minutes, avec une courte pause</td><td>Hors de Cairn</td></tr>
               <tr><td><em>Personal Kanban</em><br><span class="doux">Jim Benson, Tonianne DeMaria Barry</span></td><td>Une charge qu'on ne voit pas</td><td>Visualiser son travail ; limiter ce qui est en cours</td><td>Tableau de bord, indicateurs</td></tr>
-              <tr><td>OKR<br><span class="doux">objectifs et résultats clés</span></td><td>Des sujets qui ne servent aucun objectif</td><td>Relier chaque sujet à un objectif mesurable</td><td>Jalons d'un sujet</td></tr>
+              <tr><td>OKR<br><span class="doux">objectifs et résultats clés</span></td><td>Des sujets qui ne servent aucun objectif</td><td>Relier chaque sujet à un objectif mesurable</td><td>Pas de champ dédié : citer l'objectif dans la note du sujet</td></tr>
             </tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <section class="etape" id="autres">
+      <div class="rail"><span class="balise" aria-hidden="true"></span></div>
+      <div class="contenu">
+        <p class="eyebrow">D'autres méthodes</p>
+        <h2>Choisir une méthode selon le problème</h2>
+        <p>Une méthode règle un problème précis. Voici les autres, classées par problème plutôt que par école.</p>
+        <div class="duo">
+          <div class="carte">
+            <h3>Négocier ce qu'on accepte</h3>
+            <ul>
+              <li><strong>MoSCoW</strong> <span class="doux">(Dai Clegg, DSDM)</span> : <em>Must</em>, <em>Should</em>, <em>Could</em>, <em>Won't (this time)</em>. « Pas cette fois » est la façon la plus acceptable de dire non.</li>
+              <li><strong>L'« appétit »</strong> de <em>Shape Up</em> <span class="doux">(Ryan Singer, 2019)</span> : fixer le temps qu'une demande mérite, ajuster ce qu'on livre.</li>
+              <li><em>Essentialism</em> <span class="doux">(Greg McKeown, 2014, d'après Derek Sivers)</span> : si ce n'est pas un oui franc, c'est un non.</li>
+            </ul>
+          </div>
+          <div class="carte">
+            <h3>Rendre son travail visible</h3>
+            <ul>
+              <li><strong>Le registre RAID</strong> : risques, hypothèses, problèmes, dépendances. Un problème y est un risque qui s'est produit ; le D désigne parfois les décisions. Dans Cairn, les dépendances sont les actions en attente, les décisions des Décisions, le reste des notes étiquetées rattachées au sujet.</li>
+              <li><strong>Le statut tricolore</strong> par sujet, dans le point hebdomadaire.</li>
+              <li><strong>Le principe de la pyramide</strong> <span class="doux">(Barbara Minto)</span> : la conclusion d'abord, les arguments ensuite.</li>
+            </ul>
+          </div>
+          <div class="carte">
+            <h3>Décider, et faire décider</h3>
+            <ul>
+              <li><strong>DACI</strong> ou <strong>RAPID</strong> <span class="doux">(Bain : recommander, donner son accord, exécuter, être consulté, décider)</span> : nommer qui approuve avant la réunion de décision.</li>
+              <li><strong>« Disagree and commit »</strong> <span class="doux">(popularisé par Amazon)</span> : une décision prise s'applique, même par ceux qui n'étaient pas d'accord.</li>
+            </ul>
+          </div>
+          <div class="carte">
+            <h3>Résoudre un problème qui revient</h3>
+            <ul>
+              <li><strong>Les 5 pourquoi</strong> <span class="doux">(Toyota)</span> : remonter à la cause.</li>
+              <li><strong>A3</strong> <span class="doux">(Toyota, du nom du format de papier)</span> : problème, cause, contre-mesure, suivi, sur une page.</li>
+              <li><strong>PDCA</strong> <span class="doux">(Shewhart, Deming)</span> : planifier, faire, vérifier, ajuster.</li>
+              <li><strong>L'arbre des questions</strong> <span class="doux">(<em>issue tree</em>, pratique du conseil)</span> : des sous-questions qui ne se recouvrent pas.</li>
+            </ul>
+          </div>
+          <div class="carte">
+            <h3>Protéger son temps</h3>
+            <ul>
+              <li><em>Maker's schedule, manager's schedule</em> <span class="doux">(Paul Graham, 2009)</span> : regrouper les réunions pour garder des demi-journées entières.</li>
+              <li><em>Eat That Frog!</em> <span class="doux">(Brian Tracy, 2001)</span> : commencer par la tâche la plus redoutée.</li>
+            </ul>
+          </div>
+          <div class="carte">
+            <h3>S'améliorer et situer les gens</h3>
+            <ul>
+              <li><strong>La rétrospective</strong> <span class="doux">(pratique agile, ici faite seul)</span> : « continuer, arrêter, commencer », une fois par mois.</li>
+              <li><strong>La migration</strong> du <em>Bullet Journal</em> <span class="doux">(Ryder Carroll)</span> : recopier chaque mois ce qui reste ouvert, abandonner le reste.</li>
+              <li><strong>La grille pouvoir / intérêt</strong> <span class="doux">(Mendelow)</span> : qui informer, consulter, convaincre.</li>
+            </ul>
+          </div>
+        </div>
+        <p>Pour commencer, trois suffisent : <strong>MoSCoW</strong> pour chaque nouvelle demande, le <strong>registre RAID et le statut tricolore</strong> pour le point hebdomadaire, le <strong>principe de la pyramide</strong> pour tout ce qui s'écrit.</p>
       </div>
     </section>
 

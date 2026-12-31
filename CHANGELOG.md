@@ -19,6 +19,14 @@ Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
 
 ## [Non publié]
 
+### Ajouté
+
+- **D'autres méthodes de travail**, classées par problème, dans la note
+  « Méthode de travail » des nouveaux coffres et sur la page du site :
+  négocier ce qu'on accepte (MoSCoW), rendre son travail visible (registre
+  RAID, statut tricolore, principe de la pyramide), faire décider (DACI),
+  résoudre un problème qui revient (5 pourquoi, A3), protéger son temps.
+
 ## [1.1.0] — 2026-12-31
 
 ### Ajouté

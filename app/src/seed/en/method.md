@@ -87,17 +87,74 @@ a feeling of overload.
 
 ## Where these practices come from
 
-| Practice                                       | Method                                                | What it brings                                                           |
-| ---------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------ |
-| Capture, sort during the review, weekly review | _Getting Things Done_, David Allen (2001)             | Empty your head into a trusted system, then decide calmly                |
-| Next concrete step, “waiting for” list         | _Getting Things Done_                                 | An action you can start without thinking; what others owe you kept apart |
-| Limit on active projects                       | Kanban, work-in-progress limit (_WIP limit_)          | Finish before starting; overload becomes visible                         |
-| Urgent or important                            | Eisenhower matrix, popularised by Stephen Covey       | Keep the urgent from eating the important                                |
-| Decision with context, choice, consequences    | _Architecture Decision Record_, Michael Nygard (2011) | A decision you can reread and justify later                              |
-| Who, what, by when; who decides                | RACI matrix                                           | A named owner for every action and decision                              |
-| 2 or 3 actions a day                           | Ivy Lee method (around 1918), “most important tasks”  | Few daily commitments, kept                                              |
-| Meeting-free blocked time                      | _Time blocking_, Cal Newport's _Deep Work_ (2016)     | Protect the work that needs focus                                        |
+| Practice                                       | Method                                                                 | What it brings                                                           |
+| ---------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Capture, sort during the review, weekly review | _Getting Things Done_, David Allen (2001)                              | Empty your head into a trusted system, then decide calmly                |
+| Next concrete step, “waiting for” list         | _Getting Things Done_                                                  | An action you can start without thinking; what others owe you kept apart |
+| Limit on active projects                       | Kanban, work-in-progress limit (_WIP limit_), David J. Anderson (2010) | Finish before starting; overload becomes visible                         |
+| Urgent or important                            | Eisenhower matrix, popularised by Stephen Covey                        | Keep the urgent from eating the important                                |
+| Decision with context, choice, consequences    | _Architecture Decision Record_, Michael Nygard (2011)                  | A decision you can reread and justify later                              |
+| Who, what, by when; who decides                | RACI matrix                                                            | A single “A” per task: the person who answers for it                     |
+| 2 or 3 actions a day                           | “Most important tasks” (Leo Babauta), Ivy Lee method (around 1918)     | Few daily commitments, kept                                              |
+| Meeting-free blocked time                      | _Time blocking_, Cal Newport's _Deep Work_ (2016)                      | Protect the work that needs focus                                        |
 
 To go further: _Personal Kanban_ (Jim Benson and Tonianne DeMaria Barry) to see
 your load, the Pomodoro technique (Francesco Cirillo) to move in 25-minute
 slices, and OKRs to tie projects to objectives.
+
+## More methods, by problem
+
+**Negotiating what you take on**
+
+- **MoSCoW** (Dai Clegg, DSDM): each request is classed _Must_, _Should_,
+  _Could_ or _Won't (this time)_. “Not this time” is the most acceptable way to
+  say no.
+- **The “appetite”** from _Shape Up_ (Ryan Singer, Basecamp, 2019): set the
+  time a request deserves, and adjust what you deliver to keep to it.
+- _Essentialism_ (Greg McKeown, 2014), borrowing a test from Derek Sivers: if
+  it is not a clear yes, it is a no.
+
+**Making your work visible**
+
+- **The RAID log** (risks, assumptions, issues, dependencies), common in
+  project management. An issue there is a risk that happened, not an open
+  question; the D sometimes stands for decisions. In Cairn: dependencies are
+  waiting actions, decisions are Decisions, risks, assumptions and issues are
+  notes tagged `risque`, `hypothese` or `probleme`, attached to the project.
+- **The traffic-light status** (red, amber, green) per project in the weekly
+  update: you see at a glance where to step in.
+- **The pyramid principle** (Barbara Minto): conclusion first, arguments
+  after, in every message and every set of notes.
+
+**Deciding, and getting others to decide**
+
+- **DACI** (driver, approver, contributors, informed) or **RAPID** (Bain: who
+  recommends, who must agree, who performs, who gives input, who decides):
+  before a decision meeting, name who approves. Without them, nothing gets
+  settled.
+- **“Disagree and commit”**, popularised by Amazon: a decision made is
+  applied, even by those who disagreed. Writing it in the Decision keeps it
+  from being reopened.
+
+**Solving a problem that keeps coming back**
+
+- **The 5 whys** (Toyota): trace the cause instead of treating the symptom.
+- **A3** (Toyota, named after the paper size): problem, cause, countermeasure and follow-up on one page.
+- **PDCA** (Shewhart, then Deming): plan, do, check, act.
+- **The issue tree** (a consulting practice): split a question into sub-questions that do not overlap.
+
+**Protecting your time and improving**
+
+- _Maker's schedule, manager's schedule_ (Paul Graham, 2009): one meeting in
+  the middle of a half-day breaks all of it; group your meetings.
+- _Eat That Frog!_ (Brian Tracy, 2001): start with the task you dread most.
+- **The retrospective** (an agile practice, here done alone): “keep, stop, start”, once a month. The Review
+  settles items; the retrospective questions how you work.
+- **Bullet Journal migration** (Ryder Carroll): each month, copy out what is
+  still open. What is not worth copying is dropped.
+- **The power / interest grid** (Mendelow): know whom to inform, consult or
+  win over.
+
+To start, three are enough: **MoSCoW** for every new request, the **RAID log
+and traffic-light status** for the weekly update, the **pyramid principle**
+for everything you write.
