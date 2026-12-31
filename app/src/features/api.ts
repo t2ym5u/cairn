@@ -112,6 +112,9 @@ export {
 // The Markdown of a note.
 export { extractLinks } from '../domain/frontmatter'
 
+// A note template, under `_modeles/`: a mould, not a note.
+export { isTemplate } from '../domain/bulk'
+
 // Creating a note.
 export {
   newEntity,

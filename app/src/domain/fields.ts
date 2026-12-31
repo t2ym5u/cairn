@@ -146,6 +146,84 @@ export const editableFields = (type: EntityType): EditableField[] => [
   ...SHARED,
 ]
 
+/* ------------------------------------------------------- what a note lacks */
+
+/**
+ * The fields that define each type: what a note of that type is **for**.
+ *
+ * An action without a due date or a topic, a meeting without its date or its
+ * participants: the indicators count them, the review lists them, but the
+ * note itself used to say nothing — an empty field simply was not there. These
+ * fields head the properties, and an empty one stays in sight as a place to
+ * fill (seen at Anytype, ADR-0016). A note and a person define nothing beyond
+ * their title.
+ */
+const STRUCTURAL: Record<EntityType, readonly string[]> = {
+  projet: ['status', 'start', 'due'],
+  action: ['status', 'project', 'due', 'attendDe'],
+  reunion: ['date', 'participants', 'projects'],
+  decision: ['date', 'project', 'choice'],
+  note: [],
+  personne: [],
+}
+
+const OPEN_ACTION = new Set(['a-faire', 'en-cours'])
+
+export const isEmptyValue = (v: unknown): boolean =>
+  v === undefined ||
+  v === null ||
+  (typeof v === 'string' && !v.trim()) ||
+  (Array.isArray(v) && v.length === 0) ||
+  (typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0)
+
+/**
+ * The structural fields this note is expected to fill **now**.
+ *
+ * Expected, not merely structural: a finished action needs no due date, an
+ * action waits on someone only while it is `en-attente`, and a project owes a
+ * due date only while it is active. Saying otherwise would flag notes that
+ * lack nothing — and a signal that cries wolf stops being read.
+ */
+export function expectedFields(
+  e: { type: EntityType } & Record<string, unknown>,
+): string[] {
+  return STRUCTURAL[e.type].filter((key) => {
+    if (e.type === 'action' && key === 'due') return OPEN_ACTION.has(String(e.status))
+    if (e.type === 'action' && key === 'attendDe') return e.status === 'en-attente'
+    if (e.type === 'projet' && key === 'due') return e.status === 'actif'
+    return true
+  })
+}
+
+/** The expected fields left empty: what this note lacks, in display order. */
+export const missingFields = (
+  e: { type: EntityType } & Record<string, unknown>,
+): string[] => expectedFields(e).filter((key) => isEmptyValue(e[key]))
+
+/**
+ * The properties in the order they are shown, split in two.
+ *
+ * Shown: the fields expected now, then any other field that holds something.
+ * Folded: the other fields left empty — area, tags, variables… present on
+ * every note, rarely filled, and twelve empty rows used to bury the three
+ * that mattered.
+ */
+export function arrangeFields(e: { type: EntityType } & Record<string, unknown>): {
+  shown: EditableField[]
+  folded: EditableField[]
+} {
+  // A structural field not expected now (who a non-waiting action waits on)
+  // is treated like any other: shown if filled, folded if empty.
+  const expected = new Set(expectedFields(e))
+  const all = editableFields(e.type)
+  const head = all.filter((f) => expected.has(f.key))
+  const rest = all.filter((f) => !expected.has(f.key))
+  return {
+    shown: [...head, ...rest.filter((f) => !isEmptyValue(e[f.key]))],
+    folded: rest.filter((f) => isEmptyValue(e[f.key])),
+  }
+}
+
 /**
  * Fields no control knows how to edit. They stay visible read-only and are
  * changed in the Markdown editor.

@@ -18,7 +18,7 @@ const days = (n: number): string =>
   new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
 
 const FILES: Record<string, string> = {
-  'projects/personal-hub.md': `---
+  'projets/personal-hub.md': `---
 type: projet
 titre: personal-hub
 statut: actif
@@ -45,7 +45,7 @@ jalons:
 Application locale de suivi de projets, actions, réunions et notes.
 Voir [[decisions/coffre-markdown]].
 `,
-  'projects/migration-obsidian.md': `---
+  'projets/migration-obsidian.md': `---
 type: projet
 titre: Migration depuis Obsidian
 statut: actif
@@ -71,7 +71,7 @@ Six entités typées, portées par le frontmatter.
 type: action
 titre: Brancher l'adaptateur Tauri sur le vrai coffre
 status: en-cours
-project: projects/personal-hub.md
+project: projets/personal-hub.md
 start: ${days(5)}
 due: ${days(-7)}
 origin: manuel
@@ -83,7 +83,7 @@ modified: ${days(1)}
 type: action
 title: Installer BlackHole et configurer un périphérique agrégé
 status: a-faire
-project: projects/personal-hub.md
+project: projets/personal-hub.md
 origin: meeting
 meeting: reunions/${days(2)}-cadrage.md
 created: ${days(2)}
@@ -107,7 +107,7 @@ type: meeting
 title: Cadrage personal-hub
 date: ${days(2)}
 participants: [personnes/moi.md]
-projects: [projects/personal-hub.md]
+projects: [projets/personal-hub.md]
 created: ${days(2)}
 modified: ${days(2)}
 ---
@@ -117,7 +117,7 @@ Choix du tout-TypeScript. Voir [[decisions/aucun-rust-applicatif]].
 type: decision
 title: Le coffre Markdown est la source de vérité
 date: ${days(10)}
-project: projects/personal-hub.md
+project: projets/personal-hub.md
 context: Les indicateurs exigent des données structurées, mais une base propriétaire verrouillerait les notes.
 choice: Markdown + frontmatter comme vérité, SQLite en index reconstructible.
 consequences: Obsidian continue d'ouvrir le coffre. Aucune migration.

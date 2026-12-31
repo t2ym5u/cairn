@@ -149,7 +149,7 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
           params: {},
           anchor: { kind: 'link', target: '' },
         })
-      } else if (!ctx.existing.has(c)) {
+      } else if (!ctx.existing.has(c) && !isAttachment(c)) {
         out.push({
           line: i,
           gravite: 'alerte',
@@ -164,18 +164,30 @@ export function parse(markdown: string, ctx: LintContext): Diagnostic[] {
   return out
 }
 
-/** Builds the set a lint pass compares against, both spellings accepted. */
+/**
+ * Builds the set a lint pass compares against: each note by its path, with or
+ * without `.md`, and by its file name alone — `[[refonte]]` is how Obsidian
+ * writes a link to `projets/refonte.md`, and flagging it as dead was wrong.
+ */
 export function idList(ids: string[]): Set<string> {
   const out = new Set<string>()
   for (const id of ids) {
+    const path = id.replace(/\.md$/i, '')
     out.add(id)
-    out.add(id.replace(/\.md$/i, ''))
+    out.add(path)
+    out.add(path.split('/').pop() ?? path)
   }
   return out
 }
+
+/**
+ * Another extension than `.md` names an attachment (`![[schema.png]]`), which
+ * the list of notes cannot vouch for: left alone rather than flagged.
+ */
+const isAttachment = (c: string) => /\.[a-z0-9]{1,5}$/i.test(c)
 
 /** Targets a note points at that do not exist. Used by the vault-wide report. */
 export const deadLinks = (markdown: string, existing: Set<string>): string[] =>
   extractLinks(markdown)
     .map(target)
-    .filter((c) => c && !existing.has(c))
+    .filter((c) => c && !existing.has(c) && !isAttachment(c))

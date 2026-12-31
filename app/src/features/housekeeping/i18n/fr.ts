@@ -28,6 +28,13 @@ const fr: Messages = {
     'Plus aucune note ne les cite. Rien n’est supprimé tout seul : un fichier peut être cité hors du coffre, ou gardé exprès — et une pièce jointe supprimée par erreur ne se retrouve pas depuis la note qui ne la mentionne plus.',
   'housekeeping.noOrphan': 'Aucune pièce jointe orpheline.',
   'housekeeping.delete': 'Supprimer {n} fichier | Supprimer {n} fichiers',
+  'housekeeping.deadLinks': 'Liens morts',
+  'housekeeping.deadLinksHelp':
+    'Les liens qui ne mènent à aucune note, regroupés par cible. Une note renommée hors de Cairn ou supprimée en laisse derrière elle ; les liens dans le code, vers une pièce jointe ou dans un modèle ne sont pas comptés.',
+  'housekeeping.noDeadLink': 'Aucun lien mort.',
+  'housekeeping.deadLinkCount':
+    '{n} lien mort vers {cibles} cible | {n} liens morts vers {cibles} cibles',
+  'housekeeping.citedBy': 'cité par {n} note | cité par {n} notes',
 }
 
 export default fr

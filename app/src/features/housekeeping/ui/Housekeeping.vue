@@ -10,6 +10,7 @@ import { computed, ref } from 'vue'
 import type { Entity } from '../../api'
 import { useT } from '../../ui-api'
 import { archivable, leftBehind } from '../domain/archive'
+import { deadLinkReport } from '../domain/dead-links'
 
 const props = defineProps<{
   entities: Entity[]
@@ -40,6 +41,9 @@ function toggle(current: Set<string>, id: string): Set<string> {
   else s.add(id)
   return s
 }
+
+/** Computed from the notes in memory: no file is read again for it. */
+const deadLinks = computed(() => deadLinkReport(props.entities))
 
 const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)))
 </script>
@@ -155,6 +159,48 @@ const keepAll = () => (keptIds.value = new Set(candidates.value.map((e) => e.id)
         >
           {{ t('housekeeping.delete', { n: keptOrphans.size }) }}
         </button>
+      </template>
+    </section>
+
+    <!-- ------------------------------------------------------ dead links -->
+    <section class="mt-6 rounded-lg border border-bordure p-4">
+      <h2 class="mb-2 text-sm font-medium">{{ t('housekeeping.deadLinks') }}</h2>
+      <p class="mb-3 text-xs text-doux">{{ t('housekeeping.deadLinksHelp') }}</p>
+
+      <p v-if="!deadLinks.total" class="text-sm text-doux">
+        {{ t('housekeeping.noDeadLink') }}
+      </p>
+
+      <template v-else>
+        <p class="mb-2 text-sm text-alerte">
+          {{
+            t('housekeeping.deadLinkCount', {
+              n: deadLinks.total,
+              cibles: deadLinks.targets.length,
+            })
+          }}
+        </p>
+        <ul class="space-y-2">
+          <li v-for="d in deadLinks.targets" :key="d.target">
+            <p class="flex items-baseline gap-2">
+              <span class="min-w-0 truncate font-mono text-xs">[[{{ d.target }}]]</span>
+              <span class="shrink-0 text-xs text-faible">
+                {{ t('housekeeping.citedBy', { n: d.sources.length }) }}
+              </span>
+            </p>
+            <div class="flex flex-wrap gap-1 pl-2">
+              <button
+                type="button"
+                v-for="s in d.sources"
+                :key="s.id"
+                class="truncate rounded px-1 text-left text-xs text-lien hover:bg-survol"
+                @click="emit('choose', s.id)"
+              >
+                {{ s.title }}
+              </button>
+            </div>
+          </li>
+        </ul>
       </template>
     </section>
 

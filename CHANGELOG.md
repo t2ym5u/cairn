@@ -19,6 +19,24 @@ Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
 
 ## [Non publié]
 
+### Ajouté
+
+- **Une note montre ce qui lui manque.** En tête de ses propriétés, les champs
+  qui définissent son type : statut, sujet et échéance d'une action, date et
+  participants d'une réunion… Un champ attendu mais vide reste visible, signalé
+  « À renseigner », là où il se corrige. Une action terminée ne réclame plus
+  d'échéance, et une action n'attend quelqu'un que si elle est « en attente ».
+  Les autres champs vides sont repliés derrière « + n champs vides ».
+- **Les liens morts de tout le coffre**, dans Entretien : regroupés par note
+  disparue, la plus citée d'abord, avec un clic vers chaque note qui les
+  contient.
+
+### Corrigé
+
+- Un lien court comme `[[refonte]]`, tel qu'Obsidian l'écrit pour
+  `projets/refonte.md`, n'est plus signalé comme mort. Un lien vers une pièce
+  jointe (`![[schema.png]]`) non plus.
+
 ## [1.0.0] — 2026-12-30
 
 ### Ajouté

@@ -85,6 +85,16 @@ describe('the line numbers', () => {
   })
 })
 
+describe('a note named by its file name', () => {
+  it('is not a dead link: Obsidian writes [[refonte]] for projets/refonte.md', () => {
+    expect(cles('Voir [[refonte]].')).not.toContain('formatting.lint.deadLink')
+  })
+
+  it('leaves attachments alone: the list of notes cannot vouch for them', () => {
+    expect(cles('![[schema.png]]')).not.toContain('formatting.lint.deadLink')
+  })
+})
+
 describe('deadLinks', () => {
   it('returns the missing targets, without duplicates', () => {
     expect(deadLinks('[[a]] [[a]] [[notes/x]]', ctx.existing)).toEqual(['a'])

@@ -12,7 +12,8 @@ import { formatField } from '../domain/display'
 import {
   addMilestone,
   addVariable,
-  editableFields,
+  arrangeFields,
+  missingFields,
   updateMilestone,
   cleanMilestones,
   NOT_EDITABLE,
@@ -35,7 +36,24 @@ const t = useT()
 const props = defineProps<{ entity: Entity; entities: Entity[]; knownTags: string[] }>()
 const emit = defineEmits<{ update: [patch: Record<string, unknown>] }>()
 
-const fields = computed(() => editableFields(props.entity.type))
+const entityRecord = computed(
+  () => props.entity as unknown as { type: EntityType } & Record<string, unknown>,
+)
+
+/**
+ * The structural fields first, then whatever holds something; the other empty
+ * fields wait behind a button. Unfolded, they stay unfolded for this note.
+ */
+const arranged = computed(() => arrangeFields(entityRecord.value))
+const unfolded = ref(false)
+const fields = computed(() =>
+  unfolded.value
+    ? [...arranged.value.shown, ...arranged.value.folded]
+    : arranged.value.shown,
+)
+
+/** What the note lacks: shown where it is fixed, not only where it is counted. */
+const missing = computed(() => new Set(missingFields(entityRecord.value)))
 
 const read = (key: string): unknown =>
   (props.entity as unknown as Record<string, unknown>)[key]
@@ -229,8 +247,21 @@ const fieldClass = `${controlClass} w-full`
     class="mb-6 grid grid-cols-[8rem_1fr] items-baseline gap-x-3 gap-y-1 rounded-lg border border-bordure p-4"
   >
     <template v-for="c in fields" :key="c.key">
-      <dt class="py-0.5 text-sm text-doux">{{ t(c.label) }}</dt>
-      <dd class="min-w-0">
+      <dt
+        class="py-0.5 text-sm"
+        :class="missing.has(c.key) ? 'font-medium text-alerte' : 'text-doux'"
+      >
+        {{ t(c.label) }}
+      </dt>
+      <dd
+        class="min-w-0"
+        :class="
+          missing.has(c.key)
+            ? 'rounded border border-dashed border-alerte-bordure bg-alerte-fond'
+            : ''
+        "
+        :title="missing.has(c.key) ? t('properties.toFill') : undefined"
+      >
         <span v-if="c.controle === 'lecture'" class="px-1 text-sm text-doux">
           {{ text(c.key) || '—' }}
         </span>
@@ -457,6 +488,20 @@ const fieldClass = `${controlClass} w-full`
         >
       </dd>
     </template>
+
+    <dd v-if="arranged.folded.length" class="col-start-2">
+      <button
+        type="button"
+        class="rounded px-1 py-0.5 text-xs text-doux hover:bg-survol"
+        @click="unfolded = !unfolded"
+      >
+        {{
+          unfolded
+            ? t('properties.hideEmpty')
+            : t('properties.showEmpty', { n: arranged.folded.length })
+        }}
+      </button>
+    </dd>
 
     <template v-for="c in readOnly" :key="c.key">
       <dt class="py-0.5 text-sm text-doux">{{ READING_LABEL[c.key] ?? c.key }}</dt>

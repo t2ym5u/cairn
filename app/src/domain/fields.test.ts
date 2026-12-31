@@ -22,6 +22,9 @@ import {
   removeVariable,
   parseVariableValue,
   showVariableValue,
+  arrangeFields,
+  expectedFields,
+  missingFields,
 } from './fields'
 
 describe('editableFields', () => {
@@ -249,5 +252,81 @@ describe('normaliseArea', () => {
 
   it('leaves nothing of an empty input, which means « no area »', () => {
     expect(normaliseArea('   ')).toBe('')
+  })
+})
+
+describe('missingFields', () => {
+  const action = (over: Record<string, unknown>) => ({
+    type: 'action' as const,
+    status: 'a-faire',
+    ...over,
+  })
+
+  it('names what an open action lacks: its topic and its due date', () => {
+    expect(missingFields(action({}))).toEqual(['project', 'due'])
+    expect(missingFields(action({ project: 'projets/x.md', due: '2027-01-15' }))).toEqual(
+      [],
+    )
+  })
+
+  it('asks no due date of a finished or cancelled action', () => {
+    expect(missingFields(action({ status: 'fait', project: 'p' }))).toEqual([])
+    expect(missingFields(action({ status: 'annule', project: 'p' }))).toEqual([])
+  })
+
+  it('asks who an action waits on only while it is waiting', () => {
+    expect(missingFields(action({ status: 'en-attente', project: 'p' }))).toEqual([
+      'attendDe',
+    ])
+    expect(expectedFields(action({ status: 'a-faire' }))).not.toContain('attendDe')
+  })
+
+  it('asks a due date of an active project, not of a paused one', () => {
+    const projet = { type: 'projet' as const, start: '2026-11-01' }
+    expect(missingFields({ ...projet, status: 'actif' })).toEqual(['due'])
+    expect(missingFields({ ...projet, status: 'en-pause' })).toEqual([])
+  })
+
+  it('counts an empty list as empty: a meeting with no participant lacks them', () => {
+    const r = {
+      type: 'reunion' as const,
+      date: '2026-12-01',
+      participants: [],
+      projects: ['p'],
+    }
+    expect(missingFields(r)).toEqual(['participants'])
+  })
+
+  it('asks nothing of a free note', () => {
+    expect(missingFields({ type: 'note' })).toEqual([])
+  })
+})
+
+describe('arrangeFields', () => {
+  it('shows the expected fields first, even empty, and folds the empty rest', () => {
+    const { shown, folded } = arrangeFields({ type: 'action', status: 'a-faire' })
+    expect(shown.map((f) => f.key)).toEqual(['status', 'project', 'due'])
+    expect(folded.map((f) => f.key)).toEqual(expect.arrayContaining(['tags', 'attendDe']))
+  })
+
+  it('keeps in sight any other field that holds something', () => {
+    const { shown, folded } = arrangeFields({
+      type: 'action',
+      status: 'a-faire',
+      tags: ['client'],
+    })
+    expect(shown.map((f) => f.key)).toContain('tags')
+    expect(folded.map((f) => f.key)).not.toContain('tags')
+  })
+
+  it('loses no field: shown and folded together are every editable field', () => {
+    for (const type of TYPES) {
+      const { shown, folded } = arrangeFields({ type })
+      expect([...shown, ...folded].map((f) => f.key).sort()).toEqual(
+        editableFields(type)
+          .map((f) => f.key)
+          .sort(),
+      )
+    }
   })
 })

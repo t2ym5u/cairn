@@ -79,31 +79,10 @@ d'interface (Playwright), découpe d'`App.vue` (1 864 → 1 003 lignes) et de
 
 | Évolution | Question à laquelle elle répond | Coût |
 |---|---|---|
-| Le manque visible sur la note | « que manque-t-il à cette action ? » | faible à moyen |
 | Vues `hub` : `cartes`, `tendance`, `matrice` | « où en est chaque domaine ? », « ça monte ou ça baisse ? » | moyen chacune |
 | Expressions en ligne | « combien reste-t-il ? », au fil d'une phrase | à instruire |
 | Interroger `liens:`, puis des gabarits (`jira: ORS-128`) | « les sujets sans tableau de bord », « le ticket de ce sujet » | moyen |
-| Liens morts sur tout le coffre | « qu'est-ce qui pointe dans le vide ? » | faible à moyen |
 | Un septième type fermé, `document` | « où est la documentation de l'application X ? » | une journée, si besoin |
-
-### Le manque visible sur la note
-
-Repéré au panorama d'ADR-0016, chez Anytype : une note montre d'abord les
-quelques champs qui définissent son type, et **un champ vide reste visible
-comme une place à remplir** au lieu de disparaître.
-
-C'est le point qui sert le pari du produit. « Actions sans échéance » est un
-indicateur du tableau de bord et une étape de la revue, mais l'action
-elle-même ne dit rien de ce qui lui manque. Le manque doit se voir là où il se
-corrige, pas seulement là où il se compte.
-
-Dans l'application, c'est `Properties.vue` : les champs structurants en tête,
-par type — statut et échéance d'une action, participants d'une réunion —, le
-reste replié, et le champ vide visible. Coût faible, aucun changement de
-format ; c'est aussi ce qui permettrait de mettre les propriétés dans le
-panneau de droite. Dans le plugin, le panneau des propriétés appartient à
-Obsidian : un signal suffira. Ce que ça ne veut **pas** dire : des types
-déclarés par l'utilisateur (ADR-0014).
 
 ### Autres vues de bloc `hub`
 
@@ -165,14 +144,6 @@ et un endroit pour la régler — les réglages du coffre.
 **Ce qu'il ne faut pas faire : afficher ces applications dans Cairn.** Ni
 iframe, ni client Jira maison — la CSP l'interdit (`default-src 'self'`), et
 c'est une bonne chose. Le point d'entrée *lance* ; il n'absorbe pas.
-
-### Liens morts sur tout le coffre
-
-Le linteur de notes (liens morts, titres en double, niveaux sautés) ne tourne
-que sur la note ouverte, et le plugin ne l'a pas repris. Un rapport sur tout le
-coffre — « 23 liens morts, dont 11 vers la même note disparue » — demande de
-relire chaque note, donc un passage de fond et son avancement. `liensMorts()`
-existe déjà pour ça.
 
 ### Autre chose que des sujets
 
@@ -254,6 +225,12 @@ ne doit revenir**, ni dans un fichier ni dans un message de commit.
 ---
 
 ## Dettes à surveiller
+
+- **Les notes d'exemple de l'adaptateur factice mêlent deux vocabulaires.**
+  Le passage du code en anglais (2026-10-21) y a laissé des clés anglaises
+  (`title:`, `status:`, `type: meeting`) à côté des françaises, et des chemins
+  `projects/` (rectifiés en `projets/` le 2026-12-31). Elles passent parce
+  qu'une clé inconnue garde son nom, mais elles ne montrent pas le format réel.
 
 - **Le marqueur d'un encadré reste visible en mode Édition.** L'aperçu le
   masque et colore le cadre ; Milkdown affiche `[!attention]` comme le texte

@@ -24,6 +24,13 @@ const en: Messages = {
     'No note refers to them any more. Nothing is deleted on its own: a file may be referenced from outside the vault, or kept on purpose — and an attachment deleted by mistake cannot be recovered from the note that no longer mentions it.',
   'housekeeping.noOrphan': 'No orphan attachment.',
   'housekeeping.delete': 'Delete {n} file | Delete {n} files',
+  'housekeeping.deadLinks': 'Dead links',
+  'housekeeping.deadLinksHelp':
+    'Links that lead to no note, grouped by target. A note renamed outside Cairn, or deleted, leaves them behind; links in code, to an attachment or in a template are not counted.',
+  'housekeeping.noDeadLink': 'No dead link.',
+  'housekeeping.deadLinkCount':
+    '{n} dead link to {cibles} target | {n} dead links to {cibles} targets',
+  'housekeeping.citedBy': 'cited by {n} note | cited by {n} notes',
 }
 
 export default en
