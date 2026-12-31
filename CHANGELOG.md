@@ -19,6 +19,8 @@ Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
 
 ## [Non publié]
 
+## [1.1.0] — 2026-12-31
+
 ### Ajouté
 
 - **Une méthode de travail, dans chaque nouveau coffre.** La note « Méthode de
