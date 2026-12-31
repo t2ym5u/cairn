@@ -19,6 +19,8 @@ Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
 
 ## [Non publié]
 
+## [1.2.0] — 2026-12-31
+
 ### Ajouté
 
 - **D'autres méthodes de travail**, classées par problème, dans la note
