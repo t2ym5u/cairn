@@ -2,6 +2,9 @@
  * The command palette and the window's own shortcuts.
  */
 import { computed, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
+import { toEntity } from '../../domain/frontmatter'
+import type { Locale } from '../../domain/i18n'
+import { missingMethodFiles } from '../../domain/onboarding'
 import type { RunnableCommand } from '../../domain/palette'
 import type { Settings } from '../../domain/settings'
 import type { Entity } from '../../domain/types'
@@ -23,6 +26,7 @@ export interface PaletteHost {
   revealCurrent: () => Promise<void>
   goBack: () => void
   goForward: () => void
+  locale: () => Locale
 }
 
 export function usePalette(s: VaultState, host: PaletteHost) {
@@ -34,6 +38,20 @@ export function usePalette(s: VaultState, host: PaletteHost) {
   const paletteOpen = ref<string | null>(null)
   const togglePalette = (start: string) =>
     (paletteOpen.value = paletteOpen.value === null ? start : null)
+
+  /**
+   * Brings the method to a vault adopted as it stands: its note and the
+   * minutes template, written only where missing. Offered while something is
+   * missing, so the command disappears once it has done its job.
+   */
+  const methodFiles = () =>
+    missingMethodFiles(s.entities.value, new Date(), host.locale())
+  async function addMethod() {
+    const files = methodFiles()
+    const stamp = new Date().toISOString()
+    for (const f of files) await host.save(toEntity(f.path, f.content, stamp))
+    s.message.value = s.t('command.methodAdded', { n: files.length })
+  }
 
   const toggleSidebar = () =>
     host.updateSettings({ sidebarPliee: !host.settings.value.sidebarPliee })
@@ -78,6 +96,13 @@ export function usePalette(s: VaultState, host: PaletteHost) {
         run: host.toggleRightPanel,
       },
     ]
+    if (s.platform.value && methodFiles().length > 0) {
+      out.push({
+        id: 'addMethod',
+        text: t('command.addMethod'),
+        run: () => void addMethod().catch(s.report),
+      })
+    }
     if (host.currentNote.value) {
       out.push({
         id: 'reveal',

@@ -442,6 +442,8 @@ const fr: Messages = {
   'command.goto': 'Aller à : {view}',
   'command.settings': 'Ouvrir les réglages',
   'command.whatsNew': 'Voir les nouveautés',
+  'command.addMethod': 'Ajouter la méthode de travail au coffre',
+  'command.methodAdded': '{n} fichier ajouté au coffre | {n} fichiers ajoutés au coffre',
   'command.toggleSidebar': 'Plier ou déplier le panneau latéral',
   'command.toggleRightPanel': 'Plier ou déplier le panneau de droite',
   'command.revealNote': 'Révéler la note dans le panneau latéral',

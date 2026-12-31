@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isTracked, seedFiles, shapeOf } from './onboarding'
+import { isTracked, seedFiles, shapeOf, missingMethodFiles } from './onboarding'
 
 describe('shapeOf', () => {
   it('recognises an Obsidian vault by its configuration folder', () => {
@@ -142,5 +142,28 @@ describe('seedFiles, per language', () => {
         expect(f.content).toContain('type: note')
       }
     }
+  })
+})
+
+describe('missingMethodFiles', () => {
+  it('offers the method note and the minutes template to a vault that has neither', () => {
+    expect(missingMethodFiles([{ id: 'projets/refonte.md' }]).map((f) => f.path)).toEqual(
+      ['_modeles/compte-rendu.md', 'notes/methode-de-travail.md'],
+    )
+  })
+
+  it('overwrites nothing, and keeps the vault’s own meeting template', () => {
+    const vault = [
+      { id: 'notes/methode-de-travail.md' },
+      { id: '_modeles/mon-cr.md', pourType: 'reunion' },
+    ]
+    expect(missingMethodFiles(vault)).toEqual([])
+  })
+
+  it('speaks the interface’s language', () => {
+    expect(missingMethodFiles([], new Date(), 'en').map((f) => f.path)).toEqual([
+      '_modeles/meeting-notes.md',
+      'notes/working-method.md',
+    ])
   })
 })

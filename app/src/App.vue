@@ -673,6 +673,7 @@ const { paletteOpen, paletteCommands } = usePalette(state, {
   revealCurrent,
   goBack,
   goForward,
+  locale: () => i18n.value.locale,
 })
 
 const { applyWindowContributions } = useWindowContributions(platform, settings, report)

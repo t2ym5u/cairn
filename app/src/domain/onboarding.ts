@@ -155,3 +155,33 @@ export function seedFiles(now = new Date(), locale: Locale = 'fr'): SeedFile[] {
     content: front(f.titre, f.extra) + f.corps,
   }))
 }
+
+/**
+ * What an existing vault lacks of the method: its note and the minutes
+ * template — the two seeds that carry it.
+ *
+ * A vault adopted as it stands gets nothing seeded (seeding over someone's
+ * notes would be presumptuous), so this is offered on request. Nothing is
+ * overwritten: a file already there is skipped, and so is the template when
+ * the vault already has its own for meetings — two would be offered side by
+ * side at every meeting created.
+ */
+export function missingMethodFiles(
+  entities: { id: string; pourType?: unknown }[],
+  now = new Date(),
+  locale: Locale = 'fr',
+): SeedFile[] {
+  const ids = new Set(entities.map((e) => e.id))
+  const hasMeetingTemplate = entities.some(
+    (e) => e.id.startsWith('_modeles/') && e.pourType === 'reunion',
+  )
+  return seedFiles(now, locale).filter((f) => {
+    if (ids.has(f.path)) return false
+    if (f.path.startsWith('_modeles/')) {
+      return f.content.includes('pourType: reunion') && !hasMeetingTemplate
+    }
+    return (
+      f.path === 'notes/methode-de-travail.md' || f.path === 'notes/working-method.md'
+    )
+  })
+}

@@ -175,10 +175,9 @@ pour qui, et qu'est-ce qui attend une décision ? ».
   étiquetées, rattachées au sujet, et une vue qui les rassemble avec les
   actions en attente et les points ouverts. Un type `risque` irait contre les
   six types fermés de la vision.
-- **Faire arriver la méthode dans les coffres existants** : la note et le
-  modèle de compte rendu ne sont déposés qu'à la création d'un coffre, et le
-  coffre de démarrage du plugin (`obsidian/coffre-demarrage/`) ne les contient
-  pas encore.
+- **Faire arriver la méthode dans le coffre de démarrage du plugin**
+  (`obsidian/coffre-demarrage/`) : l'application l'apporte à un coffre existant
+  par la palette depuis le 2026-12-31, le plugin pas encore.
 
 ---
 

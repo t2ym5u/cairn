@@ -42,6 +42,10 @@ Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
 - **Un critère de fin sur un sujet** (`critereDeFin`) : ce qui dira qu'il est
   terminé, à écrire à l'ouverture. Un sujet actif qui n'en a pas le montre,
   « À renseigner ».
+- **La méthode de travail dans un coffre existant** : la commande « Ajouter la
+  méthode de travail au coffre » (⇧⌘P) dépose la note « Méthode de travail » et
+  le modèle de compte rendu, sans rien écraser, et sans le modèle si le coffre a
+  déjà le sien pour les réunions.
 
 ## [1.1.0] — 2026-12-31
 

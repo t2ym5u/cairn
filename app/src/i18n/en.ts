@@ -437,6 +437,8 @@ const en: Messages = {
   'command.goto': 'Go to: {view}',
   'command.settings': 'Open the settings',
   'command.whatsNew': "See what's new",
+  'command.addMethod': 'Add the working method to the vault',
+  'command.methodAdded': '{n} file added to the vault | {n} files added to the vault',
   'command.toggleSidebar': 'Fold or unfold the sidebar',
   'command.toggleRightPanel': 'Fold or unfold the right-hand panel',
   'command.revealNote': 'Reveal the note in the sidebar',
