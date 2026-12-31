@@ -280,6 +280,15 @@ describe('meetingsWithoutFollowUp', () => {
     expect(meetingsWithoutFollowUp([old, coming], NOW)).toEqual([])
   })
 
+  it('counts a meeting held today, whatever the hour', () => {
+    const m = meeting('reunions/ce-matin.md', ilYA(0))
+    const tot = new Date(NOW)
+    tot.setHours(0, 30, 0, 0)
+    expect(meetingsWithoutFollowUp([m], tot.getTime()).map((e) => e.id)).toEqual([
+      'reunions/ce-matin.md',
+    ])
+  })
+
   it('leaves out a meeting already settled as having no follow-up', () => {
     const m = meeting('reunions/r.md', ilYA(3), 'tags: [sans-suite]')
     expect(meetingsWithoutFollowUp([m], NOW)).toEqual([])

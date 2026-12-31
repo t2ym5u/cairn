@@ -106,6 +106,14 @@ Une entrée par problème qui peut revenir, ajoutée dans le changement qui le c
   ignore ses propres suppressions pendant deux secondes. Corrigé le 2026-12-30 ; parade :
   `renameNote` met à jour notes, piste et onglets, puis supprime. Détecté par :
   `e2e/note.e2e.ts`.
+- **Comparer des dates de note par jour calendaire, pas par instant.** Une réunion
+  datée du jour, lue à midi heure locale, passait « pas encore tenue » sous UTC :
+  l'intégration continue tourne en UTC, la machine de développement en
+  Europe/Paris, et le test passait en local. Corrigé le 2026-12-31 dans
+  `meetingsWithoutFollowUp`. Parade : comparer des chaînes `AAAA-MM-JJ` en heure
+  locale ; pour vérifier, `TZ=UTC pnpm test`. Les tests de cadence et de la démo
+  échouent encore sous des fuseaux éloignés (Auckland, Los Angeles) : leurs aides
+  calculent les dates en UTC.
 
 ## Dépôt public
 

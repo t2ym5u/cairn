@@ -84,7 +84,14 @@ const FILLED_TASK = /^\s*[-*]\s+\[[ xX]\]\s+\S/m
  * the minutes template does not count as a task.
  */
 export function meetingsWithoutFollowUp(entities: Entity[], now = Date.now()): Entity[] {
-  const since = now - MEETING_WINDOW * JOUR
+  // Compared by calendar day: a meeting dated today counts whatever the hour,
+  // and whatever the time zone (comparing instants failed under UTC).
+  const day = (t: number) => {
+    const d = new Date(t)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  }
+  const today = day(now)
+  const since = day(now - MEETING_WINDOW * JOUR)
   const produced = new Set(
     entities
       .filter((e) => isAction(e) || isDecision(e))
@@ -92,9 +99,9 @@ export function meetingsWithoutFollowUp(entities: Entity[], now = Date.now()): E
       .filter(Boolean),
   )
   return entities.filter(isMeeting).filter((m) => {
-    const held = Date.parse(`${m.date.slice(0, 10)}T12:00:00`)
+    const held = m.date.slice(0, 10)
     return (
-      held <= now &&
+      held <= today &&
       held >= since &&
       !m.tags.includes(NO_FOLLOW_UP) &&
       !produced.has(m.id) &&
