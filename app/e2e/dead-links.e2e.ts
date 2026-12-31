@@ -5,7 +5,9 @@
 import { expect, test } from '@playwright/test'
 import { openApp } from './fixtures'
 
-test('lists a dead link in Housekeeping, and leads back to its note', async ({ page }) => {
+test('lists a dead link in Housekeeping, and leads back to its note', async ({
+  page,
+}) => {
   await openApp(page)
   await page.getByRole('button', { name: '+ Nouvelle' }).click()
   await page.getByPlaceholder('Titre…').fill('Note au lien mort')
