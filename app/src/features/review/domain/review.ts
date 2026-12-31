@@ -16,7 +16,15 @@
  *   is a ritual you stop doing, and nobody notices — which is exactly how the
  *   methods stacked on top of Obsidian collapse.
  */
-import { type Action, type Entity, isAction, isProject, type Project } from '../../api'
+import {
+  type Action,
+  type Entity,
+  isAction,
+  isDecision,
+  isMeeting,
+  isProject,
+  type Project,
+} from '../../api'
 
 const JOUR = 86_400_000
 
@@ -28,6 +36,7 @@ export const STEPS = [
   'attente',
   'dormants',
   'tropDeProjets',
+  'reunionsSansSuite',
 ] as const
 export type Step = (typeof STEPS)[number]
 
@@ -54,6 +63,45 @@ export const isCapture = (e: Entity): boolean =>
  */
 const isOrphan = (e: Entity): boolean =>
   e.type === 'note' && !isCapture(e) && !(e as { project?: string }).project
+
+/** Days back a meeting is looked at: about two weekly reviews. */
+export const MEETING_WINDOW = 14
+
+/** The tag that settles a meeting known to have produced nothing to do. */
+export const NO_FOLLOW_UP = 'sans-suite'
+
+/** A ticked or unticked task with something written after the box. */
+const FILLED_TASK = /^\s*[-*]\s+\[[ xX]\]\s+\S/m
+
+/**
+ * Recent meetings that produced nothing: no action, no decision linked to
+ * them, no task written in their minutes.
+ *
+ * A meeting is judged by what it produces, not by what was said in it — and
+ * one that keeps producing nothing should be dropped, or replaced by a
+ * message. Only the last two weeks, and only meetings already held: the
+ * review is about this week, not an audit of the year. The empty `- [ ]` of
+ * the minutes template does not count as a task.
+ */
+export function meetingsWithoutFollowUp(entities: Entity[], now = Date.now()): Entity[] {
+  const since = now - MEETING_WINDOW * JOUR
+  const produced = new Set(
+    entities
+      .filter((e) => isAction(e) || isDecision(e))
+      .map((e) => (e as { meeting?: string }).meeting)
+      .filter(Boolean),
+  )
+  return entities.filter(isMeeting).filter((m) => {
+    const held = Date.parse(`${m.date.slice(0, 10)}T12:00:00`)
+    return (
+      held <= now &&
+      held >= since &&
+      !m.tags.includes(NO_FOLLOW_UP) &&
+      !produced.has(m.id) &&
+      !FILLED_TASK.test(m.content)
+    )
+  })
+}
 
 /**
  * Active projects beyond the limit, **least recently touched first**.
@@ -92,6 +140,7 @@ export function review(entities: Entity[], ctx: ReviewContext): ReviewGroup[] {
       .filter((p) => p.status === 'actif')
       .filter((p) => Date.parse(p.modified) < dormant),
     tropDeProjets: projectsBeyond(entities, ctx.projectLimit),
+    reunionsSansSuite: meetingsWithoutFollowUp(entities, now),
   }
 
   return STEPS.map((step) => ({ step, entities: par[step] })).filter(

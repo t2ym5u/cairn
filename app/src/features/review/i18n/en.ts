@@ -25,6 +25,11 @@ const en: Messages = {
   'review.etape.attente': 'Waiting on someone',
   'review.etape.dormants': 'Sleeping topics',
   'review.etape.tropDeProjets': 'Too many open topics',
+  'review.etape.reunionsSansSuite': 'Meetings with no follow-up',
+  'review.aide.reunionsSansSuite':
+    'Over the last two weeks, these meetings produced no action and no decision. Draw an action out of one, or note there was nothing to draw — and if it is a recurring meeting, ask whether a message would do.',
+  'review.openMeeting': 'open to draw an action',
+  'review.nothingToDo': 'nothing to draw',
   'review.aide.inbox':
     'A capture is an idea caught on the fly. It becomes an action, or a note attached to a topic — but it does not stay here.',
   'review.aide.orphans':

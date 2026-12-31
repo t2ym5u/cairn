@@ -12,7 +12,7 @@
 import { computed, ref } from 'vue'
 import { type Entity, isProject, type Project } from '../../api'
 import { useT } from '../../ui-api'
-import { toSettle, review, type Step } from '../domain/review'
+import { toSettle, review, type Step, NO_FOLLOW_UP } from '../domain/review'
 
 const props = defineProps<{
   entities: Entity[]
@@ -213,6 +213,24 @@ const labelOf = (e: Step) => t(`review.etape.${e}`)
                   @click="emit('regler', e.id, { status: 'fait' })"
                 >
                   {{ t('review.settled') }}
+                </button>
+              </template>
+
+              <!--
+                The meeting opens from its title, to draw an action out of it;
+                or one says there was nothing to draw, and the tag keeps it out
+                of the next review.
+              -->
+              <template v-if="current.step === 'reunionsSansSuite'">
+                <button type="button" :class="button" @click="emit('choose', e.id)">
+                  {{ t('review.openMeeting') }}
+                </button>
+                <button
+                  type="button"
+                  :class="button"
+                  @click="emit('regler', e.id, { tags: [...e.tags, NO_FOLLOW_UP] })"
+                >
+                  {{ t('review.nothingToDo') }}
                 </button>
               </template>
 

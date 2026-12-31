@@ -35,6 +35,13 @@ Publier une version : `pnpm release patch|minor|major` depuis `app/` (voir
   restant, si une attente dure depuis plus de deux semaines, si rien n'est
   prévu ou si rien n'a bougé depuis un mois, vert sinon. Calculée à partir des
   champs existants, sans rien saisir de plus ; le survol donne les raisons.
+- **Une étape « Réunions sans suite » dans la revue** : les réunions des deux
+  dernières semaines qui n'ont produit ni action, ni décision, ni tâche dans
+  leur compte rendu. On en tire une action, ou on constate qu'il n'y avait rien
+  à en tirer (étiquette `sans-suite`).
+- **Un critère de fin sur un sujet** (`critereDeFin`) : ce qui dira qu'il est
+  terminé, à écrire à l'ouverture. Un sujet actif qui n'en a pas le montre,
+  « À renseigner ».
 
 ## [1.1.0] — 2026-12-31
 

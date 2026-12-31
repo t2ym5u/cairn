@@ -101,6 +101,13 @@ export interface Project extends Base {
   milestones: Milestone[]
   /** Path to the related code repository, absolute or starting with `~/`. */
   repo?: string
+  /**
+   * What « finished » means for this project, written when it opens.
+   *
+   * Without it a project ends when one gets bored of it, or never: the
+   * criterion is what lets one close it with a clear conscience.
+   */
+  doneWhen?: string
 }
 
 export interface Action extends Base {

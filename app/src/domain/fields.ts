@@ -80,6 +80,7 @@ const OWN: Record<EntityType, EditableField[]> = {
     },
     { key: 'start', label: 'field.start', controle: 'date' },
     { key: 'due', label: 'field.due', controle: 'date' },
+    { key: 'doneWhen', label: 'field.doneWhen', controle: 'texte' },
     { key: 'milestones', label: 'field.milestones', controle: 'jalons' },
     { key: 'repo', label: 'field.repo', controle: 'texte' },
   ],
@@ -160,7 +161,7 @@ export const editableFields = (type: EntityType): EditableField[] => [
  * their title.
  */
 const STRUCTURAL: Record<EntityType, readonly string[]> = {
-  projet: ['status', 'start', 'due'],
+  projet: ['status', 'start', 'due', 'doneWhen'],
   action: ['status', 'project', 'due', 'attendDe'],
   reunion: ['date', 'participants', 'projects'],
   decision: ['date', 'project', 'choice'],
@@ -191,7 +192,8 @@ export function expectedFields(
   return STRUCTURAL[e.type].filter((key) => {
     if (e.type === 'action' && key === 'due') return OPEN_ACTION.has(String(e.status))
     if (e.type === 'action' && key === 'attendDe') return e.status === 'en-attente'
-    if (e.type === 'projet' && key === 'due') return e.status === 'actif'
+    if (e.type === 'projet' && (key === 'due' || key === 'doneWhen'))
+      return e.status === 'actif'
     return true
   })
 }

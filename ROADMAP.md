@@ -167,10 +167,6 @@ pour qui, et qu'est-ce qui attend une décision ? ».
 - **Un récapitulatif de la semaine, prêt à envoyer** : actions fermées,
   décisions prises, actions en attente. Il s'appuierait sur l'export existant
   (PDF, Word).
-- **Une étape « réunions sans action » dans la Revue** : une réunion récurrente
-  qui ne produit rien doit être supprimée ou remplacée par un message.
-- **Un critère de fin sur un sujet** : l'écrire à l'ouverture, pour savoir
-  quand le clore.
 - **Les seuils du statut tricolore** (fait le 2026-12-31, `domain/health.ts`) :
   échéance proche à 14 jours, attente trop longue à 14 jours, sommeil à 30. Des
   valeurs par défaut, à régler dans les réglages si l'usage réel les contredit.

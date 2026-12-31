@@ -29,6 +29,11 @@ const fr: Messages = {
   'review.etape.attente': 'En attente de quelqu’un',
   'review.etape.dormants': 'Sujets qui dorment',
   'review.etape.tropDeProjets': 'Trop de sujets ouverts',
+  'review.etape.reunionsSansSuite': 'Réunions sans suite',
+  'review.aide.reunionsSansSuite':
+    'Ces deux dernières semaines, ces réunions n’ont produit ni action, ni décision. Tires-en une action, ou constate qu’il n’y avait rien à en tirer — et si c’est une réunion qui revient, demande-toi si un message ne suffirait pas.',
+  'review.openMeeting': 'ouvrir pour en tirer une action',
+  'review.nothingToDo': 'rien à en tirer',
   'review.aide.inbox':
     'Une capture est une idée attrapée au vol. Elle devient une action, ou une note rattachée à un sujet — mais elle ne reste pas là.',
   'review.aide.orphans':

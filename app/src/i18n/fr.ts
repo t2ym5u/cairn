@@ -492,6 +492,7 @@ const fr: Messages = {
   'dashboard.nobodyNamed': 'sans destinataire',
   'field.attendDe': 'En attente de',
   'field.requestedBy': 'Demandé par',
+  'field.doneWhen': 'Critère de fin',
   'signal.waiting':
     '{n} action en attente de quelqu’un | {n} actions en attente de quelqu’un',
   'search.words': 'Mots',

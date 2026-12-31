@@ -11,6 +11,7 @@ import {
   projectsBeyond,
   review,
   reviewDue,
+  meetingsWithoutFollowUp,
 } from './review'
 
 const NOW = Date.parse('2026-10-27T12:00:00')
@@ -234,5 +235,53 @@ describe('reviewDue, counted in working days', () => {
 
   it('still calls a vault that has never been reviewed due', () => {
     expect(reviewDue('', 3, at('2026-10-28'), 'working')).toBe(true)
+  })
+})
+
+describe('meetingsWithoutFollowUp', () => {
+  const meeting = (id: string, date: string, extra = '', body = '') =>
+    toEntity(
+      id,
+      `---\ntype: reunion\ndate: ${date}\n${extra}\n---\n${body}`,
+      '2026-01-01',
+    )
+
+  it('finds a recent meeting that produced nothing', () => {
+    const m = meeting('reunions/vide.md', ilYA(3))
+    expect(meetingsWithoutFollowUp([m], NOW).map((e) => e.id)).toEqual([
+      'reunions/vide.md',
+    ])
+  })
+
+  it('counts a linked action or decision as output', () => {
+    const m = meeting('reunions/r.md', ilYA(3))
+    const a = n('actions/a.md', 'type: action\nreunion: reunions/r.md')
+    const d = n('decisions/d.md', 'type: decision\nreunion: reunions/r.md')
+    expect(meetingsWithoutFollowUp([m, a], NOW)).toEqual([])
+    expect(meetingsWithoutFollowUp([m, d], NOW)).toEqual([])
+  })
+
+  it('counts a task written in the minutes, not the empty one of the template', () => {
+    const written = meeting(
+      'reunions/r.md',
+      ilYA(3),
+      '',
+      '## Actions\n\n- [ ] Envoyer le devis\n',
+    )
+    const template = meeting('reunions/t.md', ilYA(3), '', '## Actions\n\n- [ ]\n')
+    expect(meetingsWithoutFollowUp([written, template], NOW).map((e) => e.id)).toEqual([
+      'reunions/t.md',
+    ])
+  })
+
+  it('looks only at meetings already held, in the last two weeks', () => {
+    const old = meeting('reunions/vieille.md', ilYA(30))
+    const coming = meeting('reunions/demain.md', ilYA(-1))
+    expect(meetingsWithoutFollowUp([old, coming], NOW)).toEqual([])
+  })
+
+  it('leaves out a meeting already settled as having no follow-up', () => {
+    const m = meeting('reunions/r.md', ilYA(3), 'tags: [sans-suite]')
+    expect(meetingsWithoutFollowUp([m], NOW)).toEqual([])
   })
 })

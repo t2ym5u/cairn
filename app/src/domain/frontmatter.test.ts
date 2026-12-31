@@ -118,3 +118,12 @@ describe('requestedBy', () => {
     expect(out).not.toContain('requestedBy')
   })
 })
+
+describe('doneWhen', () => {
+  it('is written `critereDeFin`, and read back', () => {
+    const raw = `---\ntype: projet\ntitre: Refonte\nstatut: actif\ncritereDeFin: Mise en production\n---\n`
+    const e = toEntity('projets/refonte.md', raw, '2026-12-31')
+    expect((e as { doneWhen?: string }).doneWhen).toBe('Mise en production')
+    expect(toFile(e)).toContain('critereDeFin: Mise en production')
+  })
+})

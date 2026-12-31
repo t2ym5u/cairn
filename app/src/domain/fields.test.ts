@@ -283,7 +283,7 @@ describe('missingFields', () => {
 
   it('asks a due date of an active project, not of a paused one', () => {
     const projet = { type: 'projet' as const, start: '2026-11-01' }
-    expect(missingFields({ ...projet, status: 'actif' })).toEqual(['due'])
+    expect(missingFields({ ...projet, status: 'actif' })).toEqual(['due', 'doneWhen'])
     expect(missingFields({ ...projet, status: 'en-pause' })).toEqual([])
   })
 
@@ -328,5 +328,26 @@ describe('arrangeFields', () => {
           .sort(),
       )
     }
+  })
+})
+
+describe('doneWhen', () => {
+  it('is asked of an active project, so one knows when to close it', () => {
+    const p = {
+      type: 'projet' as const,
+      status: 'actif',
+      start: '2026-12-01',
+      due: '2027-03-01',
+    }
+    expect(missingFields(p)).toEqual(['doneWhen'])
+    expect(
+      missingFields({ ...p, doneWhen: 'Le tableau de bord tourne sur le vrai coffre' }),
+    ).toEqual([])
+  })
+
+  it('is not asked of a finished project', () => {
+    expect(expectedFields({ type: 'projet', status: 'termine' })).not.toContain(
+      'doneWhen',
+    )
   })
 })

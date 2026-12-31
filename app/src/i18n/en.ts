@@ -486,6 +486,7 @@ const en: Messages = {
   'dashboard.nobodyNamed': 'nobody named',
   'field.attendDe': 'Waiting on',
   'field.requestedBy': 'Requested by',
+  'field.doneWhen': 'Done when',
   'signal.waiting': '{n} action waiting on someone | {n} actions waiting on someone',
   'search.words': 'Words',
   'error.ollamaUnreachable':

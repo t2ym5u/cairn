@@ -34,6 +34,7 @@ const TO_DISK: Record<string, string> = {
   due: 'echeance',
   milestones: 'jalons',
   repo: 'depot',
+  doneWhen: 'critereDeFin',
   project: 'projet',
   projects: 'projets',
   origin: 'origine',
@@ -246,6 +247,7 @@ function build(
           ? (d.milestones.map((j) => translate(j, MILESTONE_TO_CODE)) as never)
           : [],
         repo: text(d.repo),
+        doneWhen: text(d.doneWhen)?.trim() || undefined,
       }
     case 'action':
       return {
